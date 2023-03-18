@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include nextai *.css
+recursive-include nextai *.csv
+recursive-include nextai *.html
+recursive-include nextai *.ico
+recursive-include nextai *.js
+recursive-include nextai *.json
+recursive-include nextai *.md
+recursive-include nextai *.png
+recursive-include nextai *.py
+recursive-include nextai *.svg
+recursive-include nextai *.txt
+recursive-exclude nextai *.pyc
