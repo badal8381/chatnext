@@ -15,8 +15,8 @@ const titleImageUrl = ref('https://cdn-icons-png.flaticon.com/512/2040/2040946.p
 
 // TODO: Will be replaced later with real data
 const messageList = ref([
-    { type: 'text', author: `me`, data: { text: `Say yes!`, time: '11:50 PM' } },
-    { type: 'text', author: `SYSTEM`, data: { text: `No.`, time: '11:59 PM' } },
+    { type: 'text', author: `me`, data: { text: `Say yes!`, time: new Date() } },
+    { type: 'text', author: `SYSTEM`, data: { text: `No.`, time: new Date() } },
     {
         type: 'text', sub: 'table', author: `SYSTEM`, data: {
             text: '',
@@ -29,10 +29,10 @@ const messageList = ref([
                 { title: 'Mehmet', author: 'Baran', year: 1987 },
                 { title: 'Zerya Betül', author: 'Baran', year: 2017 },
             ],
-            time: '11:59 PM'
+            time: new Date()
         }
     },
-    { type: 'system', id: 'SYSTEM', data: { text: 'User Keyloggers Changed', time: '10:50 PM' } },
+    { type: 'system', id: 'SYSTEM', data: { text: 'User Keyloggers Changed', time: new Date() } },
 ]);
 
 const isChatOpen = ref(false);
@@ -63,18 +63,18 @@ const colors = ref({
         text: '#565867'
     }
 });
-const alwaysScrollToBottom = ref(false);
+const alwaysScrollToBottom = ref(true);
 const messageStyling = ref(true);
 
-const sendMessage = (text) => {
-    if (text.length > 0) {
-        onMessageWasSent({ author: 'support', type: 'text', data: { text } })
-    }
-}
-
-// Main magic happens here. API will be integrated here
+// The controller listens to the messageList and does the API call
+let messageObject = ref({});
 const onMessageWasSent = (message) => {
+    messageObject.value = message;
     messageList.value = [...messageList.value, message]
+
+    setTimeout(() => {
+        showTypingIndicator.value = 'true';
+    }, 500);
 }
 
 const openChat = () => {
@@ -83,9 +83,24 @@ const openChat = () => {
 const closeChat = () => {
     isChatOpen.value = false;
 };
-const handleOnType = () => {
-    console.log('Emit typing event')
+
+// These are exposed method, being used by controller
+const setDisableTypingIndicator = () => {
+    showTypingIndicator.value = '';
 };
+
+const addMessageToList = (message) => {
+    messageList.value = [...messageList.value,
+    {
+        type: 'text', author: message.author, data: { text: message.message, time: new Date(message.time) }
+    },
+    ]
+};
+
+defineExpose({
+    setDisableTypingIndicator,
+    addMessageToList
+});
 
 </script>
 
@@ -94,8 +109,7 @@ const handleOnType = () => {
     <beautiful-chat :participants="participants" :titleImageUrl="titleImageUrl" :onMessageWasSent="onMessageWasSent"
         :messageList="messageList" :isOpen="isChatOpen" :close="closeChat" :open="openChat" :showFile="true"
         :showTypingIndicator="showTypingIndicator" :showLauncher="true" :showCloseButton="true" :colors="colors"
-        :alwaysScrollToBottom="alwaysScrollToBottom" :disableUserListToggle="true" :messageStyling="messageStyling"
-        @onType="handleOnType">
+        :alwaysScrollToBottom="alwaysScrollToBottom" :disableUserListToggle="true" :messageStyling="messageStyling">
 
         <!-- Text that appears on the Chat Header -->
         <template v-slot:header>
@@ -176,6 +190,10 @@ const handleOnType = () => {
 
 .sc-message-list {
     padding: 0 !important;
+}
+
+.sc-message-list:nth-child(n-1) {
+    padding-bottom: 16px !important;
 }
 
 .sc-message {
