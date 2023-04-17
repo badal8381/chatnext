@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestNextAITest1(FrappeTestCase):
+class TestChatnextConversation(FrappeTestCase):
 	pass

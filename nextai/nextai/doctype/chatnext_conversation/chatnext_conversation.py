@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class NextAITest1(Document):
+class ChatnextConversation(Document):
 	pass

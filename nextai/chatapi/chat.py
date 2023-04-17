@@ -2,9 +2,11 @@ import frappe
 import json
 import datetime
 import requests
+from nextai.config.api import API_URL
+import uuid
 
 @frappe.whitelist()
-def get_test_message(**kwargs):
+def send_message_to_server(**kwargs):
     kwargs=frappe._dict(kwargs)
 
     try:
@@ -13,7 +15,17 @@ def get_test_message(**kwargs):
             message = kwargs['message']
             time = kwargs['time']
 
-            response = requests.post('https://chatnext.up.railway.app', json={
+            user_conversation = frappe.get_doc({
+                'id': uuid.uuid4(),
+	            'doctype': 'Chatnext Conversation',
+	            'channel': author,
+	            'sender': 'USER',
+                'message': message,
+                'created_at': time
+            })
+            user_conversation.insert()
+
+            response = requests.post(API_URL, json={
                 'message': message,
             })
         
@@ -22,13 +34,67 @@ def get_test_message(**kwargs):
 
             output_message = response.json()['output']
 
+            bot_conversation_id = uuid.uuid4()
+            bot_conversation = frappe.get_doc({
+                'id': bot_conversation_id,
+	            'doctype': 'Chatnext Conversation',
+	            'channel': author,
+	            'sender': 'SYSTEM',
+                'message': output_message,
+                'created_at': datetime.datetime.now().isoformat()
+            })
+            bot_conversation.insert()
+
             return json.dumps({
                 'success': True,
+                'id': bot_conversation_id,
                 'author': 'SYSTEM',
                 'message': output_message,
-                'time': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                'time': datetime.datetime.now().isoformat()
             })
 
+        else:
+            raise Exception('Invalid request')
+    except Exception as e:
+        return json.dumps({
+            'success': False,
+            'message': 'Error: ' + str(e)
+        })
+
+@frappe.whitelist()
+def get_older_messages(**kwargs):
+    kwargs = frappe._dict(kwargs)
+    try:
+        if kwargs.get('author'):
+            author = kwargs['author']
+            older_messages = frappe.get_all('Chatnext Conversation', fields=['*'], order_by='creation desc', filters={
+                'channel': author
+            })
+            return json.dumps({
+                'success': True,
+                'messages': older_messages
+            }, default=str)
+        else:
+            raise Exception('Invalid request')
+    except Exception as e:
+        return json.dumps({
+            'success': False,
+            'message': 'Error: ' + str(e)
+        })
+
+@frappe.whitelist()
+def vote_to_response(**kwargs):
+    kwargs = frappe._dict(kwargs)
+    try:
+        if kwargs.get('id') and kwargs.get('vote'):
+            id = kwargs['id']
+            vote = kwargs['vote']
+            conversation = frappe.get_doc('Chatnext Conversation', id)
+            conversation.vote = vote
+            conversation.save()
+            return json.dumps({
+                'success': True,
+            })
         else:
             raise Exception('Invalid request')
     except Exception as e:

@@ -1,0 +1,1 @@
+API_URL = 'https://chatnext.up.railway.app'

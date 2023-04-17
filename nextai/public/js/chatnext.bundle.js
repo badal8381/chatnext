@@ -21,29 +21,56 @@ class ChatApp {
         };
 
         let sendErrorMessage = (incomingMsg) => {
-            addMessageToList({ author: 'SYSTEM', message: incomingMsg ? incomingMsg : 'There is a problem with the System now. Please try again later.', time: new Date() });
-        }
+            addMessageToList({ author: 'SYSTEM', id: 'default', message: incomingMsg ? incomingMsg : 'There is a problem with the System now. Please try again later.', time: new Date().toISOString() });
+        };
 
         this.$component.$watch("messageObject", (value) => {
+            if (!value) return;
             frappe.call(
                 {
-                    method: "nextai.chatapi.chat.get_test_message",
+                    method: "nextai.chatapi.chat.send_message_to_server",
                     args: {
-                        author: 'Raunak Mandal', // to be replaced by logged in author
+                        author: frappe.session.user,
                         message: value.data.text,
-                        time: new Date(),
+                        time: new Date().toISOString(),
                     },
                     callback: function (r) {
                         setDisableTypingIndicator();
                         if (r.message) {
-                            const { success, author, message, time } = JSON.parse(r.message);
+                            const { success, author, message, time, id } = JSON.parse(r.message);
                             if (success) {
-                                addMessageToList({ author, message, time });
+                                addMessageToList({ id, author, message, time });
                             } else {
                                 sendErrorMessage();
                             }
                         } else {
                             sendErrorMessage('Looks like the server is down.');
+                        }
+                    }
+                }
+            )
+        });
+
+        this.$component.$watch('voteObject', (value) => {
+            if (!value) return;
+            frappe.call(
+                {
+                    method: "nextai.chatapi.chat.vote_to_response",
+                    args: {
+                        id: value.id,
+                        vote: value.vote,
+                    },
+                    callback: function (r) {
+                        if (r.message) {
+                            // This will be done in the future when we will show previous messages
+                            const { success } = JSON.parse(r.message);
+                            if (success) {
+                                // do nothing
+                            } else {
+                                // do nothing
+                            }
+                        } else {
+                            // do nothing
                         }
                     }
                 }
