@@ -1,101 +1,136 @@
 <script setup>
 import { ref } from 'vue';
+import { marked } from 'marked';
 
-// List of participants in the Chat. Usually the current user and the chatbot
+const chatBotLogo = 'https://cdn-icons-png.flaticon.com/512/2040/2040946.png';
+
+// List of participants in the Chat
 const participants = ref([
     {
         id: 'SYSTEM',
-        name: 'Chat Bot',
-        imageUrl: 'https://cdn-icons-png.flaticon.com/512/2040/2040946.png'
+        name: 'ChatNext Bot',
+        imageUrl: chatBotLogo
     }
 ]);
 
-// TODO: Will be replaced by our logo
-const titleImageUrl = ref('https://cdn-icons-png.flaticon.com/512/2040/2040946.png');
+const titleImageUrl = ref(chatBotLogo);
 
-// TODO: Will be replaced later with real data
-const messageList = ref([
-    { type: 'text', author: `me`, data: { text: `Say yes!`, time: '11:50 PM' } },
-    { type: 'text', author: `SYSTEM`, data: { text: `No.`, time: '11:59 PM' } },
-    {
-        type: 'text', sub: 'table', author: `SYSTEM`, data: {
-            text: '',
-            columns: [
-                { title: 'Title', field: 'title' },
-                { title: 'Author', field: 'author' },
-                { title: 'Year', field: 'year', type: 'numeric' },
-            ],
-            rows: [
-                { title: 'Mehmet', author: 'Baran', year: 1987 },
-                { title: 'Zerya Betül', author: 'Baran', year: 2017 },
-            ],
-            time: '11:59 PM'
-        }
-    },
-    { type: 'system', id: 'SYSTEM', data: { text: 'User Keyloggers Changed', time: '10:50 PM' } },
-]);
+const messageList = ref([{
+    id: 'default', type: 'text', author: `SYSTEM`, data: { text: `Hi, how can I help you today?`, time: new Date().toISOString() }
+}]);
 
 const isChatOpen = ref(false);
 const showTypingIndicator = ref('');
 
-// TODO: Default stuff: to be replaced later
 const colors = ref({
     header: {
-        bg: '#4e8cff',
+        bg: 'var(--primary)',
         text: '#ffffff'
     },
     launcher: {
-        bg: '#4e8cff'
+        bg: 'var(--primary)',
     },
     messageList: {
         bg: '#ffffff'
     },
     sentMessage: {
-        bg: '#4e8cff',
+        bg: 'var(--primary)',
         text: '#ffffff'
     },
     receivedMessage: {
-        bg: '#eaeaea',
-        text: '#222222'
+        bg: '#f4f7f9',
+        text: '#565867',
     },
     userInput: {
         bg: '#f4f7f9',
         text: '#565867'
     }
 });
-const alwaysScrollToBottom = ref(false);
+const alwaysScrollToBottom = ref(true);
 const messageStyling = ref(true);
 
-const sendMessage = (text) => {
-    if (text.length > 0) {
-        onMessageWasSent({ author: 'support', type: 'text', data: { text } })
-    }
-}
-
-// Main magic happens here. API will be integrated here
+// The controller listens to the messageList and does the API call
+let messageObject = ref({});
 const onMessageWasSent = (message) => {
+    if (message.text === '') return;
+    messageObject.value = message;
     messageList.value = [...messageList.value, message]
-}
+
+    setTimeout(() => {
+        showTypingIndicator.value = 'true';
+    }, 500);
+};
 
 const openChat = () => {
     isChatOpen.value = true;
+    initTime.value = new Date().getTime();
 };
+
 const closeChat = () => {
     isChatOpen.value = false;
+
+    showTypingIndicator.value = '';
 };
-const handleOnType = () => {
-    console.log('Emit typing event')
+
+let voteObject = ref({});
+const vote = (vote, id) => {
+    if (!id) return;
+    const message = messageList.value.find((message) => message.id === id);
+    if (!message) return;
+
+    message.liked = vote === 1;
+    message.disliked = vote === -1;
+
+    messageList.value = [...messageList.value];
+
+    voteObject.value = { vote, id };
 };
+
+// Takes out the time from given date
+const initTime = ref('');
+const extractTimeFromDate = (dateString) => {
+    const secondsPast = (initTime.value - new Date(dateString).getTime()) / 1000;
+    if (secondsPast < 60) {
+        return `a few seconds ago`;
+    }
+    if (secondsPast < 3600) {
+        return `${parseInt(secondsPast / 60)} minutes ago`;
+    }
+    if (secondsPast <= 86400) {
+        return `${parseInt(secondsPast / 3600)} hours ago`;
+    }
+};
+
+const markdownToHtml = (html) => {
+    return marked(html);
+};
+
+// These are exposed method, being used by controller
+const setDisableTypingIndicator = () => {
+    showTypingIndicator.value = '';
+};
+
+const addMessageToList = (message) => {
+    messageList.value = [...messageList.value,
+    {
+        type: 'text', id: message.id, author: message.author, data: { text: message.message, time: message.time }
+    },
+    ]
+};
+
+defineExpose({
+    setDisableTypingIndicator,
+    addMessageToList
+});
 
 </script>
 
 <template>
     <!-- Default stuff provided by the library. Customizable, will be changed -->
     <beautiful-chat :participants="participants" :titleImageUrl="titleImageUrl" :onMessageWasSent="onMessageWasSent"
-        :messageList="messageList" :isOpen="isChatOpen" :close="closeChat" :open="openChat" :showFile="true"
+        :messageList="messageList" :isOpen="isChatOpen" :close="closeChat" :open="openChat" :showFile="false"
         :showTypingIndicator="showTypingIndicator" :showLauncher="true" :showCloseButton="true" :colors="colors"
-        :alwaysScrollToBottom="alwaysScrollToBottom" :disableUserListToggle="true" :messageStyling="messageStyling"
-        @onType="handleOnType">
+        :alwaysScrollToBottom="alwaysScrollToBottom" :disableUserListToggle="true" :messageStyling="messageStyling">
 
         <!-- Text that appears on the Chat Header -->
         <template v-slot:header>
@@ -104,17 +139,20 @@ const handleOnType = () => {
 
         <!-- Allows us to use the Toolbox panel, i.e Emojis -->
         <template v-slot:text-message-toolbox="message">
-            <button v-if="!message.me && message.message.type === 'text'">
+            <button v-if="!message.me && message.message.id !== 'default' && message.message.type === 'text'"
+                @click="vote(1, message.message.id)">
                 👍
             </button>
-            <button v-if="!message.me && message.message.type === 'text'">
+            <button v-if="!message.me && message.message.id !== 'default' && message.message.type === 'text'"
+                @click="vote(-1, message.message.id)">
                 👎
             </button>
         </template>
 
         <!-- Main Message body, more Customization will be done -->
         <template v-slot:text-message-body="message">
-            <div v-if="message.message.sub !== 'text'" class="sc-message--text-content" v-html="message.message.data.text">
+            <div v-if="message.message.sub !== 'text'" class="sc-message--text-content"
+                v-html="markdownToHtml(message.message.data.text)">
             </div>
             <div v-if="message.message.sub === 'table'">
                 <table>
@@ -131,7 +169,10 @@ const handleOnType = () => {
 
                 </table>
             </div>
-            <p v-if="message.message.data.time">{{ message.message.data.time }}</p>
+            <span class="icon-vote" v-if="message.message.liked">👍</span>
+            <span class="icon-vote" v-if="message.message.disliked">👎</span>
+            <span class="time-ago" v-if="message.message.data.time">{{ extractTimeFromDate(message.message.data.time)
+            }}</span>
         </template>
 
         <!-- Support/System messages -->
@@ -140,34 +181,31 @@ const handleOnType = () => {
 </template>
 
 <style>
-.text-center {
-    text-align: center;
-}
-
-.colors a {
-    color: #fff;
-    text-decoration: none;
-    padding: 4px 10px;
-    border-radius: 10px;
-}
-
-.toggle a {
-    text-decoration: none;
-}
-
-.messageStyling {
-    font-size: small;
-}
-
 /* Custom Style */
+.sc-launcher {
+    font-family: inherit !important;
+}
+
 .sc-header--img {
     height: 50px !important;
     border-radius: 0 !important;
     padding: 0 !important;
 }
 
+.sc-header--title {
+    padding: 10px 16px !important;
+    font-weight: 500 !important;
+}
+
 .sc-header--title.enabled:hover {
     box-shadow: none !important;
+}
+
+.sc-header--close-button {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-right: 0 !important;
 }
 
 .sc-header--close-button:hover {
@@ -176,6 +214,10 @@ const handleOnType = () => {
 
 .sc-message-list {
     padding: 0 !important;
+}
+
+.sc-message-list:nth-child(n-1) {
+    padding-bottom: 16px !important;
 }
 
 .sc-message {
@@ -189,13 +231,41 @@ const handleOnType = () => {
     padding-bottom: 4px;
 
     margin: 0;
-    font-weight: 500;
+    font-weight: 400;
+}
+
+.sc-message--text-content p {
+    margin-bottom: 0;
+}
+
+.time-ago {
+    font-size: 12px;
 }
 
 .sc-message--avatar {
     background-position: bottom !important;
     border-radius: 0 !important;
     align-self: normal !important;
+}
+
+.sc-typing-indicator {
+    padding: 6px 10px !important;
+}
+
+.sc-typing-indicator span {
+    height: 6px !important;
+    width: 6px !important;
+}
+
+.sc-user-input.active {
+    box-shadow: none !important;
+}
+
+.icon-vote {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 8px;
 }
 
 th,
