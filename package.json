@@ -1,0 +1,30 @@
+{
+  "name": "nextai",
+  "version": "1.0.0",
+  "description": "AI chatbot for Frappe Apps",
+  "scripts": {
+    "build": "node esbuild",
+    "production": "node esbuild --production",
+    "watch": "node esbuild --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chromonav/chatnext.git"
+  },
+  "keywords": [
+    "Frappe",
+    "ERPNext",
+    "ChatNext"
+  ],
+  "author": "Hybrowlabs Technologies",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/chromonav/chatnext/issues"
+  },
+  "homepage": "https://github.com/chromonav/chatnext#readme",
+  "dependencies": {
+    "esbuild": "^0.17.17",
+    "marked": "^4.3.0",
+    "vue3-beautiful-chat": "^3.3.1"
+  }
+}
