@@ -8,7 +8,7 @@ app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
 
 app_include_js = [
-    "helloworld.bundle.js"
+   "chatnext.bundle.js"
 ]
 
 # Includes in <head>
