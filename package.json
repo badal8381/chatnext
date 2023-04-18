@@ -6,9 +6,6 @@
     "type": "git",
     "url": "git+https://github.com/chromonav/chatnext.git"
   },
-  "scripts": {
-    "postinstall": "yarn install"
-  },
   "keywords": [
     "Frappe",
     "ERPNext",
@@ -23,6 +20,7 @@
   "dependencies": {
     "esbuild": "^0.17.17",
     "marked": "^4.3.0",
-    "vue3-beautiful-chat": "^3.3.1"
+    "vue3-beautiful-chat": "^3.3.1",
+    "vue": "3.2.39"
   }
 }
