@@ -7,7 +7,7 @@ class HelloWorldAPP {
 
         let app = createApp(HelloWorld, {});
 
-        SetVueGlobals(app);
+        // SetVueGlobals(app);
         this.$component = app.mount(this.$wrapper.get(0));
     }
 }
