@@ -6,6 +6,9 @@
     "type": "git",
     "url": "git+https://github.com/chromonav/chatnext.git"
   },
+  "scripts": {
+    "postinstall": "yarn install"
+  },
   "keywords": [
     "Frappe",
     "ERPNext",
