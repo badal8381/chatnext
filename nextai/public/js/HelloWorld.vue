@@ -1,9 +1,15 @@
-<script setup></script>
-
 <template>
-    <p>
-        Hello World works successfully! :)))
-    </p>
+    <div>
+        <p>{{ greeting }}</p>
+    </div>
 </template>
-
-<style></style>
+  
+<script>
+export default {
+    data() {
+        return {
+            greeting: "Hello, World!"
+        };
+    }
+};
+</script>
