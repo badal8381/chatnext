@@ -20,6 +20,5 @@
   "dependencies": {
     "marked": "^4.3.0",
     "vue3-beautiful-chat": "^3.3.1",
-    "vue": "3.2.39"
   }
 }
