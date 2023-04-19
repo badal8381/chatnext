@@ -16,7 +16,7 @@ def send_message_to_server(**kwargs):
             time = kwargs['time']
 
             user_conversation = frappe.get_doc({
-                'id': uuid.uuid4(),
+                'id': str(uuid.uuid4()),
 	            'doctype': 'Chatnext Conversation',
 	            'channel': author,
 	            'sender': 'USER',
@@ -34,7 +34,7 @@ def send_message_to_server(**kwargs):
 
             output_message = response.json()['output']
 
-            bot_conversation_id = uuid.uuid4()
+            bot_conversation_id = str(uuid.uuid4())
             bot_conversation = frappe.get_doc({
                 'id': bot_conversation_id,
 	            'doctype': 'Chatnext Conversation',
