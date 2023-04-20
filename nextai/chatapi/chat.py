@@ -8,7 +8,6 @@ import uuid
 @frappe.whitelist()
 def send_message_to_server(**kwargs):
     kwargs=frappe._dict(kwargs)
-
     try:
         if kwargs.get('author') and kwargs.get('message') and kwargs.get('time'):
             author = kwargs['author']
@@ -25,10 +24,18 @@ def send_message_to_server(**kwargs):
             })
             user_conversation.insert()
 
-            response = requests.post(API_URL, json={
-                'message': message,
+            
+            payload = json.dumps({
+            "message": str(message),
+            "site_url": frappe.utils.get_url() ,
+            "user_id": frappe.session.user
             })
-        
+            headers = {
+            'Content-Type': 'application/json'
+            }
+
+            response = requests.request("POST", API_URL, headers=headers, data=payload)
+                    
             if response.status_code != 200:
                 raise Exception('API Call Failed')
 
@@ -52,10 +59,12 @@ def send_message_to_server(**kwargs):
                 'message': output_message,
                 'time': datetime.datetime.now().isoformat()
             })
-
         else:
+            frappe.logger("chatnext").log("API FAILED")
+            frappe.logger("chatnext").log(str(payload))
             raise Exception('Invalid request')
     except Exception as e:
+        frappe.logger("chatnext").error(e)
         return json.dumps({
             'success': False,
             'message': 'Error: ' + str(e)

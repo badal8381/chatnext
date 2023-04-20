@@ -8,8 +8,13 @@ app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
 
 app_include_js = [
-   "chatnext.bundle.js"
+   "/assets/nextai/node_modules/chatnext-frontend/dist/index.js"
 ]
+app_include_css = [
+   "/assets/nextai/node_modules/chatnext-frontend/dist/index.css"
+]
+#sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
+
 
 # Includes in <head>
 # ------------------
@@ -194,3 +199,5 @@ app_include_js = [
 # auth_hooks = [
 #	"nextai.auth.validate"
 # ]
+
+website_route_rules = [{'from_route': '/chatnextwidget/<path:app_path>', 'to_route': 'chatnextwidget'},]
