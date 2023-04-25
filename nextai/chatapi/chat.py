@@ -4,34 +4,36 @@ import datetime
 import requests
 from nextai.config.api import API_URL
 import uuid
+from werkzeug.wrappers import Response
 
 @frappe.whitelist()
 def send_message_to_server(**kwargs):
     kwargs=frappe._dict(kwargs)
     try:
-        if kwargs.get('author') and kwargs.get('message') and kwargs.get('time'):
-            author = kwargs['author']
+        if kwargs.get('id') and kwargs.get('message') and kwargs.get('time'):
+            id = kwargs['id']
             message = kwargs['message']
             time = kwargs['time']
 
             user_conversation = frappe.get_doc({
                 'id': str(uuid.uuid4()),
 	            'doctype': 'Chatnext Conversation',
-	            'channel': author,
+	            'channel': frappe.session.user,
 	            'sender': 'USER',
                 'message': message,
                 'created_at': time
             })
             user_conversation.insert()
 
-            
+
             payload = json.dumps({
-            "message": str(message),
-            "site_url": frappe.utils.get_url() ,
-            "user_id": frappe.session.user
+                "message": str(message),
+                "site_url": frappe.utils.get_url(),
+                "user_id": frappe.session.user
             })
+
             headers = {
-            'Content-Type': 'application/json'
+                'Content-Type': 'application/json'
             }
 
             response = requests.request("POST", API_URL, headers=headers, data=payload)
@@ -41,34 +43,38 @@ def send_message_to_server(**kwargs):
 
             output_message = response.json()['output']
 
+            bot_conversation_time = datetime.datetime.now().isoformat()
             bot_conversation_id = str(uuid.uuid4())
             bot_conversation = frappe.get_doc({
                 'id': bot_conversation_id,
 	            'doctype': 'Chatnext Conversation',
-	            'channel': author,
-	            'sender': 'SYSTEM',
+	            'channel': frappe.session.user,
+	            'sender': 'BOT',
                 'message': output_message,
-                'created_at': datetime.datetime.now().isoformat()
+                'created_at': bot_conversation_time
             })
             bot_conversation.insert()
 
-            return json.dumps({
+            data = json.dumps({
                 'success': True,
                 'id': bot_conversation_id,
-                'author': 'SYSTEM',
+                'author': 'BOT',
                 'message': output_message,
-                'time': datetime.datetime.now().isoformat()
+                'time': bot_conversation_time
             })
+            response = Response(data, status=201, mimetype='application/json')
+            return response
+
         else:
             frappe.logger("chatnext").log("API FAILED")
             frappe.logger("chatnext").log(str(payload))
             raise Exception('Invalid request')
+
     except Exception as e:
         frappe.logger("chatnext").error(e)
-        return json.dumps({
-            'success': False,
-            'message': 'Error: ' + str(e)
-        })
+        data = {'success': False, 'message': str(e)}
+        response = Response(data, status=400, mimetype='application/json')
+        return response
 
 @frappe.whitelist()
 def get_older_messages(**kwargs):
@@ -101,13 +107,11 @@ def vote_to_response(**kwargs):
             conversation = frappe.get_doc('Chatnext Conversation', id)
             conversation.vote = vote
             conversation.save()
-            return json.dumps({
-                'success': True,
-            })
+
+            response = Response({'success': True, 'message': 'Voted successfylly', 'vote': vote}, status=201, mimetype='application/json')
+            return response
         else:
             raise Exception('Invalid request')
     except Exception as e:
-        return json.dumps({
-            'success': False,
-            'message': 'Error: ' + str(e)
-        })
+        response = Response({'success': False, 'message': 'Failed to Vote'}, status=500, mimetype='application/json')
+        return response
