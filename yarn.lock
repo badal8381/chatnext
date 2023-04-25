@@ -229,10 +229,10 @@ call-me-maybe@^1.0.1:
   resolved "https://registry.npmjs.org/call-me-maybe/-/call-me-maybe-1.0.2.tgz"
   integrity sha512-HpX65o1Hnr9HH25ojC1YGs7HCQLq0GCOibSaWER0eNpgJ/Z1MZv2mTc7+xh6WOPxbRVcmgbv4hGU+uSQ/2xFZQ==
 
-chatnext-frontend@^0.0.2:
-  version "0.0.2"
-  resolved "https://registry.npmjs.org/chatnext-frontend/-/chatnext-frontend-0.0.2.tgz"
-  integrity sha512-/2iuR1iYDn0OS0gldqC0EEvk6pIcD8reffZKciDvRVCJNGkimKHGeQmsZcHIUMClo3z06x5pt0WgHTFZjq2ArQ==
+chatnext-frontend@^0.0.3:
+  version "0.0.3"
+  resolved "https://registry.yarnpkg.com/chatnext-frontend/-/chatnext-frontend-0.0.3.tgz#e6aecba62bc9a75e75354e240048c458ba2a1b29"
+  integrity sha512-VAsHcRh/4DMd3Y2DCGp2bCgGwomhIlGon7flyyIgMVQxTo8RapfFUBT3AiX/bELTQp5sdANci0S1uAtZK7rdFw==
   dependencies:
     marked "^4.3.0"
     vue "^3.2.47"
