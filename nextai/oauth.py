@@ -1,0 +1,55 @@
+import frappe
+from frappe.integrations.oauth2 import get_token
+# from frappe.integrations.oauth2 import get_token
+from frappe.utils import add_days, now_datetime
+
+@frappe.whitelist(allow_guest=True)
+def generate_auth_code(user_id, client):
+    # Generate an authorization code for the user ID
+    authorization_code = generate_authorization_code(user_id, client)
+    return authorization_code
+    
+def generate_authorization_code(user_id, client):
+    # Generate a random authorization code
+    if frappe.db.exists('OAuth Authorization Code', {'client': client.name, 'user': user_id, 'validity': 'Valid'}):
+        return frappe.get_doc('OAuth Authorization Code', {'client': client.name, 'user': user_id, 'validity': 'Valid'})
+    authorization_code = frappe.generate_hash(length=32)
+    # Save the authorization code to the database
+    auth_code_doc = frappe.new_doc('OAuth Authorization Code')
+    auth_code_doc.client = client.name
+    auth_code_doc.user = user_id
+    auth_code_doc.authorization_code = authorization_code
+    auth_code_doc.scopes = client.scopes
+
+    # Get the current datetime object
+    now = now_datetime()
+    thirty_days_from_now = add_days(now, 30)
+    auth_code_doc.expiration_time = thirty_days_from_now
+    auth_code_doc.expires_in = 30
+    auth_code_doc.save(ignore_permissions=True)
+    # auth_code_doc
+    return auth_code_doc
+
+@frappe.whitelist()
+def generate_token():
+    user_id = frappe.session.user
+    first_record = frappe.get_all('OAuth Client', limit=1)
+    client = frappe.get_doc('OAuth Client', first_record[0].name)
+    if not client:
+        frappe.throw('Unauthorized client')
+    auth_code = generate_auth_code(user_id, client)
+    token = generate_bearer_token(auth_code, user_id, client)
+    return 'Bearer ' + token
+    
+def generate_bearer_token(auth_code, user_id, client):
+    if bearer_token := frappe.db.get_value('OAuth Bearer Token', {'client': client.name, 'user': user_id, 'access_token': auth_code.authorization_code}):
+        return bearer_token
+    oauth2_bearer_token_doc = frappe.new_doc('OAuth Bearer Token')
+    oauth2_bearer_token_doc.user = user_id
+    oauth2_bearer_token_doc.client = client.name
+    oauth2_bearer_token_doc.scopes = client.scopes
+    oauth2_bearer_token_doc.access_token = auth_code.authorization_code
+    oauth2_bearer_token_doc.expiration_time = auth_code.expiration_time
+    oauth2_bearer_token_doc.expires_in = auth_code.expires_in
+    oauth2_bearer_token_doc.save(ignore_permissions=True)
+    return auth_code.authorization_code
