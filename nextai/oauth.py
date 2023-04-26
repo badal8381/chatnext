@@ -2,7 +2,7 @@ import frappe
 from frappe.utils import add_days, now_datetime
 import requests
 import json
-from nextai.config.api import API_URL
+from nextai.config.api import API_URL, HOST_NAME
 
 @frappe.whitelist()
 def generate_token():
@@ -20,9 +20,9 @@ def generate_token():
         return e
 
 def set_bearer_token_in_core(token, user_id):
-    host = frappe.get_site_config().get('host_name')
+    host = HOST_NAME
     payload = json.dumps({
-        "site_name": host or "http://localhost:8000",
+        "site_name": host,
         "user_id": user_id,
         "token": token
     })
@@ -80,9 +80,9 @@ def authenticate():
     client = frappe.get_doc('OAuth Client', first_record[0].name)
     if not client:
         frappe.throw('Unauthorized client')
-    host = frappe.get_site_config().get('host_name')
+    host = HOST_NAME
     payload = json.dumps({
-        "site_name": host or "http://localhost:8000",
+        "site_name": host,
         "user_id": user_id
     })
     response = create_request(payload, "GET")
