@@ -1,9 +1,34 @@
 import frappe
-from frappe.integrations.oauth2 import get_token
-# from frappe.integrations.oauth2 import get_token
 from frappe.utils import add_days, now_datetime
+import requests
+import json
+from nextai.config.api import API_URL
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
+def generate_token():
+    try:
+        user_id = frappe.session.user
+        first_record = frappe.get_all('OAuth Client', limit=1)
+        client = frappe.get_doc('OAuth Client', first_record[0].name)
+        if not client:
+            frappe.throw('Unauthorized client')
+        auth_code = generate_auth_code(user_id, client)
+        token = generate_bearer_token(auth_code, user_id, client)
+        return set_bearer_token_in_core(token, user_id)
+    except Exception as e:
+        frappe.logger('utils').exception(e)
+        return e
+
+def set_bearer_token_in_core(token, user_id):
+    host = frappe.get_site_config().get('host_name')
+    payload = json.dumps({
+        "site_name": host or "http://localhost:8000",
+        "user_id": user_id,
+        "token": token
+    })
+    response = create_request(payload, "POST")
+    return response.json()
+
 def generate_auth_code(user_id, client):
     # Generate an authorization code for the user ID
     authorization_code = generate_authorization_code(user_id, client)
@@ -30,16 +55,7 @@ def generate_authorization_code(user_id, client):
     # auth_code_doc
     return auth_code_doc
 
-@frappe.whitelist()
-def generate_token():
-    user_id = frappe.session.user
-    first_record = frappe.get_all('OAuth Client', limit=1)
-    client = frappe.get_doc('OAuth Client', first_record[0].name)
-    if not client:
-        frappe.throw('Unauthorized client')
-    auth_code = generate_auth_code(user_id, client)
-    token = generate_bearer_token(auth_code, user_id, client)
-    return 'Bearer ' + token
+
     
 def generate_bearer_token(auth_code, user_id, client):
     if bearer_token := frappe.db.get_value('OAuth Bearer Token', {'client': client.name, 'user': user_id, 'access_token': auth_code.authorization_code}):
@@ -53,3 +69,29 @@ def generate_bearer_token(auth_code, user_id, client):
     oauth2_bearer_token_doc.expires_in = auth_code.expires_in
     oauth2_bearer_token_doc.save(ignore_permissions=True)
     return auth_code.authorization_code
+
+@frappe.whitelist()
+def authenticate():
+    """
+        -> Verify If the Auth Token Is Present In ChatNext - Core
+    """
+    user_id = frappe.session.user
+    first_record = frappe.get_all('OAuth Client', limit=1)
+    client = frappe.get_doc('OAuth Client', first_record[0].name)
+    if not client:
+        frappe.throw('Unauthorized client')
+    host = frappe.get_site_config().get('host_name')
+    payload = json.dumps({
+        "site_name": host or "http://localhost:8000",
+        "user_id": user_id
+    })
+    response = create_request(payload, "GET")
+    return response.json().get('verified')
+
+def create_request(payload, request_type):    
+    url = f"{API_URL}/verify"
+    headers = {
+        'Content-Type': 'application/json',
+    }
+    response = requests.request(request_type, url, headers=headers, data=payload)
+    return response
