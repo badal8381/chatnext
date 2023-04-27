@@ -22,11 +22,11 @@ def generate_token():
 def set_bearer_token_in_core(token, user_id):
     host = frappe.get_site_config().get('host_name')
     payload = json.dumps({
-        "site_name": host or "http://localhost:8000",
+        "site_url": host or "http://localhost:8000",
         "user_id": user_id,
-        "token": token
+        "access_token": token
     })
-    response = create_request(payload, "POST")
+    response = create_request(payload, "POST", 'create_token')
     return response.json()
 
 def generate_auth_code(user_id, client):
@@ -82,14 +82,14 @@ def authenticate():
         frappe.throw('Unauthorized client')
     host = frappe.get_site_config().get('host_name')
     payload = json.dumps({
-        "site_name": host or "http://localhost:8000",
+        "site_url": host or "http://localhost:8000",
         "user_id": user_id
     })
-    response = create_request(payload, "GET")
-    return response.json().get('verified')
+    response = create_request(payload, "GET", 'verify')
+    return response.json()
 
-def create_request(payload, request_type):    
-    url = f"{API_URL}/verify"
+def create_request(payload, request_type, method):    
+    url = f"{API_URL}/api/method/chatnext_core.api.{method}"
     headers = {
         'Content-Type': 'application/json',
     }
