@@ -1,1 +1,1 @@
-API_URL = 'https://chatnext.up.railway.app'
+API_URL = 'https://chatnext-core.frappe.cloud'
