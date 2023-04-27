@@ -108,10 +108,10 @@ def vote_to_response(**kwargs):
             conversation.vote = vote
             conversation.save()
 
-            response = Response({'success': True, 'message': 'Voted successfylly', 'vote': vote}, status=201, mimetype='application/json')
+            response = Response(json.dumps({'success': True, 'message': 'Voted successfylly', 'vote': vote}), status=200, mimetype='application/json')
             return response
         else:
             raise Exception('Invalid request')
     except Exception as e:
-        response = Response({'success': False, 'message': 'Failed to Vote'}, status=500, mimetype='application/json')
+        response = Response(json.dumps({'success': False, 'message': 'Failed to Vote'}), status=500, mimetype='application/json')
         return response
