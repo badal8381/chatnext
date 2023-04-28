@@ -1,0 +1,43 @@
+<html>
+
+<head></head>
+
+<body>
+    <h1>Loading ... </h1>
+    <script>window.csrf_token = '{{ csrf_token }}';</script>
+    <script>
+        function getParamsAsJson() {
+            const searchParams = new URLSearchParams(window.location.search);
+            let params = {};
+            for (const [key, value] of searchParams) {
+                params[key] = value;
+            }
+            return params;
+        }
+        const params = getParamsAsJson()
+        console.log(params)
+        // const myHeaders = new Headers();
+
+        // myHeaders.append("Authorization", "Bearer " + params.token);
+        // myHeaders.append("X-Frappe-CSRF-Token", window.csrf_token);
+        // console.log(myHeaders)
+        var requestOptions = {
+            method: 'POST',
+            headers: {
+                "Authorization": "Bearer " + params.token,
+                "X-Frappe-CSRF-Token": window.csrf_token
+            },
+            redirect: 'follow'
+        };
+
+        fetch("/api/method/nextai.oauth.auto_login", requestOptions)
+            .then(response => response.text())
+            .then(result => {
+                window.location.pathname = "/app"
+            })
+            .catch(error => console.log('error', error));
+        
+    </script>
+</body>
+
+</html>

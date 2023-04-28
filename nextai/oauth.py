@@ -8,16 +8,41 @@ from nextai.config.api import API_URL
 def generate_token():
     try:
         user_id = frappe.session.user
-        first_record = frappe.get_all('OAuth Client', limit=1)
+        first_record = frappe.get_all('OAuth Client', limit=1) 
         client = frappe.get_doc('OAuth Client', first_record[0].name)
         if not client:
             frappe.throw('Unauthorized client')
         auth_code = generate_auth_code(user_id, client)
         token = generate_bearer_token(auth_code, user_id, client)
-        return set_bearer_token_in_core(token, user_id)
+        resp = set_bearer_token_in_core(token, user_id)
+        return token
     except Exception as e:
         frappe.logger('utils').exception(e)
         return e
+    
+# nextai.oauth.share_token
+@frappe.whitelist(allow_guest=True)
+def share_token(usr,pwd):
+    try:
+        frappe.local.login_manager.authenticate(usr,pwd)
+        user_id = frappe.local.login_manager.user 
+        # user_id = frappe.session.user
+        first_record = frappe.get_all('OAuth Client', limit=1) 
+        client = frappe.get_doc('OAuth Client', first_record[0].name)
+        if not client:
+            frappe.throw('Unauthorized client')
+        auth_code = generate_auth_code(user_id, client)
+        token = generate_bearer_token(auth_code, user_id, client)
+        resp = set_bearer_token_in_core(token, user_id)
+        return token
+    except Exception as e:
+        frappe.logger('utils').exception(e)
+   
+
+
+@frappe.whitelist()
+def auto_login():
+    return frappe.local.login_manager.login_as(frappe.session.user)
 
 def set_bearer_token_in_core(token, user_id):
     host = frappe.get_site_config().get('host_name')
@@ -66,7 +91,7 @@ def generate_bearer_token(auth_code, user_id, client):
     oauth2_bearer_token_doc.scopes = client.scopes
     oauth2_bearer_token_doc.access_token = auth_code.authorization_code
     oauth2_bearer_token_doc.expiration_time = auth_code.expiration_time
-    oauth2_bearer_token_doc.expires_in = auth_code.expires_in
+    # oauth2_bearer_token_doc.expires_in = auth_code.expires_in
     oauth2_bearer_token_doc.save(ignore_permissions=True)
     return auth_code.authorization_code
 
