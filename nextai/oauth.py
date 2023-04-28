@@ -33,7 +33,10 @@ def share_token(usr,pwd):
             frappe.throw('Unauthorized client')
         auth_code = generate_auth_code(user_id, client)
         token = generate_bearer_token(auth_code, user_id, client)
-        resp = set_bearer_token_in_core(token, user_id)
+        try:
+            resp = set_bearer_token_in_core(token, user_id)
+        except Exception as e:
+            frappe.logger('utils').exception(e)
         return token
     except Exception as e:
         frappe.logger('utils').exception(e)
