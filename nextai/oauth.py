@@ -8,7 +8,7 @@ from nextai.config.api import API_URL
 def generate_token():
     try:
         user_id = frappe.session.user
-        first_record = frappe.get_all('OAuth Client', limit=1) 
+        first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'}) 
         client = frappe.get_doc('OAuth Client', first_record[0].name)
         if not client:
             frappe.throw('Unauthorized client')
@@ -27,7 +27,7 @@ def share_token(usr,pwd):
         frappe.local.login_manager.authenticate(usr,pwd)
         user_id = frappe.local.login_manager.user 
         # user_id = frappe.session.user
-        first_record = frappe.get_all('OAuth Client', limit=1) 
+        first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'}) 
         client = frappe.get_doc('OAuth Client', first_record[0].name)
         if not client:
             frappe.throw('Unauthorized client')
@@ -78,7 +78,7 @@ def generate_authorization_code(user_id, client):
     now = now_datetime()
     thirty_days_from_now = add_days(now, 30)
     auth_code_doc.expiration_time = thirty_days_from_now
-    auth_code_doc.expires_in = 30
+    # auth_code_doc.expires_in = 30
     auth_code_doc.save(ignore_permissions=True)
     # auth_code_doc
     return auth_code_doc
@@ -93,8 +93,10 @@ def generate_bearer_token(auth_code, user_id, client):
     oauth2_bearer_token_doc.client = client.name
     oauth2_bearer_token_doc.scopes = client.scopes
     oauth2_bearer_token_doc.access_token = auth_code.authorization_code
-    oauth2_bearer_token_doc.expiration_time = auth_code.expiration_time
-    # oauth2_bearer_token_doc.expires_in = auth_code.expires_in
+    now = now_datetime()
+    thirty_days_from_now = add_days(now, 30)
+    oauth2_bearer_token_doc.expiration_time = thirty_days_from_now
+    oauth2_bearer_token_doc.expires_in = 30
     oauth2_bearer_token_doc.save(ignore_permissions=True)
     return auth_code.authorization_code
 
