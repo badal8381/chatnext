@@ -4,6 +4,8 @@ import requests
 import json
 from nextai.config.api import API_URL
 
+
+# nextai.oauth.generate_token
 @frappe.whitelist()
 def generate_token():
     try:
@@ -37,7 +39,7 @@ def share_token(usr,pwd):
             resp = set_bearer_token_in_core(token, user_id)
         except Exception as e:
             frappe.logger('utils').exception(e)
-        return token
+        return {'result':{"token":token}}
     except Exception as e:
         frappe.logger('utils').exception(e)
    
