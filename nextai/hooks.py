@@ -9,10 +9,10 @@ app_license = "Prop"
 # after_install = "nextai.install.after_install"
 
 app_include_js = [
-   "/assets/nextai/node_modules/chatnext-frontend/dist/index.js"
+   "chatnext-app.bundle.js"
 ]
 app_include_css = [
-   "/assets/nextai/node_modules/chatnext-frontend/dist/index.css"
+   "/assets/nextai/chatnext/index.css"
 ]
 #sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 

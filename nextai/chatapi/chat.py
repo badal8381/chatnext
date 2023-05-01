@@ -16,7 +16,7 @@ def send_message_to_server(**kwargs):
             time = kwargs['time']
 
             user_conversation = frappe.get_doc({
-                'id': str(uuid.uuid4()),
+                'id': id,
 	            'doctype': 'Chatnext Conversation',
 	            'channel': frappe.session.user,
 	            'sender': 'USER',
@@ -72,7 +72,7 @@ def send_message_to_server(**kwargs):
 
     except Exception as e:
         frappe.logger("chatnext").error(e)
-        data = {'success': False, 'message': str(e)}
+        data = json.dumps({'success': False, 'message': str(e)[0:200]})
         response = Response(data, status=400, mimetype='application/json')
         return response
 
