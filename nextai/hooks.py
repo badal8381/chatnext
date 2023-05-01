@@ -120,6 +120,12 @@ app_include_css = [
 #	}
 # }
 
+doc_events = {
+	"Notification Log": {
+		"after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
+	}
+}
+
 # Scheduled Tasks
 # ---------------
 
