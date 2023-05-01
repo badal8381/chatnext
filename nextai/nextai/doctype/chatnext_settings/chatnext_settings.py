@@ -1,8 +1,15 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
 from frappe.model.document import Document
 
 class ChatNextSettings(Document):
 	pass
+
+
+# nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled
+@frappe.whitelist()
+def is_assistant_enabled():
+	return frappe.db.get_single_value('Chatnext Settings','enable_chat_assistant')
+

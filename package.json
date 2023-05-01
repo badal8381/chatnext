@@ -16,5 +16,8 @@
   "bugs": {
     "url": "https://github.com/chromonav/chatnext/issues"
   },
-  "homepage": "https://github.com/chromonav/chatnext#readme"
+  "homepage": "https://github.com/chromonav/chatnext#readme",
+  "dependencies": {
+    "chatnext-ui": "^0.0.1"
+  }
 }
