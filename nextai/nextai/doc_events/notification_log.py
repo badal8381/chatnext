@@ -1,7 +1,8 @@
 import frappe
-from nextai.utils import create_request
 import json
 import requests
+from nextai.config.api import EXPO_URL
+
 
 def after_insert(self, method):
     create_push_notification(self)
@@ -17,7 +18,7 @@ def create_push_notification(self):
             f"ExponentPushToken[{i.get('token')}]" for i in 
             frappe.db.get_list('Mobile Push Notification', {'user_id': self.for_user}, 'token', ignore_permissions=True)
         ]
-        url = "https://exp.host/--/api/v2/push/send"
+        url = EXPO_URL
         payload = json.dumps({
             "to": user_tokens,
             "body": str(self.email_content)
