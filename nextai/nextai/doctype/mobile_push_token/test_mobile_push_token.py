@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestMobilePushNotification(FrappeTestCase):
+class TestMobilePushToken(FrappeTestCase):
 	pass

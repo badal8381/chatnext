@@ -1,7 +1,7 @@
 // Copyright (c) 2023, Hybrowlabs Technologies and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on('Mobile Push Notification', {
+frappe.ui.form.on('Mobile Push Token', {
 	// refresh: function(frm) {
 
 	// }
