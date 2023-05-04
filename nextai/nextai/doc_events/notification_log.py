@@ -24,17 +24,14 @@ def create_push_notification(self):
         else:
             data = {"id": ""}
 
-        html = self.email_content
+        html = self.subject
         # Email Content comes with this format: "<div>This is a sample message </div>"
         # Use regular expressions to find the text content inside the div element
-        match = re.search(r'<div>(.*?)</div>', html)
-        if match:
-            text_content = match.group(1)
-            # Remove any HTML tags 
-            text_content = re.sub('<.*?>', '', text_content)
-            content = text_content
+        message = frappe.utils.strip_html_tags(html)
+        if message:
+            content = message
         else:
-            content = self.email_content
+            content = self.subject
 
         payload = json.dumps({
             "to": user_tokens,
