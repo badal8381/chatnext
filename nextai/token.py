@@ -18,12 +18,12 @@ def register(**kwargs):
 def de_register(token):
     try:  
         token = json.loads(token)
-        if not token.get('data'): return False      
+        if not token.get('data'): return "Please Specify EXPO Token"      
         token = token.get('data')
         if not frappe.db.exists('Mobile Push Token', {'token': token}):
-            return False
+            return f"Mobile Push Token {token.get('data')} Not Present !"
         frappe.db.delete('Mobile Push Token', {'token': token})
         return True
     except Exception as e:
-        return False
+        return e
 

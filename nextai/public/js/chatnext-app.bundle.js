@@ -109,7 +109,7 @@ window.nativeInterface.nextAilogout = async function(){
                     console.log("Token Deleted")
                 }
                 else{
-                    console.log("Some Error Occured Or Token Not Present")
+                    console.log(r.message)
                 }
             }
     })
