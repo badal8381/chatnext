@@ -116,3 +116,14 @@ window.nativeInterface.nextAilogout = async function(){
     await window.nativeInterface.execute("clearSession")
     frappe.app.logout()
 }
+
+
+window.nativeInterface.registerInterfacingFunction("swipeFromLeftEdge", function () {
+    // if (frappe.is_mobile() && window.isApp) {
+    //     // this will always open the default sidebar, our intenetion is that 
+    //     document.querySelector(".sidebar-toggle-btn").click() 
+    // }
+})
+frappe.router.on("change", () => {
+    console.log("frappe.route_history_queue",frappe.route_history_queue)
+});
