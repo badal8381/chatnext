@@ -1,5 +1,6 @@
 import frappe
 from nextai.utils import create_response
+import json
 
 @frappe.whitelist()
 def register(**kwargs):
@@ -14,13 +15,15 @@ def register(**kwargs):
         return create_response("Error", e)
     
 @frappe.whitelist()
-def de_register(**kwargs):
-    try:
-        if not kwargs.get('token'): return create_response("Error", "Please Specify Token")
-        if not frappe.db.exists('Mobile Push Token', {'token': kwargs.get('token'), 'user_id': frappe.session.user}):
-            return create_response("Error", f"Mobile Push Token Token Not Present For User {frappe.session.user}, Token {kwargs.get('token')}")
-        frappe.db.delete('Mobile Push Token', {'token': kwargs.get('token'), 'user_id': frappe.session.user})
-        return create_response("Success", "User Id Token DE-Registered")
+def de_register(token):
+    try:  
+        token = json.loads(token)
+        if not token.get('data'): return False      
+        token = token.get('data')
+        if not frappe.db.exists('Mobile Push Token', {'token': token}):
+            return False
+        frappe.db.delete('Mobile Push Token', {'token': token})
+        return True
     except Exception as e:
-        return create_response("Error", e)
+        return False
 

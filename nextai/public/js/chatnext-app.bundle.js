@@ -89,17 +89,30 @@ frappe.call({
         }
     }
 })
-//example of how to call native ui
+// example of how to call native ui
 // window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
 
 
 window.nativeInterface.nextAilogout = async function(){
     // alert(window.isApp)
     if(!window.isApp){return frappe.app.logout()}
-    // const t = await window.nativeInterface.execute("getPushToken")
-    const t = {"data":"EXpo[XXXX]"}
+    const t = await window.nativeInterface.execute("getPushToken")
+    // const t = {"data":"EXpo[XXXX]"}
     //deregister token
-    alert(JSON.stringify(t))
+    frappe.call({
+        method:"nextai.token.de_register",
+        args:{
+                token:t,
+            },
+            callback: function(r) {
+                if (r.message==true){
+                    console.log("Token Deleted")
+                }
+                else{
+                    console.log("Some Error Occured Or Token Not Present")
+                }
+            }
+    })
     await window.nativeInterface.execute("clearSession")
     frappe.app.logout()
 }
