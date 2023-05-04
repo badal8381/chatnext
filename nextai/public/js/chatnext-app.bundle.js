@@ -1,6 +1,7 @@
 import "chatnext-ui/dist/index"
 frappe.provide("frappe.search");
 
+
 frappe.call({
     method: 'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled',
     callback:(r)=>{
@@ -88,3 +89,17 @@ frappe.call({
         }
     }
 })
+//example of how to call native ui
+// window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
+
+
+window.nativeInterface.nextAilogout = async function(){
+    // alert(window.isApp)
+    if(!window.isApp){return frappe.app.logout()}
+    // const t = await window.nativeInterface.execute("getPushToken")
+    const t = {"data":"EXpo[XXXX]"}
+    //deregister token
+    alert(JSON.stringify(t))
+    await window.nativeInterface.execute("clearSession")
+    frappe.app.logout()
+}
