@@ -6,7 +6,7 @@ app_publisher = "Hybrowlabs Technologies"
 app_description = "AI chatbot for Frappe Apps"
 app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
-# after_install = "nextai.install.after_install"
+after_install = "nextai.install.after_install"
 
 app_include_js = [
    "chatnext-app.bundle.js"
