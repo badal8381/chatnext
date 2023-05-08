@@ -2,7 +2,7 @@ import frappe
 import json
 import datetime
 import requests
-from nextai.config.api import API_URL
+from nextai.config.api import CHATNEXT_CONVERSATION_URL
 import uuid
 from werkzeug.wrappers import Response
 
@@ -36,8 +36,7 @@ def send_message_to_server(**kwargs):
                 'Content-Type': 'application/json'
             }
 
-            response = requests.request("POST", API_URL, headers=headers, data=payload)
-                    
+            response = requests.request("POST", CHATNEXT_CONVERSATION_URL, headers=headers, data=payload)
             if response.status_code != 200:
                 raise Exception('API Call Failed')
 
