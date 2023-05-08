@@ -108,7 +108,7 @@ def authenticate():
         -> Verify If the Auth Token Is Present In ChatNext - Core
     """
     user_id = frappe.session.user
-    first_record = frappe.get_all('OAuth Client', limit=1)
+    first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})
     client = frappe.get_doc('OAuth Client', first_record[0].name)
     if not client:
         frappe.throw('Unauthorized client')
