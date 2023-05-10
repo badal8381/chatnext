@@ -1,5 +1,6 @@
+import "chatnext-ui/dist/index"
 frappe.provide("frappe.search");
-import "./../chatnext/index.js"
+
 
 frappe.call({
     method: 'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled',
@@ -98,37 +99,32 @@ frappe.call({
 // window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
 
 
-// window.nativeInterface.nextAilogout = async function () {
-//     // alert(window.isApp)
-//     if (!window.isApp) { return frappe.app.logout() }
-//     const t = await window.nativeInterface.execute("getPushToken")
-//     // const t = {"data":"EXpo[XXXX]"}
-//     //deregister token
-//     frappe.call({
-//         method: "nextai.token.de_register",
-//         args: {
-//             token: t,
-//         },
-//         callback: function (r) {
-//             if (r.message == true) {
-//                 console.log("Token Deleted")
-//             }
-//             else {
-//                 console.log(r.message)
-//             }
-//         }
-//     })
-//     await window.nativeInterface.execute("clearSession")
-//     frappe.app.logout()
-// }
+window.nativeInterface.nextAilogout = async function () {
+    // alert(window.isApp)
+    if (!window.isApp) { return frappe.app.logout() }
+    const t = await window.nativeInterface.execute("getPushToken")
+    // const t = {"data":"EXpo[XXXX]"}
+    //deregister token
+    frappe.call({
+        method: "nextai.token.de_register",
+        args: {
+            token: t,
+        },
+        callback: function (r) {
+            if (r.message == true) {
+                console.log("Token Deleted")
+            }
+            else {
+                console.log(r.message)
+            }
+        }
+    })
+    await window.nativeInterface.execute("clearSession")
+    frappe.app.logout()
+}
 
 
-// window.nativeInterface.registerInterfacingFunction("swipeFromLeftEdge", function () {
-//     // if (frappe.is_mobile() && window.isApp) {
-//     //     // this will always open the default sidebar, our intenetion is that 
-//     //     document.querySelector(".sidebar-toggle-btn").click() 
-//     // }
-// })
-frappe.router.on("change", () => {
-    console.log("frappe.route_history_queue", frappe.route_history_queue)
-});
+
+// frappe.router.on("change", () => {
+//     console.log("frappe.route_history_queue", frappe.route_history_queue)
+// });
