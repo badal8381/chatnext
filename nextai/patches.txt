@@ -1,2 +1,1 @@
-nextai.patches.create_oauth_client # 30/04/2026
-nextai.patches.update_logout # 05/05/2026
+nextai.patches.create_oauth_client # 30/04/2027
