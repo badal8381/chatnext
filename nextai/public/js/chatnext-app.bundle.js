@@ -1,4 +1,4 @@
-import "chatnext-ui/dist/index"
+import "../chatnext/index.js";
 frappe.provide("frappe.search");
 
 
@@ -17,11 +17,9 @@ frappe.call({
             el.apiExecutor = function (obj) {
                 console.log("executed", obj)
             }
-            el.getChatContext = function (obj) {
-                return ({
-                    "route": "",
-                    "user": "",
-                })
+            el.getChatContextRoute = function () {
+                // console.log("getChatContextRoute", frappe.get_route())
+                return frappe.get_route();
             }
             function deduplicate(options) {
                 var out = [],

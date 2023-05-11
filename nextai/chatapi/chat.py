@@ -2,18 +2,21 @@ import frappe
 import json
 import datetime
 import requests
-from nextai.config.api import CHATNEXT_CONVERSATION_URL
+from nextai.config.api import API_URL
+from nextai.utils import create_response
 import uuid
 from werkzeug.wrappers import Response
 
 @frappe.whitelist()
 def send_message_to_server(**kwargs):
+    kwargs.pop('cmd')
     kwargs=frappe._dict(kwargs)
     try:
         if kwargs.get('id') and kwargs.get('message') and kwargs.get('time'):
             id = kwargs['id']
             message = kwargs['message']
             time = kwargs['time']
+            session = kwargs['session_id']
 
             user_conversation = frappe.get_doc({
                 'id': id,
@@ -21,26 +24,29 @@ def send_message_to_server(**kwargs):
 	            'channel': frappe.session.user,
 	            'sender': 'USER',
                 'message': message,
-                'created_at': time
+                'created_at': time,
+                'session': session
             })
             user_conversation.insert()
 
-
+            site_url = frappe.utils.get_url()
+            chat_history = get_user_chat_history(session)
+            route_data = get_route_data(kwargs.get("route_path"))
             payload = json.dumps({
-                "message": str(message),
-                "site_url": frappe.utils.get_url(),
-                "user_id": frappe.session.user
+                'chat_history': chat_history,
+                'route_data': route_data,
+                'site_url': site_url,
+                'message': str(message),
+                'user_id': frappe.session.user
             })
-
+            url = f"{API_URL}/api/method/chatnext_core.api.get_message"
             headers = {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             }
+            response = requests.request("POST", url, headers=headers, data=payload)
+            frappe.logger('utils').exception(response.json())
 
-            response = requests.request("POST", CHATNEXT_CONVERSATION_URL, headers=headers, data=payload)
-            if response.status_code != 200:
-                raise Exception('API Call Failed')
-
-            output_message = response.json()['output']
+            output_message = response.json()['message']['output']
 
             bot_conversation_time = datetime.datetime.now().isoformat()
             bot_conversation_id = str(uuid.uuid4())
@@ -50,7 +56,8 @@ def send_message_to_server(**kwargs):
 	            'channel': frappe.session.user,
 	            'sender': 'BOT',
                 'message': output_message,
-                'created_at': bot_conversation_time
+                'created_at': bot_conversation_time,
+                'session': session
             })
             bot_conversation.insert()
 
@@ -74,6 +81,20 @@ def send_message_to_server(**kwargs):
         data = json.dumps({'success': False, 'message': str(e)[0:200]})
         response = Response(data, status=400, mimetype='application/json')
         return response
+
+def get_user_chat_history(session_id):
+    return frappe.db.get_list('Chatnext Conversation', {'session': session_id}, ['sender','message'], order_by='creation', ignore_permissions=True)
+
+def get_route_data(route_path):
+    if not route_path: return {}
+    # Route Path Will be in this format => ['Form', 'DocType', 'CP2P Settings']
+    if route_path[0] == 'Form':
+        return {route_path[1]: route_path[2]}
+    elif route_path[0] == 'Workspaces':
+        return {route_path[0]: route_path[1]}
+    else:
+        # TODO: Extract Report Name etc
+        return {}
 
 @frappe.whitelist()
 def get_older_messages(**kwargs):
