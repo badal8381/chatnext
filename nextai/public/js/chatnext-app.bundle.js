@@ -1,6 +1,20 @@
 import "chatnext-ui/dist/index";
 frappe.provide("frappe.search");
 
+window.nativeInterface.execute("getPushToken").then(r => {
+  window.nativeInterface.logToNative({r:'hello'})
+
+  frappe.call({
+    method: "nextai.token.register",
+    args: {
+      token: r
+    },
+    callback: (r) => {
+      window.nativeInterface.logToNative({r})
+    }
+  })
+});
+
 frappe.call({
   method:
     "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
@@ -110,17 +124,18 @@ window.nativeInterface.nextAilogout = async function () {
   frappe.call({
     method: "nextai.token.de_register",
     args: {
-      token: t,
+      token: {
+        data: t
+      },
     },
     callback: function (r) {
       if (r.message == true) {
-        console.log("Token Deleted");
+        window.nativeInterface.logToNative("Token Deleted");
       } else {
         console.log(r.message);
       }
     },
   });
-  await window.nativeInterface.execute("clearSession");
   frappe.app.logout();
 };
 
