@@ -17,6 +17,10 @@ app_include_css = [
 #sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 
+fixtures = [
+     { "doctype": "Custom Field", "filters": [["Custom Field","module","=","WhatsApp Business API Integration"]] },
+]
+
 # Includes in <head>
 # ------------------
 
