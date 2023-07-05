@@ -21,6 +21,12 @@ fixtures = [
      { "doctype": "Custom Field", "filters": [["Custom Field","module","=","WhatsApp Business API Integration"]] },
 ]
 
+
+override_doctype_class = {
+    "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
+}
+
+
 # Includes in <head>
 # ------------------
 

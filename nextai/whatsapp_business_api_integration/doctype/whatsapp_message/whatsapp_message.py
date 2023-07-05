@@ -56,7 +56,7 @@ class WhatsAppMessage(Document):
 		response_data = {
 			"messaging_product": "whatsapp",
 			"recipient_type": "individual",
-			"to": self.to,
+			"to": frappe.get_value('Contact',self.to, 'whatsapp_id'),
 			"type": self.message_type.lower(),
 		}
 
