@@ -1,4 +1,4 @@
-frappe.listview_settings['WhatsApp Templates'] = {
+frappe.listview_settings['WhatsApp Template'] = {
 
 	onload: function(listview) {
 		listview.page.add_menu_item(__("Fetch templates from meta"), function() {

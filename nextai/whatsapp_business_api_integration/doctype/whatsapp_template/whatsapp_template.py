@@ -7,7 +7,7 @@ from frappe.model.document import Document
 from frappe.integrations.utils import make_post_request, make_request
 from frappe.desk.form.utils import get_pdf_link
 
-class WhatsAppTemplates(Document):
+class WhatsAppTemplate(Document):
 	"""Create whatsapp template."""
 
 	def after_insert(self):
@@ -54,7 +54,7 @@ class WhatsAppTemplates(Document):
             )
 			self.id = response['id']
 			self.status = response['status']
-            # frappe.db.set_value("WhatsApp Templates", self.name, "id", response['id'])
+            # frappe.db.set_value("WhatsApp Template", self.name, "id", response['id'])
 		except Exception as e:
 			res = frappe.flags.integration_request.json()['error']
 			error_message = res.get('error_user_msg', res.get("message"))
@@ -176,11 +176,11 @@ def fetch():
         for template in response['data']:
             # set flag to insert or update
             flags = 1
-            if frappe.db.exists("Whatsapp Templates", template['name']):
-                doc = frappe.get_doc("Whatsapp Templates", template['name'])
+            if frappe.db.exists("Whatsapp Template", template['name']):
+                doc = frappe.get_doc("Whatsapp Template", template['name'])
             else:
                 flags = 0
-                doc = frappe.new_doc("Whatsapp Templates")
+                doc = frappe.new_doc("Whatsapp Template")
                 doc.template_name = template['name']
 
             doc.status = template['status']
