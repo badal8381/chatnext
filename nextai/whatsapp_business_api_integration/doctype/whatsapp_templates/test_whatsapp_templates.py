@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestWhatsAppTemplate(FrappeTestCase):
+class TestWhatsAppTemplates(FrappeTestCase):
 	pass
