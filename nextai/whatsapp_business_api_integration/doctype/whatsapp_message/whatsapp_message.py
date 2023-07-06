@@ -4,7 +4,7 @@
 import frappe
 import requests
 import mimetypes
-
+import json
 from typing import Dict
 from functools import lru_cache
 from frappe.model.document import Document
@@ -13,278 +13,294 @@ MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
 
 class WhatsAppMessage(Document):
-	
-	def validate(self):
-		self.validate_image_attachment()
 
-		if self.message_type == "Audio" and self.media_file:
-			self.preview_html = f"""
+    def validate(self):
+        self.validate_image_attachment()
+
+        if self.message_type == "Audio" and self.media_file:
+            self.preview_html = f"""
 				<audio controls>
 					<source src="{self.media_file}" type="{self.media_mime_type}">
 					Your browser does not support the audio element.
 				</audio>
 			"""
 
-		if self.message_type == "Video" and self.media_file:
-			self.preview_html = f"""
+        if self.message_type == "Video" and self.media_file:
+            self.preview_html = f"""
 				<video controls>
 					<source src="{self.media_file}" type="{self.media_mime_type}">
 					Your browser does not support the video element.
 				</video>
 			"""
-			
-	def validate_image_attachment(self):
-		if self.media_image:
-			self.media_file = self.media_image
 
-		if self.media_file and self.message_type == "Image":
-			self.media_image = self.media_file
+    def validate_image_attachment(self):
+        if self.media_image:
+            self.media_file = self.media_image
 
-	@frappe.whitelist()
-	def send(self) -> Dict:
-		if not self.to:
-			frappe.throw("Recepient (`to`) is required to send message.")
+        if self.media_file and self.message_type == "Image":
+            self.media_image = self.media_file
 
-		access_token = frappe.utils.password.get_decrypted_password(
-			"Whatsapp Settings", "Whatsapp Settings", "access_token"
-		)
-		api_base = "https://graph.facebook.com/v13.0"
-		phone_number_id = frappe.db.get_single_value("Whatsapp Settings", "phone_number_id")
+    @frappe.whitelist()
+    def send(self) -> Dict:
+        if not self.to:
+            frappe.throw("Recepient (`to`) is required to send message.")
 
-		endpoint = f"{api_base}/{phone_number_id}/messages"
+        access_token = frappe.utils.password.get_decrypted_password(
+            "Whatsapp Settings", "Whatsapp Settings", "access_token"
+        )
+        api_base = "https://graph.facebook.com/v13.0"
+        phone_number_id = frappe.db.get_single_value(
+            "Whatsapp Settings", "phone_number_id")
 
-		response_data = {
-			"messaging_product": "whatsapp",
-			"recipient_type": "individual",
-			"to": frappe.get_value('Contact',self.to, 'whatsapp_id'),
-			"type": self.message_type.lower(),
-		}
+        endpoint = f"{api_base}/{phone_number_id}/messages"
 
-		if self.message_type == "Text":
-			response_data["text"] = {"preview_url": False, "body": self.message_body}
+        response_data = {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": frappe.get_value('Contact', self.to, 'whatsapp_id'),
+            "type": self.message_type.lower(),
+        }
 
-		if self.message_type in ("Audio", "Image", "Video", "Document"):
-			if not self.media_id:
-				frappe.throw("Please attach and upload the media before sending this message.")
+        if self.message_type == "Text":
+            response_data["text"] = {
+                "preview_url": False, "body": self.message_body}
 
-			response_data[self.message_type.lower()] = {
-				"id": self.media_id,
-			}
+        if self.message_type in ("Audio", "Image", "Video", "Document"):
+            if not self.media_id:
+                frappe.throw(
+                    "Please attach and upload the media before sending this message.")
 
-			if self.message_type == "Document":
-				response_data[self.message_type.lower()]["filename"] = self.media_filename
-				response_data[self.message_type.lower()]["caption"] = self.media_caption
+            response_data[self.message_type.lower()] = {
+                "id": self.media_id,
+            }
 
-		response = requests.post(
-			endpoint,
-			json=response_data,
-			headers={
-				"Authorization": "Bearer " + access_token,
-				"Content-Type": "application/json",
-			},
-		)
+            if self.message_type == "Document":
+                response_data[self.message_type.lower(
+                )]["filename"] = self.media_filename
+                response_data[self.message_type.lower(
+                )]["caption"] = self.media_caption
 
-		if response.ok:
-			self.id = response.json().get("messages")[0]["id"]
-			self.status = "Sent"
-			self.save(ignore_permissions=True)
-			return response.json()
-		else:
-			frappe.throw(response.json().get("error").get("message"))
+        response = requests.post(
+            endpoint,
+            json=response_data,
+            headers={
+                "Authorization": "Bearer " + access_token,
+                "Content-Type": "application/json",
+            },
+        )
 
-	@frappe.whitelist()
-	def download_media(self) -> Dict:
-		url = self.get_media_url()
-		access_token = self.get_access_token()
-		response = requests.get(
-			url,
-			headers={
-				"Authorization": "Bearer " + access_token,
-			},
-		)
+        if response.ok:
+            self.id = response.json().get("messages")[0]["id"]
+            self.status = "Sent"
+            self.save(ignore_permissions=True)
+            return response.json()
+        else:
+            frappe.throw(response.json().get("error").get("message"))
 
-		file_name = get_media_extention(self, response.headers.get("Content-Type"))
-		file_doc = frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": file_name,
-				"content": response.content,
-				"attached_to_doctype": "WhatsApp Message",
-				"attached_to_name": self.name,
-				"attached_to_field": "media_file",
-			}
-		).insert(ignore_permissions=True)
+    @frappe.whitelist()
+    def download_media(self) -> Dict:
+        url = self.get_media_url()
+        access_token = self.get_access_token()
+        response = requests.get(
+            url,
+            headers={
+                "Authorization": "Bearer " + access_token,
+            },
+        )
 
-		self.set("media_file", file_doc.file_url)
+        file_name = get_media_extention(
+            self, response.headers.get("Content-Type"))
+        file_doc = frappe.get_doc(
+            {
+                "doctype": "File",
+                "file_name": file_name,
+                "content": response.content,
+                "attached_to_doctype": "WhatsApp Message",
+                "attached_to_name": self.name,
+                "attached_to_field": "media_file",
+            }
+        ).insert(ignore_permissions=True)
 
-		# Will be used to display image preview
-		if self.message_type == "Image":
-			self.set("media_image", file_doc.file_url)
+        self.set("media_file", file_doc.file_url)
 
-		self.save()
+        # Will be used to display image preview
+        if self.message_type == "Image":
+            self.set("media_image", file_doc.file_url)
 
-		return file_doc.as_dict()
+        self.save()
 
-	def get_media_url(self) -> str:
-		if not self.media_id:
-			frappe.throw("`media_id` is missing.")
+        return file_doc.as_dict()
 
-		api_base = "https://graph.facebook.com/v13.0"
-		access_token = self.get_access_token()
-		response = requests.get(
-			f"{api_base}/{self.media_id}",
-			headers={
-				"Authorization": "Bearer " + access_token,
-			},
-		)
+    def get_media_url(self) -> str:
+        if not self.media_id:
+            frappe.throw("`media_id` is missing.")
 
-		if not response.ok:
-			frappe.throw("Error fetching media URL")
+        api_base = "https://graph.facebook.com/v13.0"
+        access_token = self.get_access_token()
+        response = requests.get(
+            f"{api_base}/{self.media_id}",
+            headers={
+                "Authorization": "Bearer " + access_token,
+            },
+        )
 
-		return response.json().get("url")
+        if not response.ok:
+            frappe.throw("Error fetching media URL")
 
-	@lru_cache
-	def get_access_token(self) -> str:
-		return frappe.utils.password.get_decrypted_password(
-			"WhatsApp Settings", "WhatsApp Settings", "access_token"
-		)
+        return response.json().get("url")
 
-	@frappe.whitelist()
-	def upload_media(self):
-		if not self.media_file:
-			frappe.throw("`media_file` is required to upload media.")
+    @lru_cache
+    def get_access_token(self) -> str:
+        return frappe.utils.password.get_decrypted_password(
+            "WhatsApp Settings", "WhatsApp Settings", "access_token"
+        )
 
-		media_file_path = frappe.get_doc(
-			"File", {"file_url": self.media_file}
-		).get_full_path()
-		access_token = self.get_access_token()
-		api_base = "https://graph.facebook.com/v13.0"
-		phone_number_id = frappe.db.get_single_value("WhatsApp Settings", "phone_number_id")
+    @frappe.whitelist()
+    def upload_media(self):
+        if not self.media_file:
+            frappe.throw("`media_file` is required to upload media.")
 
-		if not self.media_mime_type:
-			self.media_mime_type = mimetypes.guess_type(self.media_file)[0]
+        media_file_path = frappe.get_doc(
+            "File", {"file_url": self.media_file}
+        ).get_full_path()
+        access_token = self.get_access_token()
+        api_base = "https://graph.facebook.com/v13.0"
+        phone_number_id = frappe.db.get_single_value(
+            "WhatsApp Settings", "phone_number_id")
 
-		# Way to send multi-part form data
-		# Ref: https://stackoverflow.com/a/35974071
-		form_data = {
-			"file": (
-				"file",
-				open(media_file_path, "rb"),
-				self.media_mime_type,
-			),
-			"messaging_product": (None, "whatsapp"),
-			"type": (None, self.media_mime_type),
-		}
-		response = requests.post(
-			f"{api_base}/{phone_number_id}/media",
-			files=form_data,
-			headers={
-				"Authorization": "Bearer " + access_token,
-			},
-		)
+        if not self.media_mime_type:
+            self.media_mime_type = mimetypes.guess_type(self.media_file)[0]
 
-		if response.ok:
-			self.media_id = response.json().get("id")
-			self.media_uploaded = True
-			self.save(ignore_permissions=True)
-		else:
-			frappe.throw(response.json().get("error").get("message"))
+        # Way to send multi-part form data
+        # Ref: https://stackoverflow.com/a/35974071
+        form_data = {
+            "file": (
+                "file",
+                open(media_file_path, "rb"),
+                self.media_mime_type,
+            ),
+            "messaging_product": (None, "whatsapp"),
+            "type": (None, self.media_mime_type),
+        }
+        response = requests.post(
+            f"{api_base}/{phone_number_id}/media",
+            files=form_data,
+            headers={
+                "Authorization": "Bearer " + access_token,
+            },
+        )
 
-	@frappe.whitelist()
-	def mark_as_seen(self):
-		if self.type != "Incoming":
-			frappe.throw("Only incoming messages can be marked as seen.")
+        if response.ok:
+            self.media_id = response.json().get("id")
+            self.media_uploaded = True
+            self.save(ignore_permissions=True)
+        else:
+            frappe.throw(response.json().get("error").get("message"))
 
-		phone_number_id = frappe.db.get_single_value("WhatsApp Settings", "phone_number_id")
-		endpoint = f"https://graph.facebook.com/v13.0/{phone_number_id}/messages"
-		access_token = self.get_access_token()
+    @frappe.whitelist()
+    def mark_as_seen(self):
+        if self.type != "Incoming":
+            frappe.throw("Only incoming messages can be marked as seen.")
 
-		response = requests.post(
-			endpoint,
-			json={"messaging_product": "whatsapp", "status": "read", "message_id": self.id},
-			headers={
-				"Authorization": "Bearer " + access_token,
-				"Content-Type": "application/json",
-			},
-		)
+        phone_number_id = frappe.db.get_single_value(
+            "WhatsApp Settings", "phone_number_id")
+        endpoint = f"https://graph.facebook.com/v13.0/{phone_number_id}/messages"
+        access_token = self.get_access_token()
 
-		if response.ok:
-			self.status = "Marked As Seen"
-			self.save()
-		else:
-			frappe.throw(response.json().get("error").get("message"))
+        response = requests.post(
+            endpoint,
+            json={"messaging_product": "whatsapp",
+                  "status": "read", "message_id": self.id},
+            headers={
+                "Authorization": "Bearer " + access_token,
+                "Content-Type": "application/json",
+            },
+        )
+
+        if response.ok:
+            self.status = "Marked As Seen"
+            self.save()
+        else:
+            frappe.throw(response.json().get("error").get("message"))
 
 
 def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
-	message_type = message.get("type")
+    message_type = message.get("type")
+    print(json.dumps(message))
+    # Create whatsapp contact doc if not exists
+    received_from = message.get("from")
+    if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
+        contact = frappe.get_doc(
+            {
+                "doctype": "Contact",
+                "first_name":"Unknown Number:"+received_from,
+                "whatsapp_id": received_from,
+            }
+        ).insert(ignore_permissions=True)
+    else:
+        contact_i = frappe.get_all("Contact", filters={"whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
+        contact = frappe.get_doc('Contact',contact_i["name"])
+  
+    message_data = frappe._dict(
+        {
+            "doctype": "WhatsApp Message",
+            "type": "Incoming",
+                    "status": "Received",
+                    "from": contact.name,
+                    "id": message.get("id"),
+                    "message_type": message_type.title(),
+        }
+    )
 
-	# Create whatsapp contact doc if not exists
-	received_from = message.get("from")
-	if not frappe.db.exists("Contact", {"name": received_from}):
-		frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"whatsapp_id": received_from,
-			}
-		).insert(ignore_permissions=True)
+    if message_type == "text":
+        message_data["message_body"] = message.get("text").get("body")
+    elif message_type in MEDIA_TYPES:
+        message_data["media_id"] = message.get(message_type).get("id")
+        message_data["media_mime_type"] = message.get(
+            message_type).get("mime_type")
+        message_data["media_hash"] = message.get(message_type).get("sha256")
 
-	message_data = frappe._dict(
-		{
-			"doctype": "WhatsApp Message",
-			"type": "Incoming",
-			"status": "Received",
-			"from": message.get("from"),
-			"id": message.get("id"),
-			"message_type": message_type.title(),
-		}
-	)
+    if message_type == "document":
+        message_data["media_filename"] = message.get(
+            "document").get("filename")
+        message_data["media_caption"] = message.get("document").get("caption")
 
-	if message_type == "text":
-		message_data["message_body"] = message.get("text").get("body")
-	elif message_type in MEDIA_TYPES:
-		message_data["media_id"] = message.get(message_type).get("id")
-		message_data["media_mime_type"] = message.get(message_type).get("mime_type")
-		message_data["media_hash"] = message.get(message_type).get("sha256")
+    message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
 
-	if message_type == "document":
-		message_data["media_filename"] = message.get("document").get("filename")
-		message_data["media_caption"] = message.get("document").get("caption")
+    wants_automatic_image_downloads = frappe.db.get_single_value(
+        "WhatsApp Settings", "automatically_download_images"
+    )
 
-	message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
+    wants_automatic_audio_downloads = frappe.db.get_single_value(
+        "WhatsApp Settings", "automatically_download_audio"
+    )
+    if (message_doc.message_type == "Image" and wants_automatic_image_downloads) or (
+            message_doc.message_type == "Audio" and wants_automatic_audio_downloads
+    ):
+        try:
+            current_user = frappe.session.user
+            frappe.set_user("Administrator")
+            message_doc.download_media()
+            frappe.set_user(current_user)
+        except:
+            frappe.log_error(
+                f"Problem downloading {message_doc.message_type}", frappe.get_traceback(
+                )
+            )
 
-	wants_automatic_image_downloads = frappe.db.get_single_value(
-		"WhatsApp Settings", "automatically_download_images"
-	)
-
-	wants_automatic_audio_downloads = frappe.db.get_single_value(
-		"WhatsApp Settings", "automatically_download_audio"
-	)
-	if (message_doc.message_type == "Image" and wants_automatic_image_downloads) or (
-		message_doc.message_type == "Audio" and wants_automatic_audio_downloads
-	):
-		try:
-			current_user = frappe.session.user
-			frappe.set_user("Administrator")
-			message_doc.download_media()
-			frappe.set_user(current_user)
-		except:
-			frappe.log_error(
-				f"Problem downloading {message_doc.message_type}", frappe.get_traceback()
-			)
-
-	return message_doc
+    return message_doc
 
 
 def process_status_update(status: Dict):
-	message_id = status.get("id")
-	status = status.get("status")
+    message_id = status.get("id")
+    status = status.get("status")
 
-	frappe.db.set_value(
-		"WhatsApp Message", {"id": message_id}, "status", status.title()
-	)
+    frappe.db.set_value(
+        "WhatsApp Message", {"id": message_id}, "status", status.title()
+    )
 
 
 def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
-	return message_doc.media_filename or (
-		"attachment_." + content_type.split(";")[0].split("/")[1]
-	)
+    return message_doc.media_filename or (
+        "attachment_." + content_type.split(";")[0].split("/")[1]
+    )

@@ -99,6 +99,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Message ID",
+   "no_copy": 1,
    "read_only": 1,
    "unique": 1
   },
@@ -168,7 +169,7 @@
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-04 17:15:12.947083",
+ "modified": "2023-07-06 15:18:27.464566",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",
