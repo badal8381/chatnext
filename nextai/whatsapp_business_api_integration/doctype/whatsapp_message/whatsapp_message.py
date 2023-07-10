@@ -95,7 +95,11 @@ class WhatsAppMessage(Document):
             self.save(ignore_permissions=True)
             return response.json()
         else:
-            frappe.throw(response.json().get("error").get("message"))
+            if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
+                contact_person = frappe.get_doc("Contact", self.to)
+                contact_person.mark_whatsapp_unregistered()
+            return response.json().get("error").get("message")
+            # frappe.throw(response.json().get("error").get("message"))
 
     @frappe.whitelist()
     def download_media(self) -> Dict:
@@ -233,14 +237,15 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
-                "first_name":"Unknown Number:"+received_from,
+                "first_name": "Unknown Number:"+received_from,
                 "whatsapp_id": received_from,
             }
         ).insert(ignore_permissions=True)
     else:
-        contact_i = frappe.get_all("Contact", filters={"whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
-        contact = frappe.get_doc('Contact',contact_i["name"])
-  
+        contact_i = frappe.get_all("Contact", filters={
+                                   "whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
+        contact = frappe.get_doc('Contact', contact_i["name"])
+
     message_data = frappe._dict(
         {
             "doctype": "WhatsApp Message",
