@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 class CustomContact(Contact):
     def mark_whatsapp_unregistered(self):
-        #set asunregistered, this will be called from the send message api if the app fails to send message and error is because the contact is not registrered with whatsapp
+        #set as unregistered, this will be called from the send message api if the app fails to send message and error is because the contact is not registrered with whatsapp
         return
     
     @property
