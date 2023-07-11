@@ -1,0 +1,149 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2023-07-11 09:15:20.086069",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "type",
+  "column_break_ebhz7",
+  "status",
+  "column_break_v7iaw",
+  "start",
+  "wait_time",
+  "section_break_7kkrg",
+  "whatsapp_template",
+  "whatsapp_payload",
+  "assign_to",
+  "api_method",
+  "api_url",
+  "api_headers",
+  "payload",
+  "email_account",
+  "email_template",
+  "email_payload",
+  "logs"
+ ],
+ "fields": [
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Send WhatsApp\nSend Email\nAssign Tag\nWait\nAPI Call\nRun Method"
+  },
+  {
+   "fieldname": "start",
+   "fieldtype": "Datetime",
+   "label": "Start"
+  },
+  {
+   "fieldname": "logs",
+   "fieldtype": "Code",
+   "label": "Logs"
+  },
+  {
+   "fieldname": "whatsapp_template",
+   "fieldtype": "Link",
+   "label": "WhatsApp Template",
+   "options": "WhatsApp Template"
+  },
+  {
+   "fieldname": "whatsapp_payload",
+   "fieldtype": "JSON",
+   "label": "WhatsApp Payload"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "email_payload",
+   "fieldtype": "JSON",
+   "label": "Email Payload"
+  },
+  {
+   "fieldname": "wait_time",
+   "fieldtype": "Duration",
+   "label": "Wait Time"
+  },
+  {
+   "fieldname": "assign_to",
+   "fieldtype": "Link",
+   "label": "Assign To",
+   "options": "User"
+  },
+  {
+   "fieldname": "api_method",
+   "fieldtype": "Select",
+   "label": "API Method",
+   "options": "POST\nGET\nPUT\nDELETE"
+  },
+  {
+   "fieldname": "api_url",
+   "fieldtype": "Data",
+   "label": "API URL"
+  },
+  {
+   "fieldname": "api_headers",
+   "fieldtype": "Small Text",
+   "label": "API Headers"
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "JSON",
+   "label": "Payload"
+  },
+  {
+   "fieldname": "email_account",
+   "fieldtype": "Link",
+   "label": "Email Account",
+   "options": "Email Account"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nIn Progress\nCompleted"
+  },
+  {
+   "fieldname": "column_break_ebhz7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_v7iaw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_7kkrg",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-07-11 09:39:35.506112",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Automation Task",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -36,3 +36,11 @@ class CustomContact(Contact):
             return last_message.creation
         else:
             return None
+    
+    
+    def send_whatsapp_message(self, template, payload):
+        return
+    
+    def send_email(self, email_template, payload):
+        return
+        

@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2023-07-11 11:28:12.026979",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "element_type",
+  "data",
+  "position",
+  "type"
+ ],
+ "fields": [
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "label": "Type"
+  },
+  {
+   "fieldname": "data",
+   "fieldtype": "JSON",
+   "label": "Data"
+  },
+  {
+   "fieldname": "element_type",
+   "fieldtype": "Select",
+   "label": "Element Type",
+   "options": "Edge\nNode"
+  },
+  {
+   "fieldname": "position",
+   "fieldtype": "JSON",
+   "label": "position"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2023-07-11 11:37:39.640593",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Definition",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
