@@ -139,6 +139,14 @@ doc_events = {
 
 # Scheduled Tasks
 # ---------------
+# scheduler_events = {
+    
+#     "cron": {
+#         "* * * * *": [
+#             "nextai.cron.cron_job"
+#         ]
+#     }
+# }
 
 # scheduler_events = {
 #	"all": [
