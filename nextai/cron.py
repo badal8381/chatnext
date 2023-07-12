@@ -1,6 +1,7 @@
 import frappe
 from frappe.utils import now_datetime
 
+
 def cron_job():
     current_datetime = now_datetime()
     tasks = frappe.get_all(
@@ -10,7 +11,7 @@ def cron_job():
     )
 
     for task in tasks:
-        frappe.enqueue('nextai.my_cron.start_task', task=task)
+        frappe.enqueue('nextai.cron.start_task', task=task)
 
 def start_task(task):
     try:
