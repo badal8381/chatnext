@@ -17,13 +17,21 @@
   "section_break_7kkrg",
   "whatsapp_template",
   "whatsapp_payload",
+  "section_break_bn1sz",
   "assign_to",
+  "section_break_m594t",
   "api_method",
+  "column_break_9qnnj",
   "api_url",
+  "section_break_artuf",
   "api_headers",
+  "column_break_5aguf",
   "payload",
+  "section_break_yuvgv",
   "email_account",
+  "column_break_vp4xa",
   "email_template",
+  "section_break_2mwv2",
   "email_payload",
   "logs"
  ],
@@ -45,23 +53,27 @@
    "label": "Logs"
   },
   {
+   "depends_on": "eval:doc.type===\"Send WhatsApp\"",
    "fieldname": "whatsapp_template",
    "fieldtype": "Link",
    "label": "WhatsApp Template",
    "options": "WhatsApp Template"
   },
   {
+   "depends_on": "eval:doc.type===\"Send WhatsApp\"",
    "fieldname": "whatsapp_payload",
    "fieldtype": "JSON",
    "label": "WhatsApp Payload"
   },
   {
+   "depends_on": "eval:doc.type===\"Send Email\"",
    "fieldname": "email_template",
    "fieldtype": "Link",
    "label": "Email Template",
    "options": "Email Template"
   },
   {
+   "depends_on": "eval:doc.type===\"Send Email\"",
    "fieldname": "email_payload",
    "fieldtype": "JSON",
    "label": "Email Payload"
@@ -72,33 +84,39 @@
    "label": "Wait Time"
   },
   {
+   "depends_on": "eval:doc.type===\"Assign Tag\"",
    "fieldname": "assign_to",
    "fieldtype": "Link",
    "label": "Assign To",
    "options": "User"
   },
   {
+   "depends_on": "eval:doc.type===\"API Call\"",
    "fieldname": "api_method",
    "fieldtype": "Select",
    "label": "API Method",
    "options": "POST\nGET\nPUT\nDELETE"
   },
   {
+   "depends_on": "eval:doc.type===\"API Call\"",
    "fieldname": "api_url",
    "fieldtype": "Data",
    "label": "API URL"
   },
   {
+   "depends_on": "eval:doc.type===\"API Call\"",
    "fieldname": "api_headers",
    "fieldtype": "Small Text",
    "label": "API Headers"
   },
   {
+   "depends_on": "eval:doc.type===\"API Call\"",
    "fieldname": "payload",
    "fieldtype": "JSON",
    "label": "Payload"
   },
   {
+   "depends_on": "eval:doc.type===\"Send Email\"",
    "fieldname": "email_account",
    "fieldtype": "Link",
    "label": "Email Account",
@@ -127,11 +145,43 @@
    "fieldtype": "Link",
    "label": "Contact",
    "options": "Contact"
+  },
+  {
+   "fieldname": "column_break_vp4xa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_bn1sz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_9qnnj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_m594t",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_artuf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_5aguf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_yuvgv",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_2mwv2",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-11 11:52:03.332650",
+ "modified": "2023-07-11 15:59:53.120265",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Automation Task",
