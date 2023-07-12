@@ -3,13 +3,15 @@
  "allow_rename": 1,
  "autoname": "field:funnel_name",
  "creation": "2023-07-11 11:26:57.993716",
- "default_view": "List",
+ "default_view": "Image",
  "doctype": "DocType",
+ "document_type": "Document",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "funnel_name",
-  "funnel_definition"
+  "funnel_definition",
+  "funnel_preview_image"
  ],
  "fields": [
   {
@@ -23,11 +25,17 @@
    "fieldtype": "Table",
    "label": "Funnel Definition",
    "options": "Funnel Definition"
+  },
+  {
+   "fieldname": "funnel_preview_image",
+   "fieldtype": "Attach Image",
+   "label": "Funnel Preview Image"
   }
  ],
+ "image_field": "funnel_preview_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-11 11:28:45.061179",
+ "modified": "2023-07-11 16:24:57.986571",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",

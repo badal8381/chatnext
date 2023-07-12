@@ -9,6 +9,7 @@
  "field_order": [
   "type",
   "column_break_ebhz7",
+  "contact",
   "status",
   "column_break_v7iaw",
   "start",
@@ -120,11 +121,17 @@
   {
    "fieldname": "section_break_7kkrg",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-11 09:39:35.506112",
+ "modified": "2023-07-11 11:52:03.332650",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Automation Task",

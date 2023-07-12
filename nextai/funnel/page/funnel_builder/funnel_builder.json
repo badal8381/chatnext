@@ -1,0 +1,23 @@
+{
+ "content": null,
+ "creation": "2023-07-12 12:01:39.034964",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2023-07-12 12:01:39.034964",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "funnel-builder",
+ "owner": "Administrator",
+ "page_name": "funnel-builder",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Funnel Bulider"
+}
