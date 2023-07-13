@@ -1,5 +1,7 @@
 import frappe
 from frappe.utils import now_datetime
+from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import WhatsAppMessage, send
+
 
 
 def cron_job():
@@ -17,11 +19,17 @@ def start_task(task):
     try:
         if task.get("type") == "Send WhatsApp":
             # TODO : go send whatsapp
-            pass
+            documents = frappe.get_all("WhatsApp Message", fields=['*'])
+
+            for doc in documents:
+                WhatsAppMessage(WhatsAppMessage.send)
 
         if task.get("type") == "Send Email":
             # TODO : go send email
-            pass 
+            email = frappe.get_all("Email Account", fields=['email_id'])
+            email_template = frappe.get_all("Email Template", fields=["*"])
+            frappe.sendmail(recipients=email, message=email_template)
+            
 
         if task.get("type") == "API Call":
             # TODO : API CALL
