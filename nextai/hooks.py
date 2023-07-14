@@ -12,7 +12,7 @@ app_include_js = [
    "chatnext-app.bundle.js"
 ]
 app_include_css = [
-   "/assets/nextai/node_modules/chatnext-ui/dist/index.css"
+   "/assets/nextai/chatnextdist/index.css"
 ]
 #sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 

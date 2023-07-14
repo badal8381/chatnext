@@ -11,31 +11,42 @@
  "field_order": [
   "funnel_name",
   "funnel_definition",
-  "funnel_preview_image"
+  "funnel_preview_image",
+  "funnel_preview"
  ],
  "fields": [
   {
    "fieldname": "funnel_name",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Funnel Name",
    "unique": 1
   },
   {
    "fieldname": "funnel_definition",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Funnel Definition",
    "options": "Funnel Definition"
   },
   {
    "fieldname": "funnel_preview_image",
    "fieldtype": "Attach Image",
+   "hidden": 1,
    "label": "Funnel Preview Image"
+  },
+  {
+   "fieldname": "funnel_preview",
+   "fieldtype": "HTML",
+   "label": "Funnel Preview",
+   "options": "<div id=\"funnel-preview\">&nbsp;</div>"
   }
  ],
+ "hide_toolbar": 1,
  "image_field": "funnel_preview_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-11 16:24:57.986571",
+ "modified": "2023-07-14 03:16:13.359650",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",

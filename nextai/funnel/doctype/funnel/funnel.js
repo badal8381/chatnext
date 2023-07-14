@@ -2,7 +2,15 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Funnel', {
-	refresh: function(frm) {
-		frm.page.wrapper[0].innerHTML = "<h1>Hello</h1>"+JSON.stringify(frm.doc)
+	refresh: function (frm) {
+
+		if (frm.doc.__unsaved) {
+			frm.toggle_display(['funnel_name'], true);
+			frm.toggle_display(['funnel_preview'], false);
+			return
+		}
+		frm.toggle_display(['funnel_name'], false);
+		frm.toggle_display(['funnel_preview'], true);
+		const funnelContainer = document.querySelector('#funnel-preview').innerHTML = `<workflow-builder></workflow-builder>`
 	}
 });
