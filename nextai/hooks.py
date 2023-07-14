@@ -8,12 +8,12 @@ app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
 after_install = "nextai.install.after_install"
 
-app_include_js = [
-   "chatnext-app.bundle.js"
-]
-app_include_css = [
-   "/assets/nextai/chatnextdist/index.css"
-]
+# app_include_js = [
+#    "chatnext-app.bundle.js"
+# ]
+# app_include_css = [
+#    "/assets/nextai/chatnextdist/index.css"
+# ]
 #sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 

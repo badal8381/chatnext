@@ -11,6 +11,7 @@ frappe.ui.form.on('Funnel', {
 		}
 		frm.toggle_display(['funnel_name'], false);
 		frm.toggle_display(['funnel_preview'], true);
+		frappe.require(["chatnext-app.bundle.js","/assets/frappec/node_modules/chatnext-ui/index.css"])
 		const funnelContainer = document.querySelector('#funnel-preview').innerHTML = `<workflow-builder></workflow-builder>`
 	}
 });
