@@ -1,5 +1,5 @@
 import "chatnext-ui/dist/index";
-// import "chatnext-ui/dist/index.css";
+
 frappe.provide("frappe.search");
 
 window.nativeInterface.execute("getPushToken").then(r => {
