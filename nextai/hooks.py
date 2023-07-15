@@ -8,9 +8,9 @@ app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
 after_install = "nextai.install.after_install"
 
-# app_include_js = [
-#    "chatnext-app.bundle.js"
-# ]
+app_include_js = [
+   "chatnext-app.bundle.js"
+]
 # app_include_css = [
 #    "/assets/nextai/chatnextdist/index.css"
 # ]
@@ -25,6 +25,7 @@ fixtures = [
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
+
 
 
 # Includes in <head>
@@ -131,6 +132,10 @@ override_doctype_class = {
 # }
 
 doc_events = {
+    #  "*": {
+    #     # will run after any DocType record is inserted into database
+    #     "after_insert": "nextai.funnel.doctype.funnel_execution.funnel_execution.insert_detector"
+    # },
 	"Notification Log": {
 		"after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
 	}
