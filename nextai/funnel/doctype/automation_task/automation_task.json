@@ -8,6 +8,8 @@
  "engine": "InnoDB",
  "field_order": [
   "type",
+  "document_type",
+  "document",
   "column_break_ebhz7",
   "contact",
   "status",
@@ -33,7 +35,8 @@
   "email_template",
   "section_break_2mwv2",
   "email_payload",
-  "logs"
+  "logs",
+  "configuration"
  ],
  "fields": [
   {
@@ -95,7 +98,7 @@
    "fieldname": "api_method",
    "fieldtype": "Select",
    "label": "API Method",
-   "options": "POST\nGET\nPUT\nDELETE"
+   "options": "\nPOST\nGET\nPUT\nDELETE"
   },
   {
    "depends_on": "eval:doc.type===\"API Call\"",
@@ -177,11 +180,28 @@
   {
    "fieldname": "section_break_2mwv2",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Link",
+   "label": "Document Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "document",
+   "fieldtype": "Dynamic Link",
+   "label": "Document",
+   "options": "document_type"
+  },
+  {
+   "fieldname": "configuration",
+   "fieldtype": "JSON",
+   "label": "Configuration"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-11 15:59:53.120265",
+ "modified": "2023-07-16 14:50:55.367701",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Automation Task",

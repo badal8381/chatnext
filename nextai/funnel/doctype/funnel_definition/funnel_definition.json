@@ -19,7 +19,7 @@
  "fields": [
   {
    "fieldname": "type",
-   "fieldtype": "Small Text",
+   "fieldtype": "Data",
    "label": "Type"
   },
   {
@@ -41,7 +41,7 @@
   },
   {
    "fieldname": "element_type",
-   "fieldtype": "Small Text",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Element Type",
    "options": "node\nedge"
@@ -70,7 +70,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-07-14 02:03:13.118265",
+ "modified": "2023-07-15 12:34:32.924754",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Definition",
