@@ -12,7 +12,9 @@
   "type",
   "form_data",
   "funnel_preview_image",
-  "on_drop_iage"
+  "on_drop_image",
+  "form_preview",
+  "form_builder"
  ],
  "fields": [
   {
@@ -38,14 +40,26 @@
    "label": "Funnel Preview Image"
   },
   {
-   "fieldname": "on_drop_iage",
+   "fieldname": "on_drop_image",
    "fieldtype": "Attach Image",
    "label": "On Drop Iage"
+  },
+  {
+   "fieldname": "form_preview",
+   "fieldtype": "HTML",
+   "label": "Form Preview",
+   "options": "<div>\n<h3>Form Preview</h3>\n<div id=\"form_preview\"></div><div></div></div>"
+  },
+  {
+   "fieldname": "form_builder",
+   "fieldtype": "HTML",
+   "label": "Form Builder",
+   "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-14 11:29:10.428733",
+ "modified": "2023-07-16 23:03:01.580528",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

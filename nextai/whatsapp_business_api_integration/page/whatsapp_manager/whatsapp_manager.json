@@ -1,0 +1,23 @@
+{
+ "content": null,
+ "creation": "2023-07-17 15:55:01.088637",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2023-07-17 15:55:01.088637",
+ "modified_by": "Administrator",
+ "module": "WhatsApp Business API Integration",
+ "name": "whatsapp_manager",
+ "owner": "Administrator",
+ "page_name": "whatsapp_manager",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 1,
+ "title": "WhatsApp UI"
+}

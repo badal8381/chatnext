@@ -7,6 +7,7 @@ from frappe.model.document import Document
 import json
 import datetime
 from .action_parser import action_parser
+from nextai.funnel.doctype.funnel.funnel import Funnel
 
 
 class AutomationTask(Document):
@@ -76,7 +77,7 @@ def insert_detector_dum():
 
 
 def insert_detector(self, method):
-    if not AutomationTask.is_whitelisted(self, method):
+    if not Funnel.is_whitelisted(self, method):
         return
     funnel_nodes = AutomationTask.get_action_nodes_for_doctype_trigger(self.doctype)
     # dont go ahead if there is nothing in the list.

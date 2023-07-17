@@ -9,16 +9,20 @@ app_license = "Prop"
 after_install = "nextai.install.after_install"
 
 app_include_js = [
-   "chatnext-app.bundle.js"
+   "chatnext-app.bundle.js",
+   "https://formio.github.io/formio.js/dist/formio.full.js",
+   "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
-# app_include_css = [
-#    "/assets/nextai/chatnextdist/index.css"
-# ]
+app_include_css = [
+ "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
+ "https://cdn.form.io/formiojs/formio.full.min.css"
+]
 #sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 
 fixtures = [
      { "doctype": "Custom Field", "filters": [["Custom Field","module","=","WhatsApp Business API Integration"]] },
+     { "doctype": "Funnel Node", "filters": [] },
 ]
 
 
