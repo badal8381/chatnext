@@ -39,7 +39,7 @@ class WhatsAppMessage(Document):
 
         if self.media_file and self.message_type == "Image":
             self.media_image = self.media_file
-
+            
     @frappe.whitelist()
     def send(self) -> Dict:
         if not self.to:
