@@ -10,6 +10,10 @@ class CustomContact(Contact):
         self.save(ignore_permissions=True)
         return
     
+    def update_last_message_sent(self):
+        self.last_whatsapp_message_sent = frappe.utils.now()
+        self.save(ignore_permissions=True)
+    
     @property
     def only_templated_whatsapp_message_allowed(self):
         # if the last message sent is after 24 hours should return true, else false.
@@ -26,16 +30,16 @@ class CustomContact(Contact):
         return False
 
     
-    @property
-    def last_whatsapp_message_sent(self):
-        # get the last message sent by the system to the contact, find its time and return it.
+    # @property
+    # def last_whatsapp_message_sent(self):
+    #     # get the last message sent by the system to the contact, find its time and return it.
         
-        messages = frappe.get_all("WhatsApp Message", filters={}, fields="*", order_by="creation desc", limit=1)
-        if messages:
-            last_message = frappe.get_doc("WhatsApp Message", messages[0].name)
-            return last_message.creation
-        else:
-            return None
+    #     messages = frappe.get_all("WhatsApp Message", filters={}, fields="*", order_by="creation desc", limit=1)
+    #     if messages:
+    #         last_message = frappe.get_doc("WhatsApp Message", messages[0].name)
+    #         return last_message.creation
+    #     else:
+    #         return None
     
     
     def send_whatsapp_message(self, template, payload):

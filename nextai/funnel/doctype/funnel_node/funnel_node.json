@@ -59,7 +59,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-16 23:03:01.580528",
+ "modified": "2023-07-17 21:28:57.446851",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
@@ -81,5 +81,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }
