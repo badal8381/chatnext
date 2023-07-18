@@ -4337,10 +4337,10 @@ chartjs-adapter-moment@^1.0.0:
   resolved "https://registry.yarnpkg.com/chartjs-adapter-moment/-/chartjs-adapter-moment-1.0.1.tgz#0f04c30d330b207c14bfb57dfaae9ce332f09102"
   integrity sha512-Uz+nTX/GxocuqXpGylxK19YG4R3OSVf8326D+HwSTsNw1LgzyIGRo+Qujwro1wy6X+soNSnfj5t2vZ+r6EaDmA==
 
-chatnext-ui@^0.2.5:
-  version "0.2.5"
-  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.2.5.tgz#f61b61ff73dadb5e14f477b43d9da406ac07d184"
-  integrity sha512-RubwP6xFrf0EMjfn1sa6UVNvpwGfGd8jtHdDNIH1mfWZP7SIplm+76lJ9TuOnbSjOXkcE3gBWXdsFCWhgjfvSQ==
+chatnext-ui@^0.2.6:
+  version "0.2.6"
+  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.2.6.tgz#3f310cf84d76c4fea51b1fe5d27d9c59cc397635"
+  integrity sha512-HB3VNeqQNoybuGazGA6tXtpzEb1gpDcOTlw/3uLQJyYVA2MhNNba3dRRDVtNvd4KOGr/yPAwtTMp4khnEAOZ5w==
   dependencies:
     "@craco/craco" "^6.2.0"
     "@formio/react" "^5.2.4-rc.1"

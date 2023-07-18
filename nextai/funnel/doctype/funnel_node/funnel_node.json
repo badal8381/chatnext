@@ -4,35 +4,37 @@
  "autoname": "field:node_name",
  "creation": "2023-07-13 22:28:55.532117",
  "default_view": "List",
+ "description": "handles fileds:\n\nid: string,\nposition: \"left\" | \"top\" | \"right\" | \"bottom\"\ntype: 'source' | 'target'\nlabel?: string,\nstyle?: CSSProperties,\nclassName?: string,\n\nnote: id must be unique for all handles in a node, and id position type are required",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "node_name",
-  "type",
+  "element_type",
   "form_data",
   "funnel_preview_image",
   "on_drop_image",
   "form_preview",
-  "form_builder"
+  "form_builder",
+  "handles",
+  "style",
+  "class_name"
  ],
  "fields": [
   {
    "fieldname": "node_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Name",
+   "reqd": 1,
    "unique": 1
-  },
-  {
-   "fieldname": "type",
-   "fieldtype": "Select",
-   "label": "Type",
-   "options": "Trigger\nAutomation Task"
   },
   {
    "fieldname": "form_data",
    "fieldtype": "Code",
-   "label": "Form Data"
+   "in_list_view": 1,
+   "label": "Form Data",
+   "reqd": 1
   },
   {
    "fieldname": "funnel_preview_image",
@@ -55,11 +57,34 @@
    "fieldtype": "HTML",
    "label": "Form Builder",
    "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
+  },
+  {
+   "fieldname": "element_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Type",
+   "options": "Trigger\nAutomation Task",
+   "reqd": 1
+  },
+  {
+   "fieldname": "handles",
+   "fieldtype": "JSON",
+   "label": "Handles"
+  },
+  {
+   "fieldname": "style",
+   "fieldtype": "JSON",
+   "label": "Style"
+  },
+  {
+   "fieldname": "class_name",
+   "fieldtype": "Data",
+   "label": "className"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-17 21:28:57.446851",
+ "modified": "2023-07-18 16:07:13.859691",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
