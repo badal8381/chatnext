@@ -10,7 +10,6 @@
  "engine": "InnoDB",
  "field_order": [
   "node_name",
-  "element_type",
   "form_data",
   "funnel_preview_image",
   "on_drop_image",
@@ -18,7 +17,8 @@
   "form_builder",
   "handles",
   "style",
-  "class_name"
+  "class_name",
+  "element_type"
  ],
  "fields": [
   {
@@ -59,14 +59,6 @@
    "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
   },
   {
-   "fieldname": "element_type",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Type",
-   "options": "Trigger\nAutomation Task",
-   "reqd": 1
-  },
-  {
    "fieldname": "handles",
    "fieldtype": "JSON",
    "label": "Handles"
@@ -80,11 +72,18 @@
    "fieldname": "class_name",
    "fieldtype": "Data",
    "label": "className"
+  },
+  {
+   "fieldname": "element_type",
+   "fieldtype": "Select",
+   "label": "Element Type",
+   "options": "Trigger\nAutomation Task",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-18 16:07:13.859691",
+ "modified": "2023-07-19 19:18:16.890437",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
@@ -100,6 +99,7 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
    "share": 1,
    "write": 1
   }
