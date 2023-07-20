@@ -12,7 +12,8 @@
   "funnel_name",
   "funnel_definition",
   "funnel_preview_image",
-  "funnel_preview"
+  "funnel_preview",
+  "viewport"
  ],
  "fields": [
   {
@@ -40,13 +41,17 @@
    "fieldtype": "HTML",
    "label": "Funnel Preview",
    "options": "<div id=\"funnel-preview\">&nbsp;</div>"
+  },
+  {
+   "fieldname": "viewport",
+   "fieldtype": "Data",
+   "label": "Viewport"
   }
  ],
  "hide_toolbar": 1,
  "image_field": "funnel_preview_image",
- "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-17 23:03:25.478815",
+ "modified": "2023-07-20 20:28:46.718816",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",
