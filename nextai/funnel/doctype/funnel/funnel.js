@@ -12,6 +12,7 @@ frappe.ui.form.on('Funnel', {
 		frm.toggle_display(['funnel_name'], false);
 		frm.toggle_display(['funnel_preview'], true);
 		frappe.require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"])
+    window.funnelDoc = frm.doc;
 		const funnelContainer = document.querySelector('#funnel-preview').innerHTML = `<workflow-builder></workflow-builder>`
 	}
 });
