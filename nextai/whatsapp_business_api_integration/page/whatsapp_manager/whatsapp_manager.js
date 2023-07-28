@@ -4,6 +4,7 @@ frappe.pages['whatsapp_manager'].on_page_load = function(wrapper) {
 		title: "",
 		single_column: true
 	});
-  frappe.require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"])
-	page.parent.innerHTML = "<whatsapp-web></whatsapp-web>"
+  frappe.require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"]).then(() => {
+    page.parent.innerHTML = "<whatsapp-web></whatsapp-web>"
+  })
 }

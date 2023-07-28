@@ -45,13 +45,14 @@
   {
    "fieldname": "viewport",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Viewport"
   }
  ],
  "hide_toolbar": 1,
  "image_field": "funnel_preview_image",
  "links": [],
- "modified": "2023-07-20 20:28:46.718816",
+ "modified": "2023-07-27 12:38:44.442308",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",

@@ -27,9 +27,9 @@ class AutomationTask(Document):
             SELECT
                 *
             FROM `tabFunnel Definition`
-            WHERE 
-                element_type = 'edge' 
-                and 
+            WHERE
+                element_type = 'edge'
+                and
                 source = %(source)s;
         """, values=values, as_dict=1)
         return edges
@@ -41,29 +41,29 @@ class AutomationTask(Document):
         }
         nodes = frappe.db.sql("""
            WITH trigger_elements AS (
-                SELECT 
+                SELECT
                     `id`
-                FROM 
+                FROM
                     `tabFunnel Definition`
-                WHERE 
-                    `element_type` = 'trigger' AND
+                WHERE
+                    `element_type` = 'Trigger' AND
                     JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctypeName')) = %(doctype)s
             ),
             edge_elements AS (
-                SELECT 
+                SELECT
                     `target`
-                FROM 
+                FROM
                     `tabFunnel Definition`
-                WHERE 
+                WHERE
                     `element_type` = 'edge' AND
                     `source` IN (SELECT `id` FROM trigger_elements)
             )
-            SELECT 
+            SELECT
                 *
-            FROM 
+            FROM
                 `tabFunnel Definition`
-            WHERE 
-                `element_type` = 'action' AND
+            WHERE
+                `element_type` = 'Automation Task' AND
                 `id` IN (SELECT `target` FROM edge_elements);
         """, values=values, as_dict=1)
         return nodes

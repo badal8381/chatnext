@@ -9,10 +9,10 @@ from frappe.model.document import Document
 class Funnel(Document):
     cache = frappe.cache()
     whitelisted_doc_cache_key_name = 'whitelisted_doctypes'
-    
+
     def on_change(self):
         frappe.enqueue(self.whitelist_cron)
-    
+
     @staticmethod
     def is_whitelisted(self, method):
         docs = Funnel.cache.get_value(Funnel.whitelisted_doc_cache_key_name)
@@ -20,20 +20,20 @@ class Funnel(Document):
             return True
         else:
             return False
-        
-            
+
+
     @staticmethod
     def whitelist_cron():
         values = {
         }
         nodes = frappe.db.sql("""
-            SELECT 
+            SELECT
                 JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctypeName')) as `doctype`
-            FROM 
+            FROM
                 `tabFunnel Definition`
-            WHERE 
-                `element_type` = 'trigger'
+            WHERE
+                `element_type` = 'Trigger'
         	""", values=values, as_dict=1)
         Funnel.cache.delete(Funnel.whitelisted_doc_cache_key_name)
         Funnel.cache.set_value(Funnel.whitelisted_doc_cache_key_name, list(map(lambda node: node['doctype'], nodes)))
-        return 
+        return
