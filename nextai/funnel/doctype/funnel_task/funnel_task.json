@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2023-07-29 04:11:29.043669",
+ "description": "data: output from previous node",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "target_node_id",
+  "data",
+  "trigger_after",
+  "execution_status",
+  "result",
+  "parent_task",
+  "info"
+ ],
+ "fields": [
+  {
+   "fieldname": "data",
+   "fieldtype": "JSON",
+   "label": "Data"
+  },
+  {
+   "fieldname": "trigger_after",
+   "fieldtype": "Datetime",
+   "label": "Trigger After"
+  },
+  {
+   "fieldname": "execution_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Execution Status",
+   "reqd": 1
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "JSON",
+   "label": "Result"
+  },
+  {
+   "fieldname": "target_node_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Target Node Id",
+   "reqd": 1
+  },
+  {
+   "fieldname": "parent_task",
+   "fieldtype": "Data",
+   "label": "Parent Task"
+  },
+  {
+   "fieldname": "info",
+   "fieldtype": "JSON",
+   "label": "Info"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-07-30 19:42:24.505938",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Task",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -2,12 +2,13 @@
 # For license information, please see license.txt
 
 
+import datetime
+
 import frappe
 from frappe.model.document import Document
-import json
-import datetime
-from .action_parser import action_parser
 from nextai.funnel.doctype.funnel.funnel import Funnel
+
+from .action_parser import action_parser
 
 
 class AutomationTask(Document):
@@ -68,6 +69,7 @@ class AutomationTask(Document):
         """, values=values, as_dict=1)
         return nodes
 
+
 # nextai.funnel.doctype.automation_task.automation_task.insert_detector_dum
 
 
@@ -83,16 +85,17 @@ def insert_detector(self, method):
     # dont go ahead if there is nothing in the list.
     if len(funnel_nodes) == 0:
         return
-    return map(get_automation_task_from_action_node(self,method), funnel_nodes)
+    return map(get_automation_task_from_action_node(self, method), funnel_nodes)
 
 
 def get_automation_task_from_action_node(self, method):
     print(self, method)
+
     def _map_function(funnel_node):
         parsed = action_parser(funnel_node, self, method)
         return frappe.get_doc(parsed).insert()
-    return _map_function
 
+    return _map_function
 
 
 def datetime_handler(x):
