@@ -1,5 +1,3 @@
-from . import __version__ as app_version
-
 app_name = "nextai"
 app_title = "Nextai"
 app_publisher = "Hybrowlabs Technologies"
@@ -9,28 +7,25 @@ app_license = "Prop"
 after_install = "nextai.install.after_install"
 
 app_include_js = [
-   "chatnext-app.bundle.js",
-   "https://formio.github.io/formio.js/dist/formio.full.js",
-   "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
+    "chatnext-app.bundle.js",
+    # "https://formio.github.io/formio.js/dist/formio.full.js",
+    # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
 app_include_css = [
- "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
- "https://cdn.form.io/formiojs/formio.full.min.css"
+    "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
+    "https://cdn.form.io/formiojs/formio.full.min.css"
 ]
-#sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
+# sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 
 fixtures = [
-     { "doctype": "Custom Field", "filters": [["Custom Field","module","=","WhatsApp Business API Integration"]] },
-     { "doctype": "Funnel Node", "filters": [] },
+    {"doctype": "Custom Field", "filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"]]},
+    {"doctype": "Funnel Node", "filters": []},
 ]
-
 
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
-
-
 
 # Includes in <head>
 # ------------------
@@ -140,11 +135,10 @@ doc_events = {
     #     # will run after any DocType record is inserted into database
     #     "after_insert": "nextai.funnel.doctype.funnel_execution.funnel_execution.insert_detector"
     # },
-	"Notification Log": {
-		"after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
-	}
+    "Notification Log": {
+        "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
+    }
 }
-
 
 # Scheduled Tasks
 # ---------------
@@ -235,4 +229,4 @@ doc_events = {
 #	"nextai.auth.validate"
 # ]
 
-website_route_rules = [{'from_route': '/chatnextwidget/<path:app_path>', 'to_route': 'chatnextwidget'},]
+website_route_rules = [{'from_route': '/chatnextwidget/<path:app_path>', 'to_route': 'chatnextwidget'}, ]
