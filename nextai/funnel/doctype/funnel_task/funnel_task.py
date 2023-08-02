@@ -1,10 +1,18 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import frappe
 from frappe.model.document import Document
+
+from . import actions
+
+
+# from .actions import send_mail, set_value, wait, conditional, increment
+
+
+# import actions
 
 
 class FunnelTask(Document):
@@ -110,95 +118,21 @@ def get_next_action_nodes_with_source_handle_id(action_node_id, handle_id):
 
 
 # trigger nodes
-def on_insert(doc, method):
+def on_trigger_doc_events(doc, method):
     # todo: whitelisting doc types
-    actions = get_actions_from_trigger(doc.doctype, "insert")
+    actions = get_actions_from_trigger(doc.doctype, method)
     data = {
         "doc": doc.as_dict(),
-        "event": "insert"
+        "event": method
     }
     for action_node in actions:
         new_task = create_new_task(data, action_node.id, info={
-            "trigger": "insert",
+            "trigger": method,
             "doctype": doc.doctype,
             "name": doc.name
         })
         frappe.get_doc(new_task).insert()
     return
-
-
-# action nodes
-def set_value_action(action_node, task_data):
-    action_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
-    doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
-
-    if action_data['scope'] == "root":
-        doc.set(action_data["field"], action_data["value"])
-
-    doc.save()
-    return {
-        "result": {
-            **task_data,
-            "doc": doc.as_dict()
-        }
-    }
-
-
-def wait_action(action_node, task_data):
-    action_data = json.loads(action_node.data)
-    return {
-        "result": {
-            **task_data
-        },
-        "execute_after": datetime.now() + timedelta(0, int(action_data["seconds"])),
-        "info": {
-            "action": "wait",
-            "amount": action_data["seconds"]
-        }
-    }
-
-
-def increment_action(action_node, task_data):
-    action_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
-    doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
-
-    if action_data['scope'] == "root":
-        doc.set(action_data["field"], int(action_data["amount"]) + int(doc.get(action_data["field"])))
-
-    doc.save()
-    return {
-        "result": {
-            **task_data,
-            "doc": doc.as_dict()
-        }
-    }
-
-
-def conditional_action(action_node, task_data):
-    action_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
-    doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
-
-    init_data = doc.get(action_data["field"])
-    print(init_data)
-
-    target_handle_id = "no"
-    if action_data['scope'] == "root":
-        print("root scope", action_data['comparison'])
-        if action_data['comparison'] == "equal":
-            print("equal comparison", doc.get(action_data["field"]), action_data['value'])
-            if str(doc.get(action_data["field"])).strip() == str(action_data['value']).strip():
-                print("yeah equal")
-                target_handle_id = "yes"
-
-    return {
-        "result": {
-            **task_data
-        },
-        "source_handle_id": target_handle_id
-    }
 
 
 # processing functions
@@ -238,13 +172,15 @@ def execute_task(task):
     return_data = None
     try:
         if action_node.type == "Set Value":
-            return_data = set_value_action(action_node, task_data)
+            return_data = actions.set_value(action_node, task_data)
         elif action_node.type == "Wait":
-            return_data = wait_action(action_node, task_data)
+            return_data = actions.wait(action_node, task_data)
         elif action_node.type == "Increment":
-            return_data = increment_action(action_node, task_data)
+            return_data = actions.increment(action_node, task_data)
         elif action_node.type == "Conditional":
-            return_data = conditional_action(action_node, task_data)
+            return_data = actions.conditional(action_node, task_data)
+        elif action_node.type == "Send Mail":
+            return_data = actions.send_mail(action_node, task_data)
         else:
             return update_task_status(task, "failed", {
                 "error": "Action type not handled:" + action_node.type

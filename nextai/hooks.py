@@ -133,7 +133,10 @@ override_doctype_class = {
 doc_events = {
     "*": {
         # will run after any DocType record is inserted into database
-        "after_insert": "nextai.funnel.doctype.funnel_task.funnel_task.on_insert"
+        "after_insert": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
+        "on_update": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
+        "after_delete": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
+        "after_cancel": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
@@ -176,11 +179,11 @@ doc_events = {
 
 # Overriding Methods
 # ------------------------------
-#
+
 # override_whitelisted_methods = {
 #	"frappe.desk.doctype.event.event.get_events": "nextai.event.get_events"
 # }
-#
+
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
