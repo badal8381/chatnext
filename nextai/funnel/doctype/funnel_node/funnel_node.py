@@ -20,10 +20,12 @@ class FunnelNode(Document):
         pass
     
     def load_from_db(self):
-        data = self.get_current_data()
-        d = [d for d in data if d['name']==self.name]
         docData = requests.get(f'{API_URL}/api/method/chatnext_core.funnel.doctype.funnel_node.api.get_funnel_node?name={self.name}')
-        super(Document, self).__init__(docData.json().get('message'))
+        super(Document, self).__init__(docData.json().get('message') or {})
+
+
+    def db_update(self, *args, **kwargs):
+        pass
 
     def delete(self):
         pass
@@ -37,6 +39,10 @@ class FunnelNode(Document):
     def get_count(args):
         data = FunnelNode.get_current_data()
         return len(data)
+
+    @staticmethod
+    def get_stats(args):
+        return {}
 	
 
 #nextai.funnel.doctype.funnel_node.funnel_node.get_email_fields
