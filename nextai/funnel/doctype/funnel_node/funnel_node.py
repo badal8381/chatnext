@@ -3,9 +3,47 @@
 
 import frappe
 from frappe.model.document import Document
+import requests
+from nextai.config.api import API_URL
 
 class FunnelNode(Document):
-	pass
+    @staticmethod
+    def get_current_data() -> dict[str, dict]:
+      data = requests.get(f'{API_URL}/api/method/chatnext_core.funnel.doctype.funnel_node.api.get_all_funnel_nodes')
+      return data.json().get('message')
+
+    @staticmethod
+    def update_data(data: dict[str, dict]) -> None:
+        pass
+
+    def db_insert(self, *args, **kwargs):
+        pass
+    
+    def load_from_db(self):
+        docData = requests.get(f'{API_URL}/api/method/chatnext_core.funnel.doctype.funnel_node.api.get_funnel_node?name={self.name}')
+        super(Document, self).__init__(docData.json().get('message') or {})
+
+
+    def db_update(self, *args, **kwargs):
+        pass
+
+    def delete(self):
+        pass
+       
+    @staticmethod
+    def get_list(args):
+        data = FunnelNode.get_current_data()
+        return data
+
+    @staticmethod
+    def get_count(args):
+        data = FunnelNode.get_current_data()
+        return len(data)
+
+    @staticmethod
+    def get_stats(args):
+        return {}
+	
 
 #nextai.funnel.doctype.funnel_node.funnel_node.get_email_fields
 @frappe.whitelist()

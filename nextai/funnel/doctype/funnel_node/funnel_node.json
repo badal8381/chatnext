@@ -79,8 +79,9 @@
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_virtual": 1,
  "links": [],
- "modified": "2023-07-21 13:29:12.960686",
+ "modified": "2023-08-03 00:53:40.552903",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

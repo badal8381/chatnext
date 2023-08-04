@@ -91,9 +91,13 @@ class WhatsAppMessage(Document):
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
             self.status = "Sent"
+            self.send_error=''
             self.save(ignore_permissions=True)
             return response.json()
         else:
+            if(response.json().get("error").get("message")):
+                self.send_error= response.json().get("error").get("message")
+                self.save(ignore_permissions=True)
             if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
                 contact_person = frappe.get_doc("Contact", self.to)
                 contact_person.mark_whatsapp_unregistered()
@@ -230,7 +234,7 @@ class WhatsAppMessage(Document):
         if self.type == "Incoming":
             user_list = [
                         i.get("email") 
-                        for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"]) 
+                        for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"],ignore_permissions=True) 
                         if i.get("name")!= "Administrator"
                     ]
             user_list.append("Administrator")
