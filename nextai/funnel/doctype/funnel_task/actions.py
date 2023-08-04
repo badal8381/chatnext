@@ -9,8 +9,7 @@ def set_value(action_node, task_data):
     src_doc = task_data['doc']
     doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
 
-    if action_data['scope'] == "root":
-        doc.set(action_data["field"], action_data["value"])
+    doc.set(action_data["field"], action_data["value"])
 
     doc.save()
     return {
@@ -40,8 +39,7 @@ def increment(action_node, task_data):
     src_doc = task_data['doc']
     doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
 
-    if action_data['scope'] == "root":
-        doc.set(action_data["field"], int(action_data["amount"]) + int(doc.get(action_data["field"])))
+    doc.set(action_data["field"], int(action_data["amount"]) + int(doc.get(action_data["field"])))
 
     doc.save()
     return {
@@ -59,10 +57,9 @@ def conditional(action_node, task_data):
 
     target_handle_id = "no"
     filter_result = task_data.get('filter_result') or {}
-    if action_data['scope'] == "root":
-        if action_data['comparison'] == "equal":
-            if str(doc.get(action_data["field"])).strip() == str(action_data['value']).strip():
-                target_handle_id = "yes"
+    if action_data['comparison'] == "equal":
+        if str(doc.get(action_data["field"])).strip() == str(action_data['value']).strip():
+            target_handle_id = "yes"
 
     print(filter_result)
 
