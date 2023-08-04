@@ -75,13 +75,12 @@
    "fieldname": "element_type",
    "fieldtype": "Select",
    "label": "Element Type",
-   "options": "Trigger\nAutomation Task\nConditional"
+   "options": "Trigger\nAction"
   }
  ],
  "index_web_pages_for_search": 1,
- "is_virtual": 1,
  "links": [],
- "modified": "2023-08-03 00:53:40.552903",
+ "modified": "2023-08-04 17:19:36.886084",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

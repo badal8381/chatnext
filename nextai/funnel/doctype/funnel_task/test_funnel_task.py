@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestAutomationTask(FrappeTestCase):
+class TestFunnelTask(FrappeTestCase):
 	pass
