@@ -58,61 +58,50 @@ def conditional(action_node, task_data):
     doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
 
     target_handle_id = "no"
+    filter_result = task_data.get('filter_result') or {}
     if action_data['scope'] == "root":
-        print("root scope", action_data['comparison'])
         if action_data['comparison'] == "equal":
-            print("equal comparison", doc.get(action_data["field"]), action_data['value'])
             if str(doc.get(action_data["field"])).strip() == str(action_data['value']).strip():
-                print("yeah equal")
                 target_handle_id = "yes"
+
+    print(filter_result)
 
     return {
         "result": {
-            **task_data
+            **task_data,
+            "filter_result": {
+                **filter_result,
+                "conditional_result": target_handle_id,
+                "conditional_field": action_data["field"],
+                "conditional_value": action_data["value"],
+            }
         },
         "source_handle_id": target_handle_id
     }
 
 
 def send_mail(action_node, task_data):
-    print("send mail action", action_node, task_data)
-
     action_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
-    doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
-
+    filter_result = task_data.get('filter_result') or {}
     mail_address = action_data["mail_address"]
     message = "Test Message"
     heading = "Heading"
-
-    frappe.sendmail(
+    print(mail_address, message, heading, filter_result)
+    mail_result = frappe.sendmail(
         recipients=[mail_address],
         subject=heading,
         header=heading,
         template='funnel_mail_action_template',
-        args=dict(
-            message=message,
-            heading=heading,
-        )
+        args={
+            "message": message,
+            "heading": heading,
+            **filter_result,
+        }
     )
 
-    # recipients = [
-    # 'gavin@erpnext.com',
-    # 'hussain@erpnext.com'
-    # ]
-    # frappe.sendmail(
-    #     recipients=recipients,
-    #     subject=frappe._('Birthday Reminder'),
-    #     template='birthday_reminder',
-    #     args=dict(
-    #         reminder_text=reminder_text,
-    #         birthday_persons=birthday_persons,
-    #         message=message,
-    #     ),
-    #     header=_('Birthday Reminder 🎂')
-    # )
     return {
         "result": {
-            **task_data
+            **task_data,
+            "mail_result": mail_result
         }
     }
