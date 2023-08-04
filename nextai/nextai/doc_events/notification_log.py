@@ -42,7 +42,7 @@ def create_push_notification(self):
         else:
             content = self.subject
 
-        payload = json.dumps({"to": user_tokens, "body": content, "data": data})
+        payload = json.dumps({"to": user_tokens, "body": content, "data": data, "sound": "default"})
         headers = {"Content-Type": "application/json"}
         response = requests.request("POST", url, headers=headers, data=payload)
         frappe.logger("utils").exception(response.text)

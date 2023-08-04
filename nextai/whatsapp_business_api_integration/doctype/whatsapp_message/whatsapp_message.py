@@ -13,7 +13,6 @@ MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
 
 class WhatsAppMessage(Document):
-
     def validate(self):
         self.validate_image_attachment()
 
@@ -92,9 +91,13 @@ class WhatsAppMessage(Document):
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
             self.status = "Sent"
+            self.send_error=''
             self.save(ignore_permissions=True)
             return response.json()
         else:
+            if(response.json().get("error").get("message")):
+                self.send_error= response.json().get("error").get("message")
+                self.save(ignore_permissions=True)
             if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
                 contact_person = frappe.get_doc("Contact", self.to)
                 contact_person.mark_whatsapp_unregistered()
@@ -227,6 +230,47 @@ class WhatsAppMessage(Document):
         else:
             frappe.throw(response.json().get("error").get("message"))
 
+    def after_insert(self):
+        if self.type == "Incoming":
+            user_list = [
+                        i.get("email") 
+                        for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"],ignore_permissions=True) 
+                        if i.get("name")!= "Administrator"
+                    ]
+            user_list.append("Administrator")
+            subject = f"Message From <b>{self.get('from')}</b>"
+            context = self.message_body
+            create_system_notification(self, subject, context, user_list)
+
+
+def create_system_notification(self, subject, context, recipients):
+	try:
+		if not recipients:
+			return
+		# frappe.local.login_manager.login_as("Administrator")
+		notification_doc = {
+			"type": "Alert",
+			"document_type": self.doctype,
+			"document_name": self.name,
+			"subject": subject,
+			"from_user": "Administrator",
+			"email_content": context
+		}
+		for user in recipients:
+			notification = frappe.new_doc("Notification Log")
+			notification.update(notification_doc)
+			
+			notification.for_user = user
+			if (
+				notification.for_user != notification.from_user
+				or notification_doc.get('type') == "Energy Point"
+				or notification_doc.get('type') == "Alert"
+			):
+				notification.insert(ignore_permissions=True)
+		# frappe.local.login_manager.login_as(frappe.session.user)
+	except Exception as e:
+		frappe.logger('utils').exception(e) 
+		return
 
 def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
     message_type = message.get("type")
