@@ -1,109 +1,108 @@
 {
-  "actions": [],
-  "allow_rename": 1,
-  "autoname": "field:node_name",
-  "creation": "2023-07-13 22:28:55.532117",
-  "default_view": "List",
-  "description": "handles fileds:\n\nid: string,\nposition: \"left\" | \"top\" | \"right\" | \"bottom\"\ntype: 'source' | 'target'\nlabel?: string,\nstyle?: CSSProperties,\nclassName?: string,\n\nnote: id must be unique for all handles in a node, and id position type are required",
-  "doctype": "DocType",
-  "editable_grid": 1,
-  "engine": "InnoDB",
-  "field_order": [
-    "node_name",
-    "form_data",
-    "funnel_preview_image",
-    "on_drop_image",
-    "form_preview",
-    "form_builder",
-    "handles",
-    "style",
-    "class_name",
-    "element_type"
-  ],
-  "fields": [
-    {
-      "fieldname": "node_name",
-      "fieldtype": "Data",
-      "in_list_view": 1,
-      "label": "Name",
-      "unique": 1
-    },
-    {
-      "fieldname": "form_data",
-      "fieldtype": "Code",
-      "in_list_view": 1,
-      "label": "Form Data"
-    },
-    {
-      "fieldname": "funnel_preview_image",
-      "fieldtype": "Attach Image",
-      "label": "Funnel Preview Image"
-    },
-    {
-      "fieldname": "on_drop_image",
-      "fieldtype": "Attach Image",
-      "label": "On Drop Iage"
-    },
-    {
-      "fieldname": "form_preview",
-      "fieldtype": "HTML",
-      "label": "Form Preview",
-      "options": "<div>\n<h3>Form Preview</h3>\n<div id=\"form_preview\"></div><div></div></div>"
-    },
-    {
-      "fieldname": "form_builder",
-      "fieldtype": "HTML",
-      "label": "Form Builder",
-      "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
-    },
-    {
-      "fieldname": "handles",
-      "fieldtype": "JSON",
-      "label": "Handles"
-    },
-    {
-      "fieldname": "style",
-      "fieldtype": "JSON",
-      "label": "Style"
-    },
-    {
-      "fieldname": "class_name",
-      "fieldtype": "Data",
-      "label": "className"
-    },
-    {
-      "fieldname": "element_type",
-      "fieldtype": "Select",
-      "label": "Element Type",
-      "options": "Trigger\nAction"
-    }
-  ],
-  "index_web_pages_for_search": 1,
-  "is_virtual": 1,
-  "links": [],
-  "modified": "2023-07-29 01:54:14.731544",
-  "modified_by": "Administrator",
-  "module": "Funnel",
-  "name": "Funnel Node",
-  "naming_rule": "By fieldname",
-  "owner": "Administrator",
-  "permissions": [
-    {
-      "create": 1,
-      "delete": 1,
-      "email": 1,
-      "export": 1,
-      "print": 1,
-      "read": 1,
-      "report": 1,
-      "role": "System Manager",
-      "select": 1,
-      "share": 1,
-      "write": 1
-    }
-  ],
-  "sort_field": "modified",
-  "sort_order": "DESC",
-  "states": [],
-  "track_changes": 1
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:node_name",
+ "creation": "2023-07-13 22:28:55.532117",
+ "default_view": "List",
+ "description": "handles fileds:\n\nid: string,\nposition: \"left\" | \"top\" | \"right\" | \"bottom\"\ntype: 'source' | 'target'\nlabel?: string,\nstyle?: CSSProperties,\nclassName?: string,\n\nnote: id must be unique for all handles in a node, and id position type are required",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "node_name",
+  "form_data",
+  "funnel_preview_image",
+  "on_drop_image",
+  "form_preview",
+  "form_builder",
+  "handles",
+  "style",
+  "class_name",
+  "element_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "node_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "unique": 1
+  },
+  {
+   "fieldname": "form_data",
+   "fieldtype": "Code",
+   "in_list_view": 1,
+   "label": "Form Data"
+  },
+  {
+   "fieldname": "funnel_preview_image",
+   "fieldtype": "Attach Image",
+   "label": "Funnel Preview Image"
+  },
+  {
+   "fieldname": "on_drop_image",
+   "fieldtype": "Attach Image",
+   "label": "On Drop Iage"
+  },
+  {
+   "fieldname": "form_preview",
+   "fieldtype": "HTML",
+   "label": "Form Preview",
+   "options": "<div>\n<h3>Form Preview</h3>\n<div id=\"form_preview\"></div><div></div></div>"
+  },
+  {
+   "fieldname": "form_builder",
+   "fieldtype": "HTML",
+   "label": "Form Builder",
+   "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
+  },
+  {
+   "fieldname": "handles",
+   "fieldtype": "JSON",
+   "label": "Handles"
+  },
+  {
+   "fieldname": "style",
+   "fieldtype": "JSON",
+   "label": "Style"
+  },
+  {
+   "fieldname": "class_name",
+   "fieldtype": "Data",
+   "label": "className"
+  },
+  {
+   "fieldname": "element_type",
+   "fieldtype": "Select",
+   "label": "Element Type",
+   "options": "Trigger\nAction"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-08-04 17:19:36.886084",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Node",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
 }
