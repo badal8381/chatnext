@@ -232,6 +232,7 @@ class WhatsAppMessage(Document):
 
     def after_insert(self):
         if self.type == "Incoming":
+            frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from')})
             user_list = [
                         i.get("email") 
                         for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"],ignore_permissions=True) 
