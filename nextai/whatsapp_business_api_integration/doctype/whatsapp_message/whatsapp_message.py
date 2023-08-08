@@ -232,7 +232,6 @@ class WhatsAppMessage(Document):
 
     def after_insert(self):
         if self.type == "Incoming":
-            frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from')})
             user_list = [
                         i.get("email") 
                         for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"],ignore_permissions=True) 
@@ -242,6 +241,14 @@ class WhatsAppMessage(Document):
             subject = f"Message From <b>{self.get('from')}</b>"
             context = self.message_body
             create_system_notification(self, subject, context, user_list)
+    def on_update(self):
+        previous = self._doc_before_save
+        if not previous:
+            if self.type=="Incoming":
+                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'),'type':self.get('type')})
+        else:
+            if self.type=="Incoming":
+                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'),'type':self.get('type')})
 
 
 def create_system_notification(self, subject, context, recipients):
