@@ -8,6 +8,7 @@ import json
 from typing import Dict
 from functools import lru_cache
 from frappe.model.document import Document
+from datetime import datetime, timedelta
 
 MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
@@ -251,6 +252,31 @@ class WhatsAppMessage(Document):
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'),'type':self.get('type')})
 
 
+        user_id = self.get('from') or self.get('to')
+        if not user_id:
+            return 
+
+        contact = frappe.get_doc("Contact",user_id )
+        message = None
+        if self.type == "Incoming":
+            message = frappe.get_last_doc("WhatsApp Message", filters={"from":self.get('from')}, order_by="creation desc")
+        else:
+            message = frappe.get_last_doc("WhatsApp Message", filters={"to":self.get('to')}, order_by="creation desc")
+    
+        contact.last_whatsapp_message_sent = self.creation
+        
+
+
+        if self.type == "Incoming" and self.status == "Received":
+             contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",{"from":self.get('from'),"status":"Received"})
+           
+          
+       
+        contact.save(ignore_permissions=True)
+        
+
+        
+
 def create_system_notification(self, subject, context, recipients):
 	try:
 		if not recipients:
@@ -346,7 +372,6 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
             )
 
     return message_doc
-
 
 def process_status_update(status: Dict):
     message_id = status.get("id")

@@ -17,29 +17,50 @@ class CustomContact(Contact):
     @property
     def only_templated_whatsapp_message_allowed(self):
         # if the last message sent is after 24 hours should return true, else false.
-        
-        messages = frappe.get_all("WhatsApp Message", filters={}, order_by="creation desc", limit=1)
+       
+        if self.last_whatsapp_message_sent:
+            last_message_creation = self.last_whatsapp_message_sent
 
-        if messages:
-            last_message = frappe.get_doc("WhatsApp Message", messages[0].name)
+            if type(self.last_whatsapp_message_sent) == str:
+                try:
+                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent,'%Y-%m-%d %H:%M:%S')
+                except:
+                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent,'%Y-%m-%d %H:%M:%S.%f')  
+        
             current_time = datetime.now()
-            time_difference = current_time - last_message.creation
+            time_difference = current_time - last_message_creation
 
-            if time_difference > timedelta(hours=24):
-                return True
-        return False
-
+            if time_difference < timedelta(hours=24):
+                return False
+        return True
     
-    # @property
-    # def last_whatsapp_message_sent(self):
-    #     # get the last message sent by the system to the contact, find its time and return it.
+    @property
+    def is_whatsapp_registered(self):
+        if self.whatsapp_id:
+            return True
+        return False
+       
+   
+    def after_insert(self):
+        self.update_personal_type()
+    
+    def on_update(self):
+        self.update_personal_type()
+
+
+    def update_personal_type(self):
+       
+        links = []
+        for link in self.links:
+            links.append(link.link_doctype)
         
-    #     messages = frappe.get_all("WhatsApp Message", filters={}, fields="*", order_by="creation desc", limit=1)
-    #     if messages:
-    #         last_message = frappe.get_doc("WhatsApp Message", messages[0].name)
-    #         return last_message.creation
-    #     else:
-    #         return None
+        persona_type = ", ".join(links)
+        if persona_type == self.persona_type:
+            return
+        self.db_set('persona_type',persona_type)
+        
+    
+   
     
     
     def send_whatsapp_message(self, template, payload):
