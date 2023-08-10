@@ -20,6 +20,11 @@ frappe.call({
   method:
     "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
   callback: (r) => {
+    const cssBundlePath = '/assets/nextai/node_modules/chatnext-ui/dist/index.css'
+    const cssElement = document.createElement('link')
+    cssElement.rel = 'stylesheet'
+    cssElement.href = cssBundlePath
+    document.head.appendChild(cssElement)
     if (r.message == 1) {
       const el = document.createElement("chatnext-app");
       // Add csrf token to the window object so that react-frappe-sdk can access it

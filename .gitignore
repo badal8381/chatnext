@@ -8,3 +8,5 @@ node_modules/
 
 nextai/public/dist
 nextai/public/chatnext
+
+.idea/
