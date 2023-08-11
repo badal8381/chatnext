@@ -25,6 +25,8 @@ frappe.ui.form.on('Funnel', {
         formPage.style.overflow = "hidden"
         document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div > div > form > div:nth-child(5)")
           .style.position = "static"
+        document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div")
+          .style.marginBottom = "0"
         document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div > div")
           .style.position = "static"
       })
