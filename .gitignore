@@ -5,6 +5,7 @@
 tags
 nextai/docs/current
 node_modules/
+nextai/public/node_modules
 
 nextai/public/dist
 nextai/public/chatnext
