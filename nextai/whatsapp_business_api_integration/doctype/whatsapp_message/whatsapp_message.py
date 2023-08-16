@@ -1,14 +1,14 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
 
+import json
+import mimetypes
+from functools import lru_cache
+from typing import Dict
+
 import frappe
 import requests
-import mimetypes
-import json
-from typing import Dict
-from functools import lru_cache
 from frappe.model.document import Document
-from datetime import datetime, timedelta
 
 MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
@@ -39,18 +39,80 @@ class WhatsAppMessage(Document):
 
         if self.media_file and self.message_type == "Image":
             self.media_image = self.media_file
-            
+
+    def send_templated_message(self):
+        if not self.template:
+            frappe.throw("Template Name (`template`) is required for templated message.")
+
+        access_token = frappe.utils.password.get_decrypted_password(
+            "Whatsapp Settings", "Whatsapp Settings", "access_token"
+        )
+        api_base = "https://graph.facebook.com/v17.0"
+        phone_number_id = frappe.db.get_single_value(
+            "Whatsapp Settings", "phone_number_id")
+
+        endpoint = f"{api_base}/{phone_number_id}/messages"
+
+        request_data = {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": frappe.get_value('Contact', self.to, 'whatsapp_id'),
+            "type": "template",
+            "template": {
+                "name": self.template,
+                "language": {
+                    "code": "en_US"
+                },
+                "components": [
+                    {
+                        "type": "body",
+                        "parameters": self.template_data or []
+                    }
+                ]
+            }
+        }
+
+        print(request_data)
+
+        response = requests.post(
+            endpoint,
+            json=request_data,
+            headers={
+                "Authorization": "Bearer " + access_token,
+                "Content-Type": "application/json",
+            },
+        )
+
+        print(response.json())
+
+        if response.ok:
+            self.id = response.json().get("messages")[0]["id"]
+            self.status = "Sent"
+            self.send_error = ''
+            self.save(ignore_permissions=True)
+            return response.json()
+        else:
+            if (response.json().get("error").get("message")):
+                self.send_error = response.json().get("error").get("message")
+                self.save(ignore_permissions=True)
+            if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
+                contact_person = frappe.get_doc("Contact", self.to)
+                contact_person.mark_whatsapp_unregistered()
+            return response.json().get("error").get("message")
+
     @frappe.whitelist()
     def send(self) -> Dict:
         if not self.to:
             frappe.throw("Recepient (`to`) is required to send message.")
 
+        if self.is_template:
+            return self.send_templated_message()
+
         access_token = frappe.utils.password.get_decrypted_password(
             "Whatsapp Settings", "Whatsapp Settings", "access_token"
         )
         api_base = "https://graph.facebook.com/v13.0"
-        phone_number_id = frappe.db.get_single_value(
-            "Whatsapp Settings", "phone_number_id")
+        phone_number_id = frappe.db.get_single_value("Whatsapp Settings", "phone_number_id")
 
         endpoint = f"{api_base}/{phone_number_id}/messages"
 
@@ -92,12 +154,12 @@ class WhatsAppMessage(Document):
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
             self.status = "Sent"
-            self.send_error=''
+            self.send_error = ''
             self.save(ignore_permissions=True)
             return response.json()
         else:
-            if(response.json().get("error").get("message")):
-                self.send_error= response.json().get("error").get("message")
+            if (response.json().get("error").get("message")):
+                self.send_error = response.json().get("error").get("message")
                 self.save(ignore_permissions=True)
             if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
                 contact_person = frappe.get_doc("Contact", self.to)
@@ -234,77 +296,75 @@ class WhatsAppMessage(Document):
     def after_insert(self):
         if self.type == "Incoming":
             user_list = [
-                        i.get("email") 
-                        for i in frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"],ignore_permissions=True) 
-                        if i.get("name")!= "Administrator"
-                    ]
+                i.get("email")
+                for i in
+                frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"], ignore_permissions=True)
+                if i.get("name") != "Administrator"
+            ]
             user_list.append("Administrator")
             subject = f"Message From <b>{self.get('from')}</b>"
             context = self.message_body
             create_system_notification(self, subject, context, user_list)
+
     def on_update(self):
         previous = self._doc_before_save
         if not previous:
-            if self.type=="Incoming":
-                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'),'type':self.get('type')})
+            if self.type == "Incoming":
+                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'), 'type': self.get('type')})
         else:
-            if self.type=="Incoming":
-                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'),'type':self.get('type')})
-
+            if self.type == "Incoming":
+                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
 
         user_id = self.get('from') or self.get('to')
         if not user_id:
-            return 
+            return
 
-        contact = frappe.get_doc("Contact",user_id )
+        contact = frappe.get_doc("Contact", user_id)
         message = None
         if self.type == "Incoming":
-            message = frappe.get_last_doc("WhatsApp Message", filters={"from":self.get('from')}, order_by="creation desc")
+            message = frappe.get_last_doc("WhatsApp Message", filters={"from": self.get('from')},
+                                          order_by="creation desc")
         else:
-            message = frappe.get_last_doc("WhatsApp Message", filters={"to":self.get('to')}, order_by="creation desc")
-    
-        contact.last_whatsapp_message_sent = self.creation
-        
+            message = frappe.get_last_doc("WhatsApp Message", filters={"to": self.get('to')}, order_by="creation desc")
 
+        contact.last_whatsapp_message_sent = self.creation
 
         if self.type == "Incoming" and self.status == "Received":
-             contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",{"from":self.get('from'),"status":"Received"})
-           
-          
-       
-        contact.save(ignore_permissions=True)
-        
+            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
+                                                            {"from": self.get('from'), "status": "Received"})
 
-        
+        contact.save(ignore_permissions=True)
+
 
 def create_system_notification(self, subject, context, recipients):
-	try:
-		if not recipients:
-			return
-		# frappe.local.login_manager.login_as("Administrator")
-		notification_doc = {
-			"type": "Alert",
-			"document_type": self.doctype,
-			"document_name": self.name,
-			"subject": subject,
-			"from_user": "Administrator",
-			"email_content": context
-		}
-		for user in recipients:
-			notification = frappe.new_doc("Notification Log")
-			notification.update(notification_doc)
-			
-			notification.for_user = user
-			if (
-				notification.for_user != notification.from_user
-				or notification_doc.get('type') == "Energy Point"
-				or notification_doc.get('type') == "Alert"
-			):
-				notification.insert(ignore_permissions=True)
-		# frappe.local.login_manager.login_as(frappe.session.user)
-	except Exception as e:
-		frappe.logger('utils').exception(e) 
-		return
+    try:
+        if not recipients:
+            return
+        # frappe.local.login_manager.login_as("Administrator")
+        notification_doc = {
+            "type": "Alert",
+            "document_type": self.doctype,
+            "document_name": self.name,
+            "subject": subject,
+            "from_user": "Administrator",
+            "email_content": context
+        }
+        for user in recipients:
+            notification = frappe.new_doc("Notification Log")
+            notification.update(notification_doc)
+
+            notification.for_user = user
+            if (
+                notification.for_user != notification.from_user
+                or notification_doc.get('type') == "Energy Point"
+                or notification_doc.get('type') == "Alert"
+            ):
+                notification.insert(ignore_permissions=True)
+    # frappe.local.login_manager.login_as(frappe.session.user)
+    except Exception as e:
+        frappe.logger('utils').exception(e)
+        return
+
 
 def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
     message_type = message.get("type")
@@ -315,23 +375,23 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
-                "first_name": "Unknown Number:"+received_from,
+                "first_name": "Unknown Number:" + received_from,
                 "whatsapp_id": received_from,
             }
         ).insert(ignore_permissions=True)
     else:
         contact_i = frappe.get_all("Contact", filters={
-                                   "whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
+            "whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
         contact = frappe.get_doc('Contact', contact_i["name"])
 
     message_data = frappe._dict(
         {
             "doctype": "WhatsApp Message",
             "type": "Incoming",
-                    "status": "Received",
-                    "from": contact.name,
-                    "id": message.get("id"),
-                    "message_type": message_type.title(),
+            "status": "Received",
+            "from": contact.name,
+            "id": message.get("id"),
+            "message_type": message_type.title(),
         }
     )
 
@@ -358,7 +418,7 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
         "WhatsApp Settings", "automatically_download_audio"
     )
     if (message_doc.message_type == "Image" and wants_automatic_image_downloads) or (
-            message_doc.message_type == "Audio" and wants_automatic_audio_downloads
+        message_doc.message_type == "Audio" and wants_automatic_audio_downloads
     ):
         try:
             current_user = frappe.session.user
@@ -372,6 +432,7 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
             )
 
     return message_doc
+
 
 def process_status_update(status: Dict):
     message_id = status.get("id")
