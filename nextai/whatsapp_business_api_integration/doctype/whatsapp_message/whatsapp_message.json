@@ -15,10 +15,13 @@
   "from",
   "to",
   "message_type",
+  "is_template",
+  "template",
   "column_break_3",
   "type",
   "id",
   "message_body",
+  "template_data",
   "media_information_section",
   "media_id",
   "media_hash",
@@ -105,7 +108,7 @@
    "unique": 1
   },
   {
-   "depends_on": "eval:doc.message_type===\"Text\"",
+   "depends_on": "eval:doc.message_type===\"Text\"&&!doc.is_template",
    "fieldname": "message_body",
    "fieldtype": "Markdown Editor",
    "label": "Message Body"
@@ -171,12 +174,31 @@
    "fieldname": "send_error",
    "fieldtype": "Text",
    "label": "Error while sending"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_template",
+   "fieldtype": "Check",
+   "label": "Is Template"
+  },
+  {
+   "depends_on": "eval:doc.is_template",
+   "fieldname": "template",
+   "fieldtype": "Link",
+   "label": "Template",
+   "options": "WhatsApp Template"
+  },
+  {
+   "depends_on": "eval:doc.is_template",
+   "fieldname": "template_data",
+   "fieldtype": "JSON",
+   "label": "Template Data"
   }
  ],
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-03 01:22:16.103793",
+ "modified": "2023-08-13 02:25:56.914294",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",

@@ -1,71 +1,74 @@
+from datetime import datetime, timedelta
+
 import frappe
 from frappe.contacts.doctype.contact.contact import Contact
-from datetime import datetime, timedelta
 
 
 class CustomContact(Contact):
     def mark_whatsapp_unregistered(self):
-        #set as unregistered, this will be called from the send message api if the app fails to send message and error is because the contact is not registrered with whatsapp
+        # set as unregistered, this will be called from the send message api if the app fails to send message and error is because the contact is not registrered with whatsapp
         self.is_whatsapp_registered = False
         self.save(ignore_permissions=True)
         return
-    
+
     def update_last_message_sent(self):
         self.last_whatsapp_message_sent = frappe.utils.now()
         self.save(ignore_permissions=True)
-    
+
     @property
     def only_templated_whatsapp_message_allowed(self):
         # if the last message sent is after 24 hours should return true, else false.
-       
+
         if self.last_whatsapp_message_sent:
             last_message_creation = self.last_whatsapp_message_sent
 
             if type(self.last_whatsapp_message_sent) == str:
                 try:
-                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent,'%Y-%m-%d %H:%M:%S')
+                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent, '%Y-%m-%d %H:%M:%S')
                 except:
-                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent,'%Y-%m-%d %H:%M:%S.%f')  
-        
+                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent, '%Y-%m-%d %H:%M:%S.%f')
+
             current_time = datetime.now()
             time_difference = current_time - last_message_creation
 
             if time_difference < timedelta(hours=24):
                 return False
         return True
-    
-    @property
-    def is_whatsapp_registered(self):
-        if self.whatsapp_id:
-            return True
-        return False
-       
-   
+
     def after_insert(self):
         self.update_personal_type()
-    
+        self.update_is_whatsapp_registered()
+
     def on_update(self):
         self.update_personal_type()
+        self.update_is_whatsapp_registered()
 
+    def update_is_whatsapp_registered(self):
+        if self.whatsapp_id:
+            if self.is_whatsapp_registered:
+                return
+            self.is_whatsapp_registered = True
+            self.save()
+            return
+        if not self.is_whatsapp_registered:
+            return
+
+        self.is_whatsapp_registered = False
+        self.save()
+        return
 
     def update_personal_type(self):
-       
         links = []
         for link in self.links:
             links.append(link.link_doctype)
-        
+
         persona_type = ", ".join(links)
         if persona_type == self.persona_type:
             return
-        self.db_set('persona_type',persona_type)
-        
-    
-   
-    
-    
+        self.db_set('persona_type', persona_type)
+
     def send_whatsapp_message(self, template, payload):
         return
-    
+
     def send_email(self, email_template, payload):
         return
-        
