@@ -2,31 +2,33 @@ import "chatnext-ui/dist/index";
 
 frappe.provide("frappe.search");
 
-window.nativeInterface.execute("getPushToken").then(r => {
-  window.nativeInterface.logToNative({r:'hello'})
+window.nativeInterface.execute("getPushToken").then((r) => {
+  window.nativeInterface.logToNative({ r: "hello" });
 
   frappe.call({
     method: "nextai.token.register",
     args: {
-      token: r
+      token: r,
     },
     callback: (r) => {
-      window.nativeInterface.logToNative({r})
-    }
-  })
+      window.nativeInterface.logToNative({ r });
+    },
+  });
 });
 
 frappe.call({
   method:
     "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
   callback: (r) => {
-    const cssBundlePath = '/assets/nextai/node_modules/chatnext-ui/dist/index.css'
-    const cssElement = document.createElement('link')
-    cssElement.rel = 'stylesheet'
-    cssElement.href = cssBundlePath
-    document.head.appendChild(cssElement)
+    const cssBundlePath =
+      "/assets/nextai/node_modules/chatnext-ui/dist/index.css";
+    const cssElement = document.createElement("link");
+    cssElement.rel = "stylesheet";
+    cssElement.href = cssBundlePath;
+    document.head.appendChild(cssElement);
     if (r.message == 1) {
       const el = document.createElement("chatnext-app");
+      el.setAttribute("id", "webgg");
       // Add csrf token to the window object so that react-frappe-sdk can access it
       window.csrf_token = window.frappe.csrf_token;
       // Remove the existing search bar
@@ -39,7 +41,7 @@ frappe.call({
         console.log("executed", obj);
       };
       el.getChatContextRoute = function () {
-        // console.log("getChatContextRoute", frappe.get_route())
+        console.log("getChatContextRoute", frappe.get_route());
         return frappe.get_route();
       };
       function deduplicate(options) {
@@ -77,12 +79,11 @@ frappe.call({
       }
 
       // Get search context will be added @getSearchContext
-      el.handleRouteClick = function (route) {
-        console.log("clicked", route);
+      const handleRouteClick = function (route) {
         frappe.set_route(route);
       };
 
-      el.getSearchContext = function (obj) {
+      const getSearchContext = function (obj) {
         if (obj.length <= 1)
           return {
             results: [],
@@ -108,6 +109,12 @@ frappe.call({
         };
       };
 
+      window.frappe.getSearchFunc = getSearchContext;
+      window.frappe.handleRouteClick = handleRouteClick;
+
+      el.handleRouteClick = handleRouteClick;
+      el.getSearchContext = getSearchContext;
+
       el.handleNewClick = (item) => {
         item.onclick(item.match);
       };
@@ -125,13 +132,13 @@ window.nativeInterface.nextAilogout = async function () {
     return frappe.app.logout();
   }
   const t = await window.nativeInterface.execute("getPushToken");
-  window.nativeInterface.logToNative({t});
+  window.nativeInterface.logToNative({ t });
   //deregister token
   frappe.call({
     method: "nextai.token.de_register",
     args: {
       token: {
-        data: t
+        data: t,
       },
     },
     callback: function (r) {
