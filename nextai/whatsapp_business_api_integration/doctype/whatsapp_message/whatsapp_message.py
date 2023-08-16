@@ -329,9 +329,11 @@ class WhatsAppMessage(Document):
 
         contact.last_whatsapp_message_sent = self.creation
 
-        if self.type == "Incoming" and self.status == "Received":
-            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
-                                                            {"from": self.get('from'), "status": "Received"})
+
+        if self.type == "Incoming" and (self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
+            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",{"from":self.get('from'),"status":"Received"})
+          
+       
 
         contact.save(ignore_permissions=True)
 
