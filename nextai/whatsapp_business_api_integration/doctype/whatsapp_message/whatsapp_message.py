@@ -332,9 +332,6 @@ class WhatsAppMessage(Document):
             if self.type=="Incoming":
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'),'type':self.get('type')})
 
-          
-       
-        
 
 
 def create_system_notification(self, subject, context, recipients):
