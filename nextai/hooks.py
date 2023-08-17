@@ -14,7 +14,8 @@ app_include_js = [
 app_include_css = [
     "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
     "https://cdn.form.io/formiojs/formio.full.min.css",
-    "/assets/nextai/node_modules/chatnext-ui/dist/index.css"
+    "/assets/nextai/node_modules/chatnext-ui/dist/index.css",
+    "/assets/nextai/assets/css/custom.css"
 ]
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
