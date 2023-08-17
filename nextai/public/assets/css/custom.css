@@ -1,0 +1,12 @@
+.content.page-container {
+  height: calc(100vh - var(--navbar-height));
+}
+.page-container .page-head {
+  top: 0;
+}
+.page-container .container.page-body {
+  height: calc(
+    100vh - var(--navbar-height) - var(--page-head-height) - 5px
+  );
+  overflow-y: auto;
+}
