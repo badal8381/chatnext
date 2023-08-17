@@ -103,7 +103,6 @@ frappe.call({
         options.sort(function (a, b) {
           return b.index - a.index;
         });
-        console.log("options", options);
         return {
           results: deduplicate(options),
         };
