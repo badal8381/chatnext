@@ -20,15 +20,8 @@ frappe.call({
   method:
     "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
   callback: (r) => {
-    const cssBundlePath =
-      "/assets/nextai/node_modules/chatnext-ui/dist/index.css";
-    const cssElement = document.createElement("link");
-    cssElement.rel = "stylesheet";
-    cssElement.href = cssBundlePath;
-    document.head.appendChild(cssElement);
     if (r.message == 1) {
       const el = document.createElement("chatnext-app");
-      el.setAttribute("id", "webgg");
       // Add csrf token to the window object so that react-frappe-sdk can access it
       window.csrf_token = window.frappe.csrf_token;
       // Remove the existing search bar
@@ -103,14 +96,10 @@ frappe.call({
         options.sort(function (a, b) {
           return b.index - a.index;
         });
-        console.log("options", options);
         return {
           results: deduplicate(options),
         };
       };
-
-      window.frappe.getSearchFunc = getSearchContext;
-      window.frappe.handleRouteClick = handleRouteClick;
 
       el.handleRouteClick = handleRouteClick;
       el.getSearchContext = getSearchContext;
