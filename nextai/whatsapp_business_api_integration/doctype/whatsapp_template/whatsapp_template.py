@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import json
+import re
 
 import frappe
 from frappe.desk.form.utils import get_pdf_link
@@ -11,6 +12,11 @@ from frappe.model.document import Document
 
 class WhatsAppTemplate(Document):
     """Create whatsapp template."""
+
+    def validate(self):
+        name = self.name or self.template_name
+        if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
+            raise Exception("Template name must match with regex \"^([_a-z]{1,})([_a-z0-9]*)$\"")
 
     def after_insert(self):
         """Set template code."""

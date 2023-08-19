@@ -14,7 +14,6 @@
   "language_code",
   "header",
   "footer",
-  "meta_template_name",
   "column_break_6",
   "category",
   "id",
@@ -100,16 +99,11 @@
    "fieldname": "sample_values",
    "fieldtype": "Text",
    "label": "Sample Values"
-  },
-  {
-   "fieldname": "meta_template_name",
-   "fieldtype": "Data",
-   "label": "Meta Template Name"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-19 21:07:22.999355",
+ "modified": "2023-08-19 23:08:49.547095",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",

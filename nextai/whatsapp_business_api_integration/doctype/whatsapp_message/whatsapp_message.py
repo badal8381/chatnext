@@ -53,6 +53,9 @@ class WhatsAppMessage(Document):
 
         endpoint = f"{api_base}/{phone_number_id}/messages"
 
+        template = frappe.get_doc("WhatsApp Template", self.template)
+        language_code = template.language_code
+
         request_data = {
             "messaging_product": "whatsapp",
             "recipient_type": "individual",
@@ -61,7 +64,7 @@ class WhatsAppMessage(Document):
             "template": {
                 "name": self.template,
                 "language": {
-                    "code": "en"
+                    "code": language_code or "en"
                 },
                 "components": [
                     {
