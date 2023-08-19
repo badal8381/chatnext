@@ -61,12 +61,12 @@ class WhatsAppMessage(Document):
             "template": {
                 "name": self.template,
                 "language": {
-                    "code": "en_US"
+                    "code": "en"
                 },
                 "components": [
                     {
                         "type": "body",
-                        "parameters": self.template_data or []
+                        "parameters": json.loads(self.template_data or "[]") or []
                     }
                 ]
             }
@@ -307,31 +307,32 @@ class WhatsAppMessage(Document):
             create_system_notification(self, subject, context, user_list)
         user_id = self.get('from') or self.get('to')
         if not user_id:
-            return 
-        contact = frappe.get_doc("Contact",user_id )     
+            return
+        contact = frappe.get_doc("Contact", user_id)
         contact.last_whatsapp_message_sent = self.creation
         contact.save(ignore_permissions=True)
-            
+
     def on_update(self):
         user_id = self.get('from') or self.get('to')
         if not user_id:
             return
-        
-        contact = frappe.get_doc("Contact",user_id )       
 
-        if self.type == "Incoming" and (self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
-            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",{"from":self.get('from'),"status":"Received"})
+        contact = frappe.get_doc("Contact", user_id)
+
+        if self.type == "Incoming" and (
+            self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
+            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
+                                                            {"from": self.get('from'), "status": "Received"})
             contact.save(ignore_permissions=True)
-        
-        # for fetching after save
-        previous = self._doc_before_save 
-        if not previous:
-            if self.type=="Incoming":
-                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'),'type':self.get('type')})  
-        else:
-            if self.type=="Incoming":
-                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'),'type':self.get('type')})
 
+        # for fetching after save
+        previous = self._doc_before_save
+        if not previous:
+            if self.type == "Incoming":
+                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'), 'type': self.get('type')})
+        else:
+            if self.type == "Incoming":
+                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
 
 
 def create_system_notification(self, subject, context, recipients):
