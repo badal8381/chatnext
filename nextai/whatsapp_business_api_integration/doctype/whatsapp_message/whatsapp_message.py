@@ -72,8 +72,6 @@ class WhatsAppMessage(Document):
             }
         }
 
-        print(request_data)
-
         response = requests.post(
             endpoint,
             json=request_data,
@@ -82,8 +80,6 @@ class WhatsAppMessage(Document):
                 "Content-Type": "application/json",
             },
         )
-
-        print(response.json())
 
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
