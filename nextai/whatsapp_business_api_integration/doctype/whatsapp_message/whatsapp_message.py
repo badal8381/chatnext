@@ -465,3 +465,48 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
     message.save()
     message.send()
     return message
+
+
+def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
+                 media_type: str = None, media_mime_type: str = None, media_caption: str = None,
+                 media_filename: str = None):
+    contact = frappe.get_doc("Contact", conatct_name)
+
+    if not contact.whatsapp_id:
+        frappe.throw("Contact does not have a WhatsApp ID.")
+
+    if has_media:
+        if not media_file:
+            frappe.throw("Media file is required to send media message.")
+
+        if media_type not in MEDIA_TYPES:
+            frappe.throw(f"Media type should be one of {', '.join(MEDIA_TYPES)}")
+
+        if not media_mime_type:
+            media_mime_type = mimetypes.guess_type(media_file)[0]
+
+        if not media_filename:
+            media_filename = media_file.split("/")[-1]
+        message = frappe.get_doc({
+            "doctype": "WhatsApp Message",
+            "type": "Outgoing",
+            "message_type": "Text" if not has_media else media_type,
+            "to": conatct_name,
+            "message_body": message_body,
+            "media_file": media_file,
+            "media_mime_type": media_mime_type,
+            "media_caption": media_caption,
+            "media_filename": media_filename,
+        })
+    else:
+        message = frappe.get_doc({
+            "doctype": "WhatsApp Message",
+            "type": "Outgoing",
+            "message_type": "Text",
+            "to": conatct_name,
+            "message_body": message_body,
+        })
+
+    message.save()
+    message.send()
+    return message
