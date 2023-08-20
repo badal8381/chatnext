@@ -17,7 +17,7 @@ frappe.ui.form.on('Funnel', {
         workflowBuilder.frm = frm
         console.log(frm)
         const funnelPreview = document.querySelector('#funnel-preview')
-        // funnelPreview.innerHTML = ``
+        funnelPreview.innerHTML = ``
         funnelPreview.appendChild(workflowBuilder)
 
         const formPage = document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page")
@@ -25,10 +25,14 @@ frappe.ui.form.on('Funnel', {
         formPage.style.overflow = "hidden"
         document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div > div > form > div:nth-child(5)")
           .style.position = "static"
+        document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div")
+          .style.marginTop = "0"
         document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div")
           .style.marginBottom = "0"
-        document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div > div")
-          .style.position = "static"
+        const formColumn = document.querySelector("#page-Funnel > div.container.page-body > div.page-wrapper > div > div.row.layout-main > div > div.layout-main-section > div:nth-child(2) > div > div > div.form-page > div.row.form-section.card-section.visible-section > div > div")
+        formColumn.style.position = "static"
+        formColumn.style.paddingLeft = "0"
+        formColumn.style.paddingRight = "0"
       })
   }
 });

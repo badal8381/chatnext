@@ -12,7 +12,8 @@
   "execution_status",
   "result",
   "parent_task",
-  "info"
+  "info",
+  "trigger_node_id"
  ],
  "fields": [
   {
@@ -53,11 +54,16 @@
    "fieldname": "info",
    "fieldtype": "JSON",
    "label": "Info"
+  },
+  {
+   "fieldname": "trigger_node_id",
+   "fieldtype": "Data",
+   "label": "Trigger Node Id"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-30 19:42:24.505938",
+ "modified": "2023-08-20 18:42:14.885908",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Task",

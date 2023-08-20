@@ -445,3 +445,23 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
     return message_doc.media_filename or (
         "attachment_." + content_type.split(";")[0].split("/")[1]
     )
+
+
+def send_templated_message(contact_name: str, template_name: str, template_data: str):
+    contact = frappe.get_doc("Contact", contact_name)
+
+    if not contact.whatsapp_id:
+        frappe.throw("Contact does not have a WhatsApp ID.")
+
+    message = frappe.get_doc({
+        "doctype": "WhatsApp Message",
+        "type": "Outgoing",
+        "message_type": "Text",
+        "to": contact_name,
+        "template": template_name,
+        "template_data": template_data,
+        "is_template": True,
+    })
+    message.save()
+    message.send()
+    return message
