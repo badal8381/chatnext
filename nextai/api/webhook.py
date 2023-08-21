@@ -1,3 +1,4 @@
+from frappe.utils.pdf import get_pdf
 import frappe
 from werkzeug.wrappers import Response
 
@@ -39,3 +40,15 @@ def verify_token_and_fulfill_challenge():
         frappe.throw("Verify token does not match")
 
     return Response(meta_challenge, status=200)
+
+
+@frappe.whitelist(allow_guest=True)
+def download_pdf(**kwargs):
+    frappe.set_user("Administrator")
+    args = frappe._dict(kwargs)
+
+    doc = frappe.get_doc(args.docType, args.name, filters=args.filters)
+    html = frappe.get_print(args.docType, args.name, None, doc=doc, no_letterhead="no_letterhead")
+    frappe.local.response.filename = f"{args.name}.pdf"
+    frappe.local.response.fileContent = get_pdf(html)
+    frappe.local.response.responseType = "download"      

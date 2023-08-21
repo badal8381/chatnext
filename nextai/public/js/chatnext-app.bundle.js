@@ -144,3 +144,72 @@ window.nativeInterface.nextAilogout = async function () {
     console.log(e);
   })
 };
+
+// frappe.router.on("change", () => {
+//     console.log("frappe.route_history_queue", frappe.route_history_queue)
+// });
+
+frappe.router.on("change", () => {
+  if (
+    window.isApp &&
+    frappe.router.current_route?.[0].toLowerCase() === "print"
+  ) {
+    requestMobilePrintUI();
+  }
+});
+
+const requestMobilePrintUI = () => {
+  const paths = frappe.router.current_route;
+  if (paths?.[0].toLowerCase() === "print" && paths.length >= 3) {
+    console.log("Cur Page", cur_page?.page);
+    cur_page?.page?.page?.clear_primary_action();
+    cur_page?.page?.page?.clear_menu();
+
+    cur_page?.page?.page?.add_menu_item("Print Settings", () => {
+      frappe.set_route("Form", "Print Settings");
+    });
+    cur_page?.page?.page?.add_menu_item(
+      "Refresh",
+      () => window.location.reload(),
+      "octicon octicon-sync"
+    );
+
+    cur_page?.page?.page?.set_primary_action("Share", async () => {
+      console.log("Share Clicked", frappe.router.current_route);
+      const paths = frappe.router.current_route;
+      // get PDF Doc
+
+      frappe
+        .call({
+          method: "nextai.api.webhook.download_pdf",
+          args: {
+            docType: paths[1],
+            name: paths[2],
+          },
+          /**
+           * Return data in following json format
+           * {
+           *    filename: <name>.pdf
+           *    fileContent: <file in bytes format>
+           *    responseType: "download"
+           * }
+           */
+          callback: (res) => {
+            const binary = String.fromCharCode(...res.fileContent);
+            const base64String = btoa(binary);
+            window.nativeInterface.execute("share", {
+              mimeType: "application/pdf",
+              message: res.name,
+              rawFile: base64String,
+            });
+          },
+        })
+        .catch((e) => {
+          // Handle error
+          window.nativeInterface.logToNative(e);
+        });
+    });
+  }
+};
+
+window.requestMobilePrintUI = requestMobilePrintUI;
