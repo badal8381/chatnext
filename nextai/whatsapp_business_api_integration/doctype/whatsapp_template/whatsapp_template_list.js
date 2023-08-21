@@ -1,14 +1,14 @@
 frappe.listview_settings['WhatsApp Template'] = {
 
-	onload: function(listview) {
-		listview.page.add_menu_item(__("Fetch templates from meta"), function() {
-			frappe.call({
-				method:'nextai.nextai.whatsapp_business_api_integration.doctype.whatsapp_templates.whatsapp_templates.fetch',
-				callback: function(res) {
-					frappe.msgprint(res.message)
-					listview.refresh();
-				}
-			});
-		});
-	}
+  onload: function (listview) {
+    listview.page.add_menu_item(__("Fetch templates from meta"), function () {
+      frappe.call({
+        method: 'nextai.whatsapp_business_api_integration.doctype.whatsapp_template.whatsapp_template.fetch',
+        callback: function (res) {
+          frappe.msgprint(res.message)
+          listview.refresh();
+        }
+      });
+    });
+  }
 };

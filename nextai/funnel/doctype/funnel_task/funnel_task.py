@@ -136,12 +136,13 @@ def on_trigger_doc_events(doc, method):
 
 
 # processing functions
-def create_new_task(data, target_id, after=datetime.now(), parent_task_name="", info=None):
+def create_new_task(data, target_id, trigger_node_id, after=datetime.now(), parent_task_name="", info=None):
     return {
         "doctype": "Funnel Task",
         "data": data,
         "trigger_after": str(after),
         "target_node_id": target_id,
+        "trigger_node_id": trigger_node_id,
         "execution_status": "pending",
         "parent_task": parent_task_name,
         "info": json.dumps(info, default=str) if info else None
@@ -181,6 +182,8 @@ def execute_task(task):
             return_data = actions.conditional(action_node, task_data)
         elif action_node.type == "Send Mail":
             return_data = actions.send_mail(action_node, task_data)
+        elif action_node.type == "Send Template Whatsapp Message":
+            return_data = actions.send_template_whatsapp_message(action_node, task_data)
         else:
             return update_task_status(task, "failed", {
                 "error": "Action type not handled:" + action_node.type
@@ -212,7 +215,7 @@ def execute_task(task):
 
     # create new tasks
     for action_node in next_action_nodes:
-        new_task = create_new_task(result, action_node.id, execute_after, task.name, info=info)
+        new_task = create_new_task(result, action_node.id, task.target_node_id, execute_after, task.name, info=info)
         frappe.get_doc(json.loads(json.dumps(new_task, default=str))).insert()
 
 

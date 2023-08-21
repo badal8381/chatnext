@@ -53,6 +53,9 @@ class WhatsAppMessage(Document):
 
         endpoint = f"{api_base}/{phone_number_id}/messages"
 
+        template = frappe.get_doc("WhatsApp Template", self.template)
+        language_code = template.language_code
+
         request_data = {
             "messaging_product": "whatsapp",
             "recipient_type": "individual",
@@ -61,18 +64,16 @@ class WhatsAppMessage(Document):
             "template": {
                 "name": self.template,
                 "language": {
-                    "code": "en_US"
+                    "code": language_code or "en"
                 },
                 "components": [
                     {
                         "type": "body",
-                        "parameters": self.template_data or []
+                        "parameters": json.loads(self.template_data or "[]") or []
                     }
                 ]
             }
         }
-
-        print(request_data)
 
         response = requests.post(
             endpoint,
@@ -82,8 +83,6 @@ class WhatsAppMessage(Document):
                 "Content-Type": "application/json",
             },
         )
-
-        print(response.json())
 
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
@@ -305,8 +304,27 @@ class WhatsAppMessage(Document):
             subject = f"Message From <b>{self.get('from')}</b>"
             context = self.message_body
             create_system_notification(self, subject, context, user_list)
+        user_id = self.get('from') or self.get('to')
+        if not user_id:
+            return
+        contact = frappe.get_doc("Contact", user_id)
+        contact.last_whatsapp_message_sent = self.creation
+        contact.save(ignore_permissions=True)
 
     def on_update(self):
+        user_id = self.get('from') or self.get('to')
+        if not user_id:
+            return
+
+        contact = frappe.get_doc("Contact", user_id)
+
+        if self.type == "Incoming" and (
+            self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
+            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
+                                                            {"from": self.get('from'), "status": "Received"})
+            contact.save(ignore_permissions=True)
+
+        # for fetching after save
         previous = self._doc_before_save
         if not previous:
             if self.type == "Incoming":
@@ -314,28 +332,6 @@ class WhatsAppMessage(Document):
         else:
             if self.type == "Incoming":
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
-
-        user_id = self.get('from') or self.get('to')
-        if not user_id:
-            return
-
-        contact = frappe.get_doc("Contact", user_id)
-        message = None
-        if self.type == "Incoming":
-            message = frappe.get_last_doc("WhatsApp Message", filters={"from": self.get('from')},
-                                          order_by="creation desc")
-        else:
-            message = frappe.get_last_doc("WhatsApp Message", filters={"to": self.get('to')}, order_by="creation desc")
-
-        contact.last_whatsapp_message_sent = self.creation
-
-
-        if self.type == "Incoming" and (self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
-            contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",{"from":self.get('from'),"status":"Received"})
-          
-       
-
-        contact.save(ignore_permissions=True)
 
 
 def create_system_notification(self, subject, context, recipients):
@@ -449,3 +445,68 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
     return message_doc.media_filename or (
         "attachment_." + content_type.split(";")[0].split("/")[1]
     )
+
+
+def send_templated_message(contact_name: str, template_name: str, template_data: str):
+    contact = frappe.get_doc("Contact", contact_name)
+
+    if not contact.whatsapp_id:
+        frappe.throw("Contact does not have a WhatsApp ID.")
+
+    message = frappe.get_doc({
+        "doctype": "WhatsApp Message",
+        "type": "Outgoing",
+        "message_type": "Text",
+        "to": contact_name,
+        "template": template_name,
+        "template_data": template_data,
+        "is_template": True,
+    })
+    message.save()
+    message.send()
+    return message
+
+
+def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
+                 media_type: str = None, media_mime_type: str = None, media_caption: str = None,
+                 media_filename: str = None):
+    contact = frappe.get_doc("Contact", conatct_name)
+
+    if not contact.whatsapp_id:
+        frappe.throw("Contact does not have a WhatsApp ID.")
+
+    if has_media:
+        if not media_file:
+            frappe.throw("Media file is required to send media message.")
+
+        if media_type not in MEDIA_TYPES:
+            frappe.throw(f"Media type should be one of {', '.join(MEDIA_TYPES)}")
+
+        if not media_mime_type:
+            media_mime_type = mimetypes.guess_type(media_file)[0]
+
+        if not media_filename:
+            media_filename = media_file.split("/")[-1]
+        message = frappe.get_doc({
+            "doctype": "WhatsApp Message",
+            "type": "Outgoing",
+            "message_type": "Text" if not has_media else media_type,
+            "to": conatct_name,
+            "message_body": message_body,
+            "media_file": media_file,
+            "media_mime_type": media_mime_type,
+            "media_caption": media_caption,
+            "media_filename": media_filename,
+        })
+    else:
+        message = frappe.get_doc({
+            "doctype": "WhatsApp Message",
+            "type": "Outgoing",
+            "message_type": "Text",
+            "to": conatct_name,
+            "message_body": message_body,
+        })
+
+    message.save()
+    message.send()
+    return message

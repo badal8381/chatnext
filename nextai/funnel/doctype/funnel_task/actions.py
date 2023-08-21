@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 
 import frappe
 
+from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_templated_message
+
 
 def set_value(action_node, task_data):
     action_data = json.loads(action_node.data)
@@ -100,5 +102,28 @@ def send_mail(action_node, task_data):
         "result": {
             **task_data,
             "mail_result": mail_result
+        },
+        "info": {
+            "action": "sendmail",
+            "to": mail_address
+        }
+    }
+
+
+def send_template_whatsapp_message(action_node, task_data):
+    action_data = json.loads(action_node.data)
+    contact = action_data["contact"]
+    template = action_data["template"]
+    template_data = action_data["template_data"]
+    send_templated_message(contact, template, template_data)
+    return {
+        "result": {
+            **task_data,
+        },
+        "info": {
+            "action": "send_template_whatsapp_message",
+            "contact": contact,
+            "template": template,
+            "template_data": template_data,
         }
     }

@@ -1,3 +1,4 @@
 Nextai
 WhatsApp Business API Integration
 Funnel
+Password Manager

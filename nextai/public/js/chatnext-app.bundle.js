@@ -20,15 +20,8 @@ frappe.call({
   method:
     "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
   callback: (r) => {
-    const cssBundlePath =
-      "/assets/nextai/node_modules/chatnext-ui/dist/index.css";
-    const cssElement = document.createElement("link");
-    cssElement.rel = "stylesheet";
-    cssElement.href = cssBundlePath;
-    document.head.appendChild(cssElement);
     if (r.message == 1) {
       const el = document.createElement("chatnext-app");
-      el.setAttribute("id", "webgg");
       // Add csrf token to the window object so that react-frappe-sdk can access it
       window.csrf_token = window.frappe.csrf_token;
       // Remove the existing search bar
@@ -45,8 +38,8 @@ frappe.call({
         return frappe.get_route();
       };
       function deduplicate(options) {
-        var out = [],
-          routes = [];
+        const out = [],
+            routes = [];
         options.forEach(function (option) {
           if (option.route) {
             if (
@@ -57,15 +50,15 @@ frappe.call({
               option.route.splice(2);
             }
 
-            var str_route =
-              typeof option.route === "string"
-                ? option.route
-                : option.route.join("/");
+            const str_route =
+                typeof option.route === "string"
+                    ? option.route
+                    : option.route.join("/");
             if (routes.indexOf(str_route) === -1) {
               out.push(option);
               routes.push(str_route);
             } else {
-              var old = routes.indexOf(str_route);
+              const old = routes.indexOf(str_route);
               if (out[old].index < option.index && !option.recent) {
                 out[old] = option;
               }
@@ -88,18 +81,18 @@ frappe.call({
           return {
             results: [],
           };
-        var options = frappe.search.utils
-          .get_creatables(obj)
-          .concat(
-            frappe.search.utils.get_search_in_list(obj),
-            frappe.search.utils.get_doctypes(obj),
-            frappe.search.utils.get_reports(obj),
-            frappe.search.utils.get_pages(obj),
-            frappe.search.utils.get_workspaces(obj),
-            frappe.search.utils.get_dashboards(obj),
-            frappe.search.utils.get_recent_pages(obj || ""),
-            frappe.search.utils.get_executables(obj)
-          );
+        const options = frappe.search.utils
+            .get_creatables(obj)
+            .concat(
+                frappe.search.utils.get_search_in_list(obj),
+                frappe.search.utils.get_doctypes(obj),
+                frappe.search.utils.get_reports(obj),
+                frappe.search.utils.get_pages(obj),
+                frappe.search.utils.get_workspaces(obj),
+                frappe.search.utils.get_dashboards(obj),
+                frappe.search.utils.get_recent_pages(obj || ""),
+                frappe.search.utils.get_executables(obj)
+            );
         options.sort(function (a, b) {
           return b.index - a.index;
         });
@@ -107,9 +100,6 @@ frappe.call({
           results: deduplicate(options),
         };
       };
-
-      window.frappe.getSearchFunc = getSearchContext;
-      window.frappe.handleRouteClick = handleRouteClick;
 
       el.handleRouteClick = handleRouteClick;
       el.getSearchContext = getSearchContext;
@@ -141,14 +131,18 @@ window.nativeInterface.nextAilogout = async function () {
       },
     },
     callback: function (r) {
-      if (r.message == true) {
+      if (r.message) {
         window.nativeInterface.logToNative("Token Deleted");
       } else {
         console.log(r.message);
       }
     },
   });
-  frappe.app.logout();
+  window.nativeInterface.execute("logout").then(() => {
+    frappe.app.logout();
+  }).catch(e => {
+    console.log(e);
+  })
 };
 
 // frappe.router.on("change", () => {
