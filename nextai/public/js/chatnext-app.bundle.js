@@ -160,9 +160,6 @@ frappe.router.on("change", () => {
     window.isApp &&
     frappe.router.current_route?.[0].toLowerCase() === "print"
   ) {
-    // window.nativeInterface.execute("mobilePrintUI", {
-    //   paths: frappe.router.current_route,
-    // });
     requestMobilePrintUI();
   }
 });
@@ -170,7 +167,7 @@ frappe.router.on("change", () => {
 const requestMobilePrintUI = () => {
   const paths = frappe.router.current_route;
   if (paths?.[0].toLowerCase() === "print" && paths.length >= 3) {
-    console.log("Cur Page", cur_page);
+    console.log("Cur Page", cur_page?.page);
     cur_page?.page?.page?.clear_primary_action();
     cur_page?.page?.page?.clear_menu();
 
@@ -220,3 +217,5 @@ const requestMobilePrintUI = () => {
     });
   }
 };
+
+window.requestMobilePrintUI = requestMobilePrintUI;
