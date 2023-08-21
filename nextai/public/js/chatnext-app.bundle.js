@@ -142,6 +142,7 @@ window.nativeInterface.nextAilogout = async function () {
     frappe.app.logout();
   }).catch(e => {
     console.log(e);
+    frappe.app.logout();
   })
 };
 
