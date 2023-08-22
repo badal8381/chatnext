@@ -187,35 +187,12 @@ const requestMobilePrintUI = () => {
       const paths = frappe.router.current_route;
       // get PDF Doc
 
-      frappe
-        .call({
-          method: "nextai.api.webhook.download_pdf",
-          args: {
-            docType: paths[1],
-            name: paths[2],
-          },
-          /**
-           * Return data in following json format
-           * {
-           *    filename: <name>.pdf
-           *    fileContent: <file in bytes format>
-           *    responseType: "download"
-           * }
-           */
-          callback: (res) => {
-            const binary = String.fromCharCode(...res.fileContent);
-            const base64String = btoa(binary);
-            window.nativeInterface.execute("share", {
-              mimeType: "application/pdf",
-              message: res.name,
-              rawFile: base64String,
-            });
-          },
-        })
-        .catch((e) => {
-          // Handle error
-          window.nativeInterface.logToNative(e);
-        });
+      window.nativeInterface.execute("share", {
+        mimeType: "application/pdf",
+        message: 'Invoice Report',
+        url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
+        type: "download",
+      });
     });
   }
 };
