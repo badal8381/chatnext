@@ -364,7 +364,7 @@ def create_system_notification(self, subject, context, recipients):
         return
 
 
-def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
+def create_whatsapp_message(message: Dict,contacts: Dict) -> WhatsAppMessage:
     message_type = message.get("type")
     print(json.dumps(message))
     # Create whatsapp contact doc if not exists
@@ -373,7 +373,7 @@ def create_whatsapp_message(message: Dict) -> WhatsAppMessage:
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
-                "first_name": "Unknown Number:" + received_from,
+                "first_name": contacts[received_from] or ("Unknown Number:" + received_from),
                 "whatsapp_id": received_from,
             }
         ).insert(ignore_permissions=True)

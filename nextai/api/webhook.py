@@ -17,12 +17,14 @@ def handle():
         form_dict = frappe.local.form_dict
         messages = form_dict["entry"][0]["changes"][0]["value"].get("messages", [])
         statuses = form_dict["entry"][0]["changes"][0]["value"].get("statuses", [])
+        contacts = form_dict["entry"][0]["changes"][0]["value"].get("contacts", [])
+        contacts_map = {i["wa_id"]:i["profile"]["name"] for i in contacts}
 
         for status in statuses:
             process_status_update(status)
 
         for message in messages:
-            create_whatsapp_message(message)
+            create_whatsapp_message(message,contacts_map)
 
         frappe.get_doc(
             {"doctype": "Whatsapp Webhook Log", "payload": frappe.as_json(form_dict)}
