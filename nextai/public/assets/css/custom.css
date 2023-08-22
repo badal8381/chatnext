@@ -5,8 +5,9 @@
   top: 0;
 }
 .page-container .container.page-body {
-  height: calc(
-    100vh - var(--navbar-height) - var(--page-head-height) - 5px
-  );
+  height: calc(100vh - var(--navbar-height) - var(--page-head-height) - 5px);
   overflow-y: auto;
+}
+.navbar-collapse .input-group.search-bar {
+  display: none;
 }
