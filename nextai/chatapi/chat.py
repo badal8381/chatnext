@@ -117,21 +117,3 @@ def get_older_messages(**kwargs):
             'message': 'Error: ' + str(e)
         })
 
-@frappe.whitelist()
-def vote_to_response(**kwargs):
-    kwargs = frappe._dict(kwargs)
-    try:
-        if kwargs.get('id') and kwargs.get('vote'):
-            id = kwargs['id']
-            vote = kwargs['vote']
-            conversation = frappe.get_doc('Chatnext Conversation', id)
-            conversation.vote = vote
-            conversation.save()
-
-            response = Response(json.dumps({'success': True, 'message': 'Voted successfylly', 'vote': vote}), status=200, mimetype='application/json')
-            return response
-        else:
-            raise Exception('Invalid request')
-    except Exception as e:
-        response = Response(json.dumps({'success': False, 'message': 'Failed to Vote'}), status=500, mimetype='application/json')
-        return response
