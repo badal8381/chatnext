@@ -332,6 +332,14 @@ class WhatsAppMessage(Document):
         else:
             if self.type == "Incoming":
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
+    
+    @frappe.whitelist
+    def link_message_doctype(self):
+        if self.link_doctype and self.link_doctype_name:
+            comment = "Whatsapp Message {name} linked to you".format(name=self.name,doctype=self.link_doctype)
+            update_comment(self.link_doctype,self.link_doctype_name,comment)
+
+        
 
 
 def create_system_notification(self, subject, context, recipients):
@@ -510,3 +518,8 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
     message.save()
     message.send()
     return message
+
+def update_comment(doctype, docname, comment):
+    doc = frappe.get_doc(doctype, docname)
+    doc.add_comment('Comment', comment)
+    doc.save(ignore_permissions=True)
