@@ -24,10 +24,6 @@ frappe.call({
       const el = document.createElement("chatnext-app");
       // Add csrf token to the window object so that react-frappe-sdk can access it
       window.csrf_token = window.frappe.csrf_token;
-      // Remove the existing search bar
-      setTimeout(() => {
-        document.body.getElementsByClassName("search-bar")[0].remove();
-      }, 1000);
       el.logo_img =
         "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
       el.apiExecutor = function (obj) {
@@ -39,7 +35,7 @@ frappe.call({
       };
       function deduplicate(options) {
         const out = [],
-            routes = [];
+          routes = [];
         options.forEach(function (option) {
           if (option.route) {
             if (
@@ -51,9 +47,9 @@ frappe.call({
             }
 
             const str_route =
-                typeof option.route === "string"
-                    ? option.route
-                    : option.route.join("/");
+              typeof option.route === "string"
+                ? option.route
+                : option.route.join("/");
             if (routes.indexOf(str_route) === -1) {
               out.push(option);
               routes.push(str_route);
@@ -82,17 +78,17 @@ frappe.call({
             results: [],
           };
         const options = frappe.search.utils
-            .get_creatables(obj)
-            .concat(
-                frappe.search.utils.get_search_in_list(obj),
-                frappe.search.utils.get_doctypes(obj),
-                frappe.search.utils.get_reports(obj),
-                frappe.search.utils.get_pages(obj),
-                frappe.search.utils.get_workspaces(obj),
-                frappe.search.utils.get_dashboards(obj),
-                frappe.search.utils.get_recent_pages(obj || ""),
-                frappe.search.utils.get_executables(obj)
-            );
+          .get_creatables(obj)
+          .concat(
+            frappe.search.utils.get_search_in_list(obj),
+            frappe.search.utils.get_doctypes(obj),
+            frappe.search.utils.get_reports(obj),
+            frappe.search.utils.get_pages(obj),
+            frappe.search.utils.get_workspaces(obj),
+            frappe.search.utils.get_dashboards(obj),
+            frappe.search.utils.get_recent_pages(obj || ""),
+            frappe.search.utils.get_executables(obj)
+          );
         options.sort(function (a, b) {
           return b.index - a.index;
         });
@@ -109,6 +105,14 @@ frappe.call({
       };
 
       document.body.appendChild(el);
+      localStorage.setItem("isChatNextEnabled", true);
+    } else {
+      setTimeout(() => {
+        const frappeAwesoneBar =
+          document?.body?.getElementsByClassName("search-bar")?.[0];
+        frappeAwesoneBar && (frappeAwesoneBar.style.display = "flex");
+      }, 50);
+      localStorage.setItem("isChatNextEnabled", false);
     }
   },
 });
@@ -138,12 +142,15 @@ window.nativeInterface.nextAilogout = async function () {
       }
     },
   });
-  window.nativeInterface.execute("logout").then(() => {
-    frappe.app.logout();
-  }).catch(e => {
-    console.log(e);
-    frappe.app.logout();
-  })
+  window.nativeInterface
+    .execute("logout")
+    .then(() => {
+      frappe.app.logout();
+    })
+    .catch((e) => {
+      console.log(e);
+      frappe.app.logout();
+    });
 };
 
 // frappe.router.on("change", () => {
@@ -180,35 +187,12 @@ const requestMobilePrintUI = () => {
       const paths = frappe.router.current_route;
       // get PDF Doc
 
-      frappe
-        .call({
-          method: "nextai.api.webhook.download_pdf",
-          args: {
-            docType: paths[1],
-            name: paths[2],
-          },
-          /**
-           * Return data in following json format
-           * {
-           *    filename: <name>.pdf
-           *    fileContent: <file in bytes format>
-           *    responseType: "download"
-           * }
-           */
-          callback: (res) => {
-            const binary = String.fromCharCode(...res.fileContent);
-            const base64String = btoa(binary);
-            window.nativeInterface.execute("share", {
-              mimeType: "application/pdf",
-              message: res.name,
-              rawFile: base64String,
-            });
-          },
-        })
-        .catch((e) => {
-          // Handle error
-          window.nativeInterface.logToNative(e);
-        });
+      window.nativeInterface.execute("share", {
+        mimeType: "application/pdf",
+        message: 'Invoice Report',
+        url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
+        type: "download",
+      });
     });
   }
 };

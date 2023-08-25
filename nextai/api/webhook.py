@@ -17,12 +17,14 @@ def handle():
         form_dict = frappe.local.form_dict
         messages = form_dict["entry"][0]["changes"][0]["value"].get("messages", [])
         statuses = form_dict["entry"][0]["changes"][0]["value"].get("statuses", [])
+        contacts = form_dict["entry"][0]["changes"][0]["value"].get("contacts", [])
+        contacts_map = {i["wa_id"]:i["profile"]["name"] for i in contacts}
 
         for status in statuses:
             process_status_update(status)
 
         for message in messages:
-            create_whatsapp_message(message)
+            create_whatsapp_message(message,contacts_map)
 
         frappe.get_doc(
             {"doctype": "Whatsapp Webhook Log", "payload": frappe.as_json(form_dict)}
@@ -44,11 +46,18 @@ def verify_token_and_fulfill_challenge():
 
 @frappe.whitelist(allow_guest=True)
 def download_pdf(**kwargs):
-    frappe.set_user("Administrator")
-    args = frappe._dict(kwargs)
+    try:
+        frappe.set_user("Administrator")
+        args = frappe._dict(kwargs)
 
-    doc = frappe.get_doc(args.docType, args.name, filters=args.filters)
-    html = frappe.get_print(args.docType, args.name, None, doc=doc, no_letterhead="no_letterhead")
-    frappe.local.response.filename = f"{args.name}.pdf"
-    frappe.local.response.fileContent = get_pdf(html)
-    frappe.local.response.responseType = "download"      
+        doc = frappe.get_doc(args.docType, args.name, filters=args.filters)
+        html = frappe.get_print(args.docType, args.name, None, doc=doc, no_letterhead="no_letterhead")
+        pdf_file = get_pdf(html)
+        frappe.local.response.fileContent = pdf_file
+        frappe.local.response.filename = f"{args.name}.pdf"
+        frappe.local.response.responseType = "download"      
+    except Exception as e:
+        print("Exception Occurred", e)
+        frappe.logger('utils').exception(e)
+        return e
+
