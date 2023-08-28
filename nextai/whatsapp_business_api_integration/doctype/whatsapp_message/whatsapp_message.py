@@ -337,9 +337,7 @@ class WhatsAppMessage(Document):
         if self.link_doctype and self.link_doctype_name:
             original_doc = self.get_doc_before_save()
             if original_doc.link_doctype_name != self.link_doctype_name:
-                comment = f"""
-                {self.message_body} 
-
+                comment = f"""{self.message_body} <br>
                 - {user_id}
                 """
                 update_comment(self.link_doctype,self.link_doctype_name,comment)
