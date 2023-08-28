@@ -332,16 +332,19 @@ class WhatsAppMessage(Document):
         else:
             if self.type == "Incoming":
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
-    
-    @frappe.whitelist
-    def link_message_doctype(self):
-        if self.link_doctype and self.link_doctype_name:
-            comment = "Whatsapp Message {name} linked to you".format(name=self.name,doctype=self.link_doctype)
-            update_comment(self.link_doctype,self.link_doctype_name,comment)
 
         
+        if self.link_doctype and self.link_doctype_name:
+            original_doc = self.get_doc_before_save()
+            if original_doc.link_doctype_name != self.link_doctype_name:
+                comment = f"""
+                {self.message_body} 
 
+                - {user_id}
+                """
+                update_comment(self.link_doctype,self.link_doctype_name,comment)
 
+    
 def create_system_notification(self, subject, context, recipients):
     try:
         if not recipients:
