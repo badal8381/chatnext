@@ -189,7 +189,7 @@ const requestMobilePrintUI = () => {
 
       window.nativeInterface.execute("share", {
         mimeType: "application/pdf",
-        message: 'Invoice Report',
+        message: "Invoice Report",
         url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
         type: "download",
       });
@@ -198,3 +198,24 @@ const requestMobilePrintUI = () => {
 };
 
 window.requestMobilePrintUI = requestMobilePrintUI;
+
+window.parent?.postMessage(
+  {
+    action: "GET_CSRF_TOKEN_RES",
+    data: { csrf: frappe.csrf_token },
+  },
+  "*"
+);
+
+frappe.ui.form.on("User Password", {
+  refresh(frm) {
+    $(".form-assignments").hide();
+    $(".form-attachments").hide();
+
+    // frm.add_custom_button(__(''))
+    // $(".form-shared").hide();
+    // $(".form-tags").hide();
+    // $(".form-sidebar-stats").hide();
+    // $(".list-unstyled.sidebar-menu.text-muted").hide();
+  },
+});

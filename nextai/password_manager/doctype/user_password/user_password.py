@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class UserPasswords(Document):
+class UserPassword(Document):
 	pass

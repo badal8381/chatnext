@@ -8,11 +8,7 @@ def get_user_passwords(**kwargs):
     kwargs = frappe._dict(kwargs)
 
     try:
-        data_array = frappe.get_all("User Passwords", fields=['username', 'password', 'domain', "name"])
-        # for data in data_array:
-        #     single_data = frappe.get_doc("User Passwords", data.name)
-
-        #     data.password = single_data.get_password()
+        data_array = frappe.get_all("User Password", fields=['username', 'password', 'domain', "name"])
 
         response = Response(json.dumps({'success': True, 'data': data_array}), status=200, mimetype='application/json')
         return response
@@ -30,7 +26,7 @@ def get_password(**kwargs):
     if name and name.strip():
 
         try:
-            single_data = frappe.get_doc("User Passwords", kwargs.name)
+            single_data = frappe.get_doc("User Password", kwargs.name)
 
             response = Response(json.dumps({'success': True, 'data':
                 {'name': single_data.name, 'password': single_data.get_password()}
