@@ -14,7 +14,44 @@ frappe.ui.form.on('WhatsApp Message', {
 			.then((m) => frm.refresh());
 		});
 	  }
-  
+	  frm.add_custom_button(__('Generate OCR'), function(){
+	
+		let uploader = new frappe.ui.FileUploader({
+			on_success:async (data)=>{
+			
+				const image = await fetch(data.file_url)
+				const imageData = await image.blob()
+
+				function blobToBase64(blob) {
+					return new Promise((resolve, _) => {
+					  const reader = new FileReader();
+					  reader.onloadend = () => resolve(reader.result);
+					  reader.readAsDataURL(blob);
+					});
+				  }
+
+				  const base64Image = await blobToBase64(imageData)
+				  var myHeaders = new Headers();
+				  myHeaders.append("Content-Type", "application/json");
+
+				  const raw = JSON.stringify({docName:frm.doctype,file:base64Image})
+				  var requestOptions = {
+					  method: 'POST',
+					  headers: myHeaders,
+					  body: raw,
+					  redirect: 'follow'
+					};
+			
+				  fetch("https://chatnext-core.frappe.cloud/api/method/chatnext_core.chatnext_core.doctype.ocr.api.create_ocr_request", requestOptions)
+					.then(response => response.text())
+					
+					.catch(error => console.log('error', error));
+			}
+		})
+		
+		});
+	
+		
 	  if (
 		frm.doc.type === "Incoming" &&
 		["Image", "Video", "Audio", "Document"].includes(frm.doc.message_type) &&
@@ -78,5 +115,13 @@ frappe.ui.form.on('WhatsApp Message', {
 			.then(() => frm.refresh());
 		});
 	  }
+
 	},
   });
+
+  frappe.listview_settings['Whatsapp Message'] = {
+	onload(listview) {
+		// your code here
+		
+	}
+  }
