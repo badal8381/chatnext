@@ -12,6 +12,7 @@
   "column_break_4",
   "business_account_id",
   "webhook_verify_token",
+  "regenerate_token",
   "attachment_preferences_section",
   "automatically_download_images",
   "column_break_9",
@@ -63,12 +64,17 @@
    "fieldname": "automatically_download_audio",
    "fieldtype": "Check",
    "label": "Automatically Download Audio"
+  },
+  {
+   "fieldname": "regenerate_token",
+   "fieldtype": "Button",
+   "label": "Regenerate Token"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-07-05 13:54:39.821946",
+ "modified": "2023-08-31 22:59:06.829039",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",
