@@ -1,6 +1,7 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
 import json
+import traceback
 from datetime import datetime
 
 import frappe
@@ -20,10 +21,9 @@ class FunnelTask(Document):
 
 
 # query functions
-def get_actions_from_trigger(doctype, action):
+def get_actions_from_trigger(trigger_id):
     values = {
-        'doctype': doctype,
-        'action': action
+        'trigger_id': trigger_id,
     }
     # todo: update for multiple triggers targeting one action
     nodes = frappe.db.sql("""
@@ -31,14 +31,24 @@ def get_actions_from_trigger(doctype, action):
         select target
         from `tabFunnel Definition`
         WHERE `element_type` = 'edge'
-        and source in (
-            SELECT id
-            FROM `tabFunnel Definition`
-            WHERE `element_type` = 'Trigger'
-            and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
-            and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
-        )
+        and source = %(trigger_id)s
     );
+    """, values=values, as_dict=1)
+    return nodes
+
+
+def get_triggers_from_doc_event(doctype, action):
+    values = {
+        'doctype': doctype,
+        'action': action
+    }
+    # todo: update for multiple triggers targeting one action
+    nodes = frappe.db.sql("""
+    SELECT *
+        FROM `tabFunnel Definition`
+        WHERE `element_type` = 'Trigger'
+        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
     """, values=values, as_dict=1)
     return nodes
 
@@ -119,19 +129,20 @@ def get_next_action_nodes_with_source_handle_id(action_node_id, handle_id):
 
 # trigger nodes
 def on_trigger_doc_events(doc, method):
-    # todo: whitelisting doc types
-    actions = get_actions_from_trigger(doc.doctype, method)
+    triggers = get_triggers_from_doc_event(doc.doctype, method)
     data = {
         "doc": doc.as_dict(),
         "event": method
     }
-    for action_node in actions:
-        new_task = create_new_task(data, action_node.id, info={
-            "trigger": method,
-            "doctype": doc.doctype,
-            "name": doc.name
-        })
-        frappe.get_doc(new_task).insert()
+    for trigger in triggers:
+        actions = get_actions_from_trigger(trigger.id)
+        for action_node in actions:
+            new_task = create_new_task(data, action_node.id, trigger.id, info={
+                "trigger": method,
+                "doctype": doc.doctype,
+                "name": doc.name
+            })
+            frappe.get_doc(new_task).insert()
     return
 
 
@@ -145,7 +156,7 @@ def create_new_task(data, target_id, trigger_node_id, after=datetime.now(), pare
         "trigger_node_id": trigger_node_id,
         "execution_status": "pending",
         "parent_task": parent_task_name,
-        "info": json.dumps(info, default=str) if info else None
+        "info": json.dumps(info, default=str, indent=6) if info else None
     }
 
 
@@ -153,7 +164,7 @@ def update_task_status(task, status, result=None):
     task = frappe.get_doc("Funnel Task", task["name"])
     task.execution_status = status
     if result:
-        task.result = json.dumps(result, default=str)
+        task.result = json.dumps(result, default=str, indent=6)
     task.save()
     return task
 
@@ -180,17 +191,21 @@ def execute_task(task):
             return_data = actions.increment(action_node, task_data)
         elif action_node.type == "Conditional":
             return_data = actions.conditional(action_node, task_data)
+        elif action_node.type == "Filter":
+            return_data = actions.doc_filter(action_node, task_data)
         elif action_node.type == "Send Mail":
             return_data = actions.send_mail(action_node, task_data)
-        elif action_node.type == "Send Template Whatsapp Message":
+        elif action_node.type == "Send Whatsapp":
             return_data = actions.send_template_whatsapp_message(action_node, task_data)
         else:
             return update_task_status(task, "failed", {
                 "error": "Action type not handled:" + action_node.type
             })
     except Exception as e:
+        trace = traceback.format_exc()
         return update_task_status(task, "failed", {
-            "error": str(e)
+            "error": str(e),
+            "trace": trace
         })
 
     result = None
@@ -227,6 +242,7 @@ def on_cron_trigger():
     return
 
 
+# TODO: setup cron job
 @frappe.whitelist()
 def trigger_cron():
     on_cron_trigger()

@@ -156,6 +156,18 @@ doc_events = {
 #     }
 # }
 
+scheduler_events = {
+    "all": [
+        # will run every 60 seconds
+        "nextai.funnel.doctype.funnel_task.funnel_task.trigger_cron",
+    ],
+    # "cron": {
+    #     "* * * * * *": [
+    #         "nextai.funnel.doctype.funnel_task.funnel_task.trigger_cron"
+    #     ]
+    # }
+}
+
 # scheduler_events = {
 #	"all": [
 #		"nextai.tasks.all"

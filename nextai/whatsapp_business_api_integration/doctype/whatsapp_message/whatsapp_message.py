@@ -375,9 +375,8 @@ def create_system_notification(self, subject, context, recipients):
         return
 
 
-def create_whatsapp_message(message: Dict,contacts: Dict) -> WhatsAppMessage:
+def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     message_type = message.get("type")
-    print(json.dumps(message))
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
     if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
