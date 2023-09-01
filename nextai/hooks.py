@@ -8,6 +8,7 @@ after_install = "nextai.install.after_install"
 
 app_include_js = [
     "chatnext-app.bundle.js",
+    "/assets/nextai/js/scanner/index.js"
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
