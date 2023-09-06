@@ -17,6 +17,23 @@ def get_associated_contacts(doctype, doc_name):
     return [contact.parent for contact in contacts]
 
 
+def get_fields(doctype, value_prefix):
+    fields = get_doc_fields(doctype)
+    allFields = []
+    for field in fields:
+        allFields.append({
+            "label": str(doctype) + "." + str(field.get("label")),
+            "value": value_prefix + str(field.get("value")),
+            "type": field.get("type")
+        })
+    return allFields
+
+
+def get_assigned_users(doctype, doc_name):
+    assignments = get_open_activities(doctype, doc_name)
+    return assignments.get("tasks") or []
+
+
 # nextai.funnel.doctype.funnel_task.utils.get_doc_fields
 @frappe.whitelist()
 def get_doc_fields(doctype):
@@ -50,11 +67,23 @@ def get_doc_whatsapp_fields(doctype):
         from `tabDocField`
         where
             parent= %(doctype)s
+            and hidden=0
         """, values=values, as_dict=1)
-    allFields = []
+    allFields = [{
+        "label": "Connected Contact",
+        "value": "connected_contact",
+        "type": "Contact"
+    }]
     for f in fields:
-        if f.get("fieldname") and f.get("label"):
-            allFields.append(f)
+        fieldName = f.get("fieldname")
+        fieldLabel = f.get("label")
+        fieldType = f.get("fieldtype")
+        if fieldName and fieldLabel:
+            allFields.append({
+                "fieldname": "trigger." + str(fieldName),
+                "label": str(doctype) + "." + str(fieldLabel),
+                "fieldtype": fieldType
+            })
     return allFields
 
 
@@ -83,23 +112,6 @@ def get_doc_field_values(doctype, field_name, limit=100, skip=0):
             all_values.append(field_value)
 
     return [{"value": value} for value in all_values]
-
-
-def get_fields(doctype, value_prefix):
-    fields = get_doc_fields(doctype)
-    allFields = []
-    for field in fields:
-        allFields.append({
-            "label": str(doctype) + "." + str(field.get("label")),
-            "value": value_prefix + str(field.get("value")),
-            "type": field.get("type")
-        })
-    return allFields
-
-
-def get_assigned_users(doctype, doc_name):
-    assignments = get_open_activities(doctype, doc_name)
-    return assignments.get("tasks") or []
 
 
 # nextai.funnel.doctype.funnel_task.utils.get_trigger_field_list_with_contact

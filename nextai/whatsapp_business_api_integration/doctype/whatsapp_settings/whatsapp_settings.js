@@ -28,13 +28,27 @@ frappe.ui.form.on('Whatsapp Settings', {
     `)
   },
   regenerate_token: (frm) => {
-    // frm.call("regenerate_webhook_token")
-    //   .then((m) => frm.refresh());
-    frm.set_value("webhook_verify_token", generateRandomString())
+    const verifyToken = generateRandomString()
+    frm.set_value("webhook_verify_token", verifyToken)
+    navigator.clipboard.writeText(verifyToken)
+      .then(r => frappe.show_alert({
+        message: 'Verify Token copied to clip board',
+        indicator: "green"
+      }, 2))
+      .catch(r => frappe.show_alert({
+        message: 'cannot copy to clip board',
+        indicator: "red"
+      }, 5))
   },
   copy_webhook_link_to_clipboard: (frm) => {
     navigator.clipboard.writeText(frm.whatsapp_webhook_url)
-      .then(r => frappe.show_alert('Webhook Url copied to clip board', 2))
-      .catch(r => frappe.show_alert('cannot copy to clip board', 5))
+      .then(r => frappe.show_alert({
+        message: 'Webhook Url copied to clip board',
+        indicator: "green"
+      }, 2))
+      .catch(r => frappe.show_alert({
+        message: 'cannot copy to clip board',
+        indicator: "red"
+      }, 5))
   }
 });

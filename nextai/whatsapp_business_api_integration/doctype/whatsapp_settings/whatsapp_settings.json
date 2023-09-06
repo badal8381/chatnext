@@ -69,7 +69,7 @@
   {
    "fieldname": "regenerate_token",
    "fieldtype": "Button",
-   "label": "Regenerate Token"
+   "label": "Regenerate New Token and copy to clipboard"
   },
   {
    "fieldname": "copy_webhook_link_to_clipboard",
@@ -80,7 +80,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-09-05 14:07:48.627530",
+ "modified": "2023-09-06 16:02:30.731645",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

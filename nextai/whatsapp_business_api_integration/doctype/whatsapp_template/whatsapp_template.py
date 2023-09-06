@@ -16,7 +16,7 @@ class WhatsAppTemplate(Document):
     def validate(self):
         name = self.name or self.template_name
         if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
-            raise Exception("Template name must match with regex \"^([_a-z]{1,})([_a-z0-9]*)$\"")
+            raise Exception("Template name must contain only lowercase letters, underscore and numbers only")
 
     def after_insert(self):
         """Set template code."""

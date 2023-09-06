@@ -8,6 +8,6 @@ node_modules/
 
 nextai/public/dist
 nextai/public/chatnext
-nextai/public/node_modules/
+nextai/public/node_modules
 
 .idea/
