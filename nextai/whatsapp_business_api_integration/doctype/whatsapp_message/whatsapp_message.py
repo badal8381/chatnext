@@ -466,7 +466,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
         "doctype": "WhatsApp Message",
         "type": "Outgoing",
         "message_type": "Text",
-        "to": contact_name,
+        "to": contact.name,
         "template": template_name,
         "template_data": template_data,
         "is_template": True,

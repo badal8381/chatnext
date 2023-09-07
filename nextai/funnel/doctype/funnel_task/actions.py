@@ -227,6 +227,9 @@ def send_template_whatsapp_message(action_node, task_data):
     action_data = json.loads(action_node.data)
     src_doc = task_data['doc']
 
+    execution_log = task_data.get("execution_log") or []
+    execution_log.append("send_template_whatsapp_message")
+
     whatsapp_template_parameters = []
     for parameter in action_data["whatsapp_template_parameters"]:
         if parameter["set_custom_value"]:
@@ -250,55 +253,78 @@ def send_template_whatsapp_message(action_node, task_data):
 
     exceptions_ = []
     for recepient in whatsapp_recepients:
+        execution_log.append({
+            "recepient": recepient,
+        })
         if recepient["select_contact_manually"]:
             send_templated_message(recepient["contact"], template, json.dumps(template_data))
         else:
             try:
                 contact_field = recepient["contact_field"]
+                execution_log.append({
+                    "contact_field": contact_field,
+                })
                 if contact_field.startswith("trigger."):
                     doc_field = contact_field.replace("trigger.", "")
                     whatsapp = src_doc.get(doc_field)
+                    execution_log.append({
+                        "doc_field": doc_field,
+                        "whatsapp": whatsapp,
+                    })
                     if whatsapp:
+                        # verify and format whatsapp number
                         whatsapp = str(whatsapp).strip()
+
                         if whatsapp.startswith("+"):
                             whatsapp = whatsapp[1:]
-                        # check if a contact exists with this whatsapp id
-                        contacts = frappe.db.sql("""
-                            select name
-                            from
-                            `tabContact` where
-                            whatsapp_id = %(whatsapp)s
-                        """, values={"whatsapp": whatsapp}, as_dict=1)
-                        if len(contacts):
-                            contact = contacts[0].name
-                            send_templated_message(contact, template, json.dumps(template_data))
-                        else:
-                            # check if a valid phone number
-                            if not re.compile("^([0-9]*)$").match(whatsapp):
-                                exceptions_.append(
-                                    "Invalid whatsapp id found in " + str(doc_field) + " (not all digits):" + whatsapp +
-                                    "\n" + traceback.format_exc()
-                                )
-                            elif len(whatsapp) < 10:
-                                exceptions_.append(
-                                    "Invalid whatsapp id found in " + str(doc_field) + " (length less than 10):" +
-                                    whatsapp + "\n" + traceback.format_exc()
-                                )
-                            else:
-                                if len(whatsapp) == 10:
-                                    whatsapp = "91" + whatsapp
 
-                                if len(whatsapp) > 12:
-                                    exceptions_.append(
-                                        "Invalid whatsapp id found in " + str(doc_field) + " (length greater than 12):"
-                                        + whatsapp + "\n" + traceback.format_exc()
-                                    )
+                        if not re.compile("^([0-9]*)$").match(whatsapp):
+                            exceptions_.append(
+                                "Invalid whatsapp id found in " + str(doc_field) + " (not all digits):" + whatsapp +
+                                "\n" + traceback.format_exc()
+                            )
+                        elif len(whatsapp) < 10:
+                            exceptions_.append(
+                                "Invalid whatsapp id found in " + str(doc_field) + " (length less than 10):" +
+                                whatsapp + "\n" + traceback.format_exc()
+                            )
+                        elif len(whatsapp) > 12:
+                            exceptions_.append(
+                                "Invalid whatsapp id found in " + str(doc_field) + " (length greater than 12):"
+                                + whatsapp + "\n" + traceback.format_exc()
+                            )
+                        else:
+                            if len(whatsapp) == 10:
+                                whatsapp = "91" + whatsapp
+
+                            # check if a contact exists with this whatsapp id
+                            contacts = frappe.db.sql("""
+                                select name
+                                from
+                                `tabContact` where
+                                whatsapp_id = %(whatsapp)s
+                            """, values={"whatsapp": whatsapp}, as_dict=1)
+
+                            if len(contacts):
+                                contact = contacts[0].name
+                                execution_log.append({
+                                    "found_contact": contact,
+                                })
+                                send_templated_message(contact, template, json.dumps(template_data))
+                            else:
+                                # check if a valid phone number
 
                                 # create a contact with this whatsapp id
                                 contact = frappe.new_doc("Contact")
                                 contact.whatsapp_id = whatsapp
+                                contact.first_name = whatsapp
+                                contact.last_name = "(whatsapp)"
                                 contact.save()
                                 contact.reload()
+                                execution_log.append({
+                                    "created_contact": contact.name,
+                                    "whatsapp": contact.whatsapp_id,
+                                })
                                 send_templated_message(contact.name, template, json.dumps(template_data))
                     else:
                         exceptions_.append("No whatsapp id found in " + str(doc_field) + "\n" + traceback.format_exc())
@@ -319,6 +345,7 @@ def send_template_whatsapp_message(action_node, task_data):
     return {
         "result": {
             **task_data,
+            "execution_log": execution_log
         },
         "info": {
             "action": "send_template_whatsapp_message",

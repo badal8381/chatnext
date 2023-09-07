@@ -69,11 +69,7 @@ def get_doc_whatsapp_fields(doctype):
             parent= %(doctype)s
             and hidden=0
         """, values=values, as_dict=1)
-    allFields = [{
-        "label": "Connected Contact",
-        "value": "connected_contact",
-        "type": "Contact"
-    }]
+    allFields = []
     for f in fields:
         fieldName = f.get("fieldname")
         fieldLabel = f.get("label")
@@ -84,6 +80,11 @@ def get_doc_whatsapp_fields(doctype):
                 "label": str(doctype) + "." + str(fieldLabel),
                 "fieldtype": fieldType
             })
+    allFields.append({
+        "label": "Connected Contact",
+        "value": "connected_contact",
+        "type": "Contact"
+    })
     return allFields
 
 
