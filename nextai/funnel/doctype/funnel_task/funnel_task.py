@@ -142,7 +142,7 @@ def on_trigger_doc_events(doc, method):
                 "doctype": doc.doctype,
                 "name": doc.name
             })
-            frappe.get_doc(new_task).insert()
+            frappe.get_doc(new_task).insert(ignore_permissions=True)
     return
 
 
@@ -240,10 +240,3 @@ def on_cron_trigger():
     for task in pending_tasks:
         execute_task(task)
     return
-
-
-# TODO: setup cron job
-@frappe.whitelist()
-def trigger_cron():
-    on_cron_trigger()
-    return "done"
