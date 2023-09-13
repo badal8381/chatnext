@@ -12,6 +12,7 @@ app_include_js = [
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
+
 app_include_css = [
     "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
     "https://cdn.form.io/formiojs/formio.full.min.css",
@@ -163,7 +164,7 @@ doc_events = {
 scheduler_events = {
     "all": [
         # will run every 60 seconds
-        "nextai.funnel.doctype.funnel_task.funnel_task.trigger_cron",
+        "nextai.funnel.doctype.funnel_task.funnel_task.on_cron_trigger",
     ],
     # "cron": {
     #     "* * * * * *": [
