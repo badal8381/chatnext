@@ -22,6 +22,8 @@
   "id",
   "message_body",
   "template_data",
+  "link_doctype",
+  "link_doctype_name",
   "media_information_section",
   "media_id",
   "media_hash",
@@ -193,12 +195,25 @@
    "fieldname": "template_data",
    "fieldtype": "JSON",
    "label": "Template Data"
+  },
+  {
+   "fieldname": "link_doctype",
+   "fieldtype": "Link",
+   "label": "Link Doctype",
+   "options": "DocType"
+  },
+  {
+   "depends_on": "link_doctype",
+   "fieldname": "link_doctype_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Link DocType Name",
+   "options": "link_doctype"
   }
  ],
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-13 02:25:56.914294",
+ "modified": "2023-09-15 17:40:56.223550",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",
