@@ -163,6 +163,17 @@ window.nativeInterface.nextAilogout = async function () {
 //     console.log("frappe.route_history_queue", frappe.route_history_queue)
 // });
 
+document.addEventListener("click", function (event) {
+  setTimeout(() => {
+    const ancherTabs = document.querySelectorAll(
+      ".nav.nav-tabs.card-header-tabs .nav-item a"
+    );
+    ancherTabs?.forEach((anchorTag) => {
+      anchorTag.removeAttribute("href");
+    });
+  }, 1000);
+});
+
 frappe.router.on("change", () => {
   const taskManagerIcon = document.querySelector(".task-manager-icon");
   if (!taskManagerIcon) {

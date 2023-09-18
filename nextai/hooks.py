@@ -23,12 +23,15 @@ app_include_css = [
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 fixtures = [
-    {"doctype": "Custom Field", "filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"]]},
-    {"doctype": "Funnel Node", "filters": []},
+    {"doctype": "Custom Field", "or_filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"], ["Custom Field", "module", "=", "Form Builder"]]},
 ]
 
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
+}
+
+doctype_js = {
+    "Web Form" : "nextai/client_scripts/web_form.js"
 }
 
 # Includes in <head>
