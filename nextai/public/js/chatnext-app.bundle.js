@@ -157,6 +157,17 @@ window.nativeInterface.nextAilogout = async function () {
 //     console.log("frappe.route_history_queue", frappe.route_history_queue)
 // });
 
+document.addEventListener("click", function (event) {
+  setTimeout(() => {
+    const ancherTabs = document.querySelectorAll(
+      ".nav.nav-tabs.card-header-tabs .nav-item a"
+    );
+    ancherTabs?.forEach((anchorTag) => {
+      anchorTag.removeAttribute("href");
+    });
+  }, 1000);
+});
+
 frappe.router.on("change", () => {
   if (
     window.isApp &&
@@ -189,7 +200,7 @@ const requestMobilePrintUI = () => {
 
       window.nativeInterface.execute("share", {
         mimeType: "application/pdf",
-        message: 'Invoice Report',
+        message: "Invoice Report",
         url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
         type: "download",
       });

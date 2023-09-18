@@ -1,16 +1,17 @@
 frappe.ui.form.on("Web Form", {
-  refresh(frm) {
-    const formElement = document.getElementById("form_preview");
-    var builder = new Formio.FormBuilder(
-      document.getElementById("form_builder"),
-      frm.doc.json_data ? JSON.parse(frm.doc.json_data) : {},
-      {
-        baseUrl: window.location.origin,
-      }
-    );
+  onload: async function (frm) {
+    frm.page.sidebar?.remove();
+  },
+  refresh: async function (frm) {
+    setTimeout(() => {
+      frm.remove_custom_button("Get Fields");
+    }, 10);
 
-    builder.instance.on("change", function (build) {
-      Formio.createForm(formElement, builder.instance.form);
-    });
+    frappe
+      .require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"])
+      .then(() => {
+        const FormBuilder = document.querySelector("#form-builder");
+        FormBuilder.frm = frm;
+      });
   },
 });
