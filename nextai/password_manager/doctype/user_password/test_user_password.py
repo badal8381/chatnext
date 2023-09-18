@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestUserPasswords(FrappeTestCase):
+class TestUserPassword(FrappeTestCase):
 	pass

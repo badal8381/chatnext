@@ -9,9 +9,11 @@
  "field_order": [
   "access_token",
   "phone_number_id",
+  "copy_webhook_link_to_clipboard",
   "column_break_4",
   "business_account_id",
   "webhook_verify_token",
+  "regenerate_token",
   "attachment_preferences_section",
   "automatically_download_images",
   "column_break_9",
@@ -63,12 +65,22 @@
    "fieldname": "automatically_download_audio",
    "fieldtype": "Check",
    "label": "Automatically Download Audio"
+  },
+  {
+   "fieldname": "regenerate_token",
+   "fieldtype": "Button",
+   "label": "Regenerate New Token and copy to clipboard"
+  },
+  {
+   "fieldname": "copy_webhook_link_to_clipboard",
+   "fieldtype": "Button",
+   "label": "Copy Webhook Link to Clipboard"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-07-05 13:54:39.821946",
+ "modified": "2023-09-06 16:02:30.731645",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

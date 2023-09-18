@@ -4,6 +4,7 @@
 import frappe
 import requests
 from frappe.model.document import Document
+
 from nextai.config.api import API_URL
 
 
@@ -54,7 +55,7 @@ def get_email_fields(doctype):
     }
     fields = frappe.db.sql("""
             select
-            	name, label
+            	fieldname, fieldtype, label
             from `tabDocField`
             where
             	parent= %(doctype)s
@@ -62,3 +63,5 @@ def get_email_fields(doctype):
               	((fieldtype='Link' and options='User') or (fieldtype='Link' and options='email') or (fieldtype='Link' and options='Contact') or (fieldtype='Link' and options='Phone'));
     """, values=values, as_dict=1)
     return fields
+
+# option = phone

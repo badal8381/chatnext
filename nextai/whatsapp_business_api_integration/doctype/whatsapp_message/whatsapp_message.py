@@ -8,9 +8,11 @@ from typing import Dict
 
 import frappe
 import requests
+from frappe.core.api.file import create_new_folder
 from frappe.model.document import Document
+from frappe.utils.file_manager import save_file
 
-MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
+MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video")
 
 
 class WhatsAppMessage(Document):
@@ -333,6 +335,23 @@ class WhatsAppMessage(Document):
             if self.type == "Incoming":
                 frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
 
+        if self.link_doctype and self.link_doctype_name:
+            original_doc = self.get_doc_before_save()
+            if original_doc.link_doctype_name != self.link_doctype_name:
+
+                comment = f"""
+                <div style="padding:8px; background:white; border-radius:8px; border:1px solid #EEEEEE;">
+                <div style="display:flex; align-items:flex-start;">
+                    {
+                    '<img style="margin-top:3px;"  src="/assets/nextai/assets/icons/Whatsapp_o.svg" alt="whatsapp-icon"/>' if self.type == "Incoming" else  '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
+                    }
+                <p style="color:{'orange' if self.type == "Incoming" else 'green'}; margin-bottom:4px;margin-left:4px;">Whatsapp Message {f'Received From {user_id}' if self.type == "Incoming" else 'sent'}:</p>
+                </div>
+                <p style="margin-bottom:0px;">{self.message_body}</p>
+                </div>
+                """
+                update_comment(self.link_doctype,self.link_doctype_name,comment)
+
 
 def create_system_notification(self, subject, context, recipients):
     try:
@@ -364,9 +383,8 @@ def create_system_notification(self, subject, context, recipients):
         return
 
 
-def create_whatsapp_message(message: Dict,contacts: Dict) -> WhatsAppMessage:
+def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     message_type = message.get("type")
-    print(json.dumps(message))
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
     if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
@@ -457,7 +475,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
         "doctype": "WhatsApp Message",
         "type": "Outgoing",
         "message_type": "Text",
-        "to": contact_name,
+        "to": contact.name,
         "template": template_name,
         "template_data": template_data,
         "is_template": True,
@@ -498,6 +516,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             "media_caption": media_caption,
             "media_filename": media_filename,
         })
+        message.upload_media()
     else:
         message = frappe.get_doc({
             "doctype": "WhatsApp Message",
@@ -510,3 +529,46 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
     message.save()
     message.send()
     return message
+
+
+def update_comment(doctype, docname, comment):
+    doc = frappe.get_doc(doctype, docname)
+    new_doc_comment =  doc.add_comment('Attachment', comment)
+    doc.save(ignore_permissions=True)
+
+
+
+def send_print(doctype: str, docname: str, contact_name: str, format: str):
+    doc = frappe.get_doc(doctype, docname)
+
+    html = frappe.get_print(doctype, docname, format)
+    pdf_content = frappe.utils.pdf.get_pdf(html)
+    title = doc.get_title()
+
+    doctype_folder = create_folder(doctype, "Home")
+
+    html = frappe.get_print(doctype, docname, format)
+    pdf_data = frappe.utils.pdf.get_pdf(html)
+
+    file_name = "{to_name}.pdf".format(to_name=docname.replace("/", "-"))
+
+    pdf_url = save_file(file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=1)
+
+    send_message(contact_name, "", True, pdf_url.file_url, "Document", "application/pdf", file_name, file_name)
+
+
+def create_folder(folder, parent):
+    """Make sure the folder exists and return it's name."""
+    new_folder_name = "/".join([parent, folder])
+
+    if not frappe.db.exists("File", new_folder_name):
+        create_new_folder(folder, parent)
+
+    return new_folder_name
+
+
+# nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.test_whatsapp_message
+@frappe.whitelist()
+def send_doctype_print(doctype, doctype_name, contact_name, print_format):
+    send_print(doctype, doctype_name, contact_name, print_format)
+    return "done"

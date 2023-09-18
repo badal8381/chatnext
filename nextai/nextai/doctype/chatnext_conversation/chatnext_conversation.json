@@ -13,7 +13,8 @@
   "message",
   "created_at",
   "vote",
-  "session"
+  "session",
+  "like"
  ],
  "fields": [
   {
@@ -66,10 +67,16 @@
    "fieldname": "session",
    "fieldtype": "Data",
    "label": "Session"
+  },
+  {
+   "fieldname": "like",
+   "fieldtype": "Int",
+   "label": "like",
+   "options": "0\n1"
   }
  ],
  "links": [],
- "modified": "2023-05-02 17:20:39.273049",
+ "modified": "2023-08-23 23:34:28.364909",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Chatnext Conversation",
