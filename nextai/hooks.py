@@ -23,7 +23,8 @@ app_include_css = [
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 fixtures = [
-    {"doctype": "Custom Field", "or_filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"], ["Custom Field", "module", "=", "Form Builder"]]},
+    {"doctype": "Custom Field", "or_filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"],
+                                               ["Custom Field", "module", "=", "Form Builder"]]},
 ]
 
 override_doctype_class = {
@@ -31,7 +32,7 @@ override_doctype_class = {
 }
 
 doctype_js = {
-    "Web Form" : "nextai/client_scripts/web_form.js"
+    "Web Form": "nextai/client_scripts/web_form.js"
 }
 
 # Includes in <head>
