@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Embed</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <script src="https://cdn.form.io/js/formio.embed.js"></script>
+  </head>
+  <body>
+    <div id="formio" style="margin: 40px; width: calc(100vw - 80px)"></div>
+    <script>
+      Formio.createForm(
+        document.getElementById("formio"),
+        `${window.location.origin}/api/method/nextai.formio_embed.get_web_form_data?web_form_name=formio-test`
+      ).then(function (form) {
+        form.submission = {
+          data: {},
+        };
+      });
+    </script>
+  </body>
+</html>
