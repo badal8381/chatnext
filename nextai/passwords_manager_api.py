@@ -27,13 +27,8 @@ def get_password(**kwargs):
     if name and name.strip():
 
         try:
-            single_data = frappe.get_doc("User Password", kwargs.name)
+            single_data = frappe.get_doc("User Password", name)
             visible_password = single_data.get_password()
-
-            user = frappe.get_user()
-
-            single_data.add_comment(text=f"{user.name} viewed password")
-            single_data.save()
 
             response = Response(json.dumps({'success': True, 'data':
                 {'name': single_data.name, 'password': visible_password}
@@ -47,7 +42,7 @@ def get_password(**kwargs):
         except Exception as e:
             print("Exception:", e)
             print(e)
-            return Response(json.dumps({'success': False, 'data': None, 'msg': e}),
+            return Response(json.dumps({'success': False, 'data': None, 'msg': "Something went wrong"}),
                             status=400, mimetype='application/json')
 
     else:
