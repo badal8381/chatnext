@@ -20,7 +20,7 @@ def get_user_passwords(**kwargs):
     return
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist()
 def get_password(**kwargs):
     kwargs = frappe._dict(kwargs)
     name = kwargs.get('name')
@@ -29,6 +29,8 @@ def get_password(**kwargs):
         try:
             single_data = frappe.get_doc("User Password", name)
             visible_password = single_data.get_password()
+            single_data.add_comment(comment_type="Info", text=f"{frappe.get_user().name}accessed password")
+            single_data.save()
 
             response = Response(json.dumps({'success': True, 'data':
                 {'name': single_data.name, 'password': visible_password}

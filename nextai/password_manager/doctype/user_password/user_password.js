@@ -1,7 +1,7 @@
 // Copyright (c) 2023, Hybrowlabs Technologies and contributors
 // For license information, please see license.txt
 
-const addComment = (doc, passwordTxt, button) => {
+const addComment = async (doc) => {
   return new Promise((resolve, rej) => {
     frappe
       .call({
@@ -13,27 +13,8 @@ const addComment = (doc, passwordTxt, button) => {
         },
       })
       .then((res) => {
-        const pass = passwordTxt;
         setTimeout(() => {
           resolve();
-          const password = $("input[data-fieldname='password']")?.[0];
-          if (password) {
-            password.type = "text";
-            button.innerText = "Hide Password";
-            password.value = pass;
-          } else {
-            const passwordField = $('[data-fieldname="password"]')?.[0];
-            if (passwordField) {
-              const textDiv = $(
-                "div>div.control-input-wrapper>div.control-value",
-                passwordField
-              )?.[0];
-              if (textDiv) {
-                textDiv.innerHTML = pass;
-                button.innerText = "Hide Password";
-              }
-            }
-          }
         }, 500);
       })
       .catch(rej);
@@ -79,11 +60,30 @@ frappe.ui.form.on("User Password", {
           })
           .then(async (res) => {
             if (res.success) {
-              await addComment(frm.doc, res.data.password, button).finally(
-                () => {
+              await addComment(frm.doc)
+                .then(() => {
+                  const password = $("input[data-fieldname='password']")?.[0];
+                  if (password) {
+                    password.type = "text";
+                    button.innerText = "Hide Password";
+                    password.value = res.data.password;
+                  } else {
+                    const passwordField = $('[data-fieldname="password"]')?.[0];
+                    if (passwordField) {
+                      const textDiv = $(
+                        "div>div.control-input-wrapper>div.control-value",
+                        passwordField
+                      )?.[0];
+                      if (textDiv) {
+                        textDiv.innerHTML = res.data.password;
+                        button.innerText = "Hide Password";
+                      }
+                    }
+                  }
+                })
+                .finally(() => {
                   button.disabled = false;
-                }
-              );
+                });
             } else {
               button.disabled = false;
             }
