@@ -18,21 +18,25 @@ app_include_css = [
     "https://cdn.form.io/formiojs/formio.full.min.css",
     "/assets/nextai/css/custom.css",
     "/assets/nextai/node_modules/chatnext-ui/dist/index.css",
-    "/assets/nextai/assets/css/custom.css"
+    "/assets/nextai/assets/css/custom.css",
 ]
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 fixtures = [
-    {"doctype": "Custom Field", "or_filters": [["Custom Field", "module", "=", "WhatsApp Business API Integration"], ["Custom Field", "module", "=", "Form Builder"]]},
+    {
+        "doctype": "Custom Field",
+        "or_filters": [
+            ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
+            ["Custom Field", "module", "=", "Form Builder"],
+        ],
+    },
 ]
 
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
 
-doctype_js = {
-    "Web Form" : "nextai/client_scripts/web_form.js"
-}
+doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 
 # Includes in <head>
 # ------------------
@@ -69,7 +73,7 @@ doctype_js = {
 
 # website user home page (by Role)
 # role_home_page = {
-#	"Role": "home_page"
+# 	"Role": "home_page"
 # }
 
 # Generators
@@ -83,8 +87,8 @@ doctype_js = {
 
 # add methods and filters to jinja environment
 # jinja = {
-#	"methods": "nextai.utils.jinja_methods",
-#	"filters": "nextai.utils.jinja_filters"
+# 	"methods": "nextai.utils.jinja_methods",
+# 	"filters": "nextai.utils.jinja_filters"
 # }
 
 # Installation
@@ -110,11 +114,11 @@ doctype_js = {
 # Permissions evaluated in scripted ways
 
 # permission_query_conditions = {
-#	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
+# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 # }
 #
 # has_permission = {
-#	"Event": "frappe.desk.doctype.event.event.has_permission",
+# 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
 
 # DocType Class
@@ -122,7 +126,7 @@ doctype_js = {
 # Override standard doctype classes
 
 # override_doctype_class = {
-#	"ToDo": "custom_app.overrides.CustomToDo"
+# 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
 
 # Document Events
@@ -130,11 +134,11 @@ doctype_js = {
 # Hook on document methods and events
 
 # doc_events = {
-#	"*": {
-#		"on_update": "method",
-#		"on_cancel": "method",
-#		"on_trash": "method"
-#	}
+# 	"*": {
+# 		"on_update": "method",
+# 		"on_cancel": "method",
+# 		"on_trash": "method"
+# 	}
 # }
 
 doc_events = {
@@ -148,9 +152,6 @@ doc_events = {
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
     },
-    "File": {
-        "after_insert": "nextai.utils.process_file"
-    }
 }
 
 # Scheduled Tasks
@@ -177,21 +178,21 @@ scheduler_events = {
 }
 
 # scheduler_events = {
-#	"all": [
-#		"nextai.tasks.all"
-#	],
-#	"daily": [
-#		"nextai.tasks.daily"
-#	],
-#	"hourly": [
-#		"nextai.tasks.hourly"
-#	],
-#	"weekly": [
-#		"nextai.tasks.weekly"
-#	],
-#	"monthly": [
-#		"nextai.tasks.monthly"
-#	],
+# 	"all": [
+# 		"nextai.tasks.all"
+# 	],
+# 	"daily": [
+# 		"nextai.tasks.daily"
+# 	],
+# 	"hourly": [
+# 		"nextai.tasks.hourly"
+# 	],
+# 	"weekly": [
+# 		"nextai.tasks.weekly"
+# 	],
+# 	"monthly": [
+# 		"nextai.tasks.monthly"
+# 	],
 # }
 
 # Testing
@@ -203,14 +204,14 @@ scheduler_events = {
 # ------------------------------
 
 # override_whitelisted_methods = {
-#	"frappe.desk.doctype.event.event.get_events": "nextai.event.get_events"
+# 	"frappe.desk.doctype.event.event.get_events": "nextai.event.get_events"
 # }
 
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
-#	"Task": "nextai.task.get_dashboard_data"
+# 	"Task": "nextai.task.get_dashboard_data"
 # }
 
 # exempt linked doctypes from being automatically cancelled
@@ -227,31 +228,33 @@ scheduler_events = {
 # --------------------
 
 # user_data_fields = [
-#	{
-#		"doctype": "{doctype_1}",
-#		"filter_by": "{filter_by}",
-#		"redact_fields": ["{field_1}", "{field_2}"],
-#		"partial": 1,
-#	},
-#	{
-#		"doctype": "{doctype_2}",
-#		"filter_by": "{filter_by}",
-#		"partial": 1,
-#	},
-#	{
-#		"doctype": "{doctype_3}",
-#		"strict": False,
-#	},
-#	{
-#		"doctype": "{doctype_4}"
-#	}
+# 	{
+# 		"doctype": "{doctype_1}",
+# 		"filter_by": "{filter_by}",
+# 		"redact_fields": ["{field_1}", "{field_2}"],
+# 		"partial": 1,
+# 	},
+# 	{
+# 		"doctype": "{doctype_2}",
+# 		"filter_by": "{filter_by}",
+# 		"partial": 1,
+# 	},
+# 	{
+# 		"doctype": "{doctype_3}",
+# 		"strict": False,
+# 	},
+# 	{
+# 		"doctype": "{doctype_4}"
+# 	}
 # ]
 
 # Authentication and authorization
 # --------------------------------
 
 # auth_hooks = [
-#	"nextai.auth.validate"
+# 	"nextai.auth.validate"
 # ]
 
-website_route_rules = [{'from_route': '/chatnextwidget/<path:app_path>', 'to_route': 'chatnextwidget'}, ]
+website_route_rules = [
+    {"from_route": "/chatnextwidget/<path:app_path>", "to_route": "chatnextwidget"},
+]

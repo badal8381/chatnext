@@ -183,6 +183,11 @@ def execute_task(task):
     # execute task and get result
     return_data = None
     try:
+        # fetch latest doc data
+        if task_data.get("doc"):
+            task_data["doc"] = frappe.get_doc(task_data["doc"]["doctype"], task_data["doc"]["name"]).as_dict()
+
+        # execute task
         if action_node.type == "Set Value":
             return_data = actions.set_value(action_node, task_data)
         elif action_node.type == "Wait":

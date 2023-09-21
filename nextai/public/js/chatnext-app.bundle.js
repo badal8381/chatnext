@@ -23,21 +23,21 @@ frappe.call({
     if (r.message == 1) {
       // Add csrf token to the window object so that react-frappe-sdk can access it
       window.csrf_token = window.frappe.csrf_token;
- 
+
       let el;
-      
-     if(frappe.boot.desk_settings.search_bar === 1){
-      el = document.createElement("chatnext-app");
-      el.logo_img =
-        "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
-      el.apiExecutor = function (obj) {
-        console.log("executed", obj);
-      };
-      el.getChatContextRoute = function () {
-        console.log("getChatContextRoute", frappe.get_route());
-        return frappe.get_route();
-      };
-    }
+
+      if (frappe.boot.desk_settings.search_bar === 1) {
+        el = document.createElement("chatnext-app");
+        el.logo_img =
+          "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
+        el.apiExecutor = function (obj) {
+          console.log("executed", obj);
+        };
+        el.getChatContextRoute = function () {
+          console.log("getChatContextRoute", frappe.get_route());
+          return frappe.get_route();
+        };
+      }
 
       function deduplicate(options) {
         const out = [],
@@ -227,12 +227,37 @@ const requestMobilePrintUI = () => {
     cur_page?.page?.page?.set_primary_action("Share", async () => {
       console.log("Share Clicked", frappe.router.current_route);
       const paths = frappe.router.current_route;
+
+      const format = $(
+        "select[data-fieldname='print_format'],input[data-fieldname='print_format'] "
+      )?.[0]?.value;
+
+      const language = $(
+        "select[data-fieldname='language'],input[data-fieldname='language'] "
+      )?.[0]?.value;
+
+      const letterhead = $(
+        "select[data-fieldname='letterhead'],input[data-fieldname='letterhead'] "
+      )?.[0]?.value;
+
+      const no_letterhead = letterhead && letterhead !== "" ? "0" : "1";
+
+      const settings = JSON.stringify({});
+
       // get PDF Doc
 
       window.nativeInterface.execute("share", {
         mimeType: "application/pdf",
         message: "Invoice Report",
-        url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
+        url: `${
+          window.location.origin
+        }/api/method/frappe.utils.print_format.download_pdf?doctype=${
+          paths[1]
+        }&name=${paths[2]}&format=${
+          format || "Standard"
+        }&no_letterhead=${no_letterhead}&letterhead=${
+          letterhead || "No Letterhead"
+        }&settings=${settings}&_lang=${language || "en"}`,
         type: "download",
       });
     });

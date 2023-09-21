@@ -1,11 +1,14 @@
-import frappe
 import json
+
+import frappe
 import requests
-from nextai.utils import create_response
+
 from nextai.config.api import API_URL
+from nextai.utils import create_response
+
 
 @frappe.whitelist(allow_guest=True)
-def get_agent_response(**kwargs): 
+def get_agent_response(**kwargs):
     try:
         kwargs.pop('cmd')
         if not kwargs.get('site_url'): return create_response("Error", "Please Specify Site URL")
@@ -26,8 +29,11 @@ def get_agent_response(**kwargs):
         frappe.logger('utils').exception(e)
         return e
 
+
 def get_user_chat_history(session_id):
-    return frappe.db.get_list('Chatnext Conversation', {'session': session_id}, ['sender','message'], order_by='creation', ignore_permissions=True)
+    return frappe.db.get_list('Chatnext Conversation', {'session': session_id}, ['sender', 'message'],
+                              order_by='creation', ignore_permissions=True)
+
 
 def get_route_data(route_path):
     if not route_path: return {}
