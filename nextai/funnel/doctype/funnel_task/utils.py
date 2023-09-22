@@ -69,8 +69,16 @@ def get_doc_whatsapp_fields(doctype):
             parent= %(doctype)s
             and hidden=0
         """, values=values, as_dict=1)
+    fields2 = frappe.db.sql("""
+        select
+            fieldname, fieldtype, label
+        from `tabCustom Field`
+        where
+          dt=%(doctype)s
+           and hidden=0
+        """, values=values, as_dict=1)
     allFields = []
-    for f in fields:
+    for f in fields + fields2:
         fieldName = f.get("fieldname")
         fieldLabel = f.get("label")
         fieldType = f.get("fieldtype")

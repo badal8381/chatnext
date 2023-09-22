@@ -163,6 +163,17 @@ window.nativeInterface.nextAilogout = async function () {
 //     console.log("frappe.route_history_queue", frappe.route_history_queue)
 // });
 
+document.addEventListener("click", function (event) {
+  setTimeout(() => {
+    const ancherTabs = document.querySelectorAll(
+      ".nav.nav-tabs.card-header-tabs .nav-item a"
+    );
+    ancherTabs?.forEach((anchorTag) => {
+      anchorTag.removeAttribute("href");
+    });
+  }, 1000);
+});
+
 frappe.router.on("change", () => {
   const taskManagerIcon = document.querySelector(".task-manager-icon");
   if (!taskManagerIcon) {
@@ -225,12 +236,37 @@ const requestMobilePrintUI = () => {
     cur_page?.page?.page?.set_primary_action("Share", async () => {
       console.log("Share Clicked", frappe.router.current_route);
       const paths = frappe.router.current_route;
+
+      const format = $(
+        "select[data-fieldname='print_format'],input[data-fieldname='print_format'] "
+      )?.[0]?.value;
+
+      const language = $(
+        "select[data-fieldname='language'],input[data-fieldname='language'] "
+      )?.[0]?.value;
+
+      const letterhead = $(
+        "select[data-fieldname='letterhead'],input[data-fieldname='letterhead'] "
+      )?.[0]?.value;
+
+      const no_letterhead = letterhead && letterhead !== "" ? "0" : "1";
+
+      const settings = JSON.stringify({});
+
       // get PDF Doc
 
       window.nativeInterface.execute("share", {
         mimeType: "application/pdf",
         message: "Invoice Report",
-        url: `${window.location.origin}/api/method/frappe.utils.print_format.download_pdf?doctype=${paths[1]}&name=${paths[2]}&key=None`,
+        url: `${
+          window.location.origin
+        }/api/method/frappe.utils.print_format.download_pdf?doctype=${
+          paths[1]
+        }&name=${paths[2]}&format=${
+          format || "Standard"
+        }&no_letterhead=${no_letterhead}&letterhead=${
+          letterhead || "No Letterhead"
+        }&settings=${settings}&_lang=${language || "en"}`,
         type: "download",
       });
     });
