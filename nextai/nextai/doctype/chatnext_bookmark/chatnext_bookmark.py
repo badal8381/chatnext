@@ -4,14 +4,14 @@
 import frappe
 from frappe.model.document import Document
 
-class Bookmark(Document):
+class ChatnextBookmark(Document):
 	def	before_insert(self):
-		existing_bookmark = frappe.get_all("Bookmark", {
+		existing_chatnext_bookmark = frappe.get_all("ChatnextBookmark", {
 			"user": frappe.session.user,
 			"route":self.route,
 		})
-		if len(existing_bookmark):
-			frappe.throw("Bookmark already added") 
+		if len(existing_chatnext_bookmark):
+			frappe.throw("ChatnextBookmark already added") 
 
 		self.user = frappe.session.user
 

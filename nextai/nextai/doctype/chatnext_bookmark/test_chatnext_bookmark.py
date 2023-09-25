@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestBookmark(FrappeTestCase):
+class TestChatnextBookmark(FrappeTestCase):
 	pass
