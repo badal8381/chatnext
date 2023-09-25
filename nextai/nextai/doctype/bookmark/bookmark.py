@@ -5,22 +5,14 @@ import frappe
 from frappe.model.document import Document
 
 class Bookmark(Document):
-	pass
+	def	before_insert(self):
+		existing_bookmark = frappe.get_all("Bookmark", {
+			"user": frappe.session.user,
+			"route":self.route,
+		})
+		if len(existing_bookmark):
+			frappe.throw("Bookmark already added") 
 
-@frappe.whitelist()
-def add_bookmark(route, label):
-	exicting_bookmark = frappe.get_all("Bookmark", {
-		"user": frappe.session.user,
-		"route":route,
-	})
-	if len(exicting_bookmark):
-		return "Bookmark already added"
-	Bookmark = frappe.get_doc({
-		"doctype": 'Bookmark',
-		"user": frappe.session.user,
-		"route":route,
-		"label": label,
-	})
-	Bookmark.insert(ignore_permissions=True)
-	return "Bookmark added successfully"
+		self.user = frappe.session.user
+
 
