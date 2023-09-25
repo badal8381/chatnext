@@ -32,7 +32,6 @@ def get_web_form_data(**kwargs):
             doc = frappe.website.doctype.web_form.web_form.accept(web_form=web_form_name, data=json.dumps(submitted_data))
 
             response_data = {
-                'data': submitted_data,
                 'web_form_name': web_form_name,
                 'doc_type': form_doc_type,
                 'doc': str(doc)
