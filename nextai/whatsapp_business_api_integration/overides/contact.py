@@ -21,7 +21,7 @@ class CustomContact(Contact):
 
     @property
     def only_templated_whatsapp_message_allowed(self):
-        # if the last message sent is after 24 hours should return true, else false.
+        # if the last message sent is after 24 hours should return true, else false
         if self.last_whatsapp_message_sent:
             last_message_creation = self.last_whatsapp_message_sent
 
