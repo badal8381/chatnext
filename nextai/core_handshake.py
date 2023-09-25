@@ -4,7 +4,7 @@ import frappe
 import requests
 from frappe.utils import add_days, now_datetime
 
-API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext-core.frappe.cloud'
+from nextai.config.api import API_URL
 
 
 # -------------
