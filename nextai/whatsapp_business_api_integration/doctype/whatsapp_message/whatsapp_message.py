@@ -316,18 +316,15 @@ class WhatsAppMessage(Document):
     def before_insert(self):
         if self.is_template:
             doc = frappe.get_doc("WhatsApp Template", self.template)
-            
+
             actual_message = doc.template
             data = json.loads(self.template_data)
             if data:
                 for item in data:
-                    placeholder = "{{" + str(data.index(item)+ 1) + "}}"
-                    actual_message = actual_message.replace(placeholder,item["text"])
-            
+                    placeholder = "{{" + str(data.index(item) + 1) + "}}"
+                    actual_message = actual_message.replace(placeholder, item["text"])
+
             self.message_body = actual_message
-           
-            
-    
 
     def on_update(self):
         user_id = self.get('from') or self.get('to')
@@ -354,19 +351,18 @@ class WhatsAppMessage(Document):
         if self.link_doctype and self.link_doctype_name:
             original_doc = self.get_doc_before_save()
             if original_doc.link_doctype_name != self.link_doctype_name:
-
                 comment = f"""
                 <div style="padding:8px; background:white; border-radius:8px; border:1px solid #EEEEEE;">
                 <div style="display:flex; align-items:flex-start;">
                     {
-                    '<img style="margin-top:3px;"  src="/assets/nextai/assets/icons/Whatsapp_o.svg" alt="whatsapp-icon"/>' if self.type == "Incoming" else  '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
-                    }
+                '<img style="margin-top:3px;"  src="/assets/nextai/assets/icons/Whatsapp_o.svg" alt="whatsapp-icon"/>' if self.type == "Incoming" else '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
+                }
                 <p style="color:{'orange' if self.type == "Incoming" else 'green'}; margin-bottom:4px;margin-left:4px;">Whatsapp Message {f'Received From {user_id}' if self.type == "Incoming" else 'sent'}:</p>
                 </div>
                 <p style="margin-bottom:0px;">{self.message_body}</p>
                 </div>
                 """
-                update_comment(self.link_doctype,self.link_doctype_name,comment)
+                update_comment(self.link_doctype, self.link_doctype_name, comment)
 
 
 def create_system_notification(self, subject, context, recipients):
@@ -441,6 +437,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
         message_data["media_caption"] = message.get("document").get("caption")
 
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
+    message_doc.notify_update()
 
     wants_automatic_image_downloads = frappe.db.get_single_value(
         "WhatsApp Settings", "automatically_download_images"
@@ -549,9 +546,8 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
 
 def update_comment(doctype, docname, comment):
     doc = frappe.get_doc(doctype, docname)
-    new_doc_comment =  doc.add_comment('Attachment', comment)
+    new_doc_comment = doc.add_comment('Attachment', comment)
     doc.save(ignore_permissions=True)
-
 
 
 def send_print(doctype: str, docname: str, contact_name: str, format: str):
