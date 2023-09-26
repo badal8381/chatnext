@@ -10,7 +10,7 @@ from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_
 
 
 def log(*args):
-    print(*args)
+    # print(*args)
     return
 
 
@@ -60,29 +60,53 @@ def get_previous_message_count(contact):
     return nodes[0].get("count(*)") or 0
 
 
-def execute_question_node(doc, question_node, contact, trigger_id):
+def execute_collect_node(collect_node, answers, contact):
+    if not collect_node.type == "Whatsapp Message Collect":
+        return
+    message_answers = False
+    node_data = json.loads(collect_node.data)
+    if node_data.get("message_answers"):
+        message_answers = True
+    answerStr = 'Your answers are:\n'
+    count = 0
+    for answer in answers:
+        answerMessage = frappe.get_doc("WhatsApp Message", answer)
+        if answerMessage:
+            count += 1
+            answerStr += str(count) + ": " + answerMessage.message_body + "\n"
+    if message_answers:
+        send_message(contact, answerStr)
+
+
+def execute_question_node(doc, question_node, contact, trigger_id, task_data=None):
     # check if node is question node
+    if task_data is None:
+        task_data = {}
     if not question_node.type == "Whatsapp Question Answer":
         return
     # send question to whatsapp
     node_data = json.loads(question_node.data)
-    question = node_data.get("question")
-    log("question", question)
-    log("questioning", question, "to", contact)
-    send_message(contact, str(question))
-    # create awaiting task
-    data = {
-        "contact": contact,
-        "doc": {
-            "doctype": doc.doctype,
-            "name": doc.name,
+    messages = node_data.get("messages")
+    if len(messages):
+        for message in messages:
+            log("message", message.get("message"))
+            if message.get("message"):
+                send_message(contact, str(message.get("message")))
+        # create awaiting task
+        data = {
+            **task_data,
+            "contact": contact,
+            "doc": {
+                "doctype": doc.doctype,
+                "name": doc.name,
+            }
         }
-    }
-    new_task = create_new_task(data, question_node.id, trigger_id)
-    new_task["execution_status"] = taskStates.AWAITING_TRIGGER
-    frappe.get_doc(new_task).insert(ignore_permissions=True)
+        new_task = create_new_task(data, question_node.id, trigger_id)
+        new_task["execution_status"] = taskStates.AWAITING_TRIGGER
+        frappe.get_doc(new_task).insert(ignore_permissions=True)
 
 
+# CANDO: match answer regex
 def resolve_question_task(task, doc):
     log("execute_question_node", doc, task)
     try:
@@ -107,9 +131,10 @@ def resolve_question_task(task, doc):
         for action_node in next_action_nodes:
             # check next action node is question node
             if not action_node.type == "Whatsapp Question Answer":
+                if action_node.type == "Whatsapp Message Collect":
+                    execute_collect_node(action_node, answers, taskData.get("contact"))
                 continue
-            question_node = action_node
-            execute_question_node(doc, question_node, taskData.get("contact"), task.target_node_id)
+            execute_question_node(doc, action_node, taskData.get("contact"), task.target_node_id, result)
     except Exception as e:
         trace = traceback.format_exc()
         update_task_status(task, taskStates.FAILED, {
@@ -118,7 +143,6 @@ def resolve_question_task(task, doc):
         })
 
 
-# CANDO: match answer regex
 # nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message
 def on_new_whatsapp_message(doc, method):
     log("wa", doc.as_dict())

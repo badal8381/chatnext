@@ -35,7 +35,6 @@ def get_next_action_nodes(action_node_id):
     values = {
         'id': action_node_id,
     }
-    print("action_node_id", action_node_id)
     # todo: update for multiple triggers targeting one action
     nodes = frappe.db.sql("""
         select * from `tabFunnel Definition` where element_type = 'Action' and id in (
