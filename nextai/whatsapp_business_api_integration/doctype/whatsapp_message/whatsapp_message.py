@@ -295,21 +295,22 @@ class WhatsAppMessage(Document):
             frappe.throw(response.json().get("error").get("message"))
 
     def after_insert(self):
-        if self.type == "Incoming":
-            user_list = [
-                i.get("email")
-                for i in
-                frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"], ignore_permissions=True)
-                if i.get("name") != "Administrator"
-            ]
-            user_list.append("Administrator")
-            subject = f"Message From <b>{self.get('from')}</b>"
-            context = self.message_body
-            create_system_notification(self, subject, context, user_list)
-        user_id = self.get('from') or self.get('to')
-        if not user_id:
+        # if self.type == "Incoming":
+        #     user_list = [
+        #         i.get("email")
+        #         for i in
+        #         frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"], ignore_permissions=True)
+        #         if i.get("name") != "Administrator"
+        #     ]
+        #
+        #     user_list.append("Administrator")
+        #     subject = f"Message From <b>{self.get('from')}</b>"
+        #     context = self.message_body
+        #     create_system_notification(self, subject, context, user_list)
+        contact_id = self.get('from') or self.get('to')
+        if not contact_id:
             return
-        contact = frappe.get_doc("Contact", user_id)
+        contact = frappe.get_doc("Contact", contact_id)
         contact.last_whatsapp_message_sent = self.creation
         contact.save(ignore_permissions=True)
 
@@ -396,7 +397,7 @@ def create_system_notification(self, subject, context, recipients):
 
 
 def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
-    print("create_whatsapp_message")
+    # print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")

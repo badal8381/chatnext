@@ -60,7 +60,7 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
     api_secret = api_details.get('api_secret')
-    print(api_secret)
+    # print(api_secret)
     # update user with api key and secret
     user = frappe.get_doc('User', user_id)
     user.update({
