@@ -91,6 +91,7 @@ def execute_question_node(doc, question_node, contact, trigger_id, task_data=Non
         for message in messages:
             log("message", message.get("message"))
             if message.get("message"):
+                log("send_message", contact, str(message.get("message")))
                 send_message(contact, str(message.get("message")))
         # create awaiting task
         data = {
@@ -112,6 +113,7 @@ def resolve_question_task(task, doc):
     try:
         taskData = json.loads(task.data)
         answers = taskData.get("answers") or []
+        log("answers", answers)
         # add new message to previous messages
         answers.append(doc.name)
         # create new result
@@ -120,6 +122,7 @@ def resolve_question_task(task, doc):
             "message": doc.as_dict(),
             "answers": answers
         }
+        log("result", result)
         # update task
         update_task_status(task, taskStates.COMPLETED, result)
         # get next action nodes
@@ -129,6 +132,7 @@ def resolve_question_task(task, doc):
             return
         # for each next action node
         for action_node in next_action_nodes:
+            log("action_node", action_node.type)
             # check next action node is question node
             if not action_node.type == "Whatsapp Question Answer":
                 if action_node.type == "Whatsapp Message Collect":
@@ -136,6 +140,8 @@ def resolve_question_task(task, doc):
                 continue
             execute_question_node(doc, action_node, taskData.get("contact"), task.target_node_id, result)
     except Exception as e:
+        frappe.throw(e)
+        log("error: ", str(e))
         trace = traceback.format_exc()
         update_task_status(task, taskStates.FAILED, {
             "error": str(e),
@@ -190,8 +196,9 @@ def on_new_whatsapp_message(doc, trigger_method):
                     # insert new task
                     question_nodes = get_actions_from_trigger(trigger.id)
                     for question_node in question_nodes:
+                        log("to execute_question_node", doc, question_node, whatsappContact, trigger.id)
                         execute_question_node(doc, question_node, whatsappContact, trigger.id)
-
+                log("len(get_awaiting_whatsapp_question_tasks")
                 if not len(get_awaiting_whatsapp_question_tasks(whatsappContact)) == 0:
                     break
         else:
@@ -199,5 +206,10 @@ def on_new_whatsapp_message(doc, trigger_method):
             for task in awaiting_question_tasks:
                 resolve_question_task(task, doc)
     except Exception as e:
-        log(e)
+        log("error", str(e))
     return
+
+
+def add_to_queue(doc, event):
+    frappe.enqueue('nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message',
+                   is_async=True, doc=doc, trigger_method=event, enqueue_after_commit=True, at_front=True)

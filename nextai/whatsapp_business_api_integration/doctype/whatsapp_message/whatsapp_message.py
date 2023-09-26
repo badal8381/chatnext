@@ -295,8 +295,6 @@ class WhatsAppMessage(Document):
             frappe.throw(response.json().get("error").get("message"))
 
     def after_insert(self):
-        frappe.enqueue('nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message',
-                       is_async=True, doc=self, trigger_method="after_insert", enqueue_after_commit=True, at_front=True)
         if self.type == "Incoming":
             user_list = [
                 i.get("email")
@@ -398,6 +396,7 @@ def create_system_notification(self, subject, context, recipients):
 
 
 def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
+    print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
@@ -503,6 +502,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
 def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
                  media_type: str = None, media_mime_type: str = None, media_caption: str = None,
                  media_filename: str = None):
+    # print("send_message", conatct_name, message_body)
     contact = frappe.get_doc("Contact", conatct_name)
 
     if not contact.whatsapp_id:
@@ -540,9 +540,11 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             "to": conatct_name,
             "message_body": message_body,
         })
-
-    message.save()
+    # print("msg", json.dumps(message.as_dict(), default=str, indent=6))
+    message.save(ignore_permissions=True)
+    # print("saved")
     message.send()
+    # print("sent")
     return message
 
 

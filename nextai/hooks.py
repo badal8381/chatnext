@@ -149,7 +149,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 
 doc_events = {
     "WhatsApp Message": {
-        # "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message",
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.add_to_queue",
     },
     "*": {
         # will run after any DocType record is inserted into database

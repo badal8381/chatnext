@@ -92,7 +92,7 @@ def update_task_status(task, status, result=None):
     task.execution_status = status
     if result:
         task.result = json.dumps(result, default=str, indent=6)
-    task.save()
+    task.save(ignore_permissions=True)
     return task
 
 
