@@ -4,6 +4,7 @@ import frappe
 from frappe.contacts.doctype.contact.contact import Contact
 
 
+
 class CustomContact(Contact):
     def mark_whatsapp_unregistered(self):
         # set as unregistered, this will be called from the send message api if the app fails to send message and error is because the contact is not registrered with whatsapp
@@ -19,9 +20,8 @@ class CustomContact(Contact):
     def test_field(self):
         return 1
 
-    @property
-    def only_templated_whatsapp_message_allowed(self):
-        # if the last message sent is after 24 hours should return true, else false.
+    def update_template_allowed(self):
+        # if the last message sent is after 24 hours should return true, else false
         if self.last_whatsapp_message_sent:
             last_message_creation = self.last_whatsapp_message_sent
 
@@ -33,18 +33,21 @@ class CustomContact(Contact):
 
             current_time = datetime.now()
             time_difference = current_time - last_message_creation
-            print(time_difference)
+           
             if time_difference < timedelta(hours=24):
-                return False
-        return True
-
+                self.db_set('only_templated_whatsapp_message_allowed', False)
+            else:
+                self.db_set('only_templated_whatsapp_message_allowed', True)
+                
     def after_insert(self):
         self.update_personal_type()
         self.update_is_whatsapp_registered()
+        self.update_template_allowed()
 
     def on_update(self):
         self.update_personal_type()
         self.update_is_whatsapp_registered()
+        self.update_template_allowed()
 
     def update_is_whatsapp_registered(self):
         if self.whatsapp_id:

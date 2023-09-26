@@ -313,6 +313,22 @@ class WhatsAppMessage(Document):
         contact.last_whatsapp_message_sent = self.creation
         contact.save(ignore_permissions=True)
 
+    def before_insert(self):
+        if self.is_template:
+            doc = frappe.get_doc("WhatsApp Template", self.template)
+            
+            actual_message = doc.template
+            data = json.loads(self.template_data)
+            if data:
+                for item in data:
+                    placeholder = "{{" + str(data.index(item)+ 1) + "}}"
+                    actual_message = actual_message.replace(placeholder,item["text"])
+            
+            self.message_body = actual_message
+           
+            
+    
+
     def on_update(self):
         user_id = self.get('from') or self.get('to')
         if not user_id:
