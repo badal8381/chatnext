@@ -144,7 +144,7 @@ def resolve_question_task(task, doc):
 
 
 # nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message
-def on_new_whatsapp_message(doc, method):
+def on_new_whatsapp_message(doc, trigger_method):
     log("wa", doc.as_dict())
     if not doc.type == "Incoming":
         return
@@ -191,6 +191,9 @@ def on_new_whatsapp_message(doc, method):
                     question_nodes = get_actions_from_trigger(trigger.id)
                     for question_node in question_nodes:
                         execute_question_node(doc, question_node, whatsappContact, trigger.id)
+
+                if not len(get_awaiting_whatsapp_question_tasks(whatsappContact)) == 0:
+                    break
         else:
             # if has awaiting tasks save incoming message to task and trigger next task
             for task in awaiting_question_tasks:

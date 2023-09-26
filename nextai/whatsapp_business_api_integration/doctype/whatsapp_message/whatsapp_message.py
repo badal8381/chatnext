@@ -295,6 +295,8 @@ class WhatsAppMessage(Document):
             frappe.throw(response.json().get("error").get("message"))
 
     def after_insert(self):
+        frappe.enqueue('nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.on_new_whatsapp_message',
+                       is_async=True, doc=self, trigger_method="after_insert", enqueue_after_commit=True, at_front=True)
         if self.type == "Incoming":
             user_list = [
                 i.get("email")
