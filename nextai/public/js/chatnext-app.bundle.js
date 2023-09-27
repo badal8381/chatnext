@@ -83,6 +83,9 @@ frappe.call({
           return {
             results: [],
           };
+        //  console.log(obj)
+         console.log(frappe.search.utils.get_doctypes(obj))
+
         const options = frappe.search.utils
           .get_creatables(obj)
           .concat(
@@ -95,6 +98,25 @@ frappe.call({
             frappe.search.utils.get_recent_pages(obj || ""),
             frappe.search.utils.get_executables(obj)
           );
+          frappe.call({
+            method:
+              "nextai.nextai.doctype.chatnext_bookmark.chatnext_bookmark.get_bookmark_list",
+              args: {obj},
+            callback: (r) => {console.log("r",r.message[0])}})
+          
+          // options.push({
+          //     "type": "Chatnext Bookmark",
+          //      "label": "Bookmark",
+          //      "value": "Bookmark",
+
+          //      "index": 92.015,
+          //      "match": "Bookmark",
+          //      "route": [
+          //                 "Form",
+          //                 "Contact Us Settings",
+          //                 "Contact Us Settings"
+          //               ]
+          //    })
         options.sort(function (a, b) {
           return b.index - a.index;
         });
