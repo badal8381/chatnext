@@ -1,8 +1,8 @@
 import frappe
 import json
 import requests
-import random
-from werkzeug.wrappers import Response
+import uuid
+import datetime
 
 API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext-core.frappe.cloud'
 
@@ -15,6 +15,30 @@ def core_request(payload, method, request_type):
         'Authorization': f'token {client.chatnext_api_key}:{client.chatnext_api_secret}'        
     }
     return requests.request(request_type, url, headers=headers, data=payload).json()
+
+@frappe.whitelist()
+def bot_response(**kwargs):
+    current_time = datetime.datetime.utcnow().isoformat() + "Z"
+    id = str(uuid.uuid4())
+    session = kwargs.get("session")
+    message = kwargs.get("message")
+    channel = kwargs.get("user_id")
+
+    doc = frappe.get_doc({
+        'doctype': "Chatnext Conversation",
+        'id': id,
+        'sender': "BOT",
+        'created_at': current_time,
+        'channel' : channel,
+        'message' : message,
+        'session' : session,
+    })
+    doc.insert(ignore_permissions=True)
+    doc.reload()
+
+    payload_data = {'message': message, 'id': id}
+    
+    frappe.publish_realtime(event="BOT_RESPONSE", message=json.dumps(payload_data, default=str), user=frappe.session.user)
 
 @frappe.whitelist()
 def bot_reply(**kwargs):
@@ -49,15 +73,6 @@ def bot_reply(**kwargs):
         })
         doc.insert(ignore_permissions=True)
         doc.reload()
-
-        # TODO: this is dummy response.
-        greetings = [
-            "Hello!",
-            "Hi there!",
-            "Greetings!",
-            "Good day!",
-            "Hey!"
-        ]
-        return {'message': random.choice(greetings)}
+        return {'success': True, 'status': "OK"}
 
     raise Exception('Unable to connect chatnext bot.')
