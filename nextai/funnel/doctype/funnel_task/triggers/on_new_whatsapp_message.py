@@ -63,19 +63,21 @@ def get_previous_message_count(contact):
 def execute_collect_node(collect_node, answers, contact):
     if not collect_node.type == "Whatsapp Message Collect":
         return
-    message_answers = False
+
     node_data = json.loads(collect_node.data)
+    # send answers back to the contact
     if node_data.get("message_answers"):
-        message_answers = True
-    answerStr = 'Your answers are:\n'
-    count = 0
-    for answer in answers:
-        answerMessage = frappe.get_doc("WhatsApp Message", answer)
-        if answerMessage:
-            count += 1
-            answerStr += str(count) + ": " + answerMessage.message_body + "\n"
-    if message_answers:
+        answerStr = 'Your answers are:\n'
+        count = 0
+        for answer in answers:
+            answerMessage = frappe.get_doc("WhatsApp Message", answer)
+            if answerMessage:
+                count += 1
+                answerStr += str(count) + ": " + answerMessage.message_body + "\n"
         send_message(contact, answerStr)
+    # send message before terminating the flow
+    if node_data.get("send_terminal_message") and node_data.get("terminal_message"):
+        send_message(contact, str(node_data.get("terminal_message")))
 
 
 def execute_question_node(doc, question_node, contact, trigger_id, task_data=None):
@@ -176,9 +178,11 @@ def on_new_whatsapp_message(doc, trigger_method):
                 # need to check if create task can be created
                 canCreateTask = False
                 # if it has no trigger word
+                # print("triggerWord", triggerWord, "triggerOnFirstMessage", triggerOnFirstMessage)
                 if not triggerWord:
                     # get previous messages from this contact
                     previousMessageCount = get_previous_message_count(whatsappContact)
+                    # print("previousMessageCount", previousMessageCount)
                     # if it has no previous message from this contact
                     if previousMessageCount == 0:
                         log("Triggered by first message")
