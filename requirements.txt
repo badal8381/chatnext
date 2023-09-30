@@ -1,5 +1,2 @@
 openai
 requests
-face-recognition
-opencv-python
-numpy
