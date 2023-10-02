@@ -29,15 +29,13 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Name",
-   "reqd": 1,
    "unique": 1
   },
   {
    "fieldname": "form_data",
    "fieldtype": "Code",
    "in_list_view": 1,
-   "label": "Form Data",
-   "reqd": 1
+   "label": "Form Data"
   },
   {
    "fieldname": "funnel_preview_image",
@@ -64,8 +62,7 @@
   {
    "fieldname": "handles",
    "fieldtype": "JSON",
-   "label": "Handles",
-   "reqd": 1
+   "label": "Handles"
   },
   {
    "fieldname": "style",
@@ -81,8 +78,7 @@
    "fieldname": "element_type",
    "fieldtype": "Select",
    "label": "Element Type",
-   "options": "Action\nTrigger",
-   "reqd": 1
+   "options": "Action\nTrigger"
   },
   {
    "default": "0",
@@ -106,7 +102,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-02 14:48:03.923844",
+ "modified": "2023-10-02 16:12:17.231726",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
