@@ -1,4 +1,5 @@
 import "chatnext-ui/dist/index";
+import { get_bookmarks } from "./search_bookmark";
 
 frappe.provide("frappe.search");
 
@@ -16,134 +17,135 @@ window.nativeInterface.execute("getPushToken").then((r) => {
   });
 });
 
-frappe.call({
-  method:
-    "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
-  callback: (r) => {
-    if (r.message == 1) {
-      // Add csrf token to the window object so that react-frappe-sdk can access it
-      window.csrf_token = window.frappe.csrf_token;
+new Promise((resolve, reject) => {
+  frappe.call({
+    method: "frappe.client.get_list",
+    args: {
+      doctype: "Chatnext Bookmark",
+      fields: "*",
+    },
+    callback: (r) => {
+      window.frappe.boot.chatnextBookmarks = [...r.message];
+      resolve();
+    },
+    error: (e) => {
+      reject(e);
+    },
+  });
+})
+  .then(() => {
+      frappe.call({
+        method:
+          "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
+        callback: (r) => {
+          if (r.message == 1) {
+            // Add csrf token to the window object so that react-frappe-sdk can access it
+            window.csrf_token = window.frappe.csrf_token;
 
-      let el;
+            let el;
 
-      if (frappe.boot.desk_settings.search_bar === 1) {
-        el = document.createElement("chatnext-app");
-        el.logo_img =
-          "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
-        el.apiExecutor = function (obj) {
-          console.log("executed", obj);
-        };
-        el.getChatContextRoute = function () {
-          console.log("getChatContextRoute", frappe.get_route());
-          return frappe.get_route();
-        };
-      }
-
-      function deduplicate(options) {
-        const out = [],
-          routes = [];
-        options.forEach(function (option) {
-          if (option.route) {
-            if (
-              option.route[0] === "List" &&
-              option.route[2] !== "Report" &&
-              option.route[2] !== "Inbox"
-            ) {
-              option.route.splice(2);
+            if (frappe.boot.desk_settings.search_bar === 1) {
+              el = document.createElement("chatnext-app");
+              el.logo_img =
+                "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
+              el.apiExecutor = function (obj) {
+                console.log("executed", obj);
+              };
+              el.getChatContextRoute = function () {
+                console.log("getChatContextRoute", frappe.get_route());
+                return frappe.get_route();
+              };
             }
 
-            const str_route =
-              typeof option.route === "string"
-                ? option.route
-                : option.route.join("/");
-            if (routes.indexOf(str_route) === -1) {
-              out.push(option);
-              routes.push(str_route);
-            } else {
-              const old = routes.indexOf(str_route);
-              if (out[old].index < option.index && !option.recent) {
-                out[old] = option;
-              }
+            function deduplicate(options) {
+              const out = [],
+                routes = [];
+              options.forEach(function (option) {
+                if (option.route) {
+                  if (
+                    option.route[0] === "List" &&
+                    option.route[2] !== "Report" &&
+                    option.route[2] !== "Inbox"
+                  ) {
+                    option.route.splice(2);
+                  }
+
+                  const str_route =
+                    typeof option.route === "string"
+                      ? option.route
+                      : option.route.join("/");
+                  if (routes.indexOf(str_route) === -1) {
+                    out.push(option);
+                    routes.push(str_route);
+                  } else {
+                    const old = routes.indexOf(str_route);
+                    if (out[old].index < option.index && !option.recent) {
+                      out[old] = option;
+                    }
+                  }
+                } else {
+                  out.push(option);
+                  routes.push("");
+                }
+              });
+              return out;
             }
+
+            // Get search context will be added @getSearchContext
+            const handleRouteClick = function (route) {
+              frappe.set_route(route);
+            };
+
+            const getSearchContext = function (obj) {
+              if (obj.length <= 1)
+                return {
+                  results: [],
+                };
+
+              const options = frappe.search.utils
+                .get_creatables(obj)
+                .concat(
+                  get_bookmarks(obj),
+                  frappe.search.utils.get_search_in_list(obj),
+                  frappe.search.utils.get_doctypes(obj),
+                  frappe.search.utils.get_reports(obj),
+                  frappe.search.utils.get_pages(obj),
+                  frappe.search.utils.get_workspaces(obj),
+                  frappe.search.utils.get_dashboards(obj),
+                  frappe.search.utils.get_recent_pages(obj || ""),
+                  frappe.search.utils.get_executables(obj),
+                );
+              options.sort(function (a, b) {
+                return b.index - a.index;
+              });
+              return {
+                results: deduplicate(options),
+              };
+            };
+
+            el.handleRouteClick = handleRouteClick;
+            el.getSearchContext = getSearchContext;
+
+            el.handleNewClick = (item) => {
+              item.onclick(item.match);
+            };
+
+            document.body.appendChild(el);
+            localStorage.setItem("isChatNextEnabled", true);
           } else {
-            out.push(option);
-            routes.push("");
+            setTimeout(() => {
+              const frappeAwesoneBar =
+                document?.body?.getElementsByClassName("search-bar")?.[0];
+              frappeAwesoneBar && (frappeAwesoneBar.style.display = "flex");
+            }, 50);
+            localStorage.setItem("isChatNextEnabled", false);
           }
-        });
-        return out;
-      }
-
-      // Get search context will be added @getSearchContext
-      const handleRouteClick = function (route) {
-        frappe.set_route(route);
-      };
-
-      const getSearchContext = function (obj) {
-        if (obj.length <= 1)
-          return {
-            results: [],
-          };
-        //  console.log(obj)
-         console.log(frappe.search.utils.get_doctypes(obj))
-
-        const options = frappe.search.utils
-          .get_creatables(obj)
-          .concat(
-            frappe.search.utils.get_search_in_list(obj),
-            frappe.search.utils.get_doctypes(obj),
-            frappe.search.utils.get_reports(obj),
-            frappe.search.utils.get_pages(obj),
-            frappe.search.utils.get_workspaces(obj),
-            frappe.search.utils.get_dashboards(obj),
-            frappe.search.utils.get_recent_pages(obj || ""),
-            frappe.search.utils.get_executables(obj)
-          );
-          frappe.call({
-            method:
-              "nextai.nextai.doctype.chatnext_bookmark.chatnext_bookmark.get_bookmark_list",
-              args: {obj},
-            callback: (r) => {console.log("r",r.message[0])}})
-          
-          // options.push({
-          //     "type": "Chatnext Bookmark",
-          //      "label": "Bookmark",
-          //      "value": "Bookmark",
-
-          //      "index": 92.015,
-          //      "match": "Bookmark",
-          //      "route": [
-          //                 "Form",
-          //                 "Contact Us Settings",
-          //                 "Contact Us Settings"
-          //               ]
-          //    })
-        options.sort(function (a, b) {
-          return b.index - a.index;
-        });
-        return {
-          results: deduplicate(options),
-        };
-      };
-
-      el.handleRouteClick = handleRouteClick;
-      el.getSearchContext = getSearchContext;
-
-      el.handleNewClick = (item) => {
-        item.onclick(item.match);
-      };
-
-      document.body.appendChild(el);
-      localStorage.setItem("isChatNextEnabled", true);
-    } else {
-      setTimeout(() => {
-        const frappeAwesoneBar =
-          document?.body?.getElementsByClassName("search-bar")?.[0];
-        frappeAwesoneBar && (frappeAwesoneBar.style.display = "flex");
-      }, 50);
-      localStorage.setItem("isChatNextEnabled", false);
-    }
-  },
-});
+        },
+      });
+  })
+  .catch((e) => {
+    console.error(e);
+  });
 // example of how to call native ui
 // window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
 

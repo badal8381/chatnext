@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:Bookmark-{label}",
  "creation": "2023-09-12 16:10:13.766499",
  "default_view": "List",
  "doctype": "DocType",
@@ -36,10 +37,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-09-20 22:49:41.451360",
+ "modified": "2023-09-30 23:47:24.423408",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Chatnext Bookmark",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
