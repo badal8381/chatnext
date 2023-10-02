@@ -28,14 +28,10 @@ fixtures = [
         "or_filters": [
             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
             ["Custom Field", "module", "=", "Form Builder"],
+            ["Custom Field", "dt", "=", "User"],
         ],
     },
-    {
-        "doctype": "Custom Field",
-        "filters": [
-            ["Custom Field", "dt", "=", "Funnel Node"]
-        ]
-    }
+    {"doctype": "Funnel Node", "filters": []},
 ]
 
 override_doctype_class = {
