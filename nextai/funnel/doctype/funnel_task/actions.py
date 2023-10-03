@@ -354,3 +354,32 @@ def send_template_whatsapp_message(action_node, task_data):
             "whatsapp_recepients": whatsapp_recepients,
         }
     }
+
+
+def execute_custom_node(action_node, task_data, node_doc=None):
+    if not node_doc:
+        node_doc = frappe.get_doc("Funnel Node", action_node.node_id)
+
+    if not node_doc:
+        raise Exception("No node found with id:" + node_doc.name)
+
+    if not node_doc.is_custom:
+        raise Exception("Node is not custom node:" + node_doc.name)
+
+    python_function_dotted_path = node_doc.python_function_dotted_path
+    if not python_function_dotted_path:
+        raise Exception("No python function defined for node:" + node_doc.name)
+
+    print("python_function_dotted_path", python_function_dotted_path)
+    action_data = json.loads(action_node.data)
+    print(action_data)
+    print(task_data)
+    #
+    try:
+        frappe.call(python_function_dotted_path, action_data=action_data, task_data=task_data)
+    except Exception as e:
+        print("Error executing custom node:" + str(e))
+        raise Exception("Error executing custom node:" + str(e))
+
+    # frappe.enqueue(python_function_dotted_path, is_async=True, action_node=action_node, task_data=task_data,
+    #                enqueue_after_commit=True, at_front=True)
