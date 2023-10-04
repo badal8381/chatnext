@@ -14,4 +14,10 @@ frappe.ui.form.on("Web Form", {
         FormBuilder.frm = frm;
       });
   },
+  doc_type: async function (frm) {
+    const FormBuilder = document.querySelector("#form-builder");
+    if (FormBuilder) {
+      FormBuilder.frm = frm;
+    }
+  },
 });
