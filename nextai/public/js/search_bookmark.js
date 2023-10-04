@@ -49,8 +49,8 @@ export const get_bookmarks = (obj) => {
       target = item.label;
       out.push({
         type: "Bookmark",
-        label: __("{0} Bookmark", [bolden_match_part(item.label, obj)]),
-        value: __(`{0} Bookmark`, [target]),
+        label: __( [bolden_match_part(item.label, obj)]),
+        value: __( [target]),
         index: level + 0.5,
         match: search_bookmarks_data[index],
         onclick: function () {
