@@ -295,39 +295,37 @@ class WhatsAppMessage(Document):
             frappe.throw(response.json().get("error").get("message"))
 
     def after_insert(self):
-        if self.type == "Incoming":
-            user_list = [
-                i.get("email")
-                for i in
-                frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"], ignore_permissions=True)
-                if i.get("name") != "Administrator"
-            ]
-            user_list.append("Administrator")
-            subject = f"Message From <b>{self.get('from')}</b>"
-            context = self.message_body
-            create_system_notification(self, subject, context, user_list)
-        user_id = self.get('from') or self.get('to')
-        if not user_id:
+        # if self.type == "Incoming":
+        #     user_list = [
+        #         i.get("email")
+        #         for i in
+        #         frappe.db.get_list("User", {"user_type": "System User"}, ["email", "name"], ignore_permissions=True)
+        #         if i.get("name") != "Administrator"
+        #     ]
+        #
+        #     user_list.append("Administrator")
+        #     subject = f"Message From <b>{self.get('from')}</b>"
+        #     context = self.message_body
+        #     create_system_notification(self, subject, context, user_list)
+        contact_id = self.get('from') or self.get('to')
+        if not contact_id:
             return
-        contact = frappe.get_doc("Contact", user_id)
+        contact = frappe.get_doc("Contact", contact_id)
         contact.last_whatsapp_message_sent = self.creation
         contact.save(ignore_permissions=True)
 
     def before_insert(self):
         if self.is_template:
             doc = frappe.get_doc("WhatsApp Template", self.template)
-            
+
             actual_message = doc.template
             data = json.loads(self.template_data)
             if data:
                 for item in data:
-                    placeholder = "{{" + str(data.index(item)+ 1) + "}}"
-                    actual_message = actual_message.replace(placeholder,item["text"])
-            
+                    placeholder = "{{" + str(data.index(item) + 1) + "}}"
+                    actual_message = actual_message.replace(placeholder, item["text"])
+
             self.message_body = actual_message
-           
-            
-    
 
     def on_update(self):
         user_id = self.get('from') or self.get('to')
@@ -354,19 +352,18 @@ class WhatsAppMessage(Document):
         if self.link_doctype and self.link_doctype_name:
             original_doc = self.get_doc_before_save()
             if original_doc.link_doctype_name != self.link_doctype_name:
-
                 comment = f"""
                 <div style="padding:8px; background:white; border-radius:8px; border:1px solid #EEEEEE;">
                 <div style="display:flex; align-items:flex-start;">
                     {
-                    '<img style="margin-top:3px;"  src="/assets/nextai/assets/icons/Whatsapp_o.svg" alt="whatsapp-icon"/>' if self.type == "Incoming" else  '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
-                    }
+                '<img style="margin-top:3px;"  src="/assets/nextai/assets/icons/Whatsapp_o.svg" alt="whatsapp-icon"/>' if self.type == "Incoming" else '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
+                }
                 <p style="color:{'orange' if self.type == "Incoming" else 'green'}; margin-bottom:4px;margin-left:4px;">Whatsapp Message {f'Received From {user_id}' if self.type == "Incoming" else 'sent'}:</p>
                 </div>
                 <p style="margin-bottom:0px;">{self.message_body}</p>
                 </div>
                 """
-                update_comment(self.link_doctype,self.link_doctype_name,comment)
+                update_comment(self.link_doctype, self.link_doctype_name, comment)
 
 
 def create_system_notification(self, subject, context, recipients):
@@ -400,6 +397,7 @@ def create_system_notification(self, subject, context, recipients):
 
 
 def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
+    # print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
@@ -441,6 +439,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
         message_data["media_caption"] = message.get("document").get("caption")
 
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
+    message_doc.notify_update()
 
     wants_automatic_image_downloads = frappe.db.get_single_value(
         "WhatsApp Settings", "automatically_download_images"
@@ -504,6 +503,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
 def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
                  media_type: str = None, media_mime_type: str = None, media_caption: str = None,
                  media_filename: str = None):
+    # print("send_message", conatct_name, message_body)
     contact = frappe.get_doc("Contact", conatct_name)
 
     if not contact.whatsapp_id:
@@ -541,17 +541,18 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             "to": conatct_name,
             "message_body": message_body,
         })
-
-    message.save()
+    # print("msg", json.dumps(message.as_dict(), default=str, indent=6))
+    message.save(ignore_permissions=True)
+    # print("saved")
     message.send()
+    # print("sent")
     return message
 
 
 def update_comment(doctype, docname, comment):
     doc = frappe.get_doc(doctype, docname)
-    new_doc_comment =  doc.add_comment('Attachment', comment)
+    new_doc_comment = doc.add_comment('Attachment', comment)
     doc.save(ignore_permissions=True)
-
 
 
 def send_print(doctype: str, docname: str, contact_name: str, format: str):

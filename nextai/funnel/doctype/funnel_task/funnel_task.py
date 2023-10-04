@@ -7,70 +7,17 @@ from datetime import datetime
 import frappe
 from frappe.model.document import Document
 
-from . import actions
-
-
-# from .actions import send_mail, set_value, wait, conditional, increment
-
-
-# import actions
+from . import actions, taskStates
+from .utils import get_action_node_from_id
 
 
 class FunnelTask(Document):
     pass
 
 
-# query functions
-def get_actions_from_trigger(trigger_id):
-    values = {
-        'trigger_id': trigger_id,
-    }
-    # todo: update for multiple triggers targeting one action
-    nodes = frappe.db.sql("""
-    select * from `tabFunnel Definition` where element_type = 'Action' and id in (
-        select target
-        from `tabFunnel Definition`
-        WHERE `element_type` = 'edge'
-        and source = %(trigger_id)s
-    );
-    """, values=values, as_dict=1)
-    return nodes
-
-
-def get_triggers_from_doc_event(doctype, action):
-    values = {
-        'doctype': doctype,
-        'action': action
-    }
-    # todo: update for multiple triggers targeting one action
-    nodes = frappe.db.sql("""
-    SELECT *
-        FROM `tabFunnel Definition`
-        WHERE `element_type` = 'Trigger'
-        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
-        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
-    """, values=values, as_dict=1)
-    return nodes
-
-
-def get_action_node_from_id(node_id):
-    values = {
-        'id': node_id
-    }
-    node = frappe.db.sql("""
-        SELECT
-            *
-        FROM
-            `tabFunnel Definition`
-        WHERE element_type = 'Action'
-        and id = %(id)s
-    """, values=values, as_dict=1)
-    return node
-
-
 def get_all_pending_tasks():
     values = {
-        'execution_status': 'pending'
+        'execution_status': taskStates.PENDING
     }
     tasks = frappe.db.sql("""
         SELECT
@@ -127,26 +74,6 @@ def get_next_action_nodes_with_source_handle_id(action_node_id, handle_id):
     return nodes
 
 
-# trigger nodes
-def on_trigger_doc_events(doc, method):
-    triggers = get_triggers_from_doc_event(doc.doctype, method)
-    data = {
-        "doc": doc.as_dict(),
-        "event": method
-    }
-    for trigger in triggers:
-        actions = get_actions_from_trigger(trigger.id)
-        for action_node in actions:
-            new_task = create_new_task(data, action_node.id, trigger.id, info={
-                "trigger": method,
-                "doctype": doc.doctype,
-                "name": doc.name
-            })
-            frappe.get_doc(new_task).insert(ignore_permissions=True)
-    return
-
-
-# processing functions
 def create_new_task(data, target_id, trigger_node_id, after=datetime.now(), parent_task_name="", info=None):
     return {
         "doctype": "Funnel Task",
@@ -154,7 +81,7 @@ def create_new_task(data, target_id, trigger_node_id, after=datetime.now(), pare
         "trigger_after": str(after),
         "target_node_id": target_id,
         "trigger_node_id": trigger_node_id,
-        "execution_status": "pending",
+        "execution_status": taskStates.PENDING,
         "parent_task": parent_task_name,
         "info": json.dumps(info, default=str, indent=6) if info else None
     }
@@ -165,7 +92,7 @@ def update_task_status(task, status, result=None):
     task.execution_status = status
     if result:
         task.result = json.dumps(result, default=str, indent=6)
-    task.save()
+    task.save(ignore_permissions=True)
     return task
 
 
@@ -173,7 +100,7 @@ def execute_task(task):
     # get action node
     action_nodes = get_action_node_from_id(task.target_node_id)
     if not len(action_nodes):
-        return update_task_status(task, "failed", {
+        return update_task_status(task, taskStates.FAILED, {
             "error": "No action found with id:" + task.target_node_id
         })
 
@@ -188,6 +115,8 @@ def execute_task(task):
             task_data["doc"] = frappe.get_doc(task_data["doc"]["doctype"], task_data["doc"]["name"]).as_dict()
 
         # execute task
+        if action_node.is_custom:
+            return_data = actions.execute_custom_node(action_node, task_data)
         if action_node.type == "Set Value":
             return_data = actions.set_value(action_node, task_data)
         elif action_node.type == "Wait":
@@ -203,12 +132,12 @@ def execute_task(task):
         elif action_node.type == "Send Whatsapp":
             return_data = actions.send_template_whatsapp_message(action_node, task_data)
         else:
-            return update_task_status(task, "failed", {
+            return update_task_status(task, taskStates.FAILED, {
                 "error": "Action type not handled:" + action_node.type
             })
     except Exception as e:
         trace = traceback.format_exc()
-        return update_task_status(task, "failed", {
+        return update_task_status(task, taskStates.FAILED, {
             "error": str(e),
             "trace": trace
         })
@@ -224,7 +153,7 @@ def execute_task(task):
     if "info" in return_data:
         info = return_data["info"]
 
-    update_task_status(task, "completed", result)
+    update_task_status(task, taskStates.COMPLETED, result)
 
     # get next following actions
     next_action_nodes = []
@@ -243,5 +172,8 @@ def on_cron_trigger():
     # get all pending tasks
     pending_tasks = get_all_pending_tasks()
     for task in pending_tasks:
+        # change status to executing
+        if task.result:
+            update_task_status(task, taskStates.EXECUTING, json.loads(task.result))
         execute_task(task)
     return

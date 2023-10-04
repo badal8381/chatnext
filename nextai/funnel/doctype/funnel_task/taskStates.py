@@ -1,0 +1,6 @@
+PENDING = "pending"
+AWAITING_TRIGGER = "awaiting_trigger"
+EXECUTING = "executing"
+CANCELLED = "cancelled"
+COMPLETED = "completed"
+FAILED = "failed"

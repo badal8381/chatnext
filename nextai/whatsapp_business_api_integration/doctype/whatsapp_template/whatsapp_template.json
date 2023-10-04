@@ -14,6 +14,7 @@
   "language_code",
   "header",
   "footer",
+  "quick_reply_buttons",
   "column_break_6",
   "category",
   "id",
@@ -99,11 +100,17 @@
    "fieldname": "sample_values",
    "fieldtype": "Text",
    "label": "Sample Values"
+  },
+  {
+   "fieldname": "quick_reply_buttons",
+   "fieldtype": "Table",
+   "label": "Quick Reply Buttons",
+   "options": "WhatsApp Template Quick Reply Button"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-19 23:08:49.547095",
+ "modified": "2023-09-30 17:54:59.264367",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",

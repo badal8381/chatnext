@@ -10,6 +10,8 @@
  "engine": "InnoDB",
  "field_order": [
   "is_enabled",
+  "is_custom",
+  "python_function_dotted_path",
   "node_name",
   "form_data",
   "funnel_preview_image",
@@ -76,19 +78,31 @@
    "fieldname": "element_type",
    "fieldtype": "Select",
    "label": "Element Type",
-   "options": "Trigger\nAction"
+   "options": "Action\nTrigger"
   },
   {
    "default": "0",
    "fieldname": "is_enabled",
    "fieldtype": "Check",
    "label": "Is Enabled"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_custom",
+   "fieldtype": "Check",
+   "label": "Is Custom"
+  },
+  {
+   "depends_on": "eval:doc.is_custom;",
+   "fieldname": "python_function_dotted_path",
+   "fieldtype": "Data",
+   "label": "Python Function Dotted Path",
+   "mandatory_depends_on": "eval:doc.is_custom;"
   }
  ],
  "index_web_pages_for_search": 1,
- "is_virtual": 1,
  "links": [],
- "modified": "2023-09-06 17:21:07.486069",
+ "modified": "2023-10-02 16:12:17.231726",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

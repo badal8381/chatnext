@@ -28,8 +28,10 @@ fixtures = [
         "or_filters": [
             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
             ["Custom Field", "module", "=", "Form Builder"],
+            ["Custom Field", "dt", "=", "User"],
         ],
     },
+    {"doctype": "Funnel Node", "filters": []},
 ]
 
 override_doctype_class = {
@@ -142,12 +144,15 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 # }
 
 doc_events = {
+    "WhatsApp Message": {
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.add_to_queue",
+    },
     "*": {
         # will run after any DocType record is inserted into database
-        "after_insert": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
-        "on_update": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
-        "after_delete": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
-        "after_cancel": "nextai.funnel.doctype.funnel_task.funnel_task.on_trigger_doc_events",
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "on_update": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "after_delete": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "after_cancel": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
