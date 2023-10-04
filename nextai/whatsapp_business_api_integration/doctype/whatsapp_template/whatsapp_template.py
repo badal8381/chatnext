@@ -55,6 +55,22 @@ class WhatsAppTemplate(Document):
                 "text": self.footer
             })
 
+        if self.quick_reply_buttons:
+            buttons = []
+            for button in self.quick_reply_buttons:
+                buttons.append(
+                    {
+                        "type": "QUICK_REPLY",
+                        "text": button.button_text
+                    }
+                )
+            
+            data['components'].append({
+                "type": "BUTTONS",
+                "buttons": buttons
+            })
+
+
         try:
             response = make_post_request(
                 f"{self._url}/{self._version}/{self._business_id}/message_templates",
@@ -78,7 +94,7 @@ class WhatsAppTemplate(Document):
         data = {
             "components": []
         }
-
+        
         body = {
             "type": "BODY",
             "text": self.template,
@@ -97,6 +113,21 @@ class WhatsAppTemplate(Document):
                 "type": "FOOTER",
                 "text": self.footer
             })
+        if self.quick_reply_buttons:
+            buttons = []
+            for button in self.quick_reply_buttons:
+                buttons.append(
+                    {
+                        "type": "QUICK_REPLY",
+                        "text": button.button_text
+                    }
+                )
+            
+            data['components'].append({
+                "type": "BUTTONS",
+                "buttons": buttons
+            })
+        
         try:
             # post template to meta for update
             response = make_post_request(
@@ -210,7 +241,19 @@ def fetch():
                 # Update footer text
                 elif component['type'] == 'FOOTER':
                     doc.footer = component['text']
-
+                    
+                elif component['type'] == "BUTTONS":
+                    
+                    for button in component['buttons']:
+                        temp_doc = frappe.get_doc("WhatsApp Template", template['name'])
+                        filtered_buttons= [i for i in temp_doc.quick_reply_buttons if i.button_text == button["text"]]
+                        if not len(filtered_buttons):
+                            new_button_doc = frappe.new_doc("WhatsApp Template Quick Reply Button")
+                            new_button_doc.button_text=button['text']
+                            new_button_doc.parent = template['name']
+                            new_button_doc.parentfield='quick_reply_buttons'
+                            new_button_doc.parenttype='WhatsApp Template'
+                            new_button_doc.insert()
                 # update template text
                 elif component['type'] == 'BODY':
                     doc.template = component['text']
