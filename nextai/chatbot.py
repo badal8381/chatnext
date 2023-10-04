@@ -4,7 +4,7 @@ import requests
 import uuid
 import datetime
 
-API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext-core.frappe.cloud'
+API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext.hybrowlabs.com'
 
 def core_request(payload, method, request_type):
     url = f"{API_URL}/api/method/chatnext_core.chatbot.{method}"
