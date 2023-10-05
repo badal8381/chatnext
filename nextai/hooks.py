@@ -8,7 +8,8 @@ after_install = "nextai.install.after_install"
 
 app_include_js = [
     "chatnext-app.bundle.js",
-    "/assets/nextai/js/scanner/index.js"
+    "/assets/nextai/js/scanner/index.js",
+    "/assets/nextai/js/add_to_funnel.js"
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
@@ -63,7 +64,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
-doctype_list_js = {"Lead" : ["nextai/client_scripts/client_script.js"]}
+# doctype_list_js = {"Lead" : ["nextai/client_scripts/client_script.js"]}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
