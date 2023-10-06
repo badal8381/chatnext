@@ -175,11 +175,11 @@ scheduler_events = {
         # will run every 60 seconds
         "nextai.funnel.doctype.funnel_task.funnel_task.on_cron_trigger",
     ],
-    # "cron": {
-    #     "* * * * * *": [
-    #         "nextai.funnel.doctype.funnel_task.funnel_task.trigger_cron"
-    #     ]
-    # }
+    "cron": {
+        "* * * * * *": [
+            "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages"
+        ]
+    }
 }
 
 # scheduler_events = {

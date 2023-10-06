@@ -12,6 +12,7 @@
   "preview_html",
   "section_break_3",
   "status",
+  "scheduled_at",
   "from",
   "to",
   "message_type",
@@ -66,7 +67,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen"
+   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled"
   },
   {
    "depends_on": "eval:doc.type===\"Incoming\"",
@@ -208,12 +209,18 @@
    "fieldtype": "Dynamic Link",
    "label": "Link DocType Name",
    "options": "link_doctype"
+  },
+  {
+   "depends_on": "eval:doc.status===\"Scheduled\"",
+   "fieldname": "scheduled_at",
+   "fieldtype": "Datetime",
+   "label": "Scheduled At"
   }
  ],
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-09-21 05:41:26.946396",
+ "modified": "2023-10-05 00:27:59.491947",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",
