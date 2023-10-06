@@ -7,9 +7,9 @@ app_license = "Prop"
 after_install = "nextai.install.after_install"
 
 app_include_js = [
+    "add_to_funnel.bundle.js",
     "chatnext-app.bundle.js",
     "/assets/nextai/js/scanner/index.js",
-    "/assets/nextai/js/add_to_funnel.js"
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
