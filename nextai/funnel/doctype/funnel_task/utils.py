@@ -83,7 +83,7 @@ def get_action_node_from_id(node_id):
     return node
 
 @frappe.whitelist()
-def get_custom_trigger_funnels(doctype):
+def get_manual_trigger_funnels(doctype):
     values = {
         'doctype': doctype,
     }
@@ -91,7 +91,7 @@ def get_custom_trigger_funnels(doctype):
     SELECT * 
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger'
-        and type = 'Custom Trigger'
+        and type = 'Manual Trigger'
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
     """, values=values, as_dict=1)
     return nodes

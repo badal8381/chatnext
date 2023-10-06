@@ -11,7 +11,7 @@ export class CustomBulkOperations {
       const doctype = this.doctype;
       frappe.call({
         method:
-          "nextai.funnel.doctype.funnel_task.utils.get_custom_trigger_funnels",
+          "nextai.funnel.doctype.funnel_task.utils.get_manual_trigger_funnels",
         args: {
           doctype: doctype,
         },
@@ -25,14 +25,18 @@ export class CustomBulkOperations {
           var unassign_from = new AddToFunnelDialog({
             obj: this,
             method:
-              "nextai.funnel.doctype.funnel_task.triggers.on_custom_trigger.trigger",
+              "nextai.funnel.doctype.funnel_task.triggers.on_manual_trigger.trigger",
             doctype: doctype,
             docnames: docnames,
             callback: done,
             options: options,
           });
-          unassign_from.dialog.clear();
-          unassign_from.dialog.show();
+          if (options?.length) {
+            unassign_from.dialog.clear();
+            unassign_from.dialog.show();
+          } else {
+            unassign_from.prompt();
+          }
         },
       });
     } else {

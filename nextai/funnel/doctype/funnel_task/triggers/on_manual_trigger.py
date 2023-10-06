@@ -4,7 +4,7 @@ import frappe
 from nextai.funnel.doctype.funnel_task.funnel_task import create_new_task
 from nextai.funnel.doctype.funnel_task.utils import get_actions_from_trigger
 
-# nextai.funnel.doctype.funnel_task.triggers.on_custom_trigger.trigger
+# nextai.funnel.doctype.funnel_task.triggers.on_manual_trigger.trigger
 @frappe.whitelist()
 def trigger(trigger_name, doctype, doctype_name):
     trigger = frappe.get_doc("Funnel Definition", trigger_name)
@@ -12,12 +12,12 @@ def trigger(trigger_name, doctype, doctype_name):
     doc = frappe.get_doc(doctype, doctype_name)
     data = {
         "doc": doc.as_dict(),
-        "event": 'custom'
+        "event": 'manual'
     }
     data = json.loads(json.dumps(data, default=str))
     for action_node in actions:
         new_task = create_new_task(data, action_node.id, trigger.id, info={
-            "trigger": 'custom',
+            "trigger": 'manual',
             "doctype": doctype,
             "name": doctype_name
         })

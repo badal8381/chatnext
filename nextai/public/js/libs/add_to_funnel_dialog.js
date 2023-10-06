@@ -36,6 +36,20 @@ export class AddToFunnelDialog {
         }
       },
     });
+    this.prompt = function () {
+      frappe.msgprint({
+        title: __("Add to funnel"),
+        message: __(
+          "There is no related trigger found. Do you want to create one?"
+        ),
+        primary_action: {
+          label: "Create funnel",
+          action() {
+            frappe.set_route("app/funnel-node");
+          },
+        },
+      });
+    };
   }
   set_description_from_doc() {
     if (this.frm && this.frm.meta.title_field)
