@@ -1,5 +1,6 @@
 import "chatnext-ui/dist/index";
 import { get_bookmarks } from "./search_bookmark";
+import "./fixes/capture"
 
 frappe.provide("frappe.search");
 
