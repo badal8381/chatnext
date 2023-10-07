@@ -4,16 +4,24 @@ import "./fixes/capture"
 
 frappe.provide("frappe.search");
 
-window.nativeInterface.execute("getPushToken").then((r) => {
-  window.nativeInterface.logToNative({ r: "hello" });
+window.defaultOpen = window.open
 
+window.open = (url, target, windowFeatures) => {
+  if(url[0] === '/'){
+    window.defaultOpen(url, target, windowFeatures);
+  } else {
+  //   open webBrowser here!
+    window?.nativeInterface?.execute('openWebBrowser', {url,target,windowFeatures})
+  }
+}
+
+window.nativeInterface.execute("getPushToken").then((r) => {
   frappe.call({
     method: "nextai.token.register",
     args: {
       token: r,
     },
     callback: (r) => {
-      window.nativeInterface.logToNative({ r });
     },
   });
 });
@@ -53,7 +61,6 @@ new Promise((resolve, reject) => {
                 console.log("executed", obj);
               };
               el.getChatContextRoute = function () {
-                console.log("getChatContextRoute", frappe.get_route());
                 return frappe.get_route();
               };
             }
@@ -151,12 +158,10 @@ new Promise((resolve, reject) => {
 // window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
 
 window.nativeInterface.nextAilogout = async function () {
-  // alert(window.isApp)
   if (!window.isApp) {
     return frappe.app.logout();
   }
   const t = await window.nativeInterface.execute("getPushToken");
-  window.nativeInterface.logToNative({ t });
   //deregister token
   frappe.call({
     method: "nextai.token.de_register",
