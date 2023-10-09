@@ -32,6 +32,7 @@ fixtures = [
         ],
     },
     {"doctype": "Funnel Node", "filters": []},
+    {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]}
 ]
 
 override_doctype_class = {
