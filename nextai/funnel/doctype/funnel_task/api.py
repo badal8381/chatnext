@@ -97,3 +97,18 @@ def get_trigger_field_list_with_contact(trigger_doc, field_type=None):
                 all_fields.append(trigger_field)
 
     return all_fields
+
+
+@frappe.whitelist()
+def get_manual_trigger_funnels(doctype):
+    values = {
+        'doctype': doctype,
+    }
+    nodes = frappe.db.sql("""
+    SELECT * 
+        FROM `tabFunnel Definition`
+        WHERE `element_type` = 'Trigger'
+        and type = 'Manual Trigger'
+        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+    """, values=values, as_dict=1)
+    return nodes

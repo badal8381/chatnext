@@ -12,7 +12,7 @@ from frappe.core.api.file import create_new_folder
 from frappe.model.document import Document
 from frappe.utils.file_manager import save_file
 
-MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video")
+MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video", "button", "interactive")
 
 
 class WhatsAppMessage(Document):
@@ -397,6 +397,7 @@ def create_system_notification(self, subject, context, recipients):
 
 
 def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
+    print("message", json.dumps(message, default=str, indent=6))
     # print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
@@ -438,6 +439,13 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
             "document").get("filename")
         message_data["media_caption"] = message.get("document").get("caption")
 
+    if message_type == "interactive":
+        message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+
+    if message_type == "button":
+        message_data["interactive_message_data"] = json.dumps(message.get("button"))
+
+    print("message_data", json.dumps(message_data, default=str, indent=6))
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
     message_doc.notify_update()
 
@@ -448,6 +456,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     wants_automatic_audio_downloads = frappe.db.get_single_value(
         "WhatsApp Settings", "automatically_download_audio"
     )
+
     if (message_doc.message_type == "Image" and wants_automatic_image_downloads) or (
         message_doc.message_type == "Audio" and wants_automatic_audio_downloads
     ):
