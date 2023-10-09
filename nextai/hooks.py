@@ -7,8 +7,9 @@ app_license = "Prop"
 after_install = "nextai.install.after_install"
 
 app_include_js = [
+    "add_to_funnel.bundle.js",
     "chatnext-app.bundle.js",
-    "/assets/nextai/js/scanner/index.js"
+    "/assets/nextai/js/scanner/index.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
@@ -63,7 +64,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# doctype_list_js = {"Lead" : ["nextai/client_scripts/client_script.js"]}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -144,9 +145,6 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
 # }
 
 doc_events = {
-    "WhatsApp Message": {
-        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_new_whatsapp_message.add_to_queue",
-    },
     "*": {
         # will run after any DocType record is inserted into database
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
