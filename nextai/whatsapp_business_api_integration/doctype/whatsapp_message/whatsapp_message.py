@@ -495,7 +495,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
         "template_data": template_data,
         "is_template": True,
     })
-    message.save()
+    message.save(ignore_permissions=True)
     message.send()
     return message
 
