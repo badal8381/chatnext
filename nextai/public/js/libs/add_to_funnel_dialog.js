@@ -45,7 +45,7 @@ export class AddToFunnelDialog {
         primary_action: {
           label: "Create funnel",
           action() {
-            frappe.set_route("app/funnel-node");
+            frappe.set_route("app/funnel");
           },
         },
       });
