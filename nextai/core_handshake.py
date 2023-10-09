@@ -4,7 +4,7 @@ import frappe
 import requests
 from frappe.utils import add_days, now_datetime
 
-API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext-core.frappe.cloud'
+from nextai.config.api import API_URL
 
 
 # -------------
@@ -42,11 +42,10 @@ def generate_authorization_code(user_id, client):
     # auth_code_doc
     return auth_code_doc
 
-
 def get_api_access_from_core(auth_code, user_id, redirect_uri):
     host = frappe.get_site_config().get('host_name')
     payload = json.dumps({
-        "site_url": host or "http://core.localhost:8000",
+        "site_url": host or "http://127.0.0.1:8000",
         "user_id": user_id,
         "authorization_code": auth_code.authorization_code,
         "client_id": auth_code.client,
@@ -60,7 +59,7 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
     api_secret = api_details.get('api_secret')
-    print(api_secret)
+    # print(api_secret)
     # update user with api key and secret
     user = frappe.get_doc('User', user_id)
     user.update({
