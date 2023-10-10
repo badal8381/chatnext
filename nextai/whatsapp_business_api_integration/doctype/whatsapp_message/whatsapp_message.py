@@ -326,6 +326,16 @@ class WhatsAppMessage(Document):
                     actual_message = actual_message.replace(placeholder, item["text"])
 
             self.message_body = actual_message
+        try:
+            if self.message_type == "Button": 
+                data = json.loads(self.interactive_message_data)
+                self.message_body = data["text"]
+            if self.message_type == "Interactive": 
+                data = json.loads(self.interactive_message_data)
+                self.message_body = data["list_reply"]["title"]
+        except: 
+            pass
+        
 
     def on_update(self):
         user_id = self.get('from') or self.get('to')
