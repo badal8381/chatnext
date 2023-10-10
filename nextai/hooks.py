@@ -155,9 +155,6 @@ doc_events = {
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
     },
-    # "WhatsApp Message": {
-    #     "after_insert": "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.after_insert"
-    # }
 }
 
 # Scheduled Tasks
