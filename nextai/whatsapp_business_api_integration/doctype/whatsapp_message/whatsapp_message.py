@@ -406,17 +406,22 @@ def create_system_notification(self, subject, context, recipients):
         return
 
 
-def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
+@frappe.whitelist()
+def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False, bot=False) -> WhatsAppMessage:
     print("message", json.dumps(message, default=str, indent=6))
     # print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
+    if contacts:
+        contactName = contacts[received_from] or ("Unknown Number:" + received_from),
+    else:
+        contactName = "Unknown Number:" + received_from
     if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
-                "first_name": contacts[received_from] or ("Unknown Number:" + received_from),
+                "first_name": contactName,
                 "whatsapp_id": received_from,
             }
         ).insert(ignore_permissions=True)
@@ -428,11 +433,12 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     message_data = frappe._dict(
         {
             "doctype": "WhatsApp Message",
-            "type": "Incoming",
+            "type": "Outgoing" if outgoing else "Incoming",
             "status": "Received",
             "from": contact.name,
             "id": message.get("id"),
             "message_type": message_type.title(),
+            "is_bot": True if bot else False
         }
     )
 
