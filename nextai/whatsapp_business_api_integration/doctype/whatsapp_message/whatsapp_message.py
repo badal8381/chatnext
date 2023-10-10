@@ -441,9 +441,13 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
 
     if message_type == "interactive":
         message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+        data = json.loads(message_data["interactive_message_data"])
+        message_data["message_body"] = data["list_reply"]["title"]
 
     if message_type == "button":
         message_data["interactive_message_data"] = json.dumps(message.get("button"))
+        data = json.loads(message_data["interactive_message_data"])
+        message_data["message_body"] = data["text"]
 
     print("message_data", json.dumps(message_data, default=str, indent=6))
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
@@ -600,13 +604,13 @@ def send_doctype_print(doctype, doctype_name, contact_name, print_format):
     return "done"
 
 
-def after_insert(message: "WhatsApp Message", event: str):
-    if event != "after_insert": 
-        raise NotImplementedError
-    if message.message_type == "Button": 
-        data = json.loads(message.interactive_message_data)
-        message.message_body = data["text"]
-    if message.message_type == "Interactive": 
-        data = json.loads(message.interactive_message_data)
-        message.message_body = data["list_reply"]["title"]
-    message.save(ignore_permissions = True)
+# def after_insert(message: "WhatsApp Message", event: str):
+#     if event != "after_insert": 
+#         raise NotImplementedError
+#     if message.message_type == "Button": 
+#         data = json.loads(message.interactive_message_data)
+#         message.message_body = data["text"]
+#     if message.message_type == "Interactive": 
+#         data = json.loads(message.interactive_message_data)
+#         message.message_body = data["list_reply"]["title"]
+#     message.save(ignore_permissions = True)
