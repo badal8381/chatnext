@@ -18,6 +18,7 @@
   "is_template",
   "template",
   "interactive_message_data",
+  "is_bot",
   "column_break_3",
   "type",
   "id",
@@ -215,12 +216,18 @@
    "fieldname": "interactive_message_data",
    "fieldtype": "JSON",
    "label": "interactive message data"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_bot",
+   "fieldtype": "Check",
+   "label": "Is Bot"
   }
  ],
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-09 13:33:45.263337",
+ "modified": "2023-10-10 14:24:01.465723",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",
