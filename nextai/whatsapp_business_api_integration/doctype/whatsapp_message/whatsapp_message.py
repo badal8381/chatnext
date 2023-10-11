@@ -441,12 +441,16 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
             "doctype": "WhatsApp Message",
             "type": "Outgoing" if outgoing else "Incoming",
             "status": "Sent" if outgoing else "Received",
-            "from": contact.name,
             "id": message.get("id"),
             "message_type": message_type.title(),
             "is_bot": True if bot else False
         }
     )
+
+    if outgoing:
+        message_data["to"] = contact.name
+    else:
+        message_data["from"] = contact.name
 
     # print(message_data)
 
