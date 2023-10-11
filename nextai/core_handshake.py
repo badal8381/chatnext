@@ -73,8 +73,17 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     }
 
 
+def is_chatbot_enabled():
+    user = frappe.session.user
+    has_role = frappe.get_all("Has Role", filters={"parent": user, "role": "Chatnext AI User"})
+    return len(has_role) > 0
+
+
 @frappe.whitelist()
 def initiate():
+    if not is_chatbot_enabled():
+        frappe.throw(
+            "User don't have permission to access chatnext ai chatbot")
     try:
         user_id = frappe.session.user
         first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})
@@ -95,6 +104,8 @@ def check():
     user_id = frappe.session.user
     # get chatnext field from user doctype
     user = frappe.get_doc('User', user_id)
+    if not is_chatbot_enabled():
+        return False
     if user.chatnext_api_key and user.chatnext_api_secret:
         return True
     return False
