@@ -113,7 +113,7 @@
       "unique": 1
     },
     {
-      "depends_on": "eval:doc.message_type===\"Text\"|| doc.is_template",
+      "depends_on": "eval:doc.message_type===\"Text\"|| doc.is_template || doc.message_type===\"Button\"|| doc.message_type===\"Interactive\"",
       "fieldname": "message_body",
       "fieldtype": "Markdown Editor",
       "label": "Message Body"
@@ -223,12 +223,19 @@
       "fieldname": "interactive_message_data",
       "fieldtype": "JSON",
       "label": "interactive message data"
+    },
+    {
+      "default": "0",
+      "fieldname": "is_bot",
+      "fieldtype": "Check",
+      "label": "Is Bot"
     }
   ],
   "image_field": "media_image",
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-10 14:24:01.465723",
+
+  "modified": "2023-10-09 23:13:51.584158",
   "modified_by": "Administrator",
   "module": "WhatsApp Business API Integration",
   "name": "WhatsApp Message",

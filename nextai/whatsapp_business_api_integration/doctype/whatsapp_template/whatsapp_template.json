@@ -69,7 +69,7 @@
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "TRANSACTIONAL\nMARKETING\nOTP\nUTILITY\nAUTHENTICATION"
+   "options": "AUTHENTICATION\nMARKETING\nUTILITY"
   },
   {
    "fieldname": "id",
@@ -110,7 +110,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-09-30 17:54:59.264367",
+ "modified": "2023-10-11 12:55:45.505122",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",
