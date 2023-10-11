@@ -45,7 +45,7 @@ class WhatsAppTemplate(Document):
             })
 
         data['components'].append(body)
-        if self.header_type:
+        if self.header_type and self.header:
             data['components'].append(self.get_header())
 
         # add footer
@@ -105,7 +105,7 @@ class WhatsAppTemplate(Document):
                 }
             })
         data['components'].append(body)
-        if self.header_type:
+        if self.header_type and self.header:
             data['components'].append(self.get_header())
         if self.footer:
             data['components'].append({
