@@ -326,6 +326,16 @@ class WhatsAppMessage(Document):
                     actual_message = actual_message.replace(placeholder, item["text"])
 
             self.message_body = actual_message
+        try:
+            if self.message_type == "Button": 
+                data = json.loads(self.interactive_message_data)
+                self.message_body = data["text"]
+            if self.message_type == "Interactive": 
+                data = json.loads(self.interactive_message_data)
+                self.message_body = data["list_reply"]["title"]
+        except: 
+            pass
+        
 
     def on_update(self):
         user_id = self.get('from') or self.get('to')
@@ -445,11 +455,21 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
             "document").get("filename")
         message_data["media_caption"] = message.get("document").get("caption")
 
-    if message_type == "interactive":
-        message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+    try:
+        if message_type == "interactive":
+            message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+            data = json.loads(message_data["interactive_message_data"])
+            message_data["message_body"] = data["list_reply"]["title"]
+    
 
-    if message_type == "button":
-        message_data["interactive_message_data"] = json.dumps(message.get("button"))
+        if message_type == "button":
+            message_data["interactive_message_data"] = json.dumps(message.get("button"))
+            data = json.loads(message_data["interactive_message_data"])
+            message_data["message_body"] = data["text"]
+    except:
+        raise NotImplementedError
+
+       
 
     print("message_data", json.dumps(message_data, default=str, indent=6))
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
