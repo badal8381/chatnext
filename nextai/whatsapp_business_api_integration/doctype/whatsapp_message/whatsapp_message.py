@@ -13,7 +13,7 @@ from frappe.model.document import Document
 from frappe.utils.file_manager import save_file
 from frappe.utils import now
 from datetime import datetime
-MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video")
+MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video", "button", "interactive")
 
 
 class WhatsAppMessage(Document):
@@ -397,16 +397,22 @@ def create_system_notification(self, subject, context, recipients):
         return
 
 
-def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
+@frappe.whitelist()
+def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False, bot=False) -> WhatsAppMessage:
+    print("message", json.dumps(message, default=str, indent=6))
     # print("create_whatsapp_message")
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
+    if contacts:
+        contactName = contacts[received_from] or ("Unknown Number:" + received_from),
+    else:
+        contactName = "Unknown Number:" + received_from
     if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
-                "first_name": contacts[received_from] or ("Unknown Number:" + received_from),
+                "first_name": contactName,
                 "whatsapp_id": received_from,
             }
         ).insert(ignore_permissions=True)
@@ -418,11 +424,12 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     message_data = frappe._dict(
         {
             "doctype": "WhatsApp Message",
-            "type": "Incoming",
+            "type": "Outgoing" if outgoing else "Incoming",
             "status": "Received",
             "from": contact.name,
             "id": message.get("id"),
             "message_type": message_type.title(),
+            "is_bot": True if bot else False
         }
     )
 
@@ -439,6 +446,13 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
             "document").get("filename")
         message_data["media_caption"] = message.get("document").get("caption")
 
+    if message_type == "interactive":
+        message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+
+    if message_type == "button":
+        message_data["interactive_message_data"] = json.dumps(message.get("button"))
+
+    print("message_data", json.dumps(message_data, default=str, indent=6))
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
     message_doc.notify_update()
 
@@ -449,6 +463,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict) -> WhatsAppMessage:
     wants_automatic_audio_downloads = frappe.db.get_single_value(
         "WhatsApp Settings", "automatically_download_audio"
     )
+
     if (message_doc.message_type == "Image" and wants_automatic_image_downloads) or (
         message_doc.message_type == "Audio" and wants_automatic_audio_downloads
     ):
@@ -496,7 +511,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
         "template_data": template_data,
         "is_template": True,
     })
-    message.save()
+    message.save(ignore_permissions=True)
     message.send()
     return message
 

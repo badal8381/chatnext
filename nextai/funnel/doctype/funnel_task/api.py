@@ -1,6 +1,6 @@
 import frappe
 
-from nextai.funnel.doctype.funnel_task.utils import get_fields, get_all_fields
+from nextai.funnel.doctype.funnel_task.utils.get_fields import get_all_fields, get_fields
 
 
 # nextai.funnel.doctype.funnel_task.api.get_doc_fields
@@ -32,23 +32,23 @@ def get_doc_whatsapp_fields(doctype):
           dt=%(doctype)s
            and hidden=0
         """, values=values, as_dict=1)
-    allFields = []
+    all_fields = []
     for f in fields + fields2:
-        fieldName = f.get("fieldname")
-        fieldLabel = f.get("label")
-        fieldType = f.get("fieldtype")
-        if fieldName and fieldLabel:
-            allFields.append({
-                "fieldname": "trigger." + str(fieldName),
-                "label": str(doctype) + "." + str(fieldLabel),
-                "fieldtype": fieldType
+        field_name = f.get("fieldname")
+        field_label = f.get("label")
+        field_type = f.get("fieldtype")
+        if field_name and field_label:
+            all_fields.append({
+                "fieldname": "trigger." + str(field_name),
+                "label": str(doctype) + "." + str(field_label),
+                "fieldtype": field_type
             })
-    allFields.append({
+    all_fields.append({
         "label": "Connected Contact",
-        "value": "connected_contact",
-        "type": "Contact"
+        "fieldname": "connected_contact",
+        "fieldtype": "Contact"
     })
-    return allFields
+    return all_fields
 
 
 # nextai.funnel.doctype.funnel_task.api.get_doc_field_values
@@ -66,7 +66,7 @@ def get_doc_field_values(doctype, field_name, limit=100, skip=0):
         'limit': int(limit),
         'skip': int(skip)
     }
-    sql = "select " + field_name + " from tab" + doctype + " limit %(limit)s offset %(skip)s"
+    sql = "select `" + field_name + "` from `tab" + doctype + "` limit %(limit)s offset %(skip)s"
     fetched_values = frappe.db.sql(sql, values=values, as_dict=1)
 
     # add unique values
@@ -80,20 +80,35 @@ def get_doc_field_values(doctype, field_name, limit=100, skip=0):
 
 # nextai.funnel.doctype.funnel_task.api.get_trigger_field_list_with_contact
 @frappe.whitelist()
-def get_trigger_field_list_with_contact(trigger_doc, fieldType=None):
+def get_trigger_field_list_with_contact(trigger_doc, field_type=None):
     trigger_fields = get_fields(trigger_doc, "trigger.")
-    contactFields = get_fields("Contact", "contact.")
-    allFields = [{
+    contact_fields = get_fields("Contact", "contact.")
+    all_fields = [{
         "label": "Connected Contact",
         "value": "connected_contact",
         "type": "Contact"
     }]
 
-    if not fieldType:
-        allFields = trigger_fields + contactFields
+    if not field_type:
+        all_fields = trigger_fields + contact_fields
     else:
         for trigger_field in trigger_fields:
-            if trigger_field["type"] == fieldType:
-                allFields.append(trigger_field)
+            if trigger_field["type"] == field_type:
+                all_fields.append(trigger_field)
 
-    return allFields
+    return all_fields
+
+
+@frappe.whitelist()
+def get_manual_trigger_funnels(doctype):
+    values = {
+        'doctype': doctype,
+    }
+    nodes = frappe.db.sql("""
+    SELECT * 
+        FROM `tabFunnel Definition`
+        WHERE `element_type` = 'Trigger'
+        and type = 'Manual Trigger'
+        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+    """, values=values, as_dict=1)
+    return nodes

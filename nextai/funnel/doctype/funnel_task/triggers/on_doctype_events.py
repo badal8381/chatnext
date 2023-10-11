@@ -1,7 +1,7 @@
 import frappe
 
-from nextai.funnel.doctype.funnel_task.funnel_task import create_new_task
-from nextai.funnel.doctype.funnel_task.utils import get_actions_from_trigger
+from nextai.funnel.doctype.funnel_task.funnel_task import create_new_task, queue_execute_pending_tasks
+from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_nodes_from_trigger
 
 
 def get_doc_event_trigger_nodes(doctype, action):
@@ -13,7 +13,7 @@ def get_doc_event_trigger_nodes(doctype, action):
     SELECT *
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger'
-        and name = 'Document Event Trigger'
+        and type = 'Document Event Trigger'
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
     """, values=values, as_dict=1)
@@ -27,13 +27,9 @@ def on_trigger_doc_events(doc, method):
         "doc": doc.as_dict(),
         "event": method
     }
-    for trigger in triggers:
-        actions = get_actions_from_trigger(trigger.id)
-        for action_node in actions:
-            new_task = create_new_task(data, action_node.id, trigger.id, info={
-                "trigger": method,
-                "doctype": doc.doctype,
-                "name": doc.name
-            })
-            frappe.get_doc(new_task).insert(ignore_permissions=True)
-    return
+    if len(triggers):
+        for trigger in triggers:
+            actions = get_action_nodes_from_trigger(trigger.id)
+            for action_node in actions:
+                create_new_task(data, action_node.id, trigger.id, "")
+        queue_execute_pending_tasks()
