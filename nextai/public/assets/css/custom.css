@@ -11,3 +11,9 @@
 .navbar-collapse .input-group.search-bar {
   display: none;
 }
+.form-tabs-sticky-up {
+  top: unset !important;
+}
+.form-tabs-sticky-down {
+  top: unset !important;
+}
