@@ -411,34 +411,44 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
     message_type = message.get("type")
     # Create whatsapp contact doc if not exists
     received_from = message.get("from")
+    sent_to = message.get("to")
+    whatsappNo = sent_to if outgoing else received_from
+    # print("create_whatsapp_message", message, outgoing, bot)
+    # print("contacts", contacts)
+
+    contactName = None
     if contacts:
-        contactName = contacts[received_from] or ("Unknown Number:" + received_from),
-    else:
-        contactName = "Unknown Number:" + received_from
-    if not frappe.db.exists("Contact", {"whatsapp_id": received_from}):
+        contactName = contacts[whatsappNo]
+
+    if not contactName:
+        contactName = "Unknown Number:" + whatsappNo
+
+    if not frappe.db.exists("Contact", {"whatsapp_id": whatsappNo}):
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
                 "first_name": contactName,
-                "whatsapp_id": received_from,
+                "whatsapp_id": whatsappNo,
             }
         ).insert(ignore_permissions=True)
     else:
         contact_i = frappe.get_all("Contact", filters={
-            "whatsapp_id": received_from}, fields=["*"], limit_page_length=1)[0]
+            "whatsapp_id": whatsappNo}, fields=["*"], limit_page_length=1)[0]
         contact = frappe.get_doc('Contact', contact_i["name"])
 
     message_data = frappe._dict(
         {
             "doctype": "WhatsApp Message",
             "type": "Outgoing" if outgoing else "Incoming",
-            "status": "Received",
+            "status": "Sent" if outgoing else "Received",
             "from": contact.name,
             "id": message.get("id"),
             "message_type": message_type.title(),
             "is_bot": True if bot else False
         }
     )
+
+    # print(message_data)
 
     if message_type == "text":
         message_data["message_body"] = message.get("text").get("body")
