@@ -11,7 +11,8 @@ import requests
 from frappe.core.api.file import create_new_folder
 from frappe.model.document import Document
 from frappe.utils.file_manager import save_file
-
+from frappe.utils import now
+from datetime import datetime
 MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video", "button", "interactive")
 
 
@@ -627,6 +628,23 @@ def create_folder(folder, parent):
 
     return new_folder_name
 
+def send_scheduled_messages():
+    doc_type = 'WhatsApp Message'
+    messages = frappe.get_all(doc_type, filters={"status": "Scheduled"})
+    current = now()
+    current_datetime = datetime.strptime(current,'%Y-%m-%d %H:%M:%S.%f')
+    
+    if len(messages):
+        for message in messages:
+            message_obj = frappe.get_doc(doc_type,message.name)
+            if message_obj.scheduled_at < current_datetime:
+                message_obj.status = "Pending"
+                message_obj.save(ignore_permissions=True)
+                message_obj.send()
+                
+        
+         
+        
 
 # nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.test_whatsapp_message
 @frappe.whitelist()
