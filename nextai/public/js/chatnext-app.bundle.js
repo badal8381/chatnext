@@ -39,8 +39,7 @@ frappe.call({
 
       if (frappe.boot.desk_settings.search_bar === 1) {
         el = document.createElement("chatnext-app");
-        el.logo_img =
-          "https://cdn.discordapp.com/attachments/1074768938166145095/1098603240460922890/Frame_1500.png";
+        el.logo_img = "/assets/nextai/assets/icons/chatnext_logo.png";
         el.apiExecutor = function (obj) {
           console.log("executed", obj);
         };
