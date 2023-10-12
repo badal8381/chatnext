@@ -65,6 +65,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "UTILITY",
    "description": "For V16 use UTILITY and AUTHENTICATION in place of TRANSACTIONAL and OTP",
    "fieldname": "category",
    "fieldtype": "Select",
@@ -110,7 +111,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-11 12:55:45.505122",
+ "modified": "2023-10-12 19:24:45.459707",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",
