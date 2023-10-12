@@ -17,7 +17,24 @@ class WhatsAppTemplate(Document):
         name = self.name or self.template_name
         if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
             raise Exception("Template name must contain only lowercase letters, underscore and numbers only")
-
+        
+        if self.template:
+            template_placeholder_count = len(re.findall(r'\{\{\d+\}\}',self.template))
+            template_values_count = 0
+            
+            if not self.sample_values and template_placeholder_count:
+                raise Exception("Please enter a valid sample value")
+            
+            
+            if self.sample_values:
+                template_values_count = len(self.sample_values.split(","))
+            
+            if template_placeholder_count != template_values_count:
+                raise Exception("The number of sample values does not match the number of placeholders")
+            
+        elif not self.template:
+            frappe.throw("Please provide a template value")
+        
     def after_insert(self):
         """Set template code."""
         self.template_name = self.template_name.lower().replace(' ', '_')
