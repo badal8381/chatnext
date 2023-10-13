@@ -481,7 +481,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
     except:
         pass
 
-    print("message_data", json.dumps(message_data, default=str, indent=6))
+    # print("message_data", json.dumps(message_data, default=str, indent=6))
     message_doc = frappe.get_doc(message_data).insert(ignore_permissions=True)
     message_doc.notify_update()
 
