@@ -29,7 +29,6 @@ fixtures = [
         "or_filters": [
             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
             ["Custom Field", "module", "=", "Form Builder"],
-            ["Custom Field", "dt", "=", "User"],
         ],
     },
     {"doctype": "Funnel Node", "filters": []},
