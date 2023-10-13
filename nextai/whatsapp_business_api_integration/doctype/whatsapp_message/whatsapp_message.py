@@ -42,7 +42,17 @@ class WhatsAppMessage(Document):
 
         if self.media_file and self.message_type == "Image":
             self.media_image = self.media_file
+    
+    def get_host_with_protocol(self):
+        current_host = frappe.get_request_header("Host")
+        current_protocol = frappe.get_request_header("X-Forwarded-Proto")
 
+        if current_protocol:
+            current_url = f"{current_protocol}://{current_host}"
+        else:
+            current_url = f"http://{current_host}"
+        return current_url
+    
     def send_templated_message(self):
         if not self.template:
             frappe.throw("Template Name (`template`) is required for templated message.")
@@ -77,6 +87,26 @@ class WhatsAppMessage(Document):
                 ]
             }
         }
+        if self.message_type == "Document" and self.is_template == 1:
+            current_url = self.get_host_with_protocol()
+
+            parts = self.media_file.split("/")
+            if len(parts) >= 2:
+                file_name = parts[2]
+
+            updated_header = {
+                "type": "header",
+                "parameters": [
+                    {
+                        "type": "document",
+                        "document": {
+                            "link": f"{current_url}{self.media_file}",
+                            "filename": file_name
+                        }
+                    }
+                ]
+            }
+            request_data["template"]["components"].insert(0, updated_header)
 
         response = requests.post(
             endpoint,
@@ -547,8 +577,7 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
 
 def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
                  media_type: str = None, media_mime_type: str = None, media_caption: str = None,
-                 media_filename: str = None):
-    # print("send_message", conatct_name, message_body)
+                 media_filename: str = None, template_name: str = None, template_data: str = None):
     contact = frappe.get_doc("Contact", conatct_name)
 
     if not contact.whatsapp_id:
@@ -566,7 +595,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
 
         if not media_filename:
             media_filename = media_file.split("/")[-1]
-        message = frappe.get_doc({
+        wa_message = {
             "doctype": "WhatsApp Message",
             "type": "Outgoing",
             "message_type": "Text" if not has_media else media_type,
@@ -576,7 +605,13 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             "media_mime_type": media_mime_type,
             "media_caption": media_caption,
             "media_filename": media_filename,
-        })
+        }
+        if template_name and template_data:
+            wa_message["is_template"] = 1
+            wa_message["template_data"] = json.loads(json.dumps(template_data))
+            wa_message["template"] = template_name
+
+        message = frappe.get_doc(json.loads(json.dumps(wa_message)))
         message.upload_media()
     else:
         message = frappe.get_doc({
@@ -600,7 +635,7 @@ def update_comment(doctype, docname, comment):
     doc.save(ignore_permissions=True)
 
 
-def send_print(doctype: str, docname: str, contact_name: str, format: str):
+def send_print(doctype: str, docname: str, contact_name: str, format: str, template_name: str = None, template_data: str = None):
     doc = frappe.get_doc(doctype, docname)
 
     html = frappe.get_print(doctype, docname, format)
@@ -614,9 +649,9 @@ def send_print(doctype: str, docname: str, contact_name: str, format: str):
 
     file_name = "{to_name}.pdf".format(to_name=docname.replace("/", "-"))
 
-    pdf_url = save_file(file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=1)
+    pdf_url = save_file(file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=0)
 
-    send_message(contact_name, "", True, pdf_url.file_url, "Document", "application/pdf", file_name, file_name)
+    send_message(contact_name, "", True, pdf_url.file_url, "Document", "application/pdf", file_name, file_name, template_name=template_name, template_data=template_data)
 
 
 def create_folder(folder, parent):
@@ -648,6 +683,6 @@ def send_scheduled_messages():
 
 # nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.test_whatsapp_message
 @frappe.whitelist()
-def send_doctype_print(doctype, doctype_name, contact_name, print_format):
-    send_print(doctype, doctype_name, contact_name, print_format)
+def send_doctype_print(doctype, doctype_name, contact_name, print_format, template_name: str = None, template_data: str = None):
+    send_print(doctype, doctype_name, contact_name, print_format, template_name=template_name, template_data=template_data)
     return "done"
