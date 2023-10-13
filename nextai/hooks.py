@@ -34,7 +34,7 @@ fixtures = [
     },
     {"doctype": "Funnel Node", "filters": []},
     {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]},
-    {"doctype": "Client Script", "filters": [["Client Script", "module", "in", ["Nextai"]]]}
+#     {"doctype": "Client Script", "filters": [["Client Script", "module", "in", ["Nextai"]]]}
 ]
 
 
@@ -42,7 +42,9 @@ override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
 
-doctype_js = {"Web Form": "nextai/client_scripts/web_form.js"}
+doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
+"User": "public/js/session_script.js",
+}
 
 # Includes in <head>
 # ------------------
