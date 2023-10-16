@@ -17,7 +17,19 @@ class WhatsAppTemplate(Document):
         name = self.name or self.template_name
         if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
             raise Exception("Template name must contain only lowercase letters, underscore and numbers only")
+        
+        if self.template:
+            template_placeholders = re.findall(r'\{\{\d+\}\}', self.template)
+            template_values = self.sample_values.split(",") if self.sample_values else []
 
+            if template_placeholders and not self.sample_values:
+                raise Exception("Please enter a valid sample value")
+
+            if len(template_placeholders) != len(template_values):
+                raise Exception("The number of sample values does not match the number of placeholders")
+        else:
+            frappe.throw("Please provide a template value")
+        
     def after_insert(self):
         """Set template code."""
         self.template_name = self.template_name.lower().replace(' ', '_')
@@ -45,7 +57,7 @@ class WhatsAppTemplate(Document):
             })
 
         data['components'].append(body)
-        if self.header_type:
+        if self.header_type and self.header:
             data['components'].append(self.get_header())
 
         # add footer
@@ -105,7 +117,7 @@ class WhatsAppTemplate(Document):
                 }
             })
         data['components'].append(body)
-        if self.header_type:
+        if self.header_type and self.header:
             data['components'].append(self.get_header())
         if self.footer:
             data['components'].append({

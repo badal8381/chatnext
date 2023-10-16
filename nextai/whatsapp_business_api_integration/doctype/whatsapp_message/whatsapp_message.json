@@ -12,18 +12,19 @@
   "preview_html",
   "section_break_3",
   "status",
+  "scheduled_at",
   "from",
   "to",
   "message_type",
   "is_template",
   "template",
+  "template_data",
   "interactive_message_data",
   "is_bot",
   "column_break_3",
   "type",
   "id",
   "message_body",
-  "template_data",
   "link_doctype",
   "link_doctype_name",
   "media_information_section",
@@ -68,7 +69,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen"
+   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled"
   },
   {
    "depends_on": "eval:doc.type===\"Incoming\"",
@@ -112,7 +113,6 @@
    "unique": 1
   },
   {
-   "depends_on": "eval:doc.message_type===\"Text\"|| doc.is_template",
    "fieldname": "message_body",
    "fieldtype": "Markdown Editor",
    "label": "Message Body"
@@ -212,6 +212,12 @@
    "options": "link_doctype"
   },
   {
+   "depends_on": "eval:doc.status===\"Scheduled\"",
+   "fieldname": "scheduled_at",
+   "fieldtype": "Datetime",
+   "label": "Scheduled At"
+  },
+  {
    "depends_on": "eval:doc.message_type==\"Button\" || doc.message_type==\"Interactive\"",
    "fieldname": "interactive_message_data",
    "fieldtype": "JSON",
@@ -227,7 +233,7 @@
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-10 14:24:01.465723",
+ "modified": "2023-10-13 12:04:36.254391",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",

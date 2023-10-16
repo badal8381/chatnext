@@ -10,6 +10,7 @@ app_include_js = [
     "add_to_funnel.bundle.js",
     "chatnext-app.bundle.js",
     "/assets/nextai/js/scanner/index.js",
+    "/assets/nextai/js/send_to_whatsapp.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]
@@ -178,11 +179,11 @@ scheduler_events = {
         # will run every 60 seconds
         "nextai.funnel.doctype.funnel_task.funnel_task.on_cron_trigger",
     ],
-    # "cron": {
-    #     "* * * * * *": [
-    #         "nextai.funnel.doctype.funnel_task.funnel_task.trigger_cron"
-    #     ]
-    # }
+    "cron": {
+        "* * * * * *": [
+            "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages"
+        ]
+    }
 }
 
 # scheduler_events = {
