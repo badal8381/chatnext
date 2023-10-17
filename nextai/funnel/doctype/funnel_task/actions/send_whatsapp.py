@@ -25,12 +25,18 @@ def send_whatsapp(action_node, task_data):
             if field.startswith("trigger."):
                 doc_field = field.replace("trigger.", "")
                 whatsapp_template_parameters.append(src_doc.get(doc_field))
-
+            elif field.startswith("contact."):
+                doc_field = field.replace("contact.", "")
+                contacts = get_associated_contacts(src_doc.get("doctype"), src_doc.get("name"))
+                if len(contacts):
+                    first_contact = contacts[0]
+                    contact_doc = frappe.get_doc("Contact", first_contact)
+                    whatsapp_template_parameters.append(contact_doc.get(doc_field))
     template_data = []
     for parameter in whatsapp_template_parameters:
         template_data.append({
             "type": "text",
-            "text": str(parameter)
+            "text": str(parameter or "")
         })
 
     template = node_data["whatsapp_template"]

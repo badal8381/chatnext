@@ -11,17 +11,18 @@
  "field_order": [
   "is_enabled",
   "is_custom",
+  "element_type",
   "python_function_dotted_path",
+  "trigger_event_name",
   "node_name",
   "form_data",
-  "funnel_preview_image",
-  "on_drop_image",
   "form_preview",
   "form_builder",
+  "funnel_preview_image",
+  "on_drop_image",
   "handles",
   "style",
-  "class_name",
-  "element_type"
+  "class_name"
  ],
  "fields": [
   {
@@ -29,6 +30,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Name",
+   "reqd": 1,
    "unique": 1
   },
   {
@@ -62,7 +64,8 @@
   {
    "fieldname": "handles",
    "fieldtype": "JSON",
-   "label": "Handles"
+   "label": "Handles",
+   "reqd": 1
   },
   {
    "fieldname": "style",
@@ -87,22 +90,29 @@
    "label": "Is Enabled"
   },
   {
-   "default": "0",
+   "default": "1",
    "fieldname": "is_custom",
    "fieldtype": "Check",
    "label": "Is Custom"
   },
   {
-   "depends_on": "eval:doc.is_custom;",
+   "depends_on": "eval:doc.is_custom && doc.element_type==\"Action\";",
    "fieldname": "python_function_dotted_path",
    "fieldtype": "Data",
    "label": "Python Function Dotted Path",
-   "mandatory_depends_on": "eval:doc.is_custom;"
+   "mandatory_depends_on": "eval:doc.is_custom && doc.element_type==\"Action\";"
+  },
+  {
+   "depends_on": "eval:doc.is_custom && doc.element_type==\"Trigger\";",
+   "fieldname": "trigger_event_name",
+   "fieldtype": "Data",
+   "label": "Trigger Event Name",
+   "mandatory_depends_on": "eval:doc.is_custom && doc.element_type==\"Trigger\";"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-02 16:12:17.231726",
+ "modified": "2023-10-17 23:53:36.826190",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

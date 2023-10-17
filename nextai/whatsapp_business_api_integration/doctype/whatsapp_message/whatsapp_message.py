@@ -566,8 +566,6 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
     )
 
 
-# TODO: Remove this when all template usage are moved to send_message function
-# DO NOT USE, instead use send_message this function.
 def send_templated_message(contact_name: str, template_name: str, template_data: str, message_type: str = "Text",
                            media_file: str = None, media_type: str = None, media_mime_type: str = None,
                            media_caption: str = None, media_filename: str = None, link_doctype: str = None, link_doctype_name: str = None):

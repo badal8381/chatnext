@@ -18,7 +18,7 @@ def trigger(trigger_name, doctype, doctype_name):
     }
     data = json.loads(json.dumps(data, default=str))
     for action_node in actions:
-        new_task = create_new_task(data, action_node.id, trigger.id, info={
+        new_task = create_new_task(data, action_node.id, trigger.id, "", task_info={
             "trigger": 'manual',
             "doctype": doctype,
             "name": doctype_name
