@@ -15,7 +15,8 @@ from frappe.utils import now
 from frappe.utils.file_manager import save_file
 
 MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video")
-MESSAGE_TYPES = ("image", "sticker", "Document", "audio", "video", "button", "interactive")
+MESSAGE_TYPES = ("image", "sticker", "Document", "audio",
+                 "video", "button", "interactive")
 
 
 class WhatsAppMessage(Document):
@@ -57,7 +58,8 @@ class WhatsAppMessage(Document):
 
     def send_templated_message(self):
         if not self.template:
-            frappe.throw("Template Name (`template`) is required for templated message.")
+            frappe.throw(
+                "Template Name (`template`) is required for templated message.")
 
         access_token = frappe.utils.password.get_decrypted_password(
             "Whatsapp Settings", "Whatsapp Settings", "access_token"
@@ -146,7 +148,8 @@ class WhatsAppMessage(Document):
             "Whatsapp Settings", "Whatsapp Settings", "access_token"
         )
         api_base = "https://graph.facebook.com/v13.0"
-        phone_number_id = frappe.db.get_single_value("Whatsapp Settings", "phone_number_id")
+        phone_number_id = frappe.db.get_single_value(
+            "Whatsapp Settings", "phone_number_id")
 
         endpoint = f"{api_base}/{phone_number_id}/messages"
 
@@ -343,6 +346,11 @@ class WhatsAppMessage(Document):
         contact_id = self.get('from') or self.get('to')
         if not contact_id:
             return
+        if self.type == "Incoming" and self.get("message_body"):
+            subject = f"Message From <b>{self.get('from')}</b>"
+            notify_to_assignees(
+                contact_id, subject, self.get("message_body"), self.doctype, self.name)
+
         contact = frappe.get_doc("Contact", contact_id)
         contact.last_whatsapp_message_sent = self.creation
         contact.save(ignore_permissions=True)
@@ -356,7 +364,8 @@ class WhatsAppMessage(Document):
             if data:
                 for item in data:
                     placeholder = "{{" + str(data.index(item) + 1) + "}}"
-                    actual_message = actual_message.replace(placeholder, item["text"])
+                    actual_message = actual_message.replace(
+                        placeholder, item["text"])
 
             self.message_body = actual_message
         try:
@@ -377,7 +386,7 @@ class WhatsAppMessage(Document):
         contact = frappe.get_doc("Contact", user_id)
 
         if self.type == "Incoming" and (
-            self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
+                self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
             contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
                                                             {"from": self.get('from'), "status": "Received"})
             contact.save(ignore_permissions=True)
@@ -386,10 +395,12 @@ class WhatsAppMessage(Document):
         previous = self._doc_before_save
         if not previous:
             if self.type == "Incoming":
-                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {'user': self.get('from'), 'type': self.get('type')})
+                frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {
+                                        'user': self.get('from'), 'type': self.get('type')})
         else:
             if self.type == "Incoming":
-                frappe.publish_realtime('MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
+                frappe.publish_realtime(
+                    'MESSAGE_UPDATED', {'user': self.get('from'), 'type': self.get('type')})
 
         if self.link_doctype and self.link_doctype_name:
             original_doc = self.get_doc_before_save()
@@ -405,7 +416,8 @@ class WhatsAppMessage(Document):
                 <p style="margin-bottom:0px;">{self.message_body}</p>
                 </div>
                 """
-                update_comment(self.link_doctype, self.link_doctype_name, comment)
+                update_comment(self.link_doctype,
+                               self.link_doctype_name, comment)
 
 
 def create_system_notification(self, subject, context, recipients):
@@ -502,12 +514,14 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
 
     try:
         if message_type == "interactive":
-            message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+            message_data["interactive_message_data"] = json.dumps(
+                message.get("interactive"))
             data = json.loads(message_data["interactive_message_data"])
             message_data["message_body"] = data["list_reply"]["title"]
 
         if message_type == "button":
-            message_data["interactive_message_data"] = json.dumps(message.get("button"))
+            message_data["interactive_message_data"] = json.dumps(
+                message.get("button"))
             data = json.loads(message_data["interactive_message_data"])
             message_data["message_body"] = data["text"]
     except:
@@ -564,7 +578,8 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
                            media_caption: str = None, media_filename: str = None):
     # Parameter Validation
     if not contact_name or not template_name or not template_data:
-        raise ValueError("Contact name, template name, and template data are required.")
+        raise ValueError(
+            "Contact name, template name, and template data are required.")
 
     contact = frappe.get_doc("Contact", contact_name)
 
@@ -592,7 +607,8 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             frappe.throw("Media file is required to send media message.")
 
         if media_type not in MEDIA_TYPES:
-            frappe.throw(f"Media type should be one of {', '.join(MEDIA_TYPES)}")
+            frappe.throw(
+                f"Media type should be one of {', '.join(MEDIA_TYPES)}")
 
         if not media_mime_type:
             media_mime_type = mimetypes.guess_type(media_file)[0]
@@ -650,7 +666,8 @@ def send_print(doctype: str, docname: str, contact_name: str, format: str, templ
 
     file_name = "{to_name}.pdf".format(to_name=docname.replace("/", "-"))
 
-    pdf_url = save_file(file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=0)
+    pdf_url = save_file(file_name, pdf_data, doctype, docname,
+                        folder=doctype_folder, is_private=0)
     if template_name and template_data:
         message_type = "Document"
         send_templated_message(contact_name=contact_name, media_file=pdf_url.file_url,
@@ -695,3 +712,30 @@ def send_doctype_print(doctype, doctype_name, contact_name, print_format, templa
     send_print(doctype, doctype_name, contact_name, print_format, template_name=template_name,
                template_data=template_data)
     return "done"
+
+
+def create_notification_for_users(assignee_list, subject, message_body, from_user, doctype, docname):
+    notification_obj = {
+        "type": "Alert",
+        "subject": {subject},
+        "message": message_body,
+        "from_user": from_user,
+        "document_type": doctype,
+        "document_name": docname,
+        "seen": 0
+    }
+    for user in assignee_list:
+        notification = frappe.new_doc("Notification Log")
+        notification.update(notification_obj)
+        notification.for_user = user
+        notification.insert(ignore_permissions=True)
+
+
+def notify_to_assignees(contact_id: str, subject: str, message_body: str, doctype: str, docname: str):
+    assignees = frappe.get_all('ToDo', filters={
+        'reference_type': "Contact", 'reference_name': contact_id, 'status':  'Open'}, fields=['allocated_to'])
+    assignee_list = [assignee.allocated_to for assignee in assignees] or []
+    from_user = frappe.session.user
+
+    frappe.enqueue("nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.create_notification_for_users", assignee_list=assignee_list,
+                   subject=subject, message_body=message_body, from_user=from_user, doctype=doctype, docname=docname)
