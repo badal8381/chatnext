@@ -37,7 +37,7 @@ def execute_custom_action_node(action_node, data):
         raise Exception("No python function defined for node:" + node_doc.name)
 
     try:
-        frappe.call(python_function_dotted_path, action_node=action_node, task_data=data)
+        return frappe.call(python_function_dotted_path, action_node=action_node, task_data=data)
     except Exception as e:
         raise Exception("Error executing custom node:" + str(e))
 
