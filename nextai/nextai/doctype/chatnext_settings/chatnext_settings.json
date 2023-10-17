@@ -8,7 +8,8 @@
  "engine": "InnoDB",
  "field_order": [
   "enable_chat_assistant",
-  "openai_api_key"
+  "openai_api_key",
+  "deeplink_url"
  ],
  "fields": [
   {
@@ -21,12 +22,17 @@
    "fieldname": "enable_chat_assistant",
    "fieldtype": "Check",
    "label": "Enable Chat Assistant"
+  },
+  {
+   "fieldname": "deeplink_url",
+   "fieldtype": "Data",
+   "label": "Deeplink URL"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-05-02 01:37:49.708270",
+ "modified": "2023-10-13 14:19:34.377612",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",
