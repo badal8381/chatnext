@@ -14,6 +14,9 @@
   "business_account_id",
   "webhook_verify_token",
   "regenerate_token",
+  "forward_webhook_section",
+  "forward_to_botpress",
+  "botpress_webhook_url",
   "attachment_preferences_section",
   "automatically_download_images",
   "column_break_9",
@@ -75,12 +78,29 @@
    "fieldname": "copy_webhook_link_to_clipboard",
    "fieldtype": "Button",
    "label": "Copy Webhook Link to Clipboard"
+  },
+  {
+   "fieldname": "forward_webhook_section",
+   "fieldtype": "Section Break",
+   "label": "Forward Webhook"
+  },
+  {
+   "default": "0",
+   "fieldname": "forward_to_botpress",
+   "fieldtype": "Check",
+   "label": "Forward to Botpress"
+  },
+  {
+   "depends_on": "eval:doc.forward_to_botpress",
+   "fieldname": "botpress_webhook_url",
+   "fieldtype": "Data",
+   "label": "Botpress Webhook Url"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-09-06 16:02:30.731645",
+ "modified": "2023-10-13 18:59:33.036980",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",
