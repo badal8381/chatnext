@@ -38,6 +38,28 @@ class CustomContact(Contact):
                 self.db_set('only_templated_whatsapp_message_allowed', False)
             else:
                 self.db_set('only_templated_whatsapp_message_allowed', True)
+
+    def before_insert(self):
+
+        if self.whatsapp_id:
+            new_phone_object = {
+                'name': frappe.generate_hash('Contact Phone'),
+                'owner': self.owner,
+                'creation': frappe.utils.now(),
+                'modified': frappe.utils.now(),
+                'modified_by': self.modified_by,
+                'docstatus': 0,
+                'idx': 1,
+                'phone': "+" + self.whatsapp_id,
+                'is_primary_phone': 1,
+                'is_primary_mobile_no': 1,
+                'parent': self.name,
+                'parentfield': 'phone_nos',
+                'parenttype': 'Contact',
+                'doctype': 'Contact Phone'
+            }
+
+            self.append('phone_nos', new_phone_object)     
                 
     def after_insert(self):
         self.update_personal_type()
@@ -78,3 +100,4 @@ class CustomContact(Contact):
 
     def send_email(self, email_template, payload):
         return
+ 
