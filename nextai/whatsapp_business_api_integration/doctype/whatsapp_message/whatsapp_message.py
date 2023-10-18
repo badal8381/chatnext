@@ -565,7 +565,7 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
         "attachment_." + content_type.split(";")[0].split("/")[1]
     )
 
-
+@frappe.whitelist()
 def send_templated_message(contact_name: str, template_name: str, template_data: str, message_type: str = "Text",
                            media_file: str = None, media_type: str = None, media_mime_type: str = None,
                            media_caption: str = None, media_filename: str = None, link_doctype: str = None,
