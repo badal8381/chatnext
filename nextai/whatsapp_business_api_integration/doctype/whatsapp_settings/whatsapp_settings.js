@@ -12,8 +12,9 @@ const generateRandomString = (length = 20) => {
 
 frappe.ui.form.on('Whatsapp Settings', {
     refresh: function (frm) {
-        const webHookUrl = `${window.location.origin}/api/method/nextai.api.webhooks.whatsapp.handle`
+        const webHookUrl = `${window.location.origin}/api/method/nextai.api.webhook.whatsapp.handle`
         frm.whatsapp_webhook_url = webHookUrl
+        frm.webhook_verify_token = frm?.selected_doc?.webhook_verify_token
         frm.set_intro(`
       <p class="text-dark my-0">
           You need to generate whatsapp settings to set up chatnext whatsapp. Please refer to the following page to set up the same:
@@ -27,10 +28,21 @@ frappe.ui.form.on('Whatsapp Settings', {
       </p>
     `)
     },
-    regenerate_token: (frm) => {
+    regenerate_token_copy_to_clipboard: (frm) => {
         const verifyToken = generateRandomString()
         frm.set_value("webhook_verify_token", verifyToken)
         navigator.clipboard.writeText(verifyToken)
+            .then(r => frappe.show_alert({
+                message: 'Verify Token copied to clip board',
+                indicator: "green"
+            }, 2))
+            .catch(r => frappe.show_alert({
+                message: 'cannot copy to clip board',
+                indicator: "red"
+            }, 5))
+    },
+    copy_token_to_clipboard: (frm) => {
+        navigator.clipboard.writeText(frm.selected_doc.webhook_verify_token)
             .then(r => frappe.show_alert({
                 message: 'Verify Token copied to clip board',
                 indicator: "green"
