@@ -13,6 +13,7 @@
   "is_custom",
   "element_type",
   "python_function_dotted_path",
+  "default_doctype",
   "trigger_event_name",
   "node_name",
   "form_data",
@@ -108,11 +109,18 @@
    "fieldtype": "Data",
    "label": "Trigger Event Name",
    "mandatory_depends_on": "eval:doc.is_custom && doc.element_type==\"Trigger\";"
+  },
+  {
+   "depends_on": "eval:doc.is_custom && doc.element_type==\"Trigger\";",
+   "fieldname": "default_doctype",
+   "fieldtype": "Link",
+   "label": "Default Doctype",
+   "options": "DocType"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-17 23:53:36.826190",
+ "modified": "2023-10-18 21:57:23.930807",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
