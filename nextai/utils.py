@@ -38,7 +38,9 @@ def create_session(user):
             full_name=user.full_name,
             user_type=user.user_type,
         )
-        return settings.deeplink_url + "/login?login=" + session.sid
+        if settings.deeplink_url
+            return settings.deeplink_url + "/login?login=" + session.sid
+        return session.sid
     except Exception as e:
         frappe.logger("session").exception(e)
 
