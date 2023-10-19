@@ -47,7 +47,7 @@ class WhatsAppMessage(Document):
             self.media_image = self.media_file
 
     # preferred using overwrite instead of uploading media to whatsapp and generating id as it will save bandwidth
-    def send_templated_message(self, host_overwrite):
+    def send_templated_message(self, host_overwrite: str = None):
         if not self.template:
             frappe.throw(
                 "Template Name (`template`) is required for templated message.")
