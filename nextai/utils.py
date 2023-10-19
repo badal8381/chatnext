@@ -38,7 +38,7 @@ def create_session(user):
             full_name=user.full_name,
             user_type=user.user_type,
         )
-        if settings.deeplink_url
+        if settings.deeplink_url:
             return settings.deeplink_url + "/login?login=" + session.sid
         return session.sid
     except Exception as e:
