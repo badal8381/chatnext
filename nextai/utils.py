@@ -14,7 +14,15 @@ def create_response(type, message):
         "data": message
     }
 
+def get_host_with_protocol():
+    current_host = frappe.get_request_header("Host")
+    current_protocol = frappe.get_request_header("X-Forwarded-Proto")
 
+    if current_protocol:
+        current_url = f"{current_protocol}://{current_host}"
+    else:
+        current_url = f"http://{current_host}"
+    return current_url
 
 
 @frappe.whitelist()

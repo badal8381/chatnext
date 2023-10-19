@@ -6,7 +6,7 @@ import mimetypes
 from datetime import datetime
 from functools import lru_cache
 from typing import Dict
-
+from nextai.utils import get_host_with_protocol
 import frappe
 import requests
 from frappe.core.api.file import create_new_folder
@@ -46,17 +46,8 @@ class WhatsAppMessage(Document):
         if self.media_file and self.message_type == "Image":
             self.media_image = self.media_file
 
-    def get_host_with_protocol(self):
-        current_host = frappe.get_request_header("Host")
-        current_protocol = frappe.get_request_header("X-Forwarded-Proto")
-
-        if current_protocol:
-            current_url = f"{current_protocol}://{current_host}"
-        else:
-            current_url = f"http://{current_host}"
-        return current_url
-
-    def send_templated_message(self):
+    # preferred using overwrite instead of uploading media to whatsapp and generating id as it will save bandwidth
+    def send_templated_message(self,host_overwrite):
         if not self.template:
             frappe.throw(
                 "Template Name (`template`) is required for templated message.")
@@ -92,7 +83,7 @@ class WhatsAppMessage(Document):
             }
         }
         if self.message_type == "Document" and self.is_template:
-            current_url = self.get_host_with_protocol()
+            current_url = host_overwrite or get_host_with_protocol()
 
             parts = self.media_file.split("/")
             if len(parts) >= 2:
