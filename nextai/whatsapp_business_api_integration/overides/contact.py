@@ -1,8 +1,4 @@
-from datetime import datetime, timedelta
-
-import frappe
 from frappe.contacts.doctype.contact.contact import Contact
-
 
 
 class CustomContact(Contact):
@@ -12,42 +8,13 @@ class CustomContact(Contact):
         self.save(ignore_permissions=True)
         return
 
-    def update_last_message_sent(self):
-        self.last_whatsapp_message_sent = frappe.utils.now()
-        self.save(ignore_permissions=True)
-
-    @property
-    def test_field(self):
-        return 1
-
-    def update_template_allowed(self):
-        # if the last message sent is after 24 hours should return true, else false
-        if self.last_whatsapp_message_sent:
-            last_message_creation = self.last_whatsapp_message_sent
-
-            if type(self.last_whatsapp_message_sent) == str:
-                try:
-                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent, '%Y-%m-%d %H:%M:%S')
-                except:
-                    last_message_creation = datetime.strptime(self.last_whatsapp_message_sent, '%Y-%m-%d %H:%M:%S.%f')
-
-            current_time = datetime.now()
-            time_difference = current_time - last_message_creation
-           
-            if time_difference < timedelta(hours=24):
-                self.db_set('only_templated_whatsapp_message_allowed', False)
-            else:
-                self.db_set('only_templated_whatsapp_message_allowed', True)
-                
     def after_insert(self):
         self.update_personal_type()
         self.update_is_whatsapp_registered()
-        self.update_template_allowed()
 
     def on_update(self):
         self.update_personal_type()
         self.update_is_whatsapp_registered()
-        self.update_template_allowed()
 
     def update_is_whatsapp_registered(self):
         if self.whatsapp_id:
@@ -66,7 +33,8 @@ class CustomContact(Contact):
     def update_personal_type(self):
         links = []
         for link in self.links:
-            links.append(link.link_doctype)
+            if link.link_doctype not in links:
+                links.append(link.link_doctype)
 
         persona_type = ", ".join(links)
         if persona_type == self.persona_type:

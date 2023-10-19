@@ -6,7 +6,7 @@ import mimetypes
 from datetime import datetime
 from functools import lru_cache
 from typing import Dict
-
+from nextai.utils import get_host_with_protocol
 import frappe
 import requests
 from frappe.core.api.file import create_new_folder
@@ -46,17 +46,8 @@ class WhatsAppMessage(Document):
         if self.media_file and self.message_type == "Image":
             self.media_image = self.media_file
 
-    def get_host_with_protocol(self):
-        current_host = frappe.get_request_header("Host")
-        current_protocol = frappe.get_request_header("X-Forwarded-Proto")
-
-        if current_protocol:
-            current_url = f"{current_protocol}://{current_host}"
-        else:
-            current_url = f"http://{current_host}"
-        return current_url
-
-    def send_templated_message(self):
+    # preferred using overwrite instead of uploading media to whatsapp and generating id as it will save bandwidth
+    def send_templated_message(self, host_overwrite):
         if not self.template:
             frappe.throw(
                 "Template Name (`template`) is required for templated message.")
@@ -92,7 +83,7 @@ class WhatsAppMessage(Document):
             }
         }
         if self.message_type == "Document" and self.is_template:
-            current_url = self.get_host_with_protocol()
+            current_url = host_overwrite or get_host_with_protocol()
 
             parts = self.media_file.split("/")
             if len(parts) >= 2:
@@ -344,16 +335,16 @@ class WhatsAppMessage(Document):
         #     context = self.message_body
         #     create_system_notification(self, subject, context, user_list)
         contact_id = self.get('from') or self.get('to')
-        if not contact_id:
-            return
-        if self.type == "Incoming" and self.get("message_body"):
-            subject = f"Message From <b>{self.get('from')}</b>"
-            notify_to_assignees(
-                contact_id, subject, self.get("message_body"), self.doctype, self.name)
-
-        contact = frappe.get_doc("Contact", contact_id)
-        contact.last_whatsapp_message_sent = self.creation
-        contact.save(ignore_permissions=True)
+        if contact_id:
+            contact = frappe.get_doc("Contact", contact_id)
+            if self.type == "Incoming":
+                contact.last_whatsapp_message_received = self.creation
+                subject = f"Message From <b>{self.get('from')}</b>"
+                notify_to_assignees(
+                    contact_id, subject, self.get("message_body"), self.doctype, self.name)
+            else:
+                contact.last_whatsapp_message_sent = self.creation
+            contact.save(ignore_permissions=True)
 
     def before_insert(self):
         if self.is_template:
@@ -374,7 +365,10 @@ class WhatsAppMessage(Document):
                 self.message_body = data["text"]
             if self.message_type == "Interactive":
                 data = json.loads(self.interactive_message_data)
-                self.message_body = data["list_reply"]["title"]
+                if data.get("list_reply") and data["list_reply"].get("title"):
+                    self.message_body = data["list_reply"]["title"]
+                elif data.get("body") and data["body"].get("text"):
+                    self.message_body = data["body"]["text"]
         except:
             pass
 
@@ -396,7 +390,7 @@ class WhatsAppMessage(Document):
         if not previous:
             if self.type == "Incoming":
                 frappe.publish_realtime('NEW_MESSAGE_RECEIVED', {
-                                        'user': self.get('from'), 'type': self.get('type')})
+                    'user': self.get('from'), 'type': self.get('type')})
         else:
             if self.type == "Incoming":
                 frappe.publish_realtime(
@@ -516,14 +510,10 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
         if message_type == "interactive":
             message_data["interactive_message_data"] = json.dumps(
                 message.get("interactive"))
-            data = json.loads(message_data["interactive_message_data"])
-            message_data["message_body"] = data["list_reply"]["title"]
 
         if message_type == "button":
             message_data["interactive_message_data"] = json.dumps(
                 message.get("button"))
-            data = json.loads(message_data["interactive_message_data"])
-            message_data["message_body"] = data["text"]
     except:
         pass
 
@@ -562,6 +552,7 @@ def process_status_update(status: Dict):
 
     frappe.db.set_value(
         "WhatsApp Message", {"id": message_id}, "status", status.title()
+
     )
 
 
@@ -571,11 +562,11 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
     )
 
 
-# TODO: Remove this when all template usage are moved to send_message function
-# DO NOT USE, instead use send_message this function.
+@frappe.whitelist()
 def send_templated_message(contact_name: str, template_name: str, template_data: str, message_type: str = "Text",
                            media_file: str = None, media_type: str = None, media_mime_type: str = None,
-                           media_caption: str = None, media_filename: str = None):
+                           media_caption: str = None, media_filename: str = None, link_doctype: str = None,
+                           link_doctype_name: str = None):
     # Parameter Validation
     if not contact_name or not template_name or not template_data:
         raise ValueError(
@@ -590,13 +581,14 @@ def send_templated_message(contact_name: str, template_name: str, template_data:
                         template_data=template_data,
                         media_type=media_type, media_mime_type=media_mime_type, media_file=media_file,
                         media_caption=media_caption,
-                        media_filename=media_filename, message_type=message_type)
+                        media_filename=media_filename, message_type=message_type, link_doctype=link_doctype,
+                        link_doctype_name=link_doctype_name)
 
 
 def send_message(conatct_name: str, message_body: str, has_media: bool = False, media_file: str = None,
                  media_type: str = None, media_mime_type: str = None, media_caption: str = None,
                  media_filename: str = None, template_name: str = None, template_data: str = None,
-                 message_type: str = None):
+                 message_type: str = None, link_doctype: str = None, link_doctype_name: str = None):
     contact = frappe.get_doc("Contact", conatct_name)
 
     if not contact.whatsapp_id:
@@ -631,17 +623,30 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
             wa_message["template_data"] = json.loads(json.dumps(template_data))
             wa_message["template"] = template_name
 
+        if link_doctype:
+            wa_message["link_doctype"] = link_doctype
+
         message = frappe.get_doc(json.loads(json.dumps(wa_message)))
         message.upload_media()
+
     else:
-        message = frappe.get_doc({
+        wa_message = {
             "doctype": "WhatsApp Message",
             "type": "Outgoing",
             "message_type": "Text",
             "to": conatct_name,
             "message_body": message_body,
-        })
-    # print("msg", json.dumps(message.as_dict(), default=str, indent=6))
+        }
+        if template_name and template_data:
+            wa_message["is_template"] = True
+            wa_message["template_data"] = json.loads(json.dumps(template_data))
+            wa_message["template"] = template_name
+
+        message = frappe.get_doc(wa_message)
+
+    if message.link_doctype and link_doctype_name:
+        message.link_doctype_name = link_doctype_name
+    # print(f"msg :- ", json.dumps(message.as_dict(), default=str, indent=6))
     message.save(ignore_permissions=True)
     # print("saved")
     message.send()
@@ -670,11 +675,10 @@ def send_print(doctype: str, docname: str, contact_name: str, format: str, templ
                         folder=doctype_folder, is_private=0)
     if template_name and template_data:
         message_type = "Document"
-        send_templated_message(contact_name=contact_name, media_file=pdf_url.file_url,
-                               template_name=template_name, template_data=template_data,
-                               media_mime_type="application/pdf",
-                               media_filename=file_name, message_type=message_type, media_caption=file_name,
-                               media_type=message_type)
+        send_templated_message(contact_name=contact_name, media_file=pdf_url.file_url, template_name=template_name,
+                               template_data=template_data, media_mime_type="application/pdf", media_filename=file_name,
+                               message_type=message_type, media_caption=file_name, media_type=message_type,
+                               link_doctype=doctype, link_doctype_name=docname)
     else:
         send_message(contact_name, "", True, pdf_url.file_url, "Document", "application/pdf", file_name, file_name,
                      template_name=template_name, template_data=template_data)

@@ -9,11 +9,12 @@
  "field_order": [
   "access_token",
   "phone_number_id",
-  "copy_webhook_link_to_clipboard",
-  "column_break_4",
   "business_account_id",
+  "column_break_4",
   "webhook_verify_token",
-  "regenerate_token",
+  "copy_token_to_clipboard",
+  "regenerate_token_copy_to_clipboard",
+  "copy_webhook_link_to_clipboard",
   "forward_webhook_section",
   "forward_to_botpress",
   "botpress_webhook_url",
@@ -36,7 +37,8 @@
   },
   {
    "fieldname": "column_break_4",
-   "fieldtype": "Column Break"
+   "fieldtype": "Column Break",
+   "label": "Webhook Details"
   },
   {
    "fieldname": "business_account_id",
@@ -70,11 +72,6 @@
    "label": "Automatically Download Audio"
   },
   {
-   "fieldname": "regenerate_token",
-   "fieldtype": "Button",
-   "label": "Regenerate New Token and copy to clipboard"
-  },
-  {
    "fieldname": "copy_webhook_link_to_clipboard",
    "fieldtype": "Button",
    "label": "Copy Webhook Link to Clipboard"
@@ -95,12 +92,22 @@
    "fieldname": "botpress_webhook_url",
    "fieldtype": "Data",
    "label": "Botpress Webhook Url"
+  },
+  {
+   "fieldname": "copy_token_to_clipboard",
+   "fieldtype": "Button",
+   "label": " Copy verify Token to clipboard"
+  },
+  {
+   "fieldname": "regenerate_token_copy_to_clipboard",
+   "fieldtype": "Button",
+   "label": "Regenerate New Token and copy to clipboard"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-10-13 18:59:33.036980",
+ "modified": "2023-10-18 13:26:10.019882",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",
