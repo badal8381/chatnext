@@ -47,7 +47,7 @@ class WhatsAppMessage(Document):
             self.media_image = self.media_file
 
     # preferred using overwrite instead of uploading media to whatsapp and generating id as it will save bandwidth
-    def send_templated_message(self,host_overwrite):
+    def send_templated_message(self, host_overwrite: str = None):
         if not self.template:
             frappe.throw(
                 "Template Name (`template`) is required for templated message.")
@@ -377,7 +377,7 @@ class WhatsAppMessage(Document):
         contact = frappe.get_doc("Contact", user_id)
 
         if self.type == "Incoming" and (
-            self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
+                self.status == "Read" or self.status == "Marked As Seen" or self.status == "Received"):
             contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
                                                             {"from": self.get('from'), "status": "Received"})
             contact.save(ignore_permissions=True)
@@ -505,10 +505,12 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
 
     try:
         if message_type == "interactive":
-            message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+            message_data["interactive_message_data"] = json.dumps(
+                message.get("interactive"))
 
         if message_type == "button":
-            message_data["interactive_message_data"] = json.dumps(message.get("button"))
+            message_data["interactive_message_data"] = json.dumps(
+                message.get("button"))
     except:
         pass
 
@@ -555,6 +557,7 @@ def get_media_extention(message_doc: WhatsAppMessage, content_type: str) -> str:
     return message_doc.media_filename or (
         "attachment_." + content_type.split(";")[0].split("/")[1]
     )
+
 
 @frappe.whitelist()
 def send_templated_message(contact_name: str, template_name: str, template_data: str, message_type: str = "Text",
