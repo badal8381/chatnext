@@ -13,3 +13,6 @@ class ChatNextSettings(Document):
 def is_assistant_enabled():
 	return frappe.db.get_single_value('Chatnext Settings','enable_chat_assistant')
 
+@frappe.whitelist()
+def is_document_search_enabled():
+	return frappe.db.get_single_value('Chatnext Settings','enable_document_chat')

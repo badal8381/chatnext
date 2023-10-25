@@ -1,55 +1,62 @@
 {
- "actions": [],
- "allow_rename": 1,
- "creation": "2023-05-01 13:16:09.025267",
- "default_view": "List",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "enable_chat_assistant",
-  "openai_api_key",
-  "deeplink_url"
- ],
- "fields": [
-  {
-   "fieldname": "openai_api_key",
-   "fieldtype": "Data",
-   "label": "OPENAI API KEY"
-  },
-  {
-   "default": "0",
-   "fieldname": "enable_chat_assistant",
-   "fieldtype": "Check",
-   "label": "Enable Chat Assistant"
-  },
-  {
-   "fieldname": "deeplink_url",
-   "fieldtype": "Data",
-   "label": "Deeplink URL"
-  }
- ],
- "index_web_pages_for_search": 1,
- "issingle": 1,
- "links": [],
- "modified": "2023-10-13 14:19:34.377612",
- "modified_by": "Administrator",
- "module": "Nextai",
- "name": "ChatNext Settings",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "print": 1,
-   "read": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  }
- ],
- "sort_field": "modified",
- "sort_order": "DESC",
- "states": []
+    "actions": [],
+    "allow_rename": 1,
+    "creation": "2023-05-01 13:16:09.025267",
+    "default_view": "List",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "enable_chat_assistant",
+        "enable_document_chat",
+        "openai_api_key",
+        "deeplink_url"
+    ],
+    "fields": [
+        {
+            "fieldname": "openai_api_key",
+            "fieldtype": "Data",
+            "label": "OPENAI API KEY"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_chat_assistant",
+            "fieldtype": "Check",
+            "label": "Enable Chat Assistant"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_document_chat",
+            "fieldtype": "Check",
+            "label": "Enable Document Chat"
+        },
+        {
+            "fieldname": "deeplink_url",
+            "fieldtype": "Data",
+            "label": "Deeplink URL"
+        }
+    ],
+    "index_web_pages_for_search": 1,
+    "issingle": 1,
+    "links": [],
+    "modified": "2023-10-13 14:19:34.377612",
+    "modified_by": "Administrator",
+    "module": "Nextai",
+    "name": "ChatNext Settings",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "print": 1,
+            "read": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
 }
