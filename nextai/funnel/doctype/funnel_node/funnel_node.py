@@ -22,7 +22,7 @@ def get_email_fields(doctype):
             where
             	parent= %(doctype)s
              	and
-              	((fieldtype='Link' and options='User') or (fieldtype='Link' and options='email') or (fieldtype='Link' and options='Contact') or (fieldtype='Link' and options='Phone'));
+              	((fieldtype='Link' and options='User') or (fieldtype='Link' and options='email') or (fieldtype='Link' and options='Contact') or (fieldtype='Data'));
     """, values=values, as_dict=1)
     return fields
 
