@@ -353,6 +353,9 @@ class WhatsAppMessage(Document):
             contact = frappe.get_doc("Contact", contact_id)
             if self.type == "Incoming":
                 contact.last_whatsapp_message_received = self.creation
+                subject = f"Message From <b>{self.get('from')}</b>"
+                notify_to_assignees(
+                    contact_id, subject, self.get("message_body"), self.doctype, self.name)
             else:
                 contact.last_whatsapp_message_sent = self.creation
             contact.save(ignore_permissions=True)
@@ -727,3 +730,30 @@ def send_doctype_print(doctype, doctype_name, contact_name, print_format, templa
     send_print(doctype, doctype_name, contact_name, print_format, template_name=template_name,
                template_data=template_data)
     return "done"
+
+
+def create_notification_for_users(assignee_list, subject, message_body, from_user, doctype, docname):
+    notification_obj = {
+        "type": "Alert",
+        "subject": {subject},
+        "message": message_body,
+        "from_user": from_user,
+        "document_type": doctype,
+        "document_name": docname,
+        "seen": 0
+    }
+    for user in assignee_list:
+        notification = frappe.new_doc("Notification Log")
+        notification.update(notification_obj)
+        notification.for_user = user
+        notification.insert(ignore_permissions=True)
+
+
+def notify_to_assignees(contact_id: str, subject: str, message_body: str, doctype: str, docname: str):
+    assignees = frappe.get_all('ToDo', filters={
+        'reference_type': "Contact", 'reference_name': contact_id, 'status':  'Open'}, fields=['allocated_to'])
+    assignee_list = [assignee.allocated_to for assignee in assignees] or []
+    from_user = frappe.session.user
+
+    frappe.enqueue("nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.create_notification_for_users", assignee_list=assignee_list,
+                   subject=subject, message_body=message_body, from_user=from_user, doctype=doctype, docname=docname)
