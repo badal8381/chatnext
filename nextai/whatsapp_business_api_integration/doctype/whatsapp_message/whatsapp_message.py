@@ -64,6 +64,8 @@ class WhatsAppMessage(Document):
         template = frappe.get_doc("WhatsApp Template", self.template)
         language_code = template.language_code
 
+        template_data = json.loads(self.template_data or "[]") or []
+
         request_data = {
             "messaging_product": "whatsapp",
             "recipient_type": "individual",
@@ -77,8 +79,8 @@ class WhatsAppMessage(Document):
                 "components": [
                     {
                         "type": "body",
-                        "parameters": json.loads(self.template_data or "[]") or []
-                    }
+                        "parameters": template_data
+                    }       
                 ]
             }
         }
@@ -102,6 +104,18 @@ class WhatsAppMessage(Document):
                 ]
             }
             request_data["template"]["components"].insert(0, updated_header)
+
+
+        if template.category == "AUTHENTICATION" and template_data:
+            otp = template_data[0]['text']
+            data = {
+                "type": "BUTTON",
+                "sub_type": "url",
+                "index": 0, 
+                "parameters": [{"type": "text", "text": otp}],
+            }
+            request_data["template"]['components'].append(data)
+
 
         response = requests.post(
             endpoint,
