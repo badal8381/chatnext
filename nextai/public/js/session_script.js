@@ -5,9 +5,10 @@ frappe.ui.form.on('User', {
             frappe.call({
                 method:"nextai.utils.create_session",
                 type: "POST",
-                args: {user:frm.docname},
+                args: {user:frm.docname, host: window.location.origin},
                 callback: function(r) {
-                    frappe.msgprint("sessionid: "+ r.message)
+                    // +'&host='+encodeURIComponent(window.location.origin)
+                    frappe.msgprint("sessionid: \n"+ r.message)
                 }
             });
         })

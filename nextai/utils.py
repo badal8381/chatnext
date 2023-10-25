@@ -2,6 +2,7 @@
 from frappe.sessions import Session
 import frappe
 
+import base64
 import json
 
 import requests
@@ -14,23 +15,31 @@ def create_response(type, message):
         "data": message
     }
 
+def get_host_with_protocol():
+    current_host = frappe.get_request_header("Host")
+    current_protocol = frappe.get_request_header("X-Forwarded-Proto")
 
+    if current_protocol:
+        current_url = f"{current_protocol}://{current_host}"
+    else:
+        current_url = f"http://{current_host}"
+    return current_url
 
 
 @frappe.whitelist()
-def create_session(user):
+def create_session(user, host):
     try:
         user = frappe.get_doc("User", user)
         settings = frappe.get_doc("ChatNext Settings")
-        print()
-        # frappe.logger("session").debug("ghjgjhmg")
+        print(host)
         session = Session(
             user=user.name,
             resume=False,
             full_name=user.full_name,
             user_type=user.user_type,
         )
-        return settings.deeplink_url + "/login?login=" + session.sid
+        dataString = '{"host":"'+ host +'", "login": "'+ session.sid +'"}'
+        return settings.deeplink_url + "/login?loginData="+base64.b64encode(dataString.encode('utf-8')).decode()
     except Exception as e:
         frappe.logger("session").exception(e)
 

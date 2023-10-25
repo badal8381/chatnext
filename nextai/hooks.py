@@ -56,7 +56,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
 
 # include js, css files in header of web template
 # web_include_css = "/assets/nextai/css/nextai.css"
-# web_include_js = "/assets/nextai/js/nextai.js"
+web_include_js = "web-app.bundle.js"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "nextai/public/scss/website"

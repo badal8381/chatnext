@@ -67,12 +67,17 @@ def send_mail(action_node, task_data):
     # remove from cc if in to
     email_recepients_cc = [e for e in email_recepients_cc if e not in email_recepients]
 
+    extra_email_args = task_data.get('extra_email_args', {})
+    if extra_email_args.get("attachments"):
+        extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in extra_email_args.get("attachments")]
+
     mail_result = frappe.sendmail(
         recipients=email_recepients,
         subject=subject,
         message=message,
         cc=email_recepients_cc,
         sender=sender_email,
+        **extra_email_args
     )
 
     return {

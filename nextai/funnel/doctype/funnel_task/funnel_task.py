@@ -24,10 +24,10 @@ class FunnelTask(Document):
 
 
 def execute_custom_action_node(action_node, data):
-    node_doc = frappe.get_doc("Funnel Node", action_node.node_id)
+    node_doc = frappe.get_doc("Funnel Node", action_node.type)
 
     if not node_doc:
-        raise Exception("No node found with id:" + action_node.node_id)
+        raise Exception("No node found with id:" + action_node.type)
 
     if not node_doc.is_custom:
         raise Exception("Node is not custom node:" + node_doc.name)
@@ -36,10 +36,8 @@ def execute_custom_action_node(action_node, data):
     if not python_function_dotted_path:
         raise Exception("No python function defined for node:" + node_doc.name)
 
-    action_data = json.loads(action_node.data)
-
     try:
-        frappe.call(python_function_dotted_path, action_data=action_data, data=data)
+        return frappe.call(python_function_dotted_path, action_node=action_node, task_data=data)
     except Exception as e:
         raise Exception("Error executing custom node:" + str(e))
 
@@ -58,7 +56,8 @@ def execute_node(node_id, data):
     else:
         raise Exception("No doc found in data to execute node: (" + node_id + ") " + action_node.type)
 
-    if action_node.is_custom:
+    funnel_node = frappe.get_doc("Funnel Node", action_node.type)
+    if funnel_node.is_custom:
         return execute_custom_action_node(action_node, data)
     elif action_node.type == node_names.WAIT_NODE:
         return wait_node(action_node, data)

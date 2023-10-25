@@ -4,14 +4,16 @@ import "./fixes/capture"
 
 frappe.provide("frappe.search");
 
-window.defaultOpen = window.open
+if(window.isApp) {
+  window.defaultOpen = window.open
 
-window.open = (url, target, windowFeatures) => {
-  if(url[0] === '/'){
-    window.defaultOpen(url, target, windowFeatures);
-  } else {
-  //   open webBrowser here!
-    window?.nativeInterface?.execute('openWebBrowser', {url,target,windowFeatures})
+  window.open = (url, target, windowFeatures) => {
+    if (url[0] === '/') {
+      window.defaultOpen(url, target, windowFeatures);
+    } else {
+      //   open webBrowser here!
+      window?.nativeInterface?.execute('openWebBrowser', {url, target, windowFeatures})
+    }
   }
 }
 
