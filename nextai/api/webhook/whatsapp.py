@@ -34,17 +34,14 @@ def handle():
         # send to botpress
         forward_to_botpress = frappe.db.get_single_value("Whatsapp Settings", "forward_to_botpress")
         botpress_webhook_url = frappe.db.get_single_value("Whatsapp Settings", "botpress_webhook_url")
-        if forward_to_botpress and botpress_webhook_url:
-            if message_contact:
-                contact_doc = frappe.get_doc("Contact", message_contact)
+        if forward_to_botpress and botpress_webhook_url and message_contact:
+            contact_doc = frappe.get_doc("Contact", message_contact)
+            if not contact_doc.custom_botpress_disabled:
                 # TODO: use enqueue
                 send_request(botpress_webhook_url, {
                     **form_dict,
                     "contact": contact_doc.as_dict()
                 }, "POST")
-            else:
-                # TODO: use enqueue
-                send_request(botpress_webhook_url, form_dict, "POST")
 
     except Exception:
         frappe.log_error("WhatsApp Webhook Log Error", frappe.get_traceback())
