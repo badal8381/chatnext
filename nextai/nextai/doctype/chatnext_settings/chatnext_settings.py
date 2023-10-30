@@ -4,15 +4,24 @@
 import frappe
 from frappe.model.document import Document
 
+
 class ChatNextSettings(Document):
-	pass
+    pass
 
 
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled
 @frappe.whitelist()
 def is_assistant_enabled():
-	return frappe.db.get_single_value('Chatnext Settings','enable_chat_assistant')
+    return frappe.db.get_single_value('Chatnext Settings', 'enable_chat_assistant')
 
+
+# nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_document_search_enabled
 @frappe.whitelist()
 def is_document_search_enabled():
-	return frappe.db.get_single_value('Chatnext Settings','enable_document_chat')
+    return frappe.db.get_single_value('Chatnext Settings', 'enable_document_chat')
+
+
+# nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_todo_enabled
+@frappe.whitelist()
+def is_todo_enabled():
+    return frappe.db.get_single_value('Chatnext Settings', 'enable_todo_icon')
