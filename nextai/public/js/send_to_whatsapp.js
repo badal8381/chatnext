@@ -67,6 +67,7 @@ frappe.ui.form.Toolbar = class Toolbar extends frappe.ui.form.Toolbar {
               primary_action(values) {
                 const el = document.createElement("whatsapp-template");
                 el.templateName = values.whatsapp_template;
+                el.isDocumentAdded = true;
                 const templateDialog = new frappe.ui.Dialog({
                   title: "Enter template content",
                   fields: [
@@ -79,7 +80,7 @@ frappe.ui.form.Toolbar = class Toolbar extends frappe.ui.form.Toolbar {
                   ],
                 });
                 el.sendFallback = (templateMsg, arg) => {
-                  templateDialog.set_message(__("Sending") + "...");
+                  templateDialog.hide();
                   frappe.call({
                     method:
                       "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_doctype_print",
