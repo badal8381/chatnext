@@ -18,6 +18,6 @@
  },
  "homepage": "https://github.com/chromonav/chatnext#readme",
  "dependencies": {
-  "chatnext-ui": "^0.5.14"
+  "chatnext-ui": "0.5.22"
  }
 }
