@@ -31,6 +31,7 @@ fixtures = [
             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
             ["Custom Field", "module", "=", "Form Builder"],
             ["Custom Field", "dt", "=", "User"],
+            ["Custom Field", "dt", "=", "Contact"],
         ],
     },
     {"doctype": "Funnel Node", "filters": []},
