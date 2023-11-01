@@ -80,7 +80,7 @@ class WhatsAppMessage(Document):
                     {
                         "type": "body",
                         "parameters": template_data
-                    }       
+                    }
                 ]
             }
         }
@@ -105,17 +105,15 @@ class WhatsAppMessage(Document):
             }
             request_data["template"]["components"].insert(0, updated_header)
 
-
         if template.category == "AUTHENTICATION" and template_data:
             otp = template_data[0]['text']
             data = {
                 "type": "BUTTON",
                 "sub_type": "url",
-                "index": 0, 
+                "index": 0,
                 "parameters": [{"type": "text", "text": otp}],
             }
             request_data["template"]['components'].append(data)
-
 
         response = requests.post(
             endpoint,
