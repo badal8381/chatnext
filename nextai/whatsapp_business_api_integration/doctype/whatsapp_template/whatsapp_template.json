@@ -89,7 +89,7 @@
    "fieldname": "header_type",
    "fieldtype": "Select",
    "label": "Header Type",
-   "options": "NONE\nTEXT\nDOCUMENT"
+   "options": "NONE\nTEXT\nDOCUMENT\nIMAGE\nVIDEO"
   },
   {
    "depends_on": "eval:doc.header_type != 'NONE' || doc.header_type != 'TEXT'",
@@ -119,7 +119,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-02 00:55:56.713470",
+ "modified": "2023-11-03 02:27:52.697315",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",
