@@ -90,7 +90,7 @@ class WhatsAppTemplate(Document):
             })
 
         try:
-            if self.header_type == "DOCUMENT":
+            if self.header_type in ["DOCUMENT", "IMAGE", "VIDEO"]:
                 sample_media = frappe.get_value(
                     "File", {"file_url": self.sample_media}, "name")
                 sample_media_doc = frappe.get_doc("File", sample_media)
@@ -126,7 +126,7 @@ class WhatsAppTemplate(Document):
                 if header_media:
                     header_content = {
                         "type": "HEADER",
-                        "format": "DOCUMENT",
+                        "format": self.header_type,
                         "example": {
                             "header_handle": [
                                 header_media
@@ -343,10 +343,12 @@ def fetchTemplate(template_name):
             # update components
             for component in template['components']:
 
+                print(component)
+
+
                 # update header
                 if component['type'] == "HEADER":
-                    header_type = "TEXT" if component['format'] == "TEXT" else "DOCUMENT"
-                    doc.header_type = header_type
+                    doc.header_type = component['format']
 
                     # if format is text update sample text
                     if component['format'] == 'TEXT':
