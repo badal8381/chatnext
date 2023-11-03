@@ -1,14 +1,13 @@
-frappe.ui.form.on('User', {
-    refresh: function (frm) {
-        frm.add_custom_button(__('Record'), function () {
-            new genie.SupportTicket();
-        });
-    }
-});
+frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.ControlComment {
+    make_wrapper() {
+        const wrapper = super.make_wrapper()
+        this.comment_wrapper.find(".comment-input-header")
+            .append(`<button class="btn btn-primary btn-sm" onclick="new genie.SupportTicket()">Record</button>`)
 
-function recordSupportTicket() {
-    new genie.SupportTicket();
+        return wrapper
+    }
 }
+
 
 frappe.provide("genie");
 
@@ -134,7 +133,7 @@ genie.SupportTicket = class SupportTicket {
     }
 
     async raise_ticket(values) {
-        console.log(this.inUpload);
+        console.log(this.inUpload, "isupload");
         if (this.inUpload) return;
 
         this.inUpload = true;
@@ -145,13 +144,44 @@ genie.SupportTicket = class SupportTicket {
                 message: __("Saving recording. Please wait..."),
             });
             try {
-                screen_recording = await this.blobToBase64(genie.blob);
-                const fileUrl = await genie.UploadFile(screen_recording);
+                const fileResponse = await genie.UploadFile(genie.blob);
+                const fileUrl = fileResponse.message.file_url
                 if (fileUrl) {
+                    frappe.call({
+                        method: 'nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.update_comment',
+                        args: {
+                            doctype: window.cur_frm.doctype,
+                            docname: window.cur_frm.docname,
+                            comment: `<a href="${fileUrl}" target="_blank">${fileUrl}</a>`,
+                        },
+                        callback: (response) => {
+                            if (!response.exc && response.message) {
+                                resolve(response.message.file_url);
+                            } else {
+                                reject(response.exc || 'Error uploading file.');
+                            }
+                        },
+                    });
+                    frappe.call({
+                        method: 'nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.create_communication_video',
+                        args: {
+                            video_link: fileUrl,
+                            reference_doctype: window.cur_frm.doctype,
+                            reference_docname: window.cur_frm.docname,
+                        },
+                        callback: (response) => {
+                            if (!response.exc && response.message) {
+                                console.log('Communication Video created:', response.message);
+                            } else {
+                                console.error(response.exc || 'Error creating Communication Video.');
+                            }
+                        },
+                    });
                     frappe.show_alert({
                         indicator: "green",
                         message: __("Screen recording has been saved successfully."),
                     });
+                    this.dialog.hide();
                 } else {
                     frappe.show_alert({
                         indicator: "red",
@@ -302,24 +332,20 @@ genie.SupportTicket = class SupportTicket {
 
 
 genie.UploadFile = async function (blob) {
-    return new Promise((resolve, reject) => {
-        const formData = new FormData();
-        formData.append('file', blob, 'screen_recording.mp4');
+    const formData = new FormData();
+    formData.append('file', blob, 'screen_recording.mp4');
 
-        frappe.call({
-            method: 'nextai.whatsapp_business_api_integration.whatsapp_message.whatsapp_message.update_comment',
-            args: {
-                doctype: 'User',
-                docname: 'Hello',
-                comment: formData,
-            },
-            callback: (response) => {
-                if (!response.exc && response.message) {
-                    resolve(response.message.file_url);
-                } else {
-                    reject(response.exc || 'Error uploading file.');
-                }
-            },
-        });
+    const myHeaders = new Headers();
+    myHeaders.append(
+        "X-Frappe-CSRF-Token",
+        window?.frappe?.csrf_token ?? "None"
+    );
+
+    return fetch("/api/method/upload_file", {
+        method: "POST",
+        headers: myHeaders,
+        body: formData,
+    }).then((res) => {
+        return res.json();
     });
 };
