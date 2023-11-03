@@ -10,6 +10,7 @@
   "access_token",
   "phone_number_id",
   "business_account_id",
+  "app_id",
   "column_break_4",
   "webhook_verify_token",
   "copy_token_to_clipboard",
@@ -102,12 +103,17 @@
    "fieldname": "regenerate_token_copy_to_clipboard",
    "fieldtype": "Button",
    "label": "Regenerate New Token and copy to clipboard"
+  },
+  {
+   "fieldname": "app_id",
+   "fieldtype": "Data",
+   "label": "App ID"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-10-18 13:26:10.019882",
+ "modified": "2023-11-01 02:21:25.329779",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

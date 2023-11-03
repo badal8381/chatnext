@@ -3,11 +3,15 @@
 
 import json
 import re
+import mimetypes
+import requests
 
 import frappe
 from frappe.desk.form.utils import get_pdf_link
 from frappe.integrations.utils import make_post_request, make_request
 from frappe.model.document import Document
+
+from nextai.utils import get_host_with_protocol
 
 
 class WhatsAppTemplate(Document):
@@ -16,20 +20,23 @@ class WhatsAppTemplate(Document):
     def validate(self):
         name = self.name or self.template_name
         if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
-            raise Exception("Template name must contain only lowercase letters, underscore and numbers only")
-        
+            raise Exception(
+                "Template name must contain only lowercase letters, underscore and numbers only")
+
         if self.template:
             template_placeholders = re.findall(r'\{\{\d+\}\}', self.template)
-            template_values = self.sample_values.split(",") if self.sample_values else []
+            template_values = self.sample_values.split(
+                ",") if self.sample_values else []
 
             if template_placeholders and not self.sample_values:
                 raise Exception("Please enter a valid sample value")
 
             if len(template_placeholders) != len(template_values):
-                raise Exception("The number of sample values does not match the number of placeholders")
+                raise Exception(
+                    "The number of sample values does not match the number of placeholders")
         else:
             frappe.throw("Please provide a template value")
-        
+
     def after_insert(self):
         """Set template code."""
         self.template_name = self.template_name.lower().replace(' ', '_')
@@ -83,6 +90,51 @@ class WhatsAppTemplate(Document):
             })
 
         try:
+            if self.header_type == "DOCUMENT":
+                sample_media = frappe.get_value(
+                    "File", {"file_url": self.sample_media}, "name")
+                sample_media_doc = frappe.get_doc("File", sample_media)
+                mime_type, _ = mimetypes.guess_type(sample_media_doc.file_url)
+                media_file_path = sample_media_doc.get_full_path()
+
+                upload_url = f"{self._url}/{self._version}/{self._app_id}/uploads"
+                session_data = {
+                    'file_length': sample_media_doc.file_size,
+                    'file_type': mime_type,
+                    'access_token': self._token
+                }
+
+                session_id_res = make_post_request(
+                    upload_url, data=session_data)
+                session_id = session_id_res.get("id")
+
+                if session_id:
+                    media_files = {
+                        "file": (
+                            "file",
+                            open(media_file_path, "rb"),
+                            mime_type,
+                        )
+                    }
+                    fb_graph_url = f"{self._url}/{self._version}/{session_id}"
+                    response = requests.post(fb_graph_url, headers={
+                        "Authorization": "OAuth " + self._token,
+                    }, files=media_files)
+                    if response.ok:
+                        header_media = response.json().get("h")
+
+                if header_media:
+                    header_content = {
+                        "type": "HEADER",
+                        "format": "DOCUMENT",
+                        "example": {
+                            "header_handle": [
+                                header_media
+                            ]
+                        }
+                    }
+                    data['components'].append(header_content)
+
             response = make_post_request(
                 f"{self._url}/{self._version}/{self._business_id}/message_templates",
                 headers=self._headers, data=json.dumps(data)
@@ -90,65 +142,13 @@ class WhatsAppTemplate(Document):
             self.id = response['id']
             self.status = response['status']
             self.save()
+
             # frappe.db.set_value("WhatsApp Template", self.name, "id", response['id'])
         except Exception as e:
             res = frappe.flags.integration_request.json()['error']
             error_message = res.get('error_user_msg', res.get("message"))
             frappe.throw(
                 msg=error_message,
-                title=res.get("error_user_title", "Error"),
-            )
-
-    def on_update(self):
-        """Update template to meta."""
-        self.get_settings()
-        data = {
-            "components": []
-        }
-
-        body = {
-            "type": "BODY",
-            "text": self.template,
-        }
-        if self.sample_values:
-            body.update({
-                "example": {
-                    "body_text": [self.sample_values.split(',')]
-                }
-            })
-        data['components'].append(body)
-        if self.header_type and self.header:
-            data['components'].append(self.get_header())
-        if self.footer:
-            data['components'].append({
-                "type": "FOOTER",
-                "text": self.footer
-            })
-        if self.quick_reply_buttons:
-            buttons = []
-            for button in self.quick_reply_buttons:
-                buttons.append(
-                    {
-                        "type": "QUICK_REPLY",
-                        "text": button.button_text
-                    }
-                )
-
-            data['components'].append({
-                "type": "BUTTONS",
-                "buttons": buttons
-            })
-
-        try:
-            # post template to meta for update
-            response = make_post_request(
-                f"{self._url}/{self._version}/{self.id}",
-                headers=self._headers, data=json.dumps(data)
-            )
-        except Exception as e:
-            res = frappe.flags.integration_request.json()['error']
-            frappe.throw(
-                msg=res.get('error_user_msg', res.get("message")),
                 title=res.get("error_user_title", "Error"),
             )
 
@@ -159,6 +159,7 @@ class WhatsAppTemplate(Document):
         self._url = "https://graph.facebook.com"
         self._version = "v13.0"
         self._business_id = settings.business_account_id
+        self._app_id = settings.app_id
 
         self._headers = {
             "authorization": f"Bearer {self._token}",
@@ -173,7 +174,8 @@ class WhatsAppTemplate(Document):
         except Exception:
             res = frappe.flags.integration_request.json()['error']
             if res.get("error_user_title") == "Message Template Not Found":
-                frappe.msgprint("Deleted locally", res.get("error_user_title", "Error"), alert=True)
+                frappe.msgprint("Deleted locally", res.get(
+                    "error_user_title", "Error"), alert=True)
             else:
                 frappe.throw(
                     msg=res.get("error_user_msg"),
@@ -191,7 +193,8 @@ class WhatsAppTemplate(Document):
 
         else:
             if not self.sample:
-                key = frappe.get_doc(self.doctype, self.name).get_document_share_key()
+                key = frappe.get_doc(
+                    self.doctype, self.name).get_document_share_key()
                 link = get_pdf_link(self.doctype, self.name)
                 self.sample = f'{frappe.utils.get_url()}{link}&key={key}'
             header.update({"example": {
@@ -239,6 +242,7 @@ def fetch():
             doc.category = template['category']
             doc.id = template['id']
 
+            doc.header_type = "NONE"
             # update components
             for component in template['components']:
 
@@ -256,9 +260,11 @@ def fetch():
                 elif component['type'] == "BUTTONS":
 
                     for button in component['buttons']:
-                        filtered_buttons = [i for i in doc.quick_reply_buttons if i.button_text == button["text"]]
+                        filtered_buttons = [
+                            i for i in doc.quick_reply_buttons if i.button_text == button["text"]]
                         if not len(filtered_buttons):
-                            new_button_doc = frappe.new_doc("WhatsApp Template Quick Reply Button")
+                            new_button_doc = frappe.new_doc(
+                                "WhatsApp Template Quick Reply Button")
                             new_button_doc.button_text = button['text']
                             new_button_doc.parent = template['name']
                             new_button_doc.parentfield = 'quick_reply_buttons'
@@ -268,7 +274,8 @@ def fetch():
                 elif component['type'] == 'BODY':
                     doc.template = component['text']
                     if component.get('example'):
-                        doc.sample_values = ','.join(component['example']['body_text'][0])
+                        doc.sample_values = ','.join(
+                            component['example']['body_text'][0])
 
             # if document exists update else insert
             # used db_update and db_insert to ignore hooks
@@ -306,6 +313,7 @@ def fetchTemplate(template_name):
     }
 
     found = 0
+
     try:
         response = make_request(
             "GET",
@@ -331,12 +339,14 @@ def fetchTemplate(template_name):
             doc.category = template['category']
             doc.id = template['id']
 
+            doc.header_type = "NONE"
             # update components
             for component in template['components']:
 
                 # update header
                 if component['type'] == "HEADER":
-                    doc.header_type = component['format']
+                    header_type = "TEXT" if component['format'] == "TEXT" else "DOCUMENT"
+                    doc.header_type = header_type
 
                     # if format is text update sample text
                     if component['format'] == 'TEXT':
@@ -349,8 +359,10 @@ def fetchTemplate(template_name):
                 elif component['type'] == 'BODY':
                     doc.template = component['text']
                     if component.get('example'):
-                        doc.sample_values = ','.join(component['example']['body_text'][0])
+                        doc.sample_values = ','.join(
+                            component['example']['body_text'][0])
 
+            print(f"{flags} :- ", doc.as_dict())
             # if document exists update else insert
             # used db_update and db_insert to ignore hooks
             if flags:
