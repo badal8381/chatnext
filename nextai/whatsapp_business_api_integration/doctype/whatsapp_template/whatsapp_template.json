@@ -20,6 +20,7 @@
   "id",
   "status",
   "header_type",
+  "sample_media",
   "sample",
   "sample_values"
  ],
@@ -88,12 +89,13 @@
    "fieldname": "header_type",
    "fieldtype": "Select",
    "label": "Header Type",
-   "options": "TEXT\nDOCUMENT"
+   "options": "NONE\nTEXT\nDOCUMENT\nIMAGE\nVIDEO"
   },
   {
-   "depends_on": "eval:doc.header_type && doc.header_type != 'TEXT'",
+   "depends_on": "eval:doc.header_type != 'NONE' || doc.header_type != 'TEXT'",
    "fieldname": "sample",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Sample",
    "options": "URL"
   },
@@ -107,11 +109,17 @@
    "fieldtype": "Table",
    "label": "Quick Reply Buttons",
    "options": "WhatsApp Template Quick Reply Button"
+  },
+  {
+   "depends_on": "eval:doc.header_type != 'NONE' || doc.header_type != 'TEXT'",
+   "fieldname": "sample_media",
+   "fieldtype": "Attach",
+   "label": "Sample Media"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-12 19:24:45.459707",
+ "modified": "2023-11-03 02:27:52.697315",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",

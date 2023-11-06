@@ -80,7 +80,7 @@ class WhatsAppMessage(Document):
                     {
                         "type": "body",
                         "parameters": template_data
-                    }       
+                    }
                 ]
             }
         }
@@ -105,17 +105,15 @@ class WhatsAppMessage(Document):
             }
             request_data["template"]["components"].insert(0, updated_header)
 
-
         if template.category == "AUTHENTICATION" and template_data:
             otp = template_data[0]['text']
             data = {
                 "type": "BUTTON",
                 "sub_type": "url",
-                "index": 0, 
+                "index": 0,
                 "parameters": [{"type": "text", "text": otp}],
             }
             request_data["template"]['components'].append(data)
-
 
         response = requests.post(
             endpoint,
@@ -351,6 +349,7 @@ class WhatsAppMessage(Document):
         contact_id = self.get('from') or self.get('to')
         if contact_id:
             contact = frappe.get_doc("Contact", contact_id)
+            contact.last_interacted = self.creation
             if self.type == "Incoming":
                 contact.last_whatsapp_message_received = self.creation
                 subject = f"Message From <b>{self.get('from')}</b>"

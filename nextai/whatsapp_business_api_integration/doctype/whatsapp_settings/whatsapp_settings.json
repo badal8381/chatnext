@@ -11,6 +11,7 @@
   "access_token",
   "phone_number_id",
   "business_account_id",
+  "app_id",
   "column_break_4",
   "webhook_verify_token",
   "copy_token_to_clipboard",
@@ -121,12 +122,17 @@
    "fieldtype": "Table",
    "label": "Contact Permission",
    "options": "Contact Access"
+  },
+  {
+   "fieldname": "app_id",
+   "fieldtype": "Data",
+   "label": "App ID"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-11-03 15:13:11.866033",
+ "modified": "2023-11-01 02:21:25.329779",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",
