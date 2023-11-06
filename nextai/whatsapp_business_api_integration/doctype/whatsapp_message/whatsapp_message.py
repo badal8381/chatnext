@@ -666,11 +666,23 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
     # print("sent")
     return message
 
-
+@frappe.whitelist()
 def update_comment(doctype, docname, comment):
     doc = frappe.get_doc(doctype, docname)
     new_doc_comment = doc.add_comment('Attachment', comment)
     doc.save(ignore_permissions=True)
+
+@frappe.whitelist()
+def create_communication_video(video_link, reference_doctype, reference_docname):
+    communication_video = frappe.get_doc({
+        'doctype': 'Communication Video',
+        'video_link': video_link,
+        'reference_doctype': reference_doctype,
+        'reference_docname': reference_docname,
+    })
+    communication_video.insert()
+    frappe.db.commit()
+    return communication_video.name    
 
 
 def send_print(doctype: str, docname: str, contact_name: str, format: str, template_name: str = None,
