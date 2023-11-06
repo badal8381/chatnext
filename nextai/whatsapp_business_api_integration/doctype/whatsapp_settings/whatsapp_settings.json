@@ -7,6 +7,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "primary_details_tab",
   "access_token",
   "phone_number_id",
   "business_account_id",
@@ -22,7 +23,9 @@
   "attachment_preferences_section",
   "automatically_download_images",
   "column_break_9",
-  "automatically_download_audio"
+  "automatically_download_audio",
+  "contact_access_tab",
+  "contact_permission"
  ],
  "fields": [
   {
@@ -103,6 +106,22 @@
    "fieldname": "regenerate_token_copy_to_clipboard",
    "fieldtype": "Button",
    "label": "Regenerate New Token and copy to clipboard"
+  },
+  {
+   "fieldname": "primary_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Configuration"
+  },
+  {
+   "fieldname": "contact_access_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact Access"
+  },
+  {
+   "fieldname": "contact_permission",
+   "fieldtype": "Table",
+   "label": "Contact Permission",
+   "options": "Contact Access"
   },
   {
    "fieldname": "app_id",
