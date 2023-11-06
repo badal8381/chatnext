@@ -29,6 +29,7 @@
    "default": "0",
    "fieldname": "can_view_communication",
    "fieldtype": "Check",
+   "hidden": 1,
    "in_list_view": 1,
    "label": "Can view communication"
   }
@@ -36,7 +37,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-06 12:40:48.040520",
+ "modified": "2023-11-06 16:17:10.605589",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Contact Access",

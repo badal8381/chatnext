@@ -28,6 +28,9 @@ def contact_query(user):
         }
         permission_roles.append(contact)
 
+    if "System Manager" in user_roles:
+        return "(`tabContact`.persona_type REGEXP '' OR `tabContact`.persona_type IS NULL)"
+
     # Create persona_type
     result_array = [item["contact_linked_to_doctype"]
                     for item in permission_roles if item["role"] in user_roles]
