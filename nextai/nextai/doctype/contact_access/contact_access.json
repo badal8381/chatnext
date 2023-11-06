@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2023-11-02 16:33:58.642258",
+ "creation": "2023-11-06 12:40:48.040520",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -14,26 +14,29 @@
   {
    "fieldname": "role",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Role",
    "options": "Role"
+  },
+  {
+   "fieldname": "contact_linked_to_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Contact Linked To Doctype",
+   "options": "DocType"
   },
   {
    "default": "0",
    "fieldname": "can_view_communication",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Can view communication"
-  },
-  {
-   "fieldname": "contact_linked_to_doctype",
-   "fieldtype": "Link",
-   "label": "Contact Linked To Doctype",
-   "options": "DocType"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-03 15:15:18.206373",
+ "modified": "2023-11-06 12:40:48.040520",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Contact Access",
