@@ -1,12 +1,16 @@
 frappe.ui.form.ControlComment = class ControlComment extends frappe.ui.form.ControlComment {
-    make_wrapper() {
-        const wrapper = super.make_wrapper()
-        this.comment_wrapper.find(".comment-input-header")
-            .append(`<button class="btn btn-primary btn-sm" onclick="new genie.SupportTicket()">Record</button>`)
+    async make_wrapper() {
+        const wrapper = super.make_wrapper();
+        const enableScreenRecord = await window.frappe.db.get_single_value('Chatnext Settings', 'enable_screen_record');
+        if (enableScreenRecord) {
+            this.comment_wrapper.find(".comment-input-header")
+                .append(`<button class="btn btn-primary btn-sm" onclick="new genie.SupportTicket()">Record</button>`);
+        }
 
-        return wrapper
+        return wrapper;
     }
-}
+};
+
 
 
 frappe.provide("genie");
@@ -156,9 +160,9 @@ genie.SupportTicket = class SupportTicket {
                         },
                         callback: (response) => {
                             if (!response.exc && response.message) {
-                                resolve(response.message.file_url);
+                                console.log(response.message.file_url);
                             } else {
-                                reject(response.exc || 'Error uploading file.');
+                                console.log(response.exc || 'Error uploading file.');
                             }
                         },
                     });
