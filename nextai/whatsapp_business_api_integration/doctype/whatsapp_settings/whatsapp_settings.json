@@ -7,9 +7,11 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "primary_details_tab",
   "access_token",
   "phone_number_id",
   "business_account_id",
+  "app_id",
   "column_break_4",
   "webhook_verify_token",
   "copy_token_to_clipboard",
@@ -21,7 +23,9 @@
   "attachment_preferences_section",
   "automatically_download_images",
   "column_break_9",
-  "automatically_download_audio"
+  "automatically_download_audio",
+  "contact_access_tab",
+  "contact_permission"
  ],
  "fields": [
   {
@@ -102,12 +106,33 @@
    "fieldname": "regenerate_token_copy_to_clipboard",
    "fieldtype": "Button",
    "label": "Regenerate New Token and copy to clipboard"
+  },
+  {
+   "fieldname": "primary_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Configuration"
+  },
+  {
+   "fieldname": "contact_access_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact Access"
+  },
+  {
+   "fieldname": "contact_permission",
+   "fieldtype": "Table",
+   "label": "Contact Permission",
+   "options": "Contact Access"
+  },
+  {
+   "fieldname": "app_id",
+   "fieldtype": "Data",
+   "label": "App ID"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-10-18 13:26:10.019882",
+ "modified": "2023-11-01 02:21:25.329779",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

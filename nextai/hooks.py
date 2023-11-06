@@ -32,20 +32,25 @@ fixtures = [
             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
             ["Custom Field", "module", "=", "Form Builder"],
             ["Custom Field", "dt", "=", "User"],
+            ["Custom Field", "dt", "=", "Contact"],
         ],
     },
     {"doctype": "Funnel Node", "filters": []},
-    {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]},
-#     {"doctype": "Client Script", "filters": [["Client Script", "module", "in", ["Nextai"]]]}
+    {"doctype": "Role", "filters": [
+        ["Role", "name", "=", "Chatnext AI User"]]},
+    #     {"doctype": "Client Script", "filters": [["Client Script", "module", "in", ["Nextai"]]]}
 ]
-
 
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
 
 doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
-"User": "public/js/session_script.js",
+              "User": "public/js/session_script.js",
+              }
+
+permission_query_conditions = {
+    "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
 }
 
 # Includes in <head>
