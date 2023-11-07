@@ -1,1 +1,2 @@
 nextai.patches.create_oauth_client # 30/04/2027
+nextai.patches.add_sync_contacts # 30/04/2023

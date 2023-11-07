@@ -234,19 +234,60 @@ window.nativeInterface.nextAilogout = async function () {
     });
 };
 
-// frappe.router.on("change", () => {
-//     console.log("frappe.route_history_queue", frappe.route_history_queue)
-// });
 
-document.addEventListener("click", function (event) {
-  setTimeout(() => {
-    const ancherTabs = document.querySelectorAll(
-      ".nav.nav-tabs.card-header-tabs .nav-item a"
-    );
-    ancherTabs?.forEach((anchorTag) => {
-      anchorTag.removeAttribute("href");
-    });
-  }, 1000);
+window.nativeInterface.SyncContacts = async () => {
+    window.nativeInterface.execute("getContacts").then((data) => {
+        let d = new frappe.ui.Dialog({
+            title: 'Enter details',
+            fields: data.map((contact) => ({
+                label: contact?.name,
+                fieldname: JSON.stringify(contact),
+                fieldtype: 'Check'
+            })).sort((a, b) => {
+                const x = a.label.toLowerCase();
+                const y = b.label.toLowerCase();
+                if (x > y) return 1;
+                if (y > x) return -1;
+            }),
+            size: 'small', // small, large, extra-large
+            primary_action_label: 'Submit',
+            primary_action(values) {
+                const data = Object.keys(values).reduce((acc, key) => {
+                    if (values[key] === 1) {
+                        return [...acc, JSON.parse(key)];
+                    }
+                    return acc;
+                }, []);
+                frappe.call({
+                    method: "nextai.method.contact.insert_contacts",
+                    args: {
+                        contacts: data
+                    },
+                    callback: () => {
+                        frappe.msgprint('Successfully Added selected Contacts!')
+                    }
+                })
+                d.hide();
+            }
+        });
+
+        d.show();
+
+    }).catch((e) => {
+        console.error(e);
+    })
+}
+
+
+document.addEventListener("click", function () {
+    setTimeout(() => {
+        const ancherTabs = document.querySelectorAll(
+            ".nav.nav-tabs.card-header-tabs .nav-item a"
+        );
+        ancherTabs?.forEach((anchorTag) => {
+            anchorTag.removeAttribute("href");
+        });
+    }, 1000);
 });
 
 frappe.router.on("change", () => {
