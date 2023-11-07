@@ -223,15 +223,14 @@ window.nativeInterface.nextAilogout = async function () {
       }
     },
   });
-  window.nativeInterface
-    .execute("logout")
-    .then(() => {
       frappe.app.logout();
-    })
-    .catch((e) => {
-      console.log(e);
-      frappe.app.logout();
-    });
+      setTimeout(()=>{
+          window.nativeInterface
+              .execute("logout")
+              .catch((e) => {
+                  console.log(e);
+              });
+      }, 100)
 };
 
 
