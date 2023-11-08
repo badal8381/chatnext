@@ -236,15 +236,17 @@ window.nativeInterface.nextAilogout = async function () {
 
 window.nativeInterface.SyncContacts = async () => {
     window.nativeInterface.execute("getContacts").then((data) => {
+      
         let d = new frappe.ui.Dialog({
             title: 'Enter details',
-            fields: data.map((contact) => ({
-                label: contact?.name,
-                fieldname: JSON.stringify(contact),
+            fields: data.map((contact) => {
+              return ({
+                label: contact?.name || "No Name",
+                fieldname: JSON.stringify({...contact}),
                 fieldtype: 'Check'
-            })).sort((a, b) => {
-                const x = a.label.toLowerCase();
-                const y = b.label.toLowerCase();
+            })}).sort((a, b) => {
+                const x = a?.label?.toLowerCase();
+                const y = b?.label?.toLowerCase();
                 if (x > y) return 1;
                 if (y > x) return -1;
             }),
@@ -273,7 +275,7 @@ window.nativeInterface.SyncContacts = async () => {
         d.show();
 
     }).catch((e) => {
-        console.error(e);
+        alert(e);
     })
 }
 
