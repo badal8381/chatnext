@@ -13,7 +13,7 @@ from frappe.core.api.file import create_new_folder
 from frappe.model.document import Document
 from frappe.utils import now
 from frappe.utils.file_manager import save_file
-
+import io
 MEDIA_TYPES = ("image", "sticker", "Document", "audio", "video")
 MESSAGE_TYPES = ("image", "sticker", "Document", "audio",
                  "video", "button", "interactive")
@@ -768,3 +768,38 @@ def notify_to_assignees(contact_id: str, subject: str, message_body: str, doctyp
 
     frappe.enqueue("nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.create_notification_for_users", assignee_list=assignee_list,
                    subject=subject, message_body=message_body, from_user=from_user, doctype=doctype, docname=docname)
+
+@frappe.whitelist()
+def link_whatsapp_message():
+    json_data = json.loads(frappe.request.data)
+    data = json_data.get('data')
+    message_id = json_data.get("message")
+    whatsapp_message = frappe.get_doc("WhatsApp Message",message_id)
+    comment = f"""
+                <div style="padding:8px; background:white; border-radius:8px; border:1px solid #EEEEEE;">
+                <div style="display:flex; align-items:flex-start;">
+                    {
+                '<img  style="margin-top:3px;" src="/assets/nextai/assets/icons/Whatsapp_g.svg" alt="whatsapp-icon"/>'
+                }
+                <p style="color:'green'; margin-bottom:4px;margin-left:4px;">Whatsapp Message 'sent':</p>
+                </div>
+                <p style="margin-bottom:0px;">{whatsapp_message.message_body}</p>
+                </div>
+                """
+                
+    
+    for item in data:
+        document = item["documentlist"]["name"]
+        document_name = item["document"]["name"]
+        
+            
+        link = whatsapp_message.append("links",{})
+        link.link_doctype = document
+        link.link_name = document_name
+        try:
+            update_comment(document,document_name, comment)
+        except Exception:
+            pass
+    
+    whatsapp_message.save(ignore_permissions=True)
+    
