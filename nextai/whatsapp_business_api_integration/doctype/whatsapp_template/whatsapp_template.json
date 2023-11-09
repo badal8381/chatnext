@@ -21,6 +21,7 @@
   "status",
   "header_type",
   "sample_media",
+  "default_media",
   "sample",
   "sample_values"
  ],
@@ -115,11 +116,16 @@
    "fieldname": "sample_media",
    "fieldtype": "Attach",
    "label": "Sample Media"
+  },
+  {
+   "fieldname": "default_media",
+   "fieldtype": "Attach",
+   "label": "Default Media"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-03 02:27:52.697315",
+ "modified": "2023-11-07 00:17:11.077974",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",
