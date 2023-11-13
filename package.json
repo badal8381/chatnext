@@ -6,6 +6,9 @@
   "type": "git",
   "url": "git+https://github.com/chromonav/chatnext.git"
  },
+ "scripts": {
+  "test-fixtures": "node fixture-validation.js"
+ },
  "keywords": [
   "Frappe",
   "ERPNext",
