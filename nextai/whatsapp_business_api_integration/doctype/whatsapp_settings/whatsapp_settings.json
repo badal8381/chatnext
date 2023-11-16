@@ -22,8 +22,11 @@
   "botpress_webhook_url",
   "attachment_preferences_section",
   "automatically_download_images",
-  "column_break_9",
   "automatically_download_audio",
+  "column_break_9",
+  "automatically_download_videos",
+  "column_break_q7npm",
+  "automatically_download_documents",
   "contact_access_tab",
   "contact_permission"
  ],
@@ -127,12 +130,28 @@
    "fieldname": "app_id",
    "fieldtype": "Data",
    "label": "App ID"
+  },
+  {
+   "default": "0",
+   "fieldname": "automatically_download_videos",
+   "fieldtype": "Check",
+   "label": "Automatically Download Videos"
+  },
+  {
+   "default": "0",
+   "fieldname": "automatically_download_documents",
+   "fieldtype": "Check",
+   "label": "Automatically Download Documents"
+  },
+  {
+   "fieldname": "column_break_q7npm",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-11-01 02:21:25.329779",
+ "modified": "2023-11-16 01:35:54.663281",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

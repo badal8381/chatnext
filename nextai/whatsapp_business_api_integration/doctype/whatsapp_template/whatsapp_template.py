@@ -227,6 +227,12 @@ def fetch():
             headers=headers,
         )
 
+        # Set the status of existing documents to "DELETED"
+        frappe.db.sql("""
+            UPDATE `tabWhatsApp Template`
+            SET status = 'DELETED'
+        """)
+
         for template in response['data']:
             # set flag to insert or update
             flags = 1
@@ -344,7 +350,6 @@ def fetchTemplate(template_name):
             for component in template['components']:
 
                 print(component)
-
 
                 # update header
                 if component['type'] == "HEADER":

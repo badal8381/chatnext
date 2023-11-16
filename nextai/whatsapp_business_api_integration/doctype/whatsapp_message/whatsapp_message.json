@@ -1,266 +1,266 @@
 {
-  "actions": [],
-  "autoname": "hash",
-  "creation": "2023-07-04 17:12:43.627126",
-  "default_view": "List",
-  "doctype": "DocType",
-  "editable_grid": 1,
-  "engine": "InnoDB",
-  "field_order": [
-    "image_preview",
-    "preview_html_rendered",
-    "preview_html",
-    "section_break_3",
-    "status",
-    "scheduled_at",
-    "from",
-    "to",
-    "message_type",
-    "is_template",
-    "template",
-    "template_data",
-    "interactive_message_data",
-    "is_bot",
-    "column_break_3",
-    "type",
-    "id",
-    "message_body",
-    "link_doctype",
-    "link_doctype_name",
-    "links",
-    "media_information_section",
-    "media_id",
-    "media_hash",
-    "media_mime_type",
-    "column_break_9",
-    "media_filename",
-    "media_caption",
-    "media_file",
-    "media_image",
-    "media_uploaded",
-    "send_error"
-  ],
-  "fields": [
-    {
-      "depends_on": "eval:(doc.message_type==\"Image\"&&doc.media_file)",
-      "fieldname": "image_preview",
-      "fieldtype": "Image",
-      "label": "Image Preview",
-      "options": "media_image"
-    },
-    {
-      "depends_on": "eval:doc.message_type==\"Audio\"||doc.message_type==\"Video\"",
-      "fieldname": "preview_html_rendered",
-      "fieldtype": "HTML",
-      "label": "Preview HTML Rendered"
-    },
-    {
-      "fieldname": "preview_html",
-      "fieldtype": "HTML Editor",
-      "hidden": 1,
-      "label": "Preview HTML"
-    },
-    {
-      "fieldname": "section_break_3",
-      "fieldtype": "Section Break"
-    },
-    {
-      "default": "Pending",
-      "fieldname": "status",
-      "fieldtype": "Select",
-      "in_list_view": 1,
-      "label": "Status",
-      "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled"
-    },
-    {
-      "depends_on": "eval:doc.type===\"Incoming\"",
-      "fieldname": "from",
-      "fieldtype": "Link",
-      "label": "From",
-      "options": "Contact"
-    },
-    {
-      "depends_on": "eval:doc.type===\"Outgoing\"",
-      "fieldname": "to",
-      "fieldtype": "Link",
-      "label": "To",
-      "options": "Contact"
-    },
-    {
-      "fieldname": "message_type",
-      "fieldtype": "Select",
-      "in_list_view": 1,
-      "label": "Message Type",
-      "options": "Text\nImage\nAudio\nVideo\nSystem\nDocument\nButton\nInteractive"
-    },
-    {
-      "fieldname": "column_break_3",
-      "fieldtype": "Column Break"
-    },
-    {
-      "default": "Outgoing",
-      "fieldname": "type",
-      "fieldtype": "Select",
-      "label": "Type",
-      "options": "Incoming\nOutgoing"
-    },
-    {
-      "fieldname": "id",
-      "fieldtype": "Data",
-      "in_list_view": 1,
-      "label": "Message ID",
-      "no_copy": 1,
-      "read_only": 1,
-      "unique": 1
-    },
-    {
-      "fieldname": "message_body",
-      "fieldtype": "Markdown Editor",
-      "label": "Message Body"
-    },
-    {
-      "depends_on": "eval:doc.message_type!=\"Text\"",
-      "fieldname": "media_information_section",
-      "fieldtype": "Section Break",
-      "label": "Media Information"
-    },
-    {
-      "fieldname": "media_id",
-      "fieldtype": "Data",
-      "label": "Media ID",
-      "read_only": 1
-    },
-    {
-      "fieldname": "media_hash",
-      "fieldtype": "Data",
-      "label": "Media Hash",
-      "read_only": 1
-    },
-    {
-      "fieldname": "media_mime_type",
-      "fieldtype": "Data",
-      "label": "Media MIME Type"
-    },
-    {
-      "fieldname": "column_break_9",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "media_filename",
-      "fieldtype": "Data",
-      "label": "Media Filename"
-    },
-    {
-      "fieldname": "media_caption",
-      "fieldtype": "Data",
-      "label": "Media Caption"
-    },
-    {
-      "depends_on": "eval:!(doc.type==\"Outgoing\"&&doc.message_type==\"Image\")",
-      "fieldname": "media_file",
-      "fieldtype": "Attach",
-      "label": "Media File"
-    },
-    {
-      "depends_on": "eval:doc.type==\"Outgoing\"&&doc.message_type==\"Image\"",
-      "fieldname": "media_image",
-      "fieldtype": "Attach Image",
-      "label": "Media Image"
-    },
-    {
-      "default": "0",
-      "fieldname": "media_uploaded",
-      "fieldtype": "Check",
-      "label": "Media Uploaded",
-      "read_only": 1
-    },
-    {
-      "depends_on": "eval:doc.send_error",
-      "fieldname": "send_error",
-      "fieldtype": "Text",
-      "label": "Error while sending"
-    },
-    {
-      "default": "0",
-      "fieldname": "is_template",
-      "fieldtype": "Check",
-      "label": "Is Template"
-    },
-    {
-      "depends_on": "eval:doc.is_template",
-      "fieldname": "template",
-      "fieldtype": "Link",
-      "label": "Template",
-      "options": "WhatsApp Template"
-    },
-    {
-      "depends_on": "eval:doc.is_template",
-      "fieldname": "template_data",
-      "fieldtype": "JSON",
-      "label": "Template Data"
-    },
-    {
-      "fieldname": "link_doctype",
-      "fieldtype": "Link",
-      "label": "Link Doctype",
-      "options": "DocType"
-    },
-    {
-      "depends_on": "link_doctype",
-      "fieldname": "link_doctype_name",
-      "fieldtype": "Dynamic Link",
-      "label": "Link DocType Name",
-      "options": "link_doctype"
-    },
-    {
-      "depends_on": "eval:doc.status===\"Scheduled\"",
-      "fieldname": "scheduled_at",
-      "fieldtype": "Datetime",
-      "label": "Scheduled At"
-    },
-    {
-      "depends_on": "eval:doc.message_type==\"Button\" || doc.message_type==\"Interactive\"",
-      "fieldname": "interactive_message_data",
-      "fieldtype": "JSON",
-      "label": "interactive message data"
-    },
-    {
-      "default": "0",
-      "fieldname": "is_bot",
-      "fieldtype": "Check",
-      "label": "Is Bot"
-    },
-    {
-      "fieldname": "links",
-      "fieldtype": "Table",
-      "label": "Links",
-      "options": "Dynamic Link"
-    }
-  ],
-  "image_field": "media_image",
-  "index_web_pages_for_search": 1,
-  "links": [],
-  "modified": "2023-11-05 09:09:48.054274",
-  "modified_by": "Administrator",
-  "module": "WhatsApp Business API Integration",
-  "name": "WhatsApp Message",
-  "naming_rule": "Random",
-  "owner": "Administrator",
-  "permissions": [
-    {
-      "create": 1,
-      "delete": 1,
-      "email": 1,
-      "export": 1,
-      "print": 1,
-      "read": 1,
-      "report": 1,
-      "role": "System Manager",
-      "share": 1,
-      "write": 1
-    }
-  ],
-  "sort_field": "modified",
-  "sort_order": "DESC",
-  "states": []
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2023-07-04 17:12:43.627126",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "image_preview",
+  "preview_html_rendered",
+  "preview_html",
+  "section_break_3",
+  "status",
+  "scheduled_at",
+  "from",
+  "to",
+  "message_type",
+  "is_template",
+  "template",
+  "template_data",
+  "interactive_message_data",
+  "is_bot",
+  "column_break_3",
+  "type",
+  "id",
+  "message_body",
+  "link_doctype",
+  "link_doctype_name",
+  "links",
+  "media_information_section",
+  "media_id",
+  "media_hash",
+  "media_mime_type",
+  "column_break_9",
+  "media_filename",
+  "media_caption",
+  "media_file",
+  "media_image",
+  "media_uploaded",
+  "send_error"
+ ],
+ "fields": [
+  {
+   "depends_on": "eval:(doc.message_type==\"Image\"&&doc.media_file)",
+   "fieldname": "image_preview",
+   "fieldtype": "Image",
+   "label": "Image Preview",
+   "options": "media_image"
+  },
+  {
+   "depends_on": "eval:doc.message_type==\"Audio\"||doc.message_type==\"Video\"",
+   "fieldname": "preview_html_rendered",
+   "fieldtype": "HTML",
+   "label": "Preview HTML Rendered"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML Editor",
+   "hidden": 1,
+   "label": "Preview HTML"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled"
+  },
+  {
+   "depends_on": "eval:doc.type===\"Incoming\"",
+   "fieldname": "from",
+   "fieldtype": "Link",
+   "label": "From",
+   "options": "Contact"
+  },
+  {
+   "depends_on": "eval:doc.type===\"Outgoing\"",
+   "fieldname": "to",
+   "fieldtype": "Link",
+   "label": "To",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "message_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Message Type",
+   "options": "Text\nImage\nAudio\nVideo\nSystem\nDocument\nButton\nInteractive"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Outgoing",
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Incoming\nOutgoing"
+  },
+  {
+   "fieldname": "id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Message ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "message_body",
+   "fieldtype": "Markdown Editor",
+   "label": "Message Body"
+  },
+  {
+   "depends_on": "eval:doc.message_type!=\"Text\"",
+   "fieldname": "media_information_section",
+   "fieldtype": "Section Break",
+   "label": "Media Information"
+  },
+  {
+   "fieldname": "media_id",
+   "fieldtype": "Data",
+   "label": "Media ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "media_hash",
+   "fieldtype": "Data",
+   "label": "Media Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "media_mime_type",
+   "fieldtype": "Data",
+   "label": "Media MIME Type"
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "media_filename",
+   "fieldtype": "Data",
+   "label": "Media Filename"
+  },
+  {
+   "fieldname": "media_caption",
+   "fieldtype": "Data",
+   "label": "Media Caption"
+  },
+  {
+   "depends_on": "eval:!(doc.type==\"Outgoing\"&&doc.message_type==\"Image\")",
+   "fieldname": "media_file",
+   "fieldtype": "Attach",
+   "label": "Media File"
+  },
+  {
+   "depends_on": "eval:doc.type==\"Outgoing\"&&doc.message_type==\"Image\"",
+   "fieldname": "media_image",
+   "fieldtype": "Attach Image",
+   "label": "Media Image"
+  },
+  {
+   "default": "0",
+   "fieldname": "media_uploaded",
+   "fieldtype": "Check",
+   "label": "Media Uploaded",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.send_error",
+   "fieldname": "send_error",
+   "fieldtype": "Text",
+   "label": "Error while sending"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_template",
+   "fieldtype": "Check",
+   "label": "Is Template"
+  },
+  {
+   "depends_on": "eval:doc.is_template",
+   "fieldname": "template",
+   "fieldtype": "Link",
+   "label": "Template",
+   "options": "WhatsApp Template"
+  },
+  {
+   "depends_on": "eval:doc.is_template",
+   "fieldname": "template_data",
+   "fieldtype": "JSON",
+   "label": "Template Data"
+  },
+  {
+   "fieldname": "link_doctype",
+   "fieldtype": "Link",
+   "label": "Link Doctype",
+   "options": "DocType"
+  },
+  {
+   "depends_on": "link_doctype",
+   "fieldname": "link_doctype_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Link DocType Name",
+   "options": "link_doctype"
+  },
+  {
+   "depends_on": "eval:doc.status===\"Scheduled\"",
+   "fieldname": "scheduled_at",
+   "fieldtype": "Datetime",
+   "label": "Scheduled At"
+  },
+  {
+   "depends_on": "eval:doc.message_type==\"Button\" || doc.message_type==\"Interactive\"",
+   "fieldname": "interactive_message_data",
+   "fieldtype": "JSON",
+   "label": "interactive message data"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_bot",
+   "fieldtype": "Check",
+   "label": "Is Bot"
+  },
+  {
+   "fieldname": "links",
+   "fieldtype": "Table",
+   "label": "Links",
+   "options": "Dynamic Link"
+  }
+ ],
+ "image_field": "media_image",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-11-15 23:11:45.064151",
+ "modified_by": "Administrator",
+ "module": "WhatsApp Business API Integration",
+ "name": "WhatsApp Message",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
 }

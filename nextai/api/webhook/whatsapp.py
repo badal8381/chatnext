@@ -1,11 +1,111 @@
+import json
+from typing import Dict
+
 import frappe
 from werkzeug.wrappers import Response
 
 from nextai.utils import send_request
-from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import (
-    create_whatsapp_message,
-    process_status_update,
-)
+
+MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
+
+
+def create_or_get_contact(wa_id, contact_name):
+    if not frappe.db.exists("Contact", {"whatsapp_id": wa_id}):
+        contact = frappe.get_doc(
+            {
+                "doctype": "Contact",
+                "first_name": contact_name,
+                "whatsapp_id": wa_id,
+            }
+        ).insert(ignore_permissions=True)
+    else:
+        contact_i = frappe.get_all("Contact", filters={
+            "whatsapp_id": wa_id}, fields=["*"], limit_page_length=1)[0]
+        contact = frappe.get_doc('Contact', contact_i["name"])
+    return contact
+
+
+def process_status_update(status: Dict):
+    message_id = status.get("id")
+    status = status.get("status")
+
+    frappe.db.set_value(
+        "WhatsApp Message", {"id": message_id}, "status", status.title()
+    )
+
+
+def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=False):
+    # print("create_whatsapp_message")
+    message_type = message.get("type")
+    # Create whatsapp contact doc if not exists
+    received_from = message.get("from")
+    sent_to = message.get("to")
+    whatsapp_no = sent_to if outgoing else received_from
+
+    contact_name = None
+    if contacts:
+        contact_name = contacts[whatsapp_no]
+
+    if not contact_name:
+        contact_name = "Unknown Number:" + whatsapp_no
+
+    contact = create_or_get_contact(whatsapp_no, contact_name)
+
+    message_data = {
+        "doctype": "WhatsApp Message",
+        "type": "Outgoing" if outgoing else "Incoming",
+        "status": "Sent" if outgoing else "Received",
+        "id": message.get("id"),
+        "message_type": message_type.title(),
+        "is_bot": True if bot else False
+    }
+
+    if outgoing:
+        message_data["to"] = contact.name
+    else:
+        message_data["from"] = contact.name
+
+    if message_type == "text":
+        message_data["message_body"] = message.get("text").get("body")
+    elif message_type in MEDIA_TYPES:
+        message_data["media_id"] = message.get(message_type).get("id")
+        message_data["media_mime_type"] = message.get(message_type).get("mime_type")
+        message_data["media_hash"] = message.get(message_type).get("sha256")
+        if message_type == "document":
+            message_data["media_filename"] = message.get("document").get("filename")
+            message_data["media_caption"] = message.get("document").get("caption")
+    elif message_type == "interactive":
+        message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+    elif message_type == "button":
+        message_data["interactive_message_data"] = json.dumps(message.get("button"))
+
+    # print("message_data", json.dumps(message_data, default=str, indent=6))
+    wa_message_docs = frappe.get_doc(message_data).insert(ignore_permissions=True)
+    wa_message_docs.notify_update()
+
+    wants_automatic_image_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_images")
+    wants_automatic_audio_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_audio")
+    wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_documents")
+    wants_automatic_videos_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_videos")
+
+    if (
+        message_type == "image" and wants_automatic_image_downloads
+    ) or (
+        message_type == "audio" and wants_automatic_audio_downloads
+    ) or (
+        message_type == "document" and wants_automatic_documents_downloads
+    ) or (
+        message_type == "video" and wants_automatic_videos_downloads
+    ):
+        try:
+            current_user = frappe.session.user
+            frappe.set_user("Administrator")
+            wa_message_docs.download_media()
+            frappe.set_user(current_user)
+        except:
+            frappe.log_error(f"Problem downloading {wa_message_docs.message_type}", frappe.get_traceback())
+
+    return wa_message_docs
 
 
 @frappe.whitelist(allow_guest=True)
@@ -24,7 +124,7 @@ def handle():
 
         message_contact = None
         for message in messages:
-            message = create_whatsapp_message(message, contacts_map)
+            message = create_message(message, contacts_map)
             message_contact = message.get("from")
 
         frappe.get_doc(
@@ -45,7 +145,6 @@ def handle():
 
     except Exception:
         frappe.log_error("WhatsApp Webhook Log Error", frappe.get_traceback())
-        frappe.throw("Something went wrong")
 
 
 def verify_token_and_fulfill_challenge():
