@@ -10,8 +10,11 @@ frappe.ui.form.on("Web Form", {
     frappe
       .require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"])
       .then(() => {
-        const FormBuilder = document.querySelector("#form-builder");
-        FormBuilder.frm = frm;
+        const FormBuilder = document.querySelector("#web_form_form_builder");
+        const formEl = document.createElement("form-builder")
+        formEl.id = "form-builder"
+        formEl.frm = frm
+        FormBuilder.appendChild(formEl)
       });
   },
   doc_type: async function (frm) {
