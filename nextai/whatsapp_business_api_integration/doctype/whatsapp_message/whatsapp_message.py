@@ -502,7 +502,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
         wa_message = {
             "doctype": "WhatsApp Message",
             "type": "Outgoing",
-            "message_type": message_type if message_type else "text" if not has_media else media_type,
+            "message_type": message_type if message_type else "Text" if not has_media else media_type,
             "to": conatct_name,
             "message_body": message_body,
             "media_file": media_file,
@@ -525,7 +525,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
         wa_message = {
             "doctype": "WhatsApp Message",
             "type": "Outgoing",
-            "message_type": "text",
+            "message_type": "Text",
             "to": conatct_name,
             "message_body": message_body,
         }

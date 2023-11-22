@@ -10,7 +10,11 @@ MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
 
 def create_or_get_contact(wa_id, contact_name):
-    if not frappe.db.exists("Contact", {"whatsapp_id": wa_id}):
+    if frappe.db.exists("Contact", {"whatsapp_id": wa_id}):
+        contact_i = frappe.get_all("Contact", filters={
+            "whatsapp_id": wa_id}, fields=["*"], limit_page_length=1)[0]
+        contact = frappe.get_doc('Contact', contact_i["name"])
+    else:
         contact = frappe.get_doc(
             {
                 "doctype": "Contact",
@@ -18,10 +22,6 @@ def create_or_get_contact(wa_id, contact_name):
                 "whatsapp_id": wa_id,
             }
         ).insert(ignore_permissions=True)
-    else:
-        contact_i = frappe.get_all("Contact", filters={
-            "whatsapp_id": wa_id}, fields=["*"], limit_page_length=1)[0]
-        contact = frappe.get_doc('Contact', contact_i["name"])
     return contact
 
 
@@ -85,7 +85,8 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
 
     wants_automatic_image_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_images")
     wants_automatic_audio_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_audio")
-    wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_documents")
+    wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings",
+                                                                     "automatically_download_documents")
     wants_automatic_videos_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_videos")
 
     if (
