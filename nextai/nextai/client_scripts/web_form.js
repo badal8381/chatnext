@@ -11,11 +11,27 @@ frappe.ui.form.on("Web Form", {
       .require(["/assets/nextai/node_modules/chatnext-ui/dist/index.css"])
       .then(() => {
         const FormBuilder = document.querySelector("#web_form_form_builder");
-        const formEl = document.createElement("form-builder")
-        formEl.id = "form-builder"
-        formEl.frm = frm
-        FormBuilder.appendChild(formEl)
+        const formEl = document.createElement("form-builder");
+        formEl.id = "form-builder";
+        formEl.frm = frm;
+        FormBuilder.appendChild(formEl);
       });
+
+    const iframeWidth = 860;
+    const iframeHeight = 500;
+    const baseUrl = `${window.location.origin}/form-embed?web_form_name=`;
+
+    const documentName = frm.doc.name;
+
+    const iframeCode = `  <iframe
+    width="${iframeWidth}"
+    height="${iframeHeight}"
+    src="${baseUrl}${documentName}"
+    frameborder="0"
+    allowfullscreen
+  ></iframe>`;
+
+    frm.set_value("custom_iframe_code_snippet", iframeCode);
   },
   doc_type: async function (frm) {
     const FormBuilder = document.querySelector("#form-builder");

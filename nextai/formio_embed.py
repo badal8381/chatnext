@@ -4,9 +4,12 @@ import re
 from werkzeug.wrappers import Response
 
 # Convert camelCase to snake_case
+
+
 def camel_to_snake(key):
     s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', key)
     return re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
+
 
 @frappe.whitelist(allow_guest=True)
 def get_web_form_data(**kwargs):
@@ -54,3 +57,22 @@ def get_web_form_data(**kwargs):
     except Exception as e:
         response_data = {'success': False, 'message': str(e)}
         return Response(json.dumps(response_data), status=500, content_type='application/json')
+
+
+@frappe.whitelist(allow_guest=True)
+def get_form_styles(**kwargs):
+    web_form_name = kwargs.get('web_form_name')
+
+    if web_form_name:
+        web_form = frappe.get_doc('Web Form', web_form_name)
+        form_styles = web_form.custom_css_style
+
+        if form_styles:
+            # Parse the JSON string into a Python dictionary
+            parsed_form_styles = json.loads(form_styles)
+
+            return Response(json.dumps(parsed_form_styles), status=200, content_type='application/json')
+        else:
+            return Response(json.dumps({}), status=200, content_type='application/json')
+
+    raise Exception('Invalid request. Please provide a web_form_name parameter.')
