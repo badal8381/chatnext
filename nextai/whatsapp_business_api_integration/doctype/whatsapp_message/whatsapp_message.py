@@ -21,6 +21,8 @@ MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 MEDIA_TITLE_TYPES = ("Image", "Sticker", "Document", "Audio", "Video")
 MESSAGE_TYPES = ("image", "sticker", "document", "audio", "video", "button", "interactive")
 
+META_WA_API_URL = "https://graph.facebook.com/v18.0"
+
 
 class WhatsAppMessage(Document):
     def validate(self):
@@ -58,11 +60,11 @@ class WhatsAppMessage(Document):
         access_token = frappe.utils.password.get_decrypted_password(
             "Whatsapp Settings", "Whatsapp Settings", "access_token"
         )
-        api_base = "https://graph.facebook.com/v17.0"
+
         phone_number_id = frappe.db.get_single_value(
             "Whatsapp Settings", "phone_number_id")
 
-        endpoint = f"{api_base}/{phone_number_id}/messages"
+        endpoint = f"{META_WA_API_URL}/{phone_number_id}/messages"
 
         template = frappe.get_doc("WhatsApp Template", self.template)
         language_code = template.language_code
@@ -87,23 +89,21 @@ class WhatsAppMessage(Document):
                 ]
             }
         }
-        if self.message_type == "Document" and self.is_template:
+
+        message_type = str(self.message_type.lower())
+
+        if message_type in MEDIA_TYPES:
             current_url = host_overwrite or get_host_with_protocol()
 
-            parts = self.media_file.split("/")
-            if len(parts) >= 2:
-                file_name = parts[2]
-
+            parameter = {}
+            parameter["type"] = message_type
+            parameter[message_type] = {
+                "link": f"{current_url}{self.media_file}",
+            }
             updated_header = {
                 "type": "header",
                 "parameters": [
-                    {
-                        "type": "document",
-                        "document": {
-                            "link": f"{current_url}{self.media_file}",
-                            "filename": file_name
-                        }
-                    }
+                    parameter
                 ]
             }
             request_data["template"]["components"].insert(0, updated_header)
@@ -153,13 +153,13 @@ class WhatsAppMessage(Document):
         access_token = frappe.utils.password.get_decrypted_password(
             "Whatsapp Settings", "Whatsapp Settings", "access_token"
         )
-        api_base = "https://graph.facebook.com/v13.0"
+
         phone_number_id = frappe.db.get_single_value(
             "Whatsapp Settings", "phone_number_id")
 
-        endpoint = f"{api_base}/{phone_number_id}/messages"
+        endpoint = f"{META_WA_API_URL}/{phone_number_id}/messages"
 
-        response_data = {
+        request_data = {
             "messaging_product": "whatsapp",
             "recipient_type": "individual",
             "to": frappe.get_value('Contact', self.to, 'whatsapp_id'),
@@ -167,27 +167,24 @@ class WhatsAppMessage(Document):
         }
 
         if self.message_type == "Text":
-            response_data["text"] = {
-                "preview_url": False, "body": self.message_body}
+            request_data["text"] = {"preview_url": False, "body": self.message_body}
 
         if self.message_type in MEDIA_TITLE_TYPES:
             if not self.media_id:
                 frappe.throw(
                     "Please attach and upload the media before sending this message.")
 
-            response_data[self.message_type.lower()] = {
+            request_data[self.message_type.lower()] = {
                 "id": self.media_id,
             }
 
             if self.message_type == "document":
-                response_data[self.message_type.lower(
-                )]["filename"] = self.media_filename
-                response_data[self.message_type.lower(
-                )]["caption"] = self.media_caption
+                request_data[self.message_type.lower()]["filename"] = self.media_filename
+                request_data[self.message_type.lower()]["caption"] = self.media_caption
 
         response = requests.post(
             endpoint,
-            json=response_data,
+            json=request_data,
             headers={
                 "Authorization": "Bearer " + access_token,
                 "Content-Type": "application/json",
@@ -248,10 +245,9 @@ class WhatsAppMessage(Document):
         if not self.media_id:
             frappe.throw("`media_id` is missing.")
 
-        api_base = "https://graph.facebook.com/v13.0"
         access_token = self.get_access_token()
         response = requests.get(
-            f"{api_base}/{self.media_id}",
+            f"{META_WA_API_URL}/{self.media_id}",
             headers={
                 "Authorization": "Bearer " + access_token,
             },
@@ -277,7 +273,7 @@ class WhatsAppMessage(Document):
             "File", {"file_url": self.media_file}
         ).get_full_path()
         access_token = self.get_access_token()
-        api_base = "https://graph.facebook.com/v13.0"
+
         phone_number_id = frappe.db.get_single_value(
             "WhatsApp Settings", "phone_number_id")
 
@@ -296,7 +292,7 @@ class WhatsAppMessage(Document):
             "type": (None, self.media_mime_type),
         }
         response = requests.post(
-            f"{api_base}/{phone_number_id}/media",
+            f"{META_WA_API_URL}/{phone_number_id}/media",
             files=form_data,
             headers={
                 "Authorization": "Bearer " + access_token,
@@ -317,7 +313,7 @@ class WhatsAppMessage(Document):
 
         phone_number_id = frappe.db.get_single_value(
             "WhatsApp Settings", "phone_number_id")
-        endpoint = f"https://graph.facebook.com/v13.0/{phone_number_id}/messages"
+        endpoint = f"{META_WA_API_URL}/{phone_number_id}/messages"
         access_token = self.get_access_token()
 
         response = requests.post(

@@ -2,16 +2,16 @@
 # For license information, please see license.txt
 
 import json
-import re
 import mimetypes
-import requests
+import re
 
 import frappe
+import requests
 from frappe.desk.form.utils import get_pdf_link
 from frappe.integrations.utils import make_post_request, make_request
 from frappe.model.document import Document
 
-from nextai.utils import get_host_with_protocol
+from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import META_WA_API_URL
 
 
 class WhatsAppTemplate(Document):
@@ -157,7 +157,7 @@ class WhatsAppTemplate(Document):
         settings = frappe.get_doc("Whatsapp Settings", "Whatsapp Settings")
         self._token = settings.get_password("access_token")
         self._url = "https://graph.facebook.com"
-        self._version = "v13.0"
+        self._version = "v18.0"
         self._business_id = settings.business_account_id
         self._app_id = settings.app_id
 
@@ -168,7 +168,7 @@ class WhatsAppTemplate(Document):
 
     def on_trash(self):
         self.get_settings()
-        url = f'{self._url}/{self._version}/{self._business_id}/message_templates?name={self.name}'
+        url = f'{META_WA_API_URL}/{self._business_id}/message_templates?name={self.name}'
         try:
             make_request("DELETE", url, headers=self._headers)
         except Exception:
@@ -212,7 +212,7 @@ def fetch():
     settings = frappe.get_doc("Whatsapp Settings", "Whatsapp Settings")
     token = settings.get_password("access_token")
     url = "https://graph.facebook.com"
-    version = "v13.0"
+    version = "v18.0"
     business_id = settings.business_account_id
 
     headers = {
@@ -310,7 +310,7 @@ def fetchTemplate(template_name):
     settings = frappe.get_doc("Whatsapp Settings", "Whatsapp Settings")
     token = settings.get_password("access_token")
     url = "https://graph.facebook.com"
-    version = "v13.0"
+    version = "v18.0"
     business_id = settings.business_account_id
 
     headers = {

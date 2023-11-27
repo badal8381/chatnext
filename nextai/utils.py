@@ -1,12 +1,9 @@
-
-from frappe.sessions import Session
-import frappe
-
 import base64
 import json
 
+import frappe
 import requests
-
+from frappe.sessions import Session
 
 
 def create_response(type, message):
@@ -15,7 +12,12 @@ def create_response(type, message):
         "data": message
     }
 
+
 def get_host_with_protocol():
+    host_name = frappe.get_site_config().get('host_name')
+    if host_name:
+        return host_name
+
     current_host = frappe.get_request_header("Host")
     current_protocol = frappe.get_request_header("X-Forwarded-Proto")
 
@@ -38,10 +40,11 @@ def create_session(user, host):
             full_name=user.full_name,
             user_type=user.user_type,
         )
-        dataString = '{"host":"'+ host +'", "login": "'+ session.sid +'"}'
-        return settings.deeplink_url + "/login?loginData="+base64.b64encode(dataString.encode('utf-8')).decode()
+        dataString = '{"host":"' + host + '", "login": "' + session.sid + '"}'
+        return settings.deeplink_url + "/login?loginData=" + base64.b64encode(dataString.encode('utf-8')).decode()
     except Exception as e:
         frappe.logger("session").exception(e)
+
 
 def send_request(url, payload, method="GET", headers=None):
     if headers is None:
@@ -52,4 +55,3 @@ def send_request(url, payload, method="GET", headers=None):
     }
     response = requests.request(method, url, headers=headers, data=json.dumps(payload, default=str))
     return response
-
