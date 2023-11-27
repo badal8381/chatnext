@@ -1,0 +1,20 @@
+{
+ "trailingComma": "es5",
+ "tabWidth": 2,
+ "semi": false,
+ "singleQuote": false,
+ "overrides": [
+  {
+   "files": "nextai/**/*.json",
+   "options": {
+    "tabWidth": 1
+   }
+  },
+  {
+   "files": "nextai/**/*.py",
+   "options": {
+    "tabWidth": 4
+   }
+  }
+ ]
+}

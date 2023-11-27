@@ -11,24 +11,19 @@ MEDIA_TYPES = ("image", "sticker", "document", "audio", "video")
 
 def create_or_get_contact(wa_id, contact_name):
     if frappe.db.exists("Contact", {"whatsapp_id": wa_id}):
-        contact_i = frappe.get_all("Contact", filters={
-            "whatsapp_id": wa_id}, fields=["*"], limit_page_length=1)[0]
-        contact = frappe.get_doc('Contact', contact_i["name"])
+        contact = frappe.get_last_doc("Contact", filters={"whatsapp_id": wa_id})
     else:
-        contact = frappe.get_doc(
-            {
-                "doctype": "Contact",
-                "first_name": contact_name,
-                "whatsapp_id": wa_id,
-            }
-        ).insert(ignore_permissions=True)
+        contact = frappe.get_doc({
+            "doctype": "Contact",
+            "first_name": contact_name,
+            "whatsapp_id": wa_id,
+        }).insert(ignore_permissions=True)
     return contact
 
 
 def process_status_update(status: Dict):
     message_id = status.get("id")
     status = status.get("status")
-
     frappe.db.set_value(
         "WhatsApp Message", {"id": message_id}, "status", status.title()
     )
