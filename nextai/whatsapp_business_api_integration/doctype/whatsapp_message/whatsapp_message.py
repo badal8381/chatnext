@@ -338,7 +338,7 @@ class WhatsAppMessage(Document):
         contact_id = self.get('from') or self.get('to')
         if contact_id:
             contact = frappe.get_doc("Contact", contact_id)
-            contact.custom_last_interacted = self.creation
+            contact.custom_last_message_interaction = self.creation
             if self.type == "Incoming":
                 contact.last_whatsapp_message_received = self.creation
                 subject = f"Message From <b>{self.get('from')}</b>"
