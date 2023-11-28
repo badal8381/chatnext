@@ -22,7 +22,7 @@ const knownCustomFields = [
   "Contact-whatsapp_unread_count",
   "Contact-persona_type",
   "Contact-custom_is_archived_contact",
-  "Contact-custom_last_interacted",
+  "Contact-custom_last_message_interaction",
   "User-chatnext_api_key",
   "User-chatnext_api_secret",
 ]
