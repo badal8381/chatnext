@@ -571,13 +571,13 @@ def send_print(doctype: str, docname: str, contact_name: str, format: str, templ
     pdf_url = save_file(file_name, pdf_data, doctype, docname,
                         folder=doctype_folder, is_private=0)
     if template_name and template_data:
-        message_type = "document"
+        message_type = "Document"
         send_templated_message(contact_name=contact_name, media_file=pdf_url.file_url, template_name=template_name,
                                template_data=template_data, media_mime_type="application/pdf", media_filename=file_name,
-                               message_type=message_type, media_caption=file_name, media_type=message_type,
+                               message_type=message_type, media_caption=file_name, media_type=message_type.lower(),
                                link_doctype=doctype, link_doctype_name=docname)
     else:
-        send_message(contact_name, "", True, pdf_url.file_url, "document", "application/pdf", file_name, file_name,
+        send_message(contact_name, "", True, pdf_url.file_url, "Document", "application/pdf", file_name, file_name,
                      template_name=template_name, template_data=template_data)
 
 
