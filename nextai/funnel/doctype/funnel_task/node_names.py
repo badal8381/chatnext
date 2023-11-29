@@ -1,19 +1,26 @@
-# Whatsapp Question Answer
-# Whatsapp Answer Filter
-# Whatsapp Message Collect
-# Set Whatsapp Answer
-# Set Value
-# Wait
-# Filter
-# Send Mail
-# Send Whatsapp
-
 # action_node_names
-SET_VALUE = "Set Value"
-WAIT_NODE = "Wait"
-FILTER = "Filter"
-SEND_MAIL = "Send Mail"
-SEND_WHATSAPP = "Send Whatsapp"
+var_filter = "var_filter"
+send_mail = "send_mail"
+whatsapp_question_single_choice = "whatsapp_question_single_choice"
+update_doctype = "update_doctype"
+text_intent_detection = "text_intent_detection"
+create_doctype = "create_doctype"
+send_file_message_whatsapp = "send_file_message_whatsapp"
+send_video_message_whatsapp = "send_video_message_whatsapp"
+send_image_message_whatsapp = "send_image_message_whatsapp"
+send_audio_message_whatsapp = "send_audio_message_whatsapp"
+exec_python = "exec_python"
+wait_node = "wait_node"
+send_message_whatsapp = "send_message_whatsapp"
+on_whatsapp_reply = "on_whatsapp_reply"
+send_template_whatsapp = "send_template_whatsapp"
+whatsapp_question_boolean = "whatsapp_question_boolean"
+whatsapp_question_email = "whatsapp_question_email"
+whatsapp_question_raw = "whatsapp_question_raw"
+whatsapp_question_mobile = "whatsapp_question_mobile"
+create_print_file = "create_print_file"
 
 # trigger_node_names
-DOCTYPE_EVENT = "Doctype Event"
+document_event_trigger = "document_event_trigger"
+whatsapp_trigger = "whatsapp_trigger"
+manual_trigger = "manual_trigger"

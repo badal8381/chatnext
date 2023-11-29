@@ -1,5 +1,4 @@
 import json
-import traceback
 from datetime import datetime
 
 import frappe
@@ -7,24 +6,21 @@ import frappe
 from nextai.funnel.doctype.funnel_task import task_states
 
 
-def create_new_task(data, target_node_id, trigger_node_id, parent_task_name, after=datetime.now(), task_info=None,
+def create_new_task(workflow_id, target_node_id, trigger_node_id, parent_task_name, after=datetime.now(),
+                    task_info=None,
                     status=task_states.PENDING):
-    if data.get("doc") and data.get("doc").get("name") and data.get("doc").get("doctype"):
-        data["doc"] = {
-            "name": data.get("doc").get("name"),
-            "doctype": data.get("doc").get("doctype")
-        }
-    if not task_info:
-        stack_trace = traceback.format_stack()
-        task_info = {
-            "stack": stack_trace
-        }
-    else:
-        task_info["stack"] = traceback.format_stack()
+    # NOT TO REMOVE::  sometimes required for debugging
+    # if not task_info:
+    #     stack_trace = traceback.format_stack()
+    #     task_info = {
+    #         "stack": stack_trace
+    #     }
+    # else:
+    #     task_info["stack"] = traceback.format_stack()
 
     task = json.loads(json.dumps({
         "doctype": "Funnel Task",
-        "data": data,
+        "workflow": workflow_id,
         "trigger_after": str(after),
         "target_node_id": target_node_id,
         "trigger_node_id": trigger_node_id,

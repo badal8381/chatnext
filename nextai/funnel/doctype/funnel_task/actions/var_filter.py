@@ -4,53 +4,53 @@ import re
 import frappe
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 
 
-def doc_filter(action_node, task_data):
+def var_filter(action_node, variables):
     node_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
+    src_doc = variables['doc']
     doc = frappe.get_doc(src_doc["doctype"], src_doc["name"])
     target_handle_id = "yes"
 
     for filter in node_data["filters"]:
-        field = filter.get("field")
+        variable = filter.get("variable")
+        if variable:
+            variable = format_with_variables(variable, variables)
         match = filter.get("match")
-        select = filter.get("select")
-        select_data = filter.get("select_data")
         value = filter.get("value")
-
-        if select:
-            value = select_data
+        if value:
+            value = format_with_variables(value, variables)
 
         if match == "equals":
-            if str(doc.get(field)).strip() != str(value).strip():
+            if str(doc.get(variable)).strip() != str(value).strip():
                 target_handle_id = "no"
                 break
         elif match == "not_equals":
-            if str(doc.get(field)).strip() == str(value).strip():
+            if str(doc.get(variable)).strip() == str(value).strip():
                 target_handle_id = "no"
                 break
         elif match == "contains":
-            if str(value) not in str(doc.get(field)):
+            if str(value) not in str(doc.get(variable)):
                 target_handle_id = "no"
                 break
         elif match == "not_contains":
-            if str(value) in str(doc.get(field)):
+            if str(value) in str(doc.get(variable)):
                 target_handle_id = "no"
                 break
         elif match == "regex":
             try:
-                if not re.compile(value).match(str(doc.get(field))):
+                if not re.compile(value).match(str(doc.get(variable))):
                     target_handle_id = "no"
                     break
             except Exception as e:
                 raise Exception("Invalid regex (" + value + ") in filter, " + str(e))
         elif match == "is_set":
-            if not doc.get(field) and str(doc.get(field)) != "0":
+            if not doc.get(variable) and str(doc.get(variable)) != "0":
                 target_handle_id = "no"
                 break
         elif match == "is_not_set":
-            if doc.get(field) or str(doc.get(field)) == "0":
+            if doc.get(variable) or str(doc.get(variable)) == "0":
                 target_handle_id = "no"
                 break
         else:
@@ -58,7 +58,7 @@ def doc_filter(action_node, task_data):
 
     return {
         action_return_keys.result: {
-            **task_data,
+            "variables": variables,
             "filter_result": {
                 "filter_result": target_handle_id,
                 "filters": node_data["filters"]

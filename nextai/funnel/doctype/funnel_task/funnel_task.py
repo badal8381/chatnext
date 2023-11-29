@@ -7,23 +7,42 @@ from datetime import datetime
 import frappe
 from frappe.model.document import Document
 
-from nextai.funnel.doctype.funnel_task.actions.doc_filter import doc_filter
+from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
+from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
+from nextai.funnel.doctype.funnel_task.actions.create_print_file import create_print_file
+from nextai.funnel.doctype.funnel_task.actions.exec_python import exec_python
+from nextai.funnel.doctype.funnel_task.actions.on_whatsapp_reply import on_whatsapp_reply
+from nextai.funnel.doctype.funnel_task.actions.send_audio_message_whatsapp import send_audio_message_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_file_message_whatsapp import send_file_message_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_image_message_whatsapp import send_image_message_whatsapp
 from nextai.funnel.doctype.funnel_task.actions.send_mail import send_mail
-from nextai.funnel.doctype.funnel_task.actions.send_whatsapp import send_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_message_whatsapp import send_message_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_template_whatsapp import send_template_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_video_message_whatsapp import send_video_message_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text_intent_detection
+from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
+from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
 from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import whatsapp_question_boolean
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import whatsapp_question_email
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import whatsapp_question_mobile
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
 from . import node_names
 from . import task_states
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
     get_next_action_nodes
 from .utils.get_pending_tasks import get_all_pending_tasks
+from .utils.is_on_cloud import is_on_cloud
+from .utils.logger import debug
 
 
 class FunnelTask(Document):
     pass
 
 
-def execute_custom_action_node(action_node, data):
+def execute_custom_action_node(action_node, variables):
     node_doc = frappe.get_doc("Funnel Node", action_node.type)
 
     if not node_doc:
@@ -37,36 +56,55 @@ def execute_custom_action_node(action_node, data):
         raise Exception("No python function defined for node:" + node_doc.name)
 
     try:
-        return frappe.call(python_function_dotted_path, action_node=action_node, task_data=data)
+        return frappe.call(python_function_dotted_path, action_node=action_node, variables=variables)
     except Exception as e:
         raise Exception("Error executing custom node:" + str(e))
 
 
-def execute_node(node_id, data):
-    # get node data
-    action_nodes = get_action_node_from_id(node_id)
-    if not len(action_nodes):
-        raise Exception("No action found with id:" + node_id)
-
-    action_node = action_nodes[0]
-
-    # fetch latest doc data
-    if data.get("doc"):
-        data["doc"] = frappe.get_doc(data["doc"]["doctype"], data["doc"]["name"]).as_dict()
-    else:
-        raise Exception("No doc found in data to execute node: (" + node_id + ") " + action_node.type)
-
+def execute_node(action_node, variables):
     funnel_node = frappe.get_doc("Funnel Node", action_node.type)
     if funnel_node.is_custom:
-        return execute_custom_action_node(action_node, data)
-    elif action_node.type == node_names.WAIT_NODE:
-        return wait_node(action_node, data)
-    elif action_node.type == node_names.FILTER:
-        return doc_filter(action_node, data)
-    elif action_node.type == node_names.SEND_MAIL:
-        return send_mail(action_node, data)
-    elif action_node.type == node_names.SEND_WHATSAPP:
-        return send_whatsapp(action_node, data)
+        return execute_custom_action_node(action_node, variables)
+    elif action_node.type == node_names.wait_node:
+        return wait_node(action_node, variables)
+    elif action_node.type == node_names.var_filter:
+        return var_filter(action_node, variables)
+    elif action_node.type == node_names.send_mail:
+        return send_mail(action_node, variables)
+    elif action_node.type == node_names.send_template_whatsapp:
+        return send_template_whatsapp(action_node, variables)
+    elif action_node.type == node_names.send_message_whatsapp:
+        return send_message_whatsapp(action_node, variables)
+    elif action_node.type == node_names.send_image_message_whatsapp:
+        return send_image_message_whatsapp(action_node, variables)
+    elif action_node.type == node_names.send_audio_message_whatsapp:
+        return send_audio_message_whatsapp(action_node, variables)
+    elif action_node.type == node_names.send_file_message_whatsapp:
+        return send_file_message_whatsapp(action_node, variables)
+    elif action_node.type == node_names.send_video_message_whatsapp:
+        return send_video_message_whatsapp(action_node, variables)
+    elif action_node.type == node_names.exec_python:
+        return exec_python(action_node, variables)
+    elif action_node.type == node_names.on_whatsapp_reply:
+        return on_whatsapp_reply(action_node, variables)
+    elif action_node.type == node_names.create_doctype:
+        return create_doctype(action_node, variables)
+    elif action_node.type == node_names.update_doctype:
+        return update_doctype(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_single_choice:
+        return whatsapp_question_single_choice(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_boolean:
+        return whatsapp_question_boolean(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_mobile:
+        return whatsapp_question_mobile(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_raw:
+        return whatsapp_question_raw(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_email:
+        return whatsapp_question_email(action_node, variables)
+    elif action_node.type == node_names.text_intent_detection:
+        return text_intent_detection(action_node, variables)
+    elif action_node.type == node_names.create_print_file:
+        return create_print_file(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 
@@ -74,13 +112,48 @@ def execute_node(node_id, data):
 def execute_task(task):
     update_task_status(task, task_states.EXECUTING)
 
-    # get action node
-    task_data = json.loads(task.data)
     target_node_id = task.target_node_id
 
     return_data = {}
     try:
-        return_data = execute_node(target_node_id, task_data)
+        # get variables from workflow data
+        variables = {}
+        if task.workflow:
+            workflow_doc = frappe.get_doc("Funnel Workflow", task.workflow)
+            if workflow_doc.variables:
+                variables = json.loads(workflow_doc.variables)
+        else:
+            raise Exception("No workflow found for task:" + task.name)
+        variables["workflow_name"] = workflow_doc.name
+        variables["task_name"] = task.name
+
+        # get node data
+        action_nodes = get_action_node_from_id(target_node_id)
+        if not len(action_nodes):
+            raise Exception("No action found with id:" + target_node_id)
+
+        action_node = action_nodes[0]
+
+        if variables.get("doc"):
+            # fetch latest doc data
+            variables["doc"] = frappe.get_doc(
+                variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
+        else:
+            raise Exception("No doc found in data to execute node: (" +
+                            target_node_id + ") " + action_node.type)
+
+        return_data = execute_node(action_node, variables)
+
+        node_data = frappe.parse_json(action_node.data)
+        variable_path_for_output = node_data.get("variable_path_for_output")
+        if variable_path_for_output:
+            variables[variable_path_for_output] = return_data.get("result")
+        variables["doc"] = {
+            "doctype": variables["doc"]["doctype"],
+            "name": variables["doc"]["name"]
+        }
+        workflow_doc.variables = json.dumps(variables, default=str, indent=2)
+        workflow_doc.save(ignore_permissions=True)
     except Exception as e:
         exec_trace = traceback.format_exc()
         stack_trace = traceback.format_stack()
@@ -96,8 +169,6 @@ def execute_task(task):
     source_handle_id = return_data.get("source_handle_id") or None
     skip_task_creation = return_data.get("skip_task_creation") or False
 
-    # TODO: validate if `result` contains all keys of `task_data`
-
     update_task_status(task, task_states.COMPLETED, result)
 
     if skip_task_creation:
@@ -106,32 +177,48 @@ def execute_task(task):
     # get next following actions
     next_action_nodes = []
     if source_handle_id:
-        next_action_nodes = get_next_action_nodes_with_source_handle_id(target_node_id, source_handle_id)
+        next_action_nodes = get_next_action_nodes_with_source_handle_id(
+            target_node_id, source_handle_id)
     else:
         next_action_nodes = get_next_action_nodes(target_node_id)
-
     # create new tasks
     for action_node in next_action_nodes:
-        create_new_task(result, action_node.id, target_node_id, task.name, execute_after, task_info)
+        create_new_task(task.workflow, action_node.id,
+                        target_node_id, task.name, execute_after, task_info)
 
-    has_tasks_to_execute = len(next_action_nodes) and not return_data.get("execute_after")
+    has_tasks_to_execute = len(
+        next_action_nodes) and not return_data.get("execute_after")
     return has_tasks_to_execute
 
 
 def queue_execute_pending_tasks():
-    frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks',
-                   is_async=True, enqueue_after_commit=True)
+    if is_on_cloud():
+        frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks',
+                       is_async=True, enqueue_after_commit=True)
+    else:
+        execute_all_pending_tasks()
+
+
+def set_funnel_user():
+    has_funnel_user = check()
+    if not has_funnel_user:
+        raise Exception("Funnel user not found")
+    frappe.session.user = funnel_user_id
 
 
 def execute_all_pending_tasks():
-    frappe.db.commit()
-    pending_tasks = get_all_pending_tasks()
-    has_tasks_to_execute = False
-    for task in pending_tasks:
-        # change status to executing
-        has_tasks_to_execute = has_tasks_to_execute or execute_task(task)
-    if has_tasks_to_execute:
-        queue_execute_pending_tasks()
+    try:
+        set_funnel_user()
+        frappe.db.commit()
+        pending_tasks = get_all_pending_tasks()
+        has_tasks_to_execute = False
+        for task in pending_tasks:
+            # change status to executing
+            has_tasks_to_execute = has_tasks_to_execute or execute_task(task)
+        if has_tasks_to_execute:
+            queue_execute_pending_tasks()
+    except Exception as e:
+        debug(str(e))
 
 
 def on_cron_trigger():

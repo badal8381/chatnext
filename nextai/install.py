@@ -1,5 +1,3 @@
-import frappe
-
 def after_install():
     create_oauth_client()
     update_logout()
@@ -7,6 +5,8 @@ def after_install():
 
 
 import frappe
+
+
 def create_oauth_client():
     try:
         if frappe.db.exists('OAuth Client', {'app_name': 'ChatNext'}): return
@@ -19,24 +19,27 @@ def create_oauth_client():
         oauth_doc.scopes = 'all openid'
         oauth_doc.save(ignore_permissions=True)
     except Exception as e:
-        return 
-    
+        return
+
 
 def update_logout():
     try:
-        if frappe.db.exists("Navbar Item", {'parent': 'Navbar Settings', 'item_label':'Log out', 'action': 'window.nativeInterface.nextAilogout()'}):
+        if frappe.db.exists("Navbar Item", {'parent': 'Navbar Settings', 'item_label': 'Log out',
+                                            'action': 'window.nativeInterface.nextAilogout()'}):
             return
         else:
             navbar_doc = frappe.get_doc('Navbar Settings', 'Navbar Settings')
-            navbar_doc.append('settings_dropdown',{
-                    'item_label':'Log out', 
-                    'action':'window.nativeInterface.nextAilogout()',
-                    'item_type': 'Action',
-                    'hidden': False
-                }
-            )
+            navbar_doc.append('settings_dropdown', {
+                'item_label': 'Log out',
+                'action': 'window.nativeInterface.nextAilogout()',
+                'item_type': 'Action',
+                'hidden': False
+            }
+                              )
             navbar_doc.save(ignore_permissions=True)
-            frappe.db.set_value('Navbar Item', {'parent': 'Navbar Settings','item_label':'Log out', 'action':'frappe.app.logout()'}, 'hidden', 1)
+            frappe.db.set_value('Navbar Item',
+                                {'parent': 'Navbar Settings', 'item_label': 'Log out', 'action': 'frappe.app.logout()'},
+                                'hidden', 1)
     except Exception as e:
         frappe.logger('utils').exception(e)
-        return 
+        return

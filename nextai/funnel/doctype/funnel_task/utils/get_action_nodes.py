@@ -1,5 +1,7 @@
 import frappe
 
+from nextai.funnel.doctype.funnel_task.utils.logger import debug
+
 
 def get_next_action_nodes(action_node_id):
     values = {
@@ -27,7 +29,6 @@ def get_next_action_nodes_with_source_handle_id(action_node_id, handle_id):
         'id': action_node_id,
         'handle_id': handle_id
     }
-    # TODO: update for multiple action targeting one action
     nodes = frappe.db.sql("""
         select * from `tabFunnel Definition` where element_type = 'Action' and id in (
             select target
@@ -61,6 +62,7 @@ def get_action_nodes_from_trigger(trigger_id):
 
 
 def get_action_node_from_id(node_id):
+    debug("node_id", node_id)
     values = {
         'id': node_id
     }

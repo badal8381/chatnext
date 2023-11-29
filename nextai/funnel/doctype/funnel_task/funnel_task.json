@@ -6,8 +6,8 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "workflow",
   "target_node_id",
-  "data",
   "trigger_after",
   "execution_status",
   "result",
@@ -17,20 +17,16 @@
  ],
  "fields": [
   {
-   "fieldname": "data",
-   "fieldtype": "JSON",
-   "label": "Data"
-  },
-  {
    "fieldname": "trigger_after",
    "fieldtype": "Datetime",
    "label": "Trigger After"
   },
   {
    "fieldname": "execution_status",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Execution Status",
+   "options": "pending\nawaiting_trigger\nexecuting\ncancelled\ncompleted\nfailed",
    "reqd": 1
   },
   {
@@ -59,11 +55,17 @@
    "fieldname": "trigger_node_id",
    "fieldtype": "Data",
    "label": "Trigger Node Id"
+  },
+  {
+   "fieldname": "workflow",
+   "fieldtype": "Link",
+   "label": "Workflow",
+   "options": "Funnel Workflow"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-20 18:42:14.885908",
+ "modified": "2023-11-22 22:27:28.114813",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Task",

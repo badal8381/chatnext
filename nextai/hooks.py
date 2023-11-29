@@ -36,9 +36,7 @@ fixtures = [
         ],
     },
     {"doctype": "Funnel Node", "filters": []},
-    {"doctype": "Role", "filters": [
-        ["Role", "name", "=", "Chatnext AI User"]]},
-    #     {"doctype": "Client Script", "filters": [["Client Script", "module", "in", ["Nextai"]]]}
+    {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]},
 ]
 
 override_doctype_class = {
@@ -166,6 +164,9 @@ doc_events = {
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
+    },
+    "WhatsApp Message": {
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.whatsapp_trigger.on_new_whatsapp_message_created"
     },
 }
 

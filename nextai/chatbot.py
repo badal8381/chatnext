@@ -1,10 +1,12 @@
-import frappe
-import json
-import requests
-import uuid
 import datetime
+import json
+import uuid
+
+import frappe
+import requests
 
 API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext.hybrowlabs.com'
+
 
 def core_request(payload, method, request_type):
     url = f"{API_URL}/api/method/chatnext_core.chatbot.{method}"
@@ -12,9 +14,10 @@ def core_request(payload, method, request_type):
     client = frappe.get_doc('User', user_id)
     headers = {
         'Content-Type': 'application/json',
-        'Authorization': f'token {client.chatnext_api_key}:{client.chatnext_api_secret}'        
+        'Authorization': f'token {client.chatnext_api_key}:{client.chatnext_api_secret}'
     }
     return requests.request(request_type, url, headers=headers, data=payload).json()
+
 
 @frappe.whitelist()
 def bot_response(**kwargs):
@@ -29,16 +32,18 @@ def bot_response(**kwargs):
         'id': id,
         'sender': "BOT",
         'created_at': current_time,
-        'channel' : channel,
-        'message' : message,
-        'session' : session,
+        'channel': channel,
+        'message': message,
+        'session': session,
     })
     doc.insert(ignore_permissions=True)
     doc.reload()
 
     payload_data = {'message': message, 'id': id}
-    
-    frappe.publish_realtime(event="BOT_RESPONSE", message=json.dumps(payload_data, default=str), user=frappe.session.user)
+
+    frappe.publish_realtime(event="BOT_RESPONSE", message=json.dumps(payload_data, default=str),
+                            user=frappe.session.user)
+
 
 @frappe.whitelist()
 def bot_reply(**kwargs):
@@ -50,9 +55,9 @@ def bot_reply(**kwargs):
 
     user_id = frappe.session.user
     common_data = {
-        'channel' : user_id,
-        'message' : message,
-        'session' : session,
+        'channel': user_id,
+        'message': message,
+        'session': session,
     }
 
     host = frappe.get_site_config().get('host_name')
@@ -62,7 +67,7 @@ def bot_reply(**kwargs):
     })
 
     bot_acknowledgement = core_request(payload, "get_ai_answer", "GET")
-    
+
     if 'status' in bot_acknowledgement["message"] and bot_acknowledgement["message"]["status"] == "OK":
         doc = frappe.get_doc({
             'doctype': "Chatnext Conversation",

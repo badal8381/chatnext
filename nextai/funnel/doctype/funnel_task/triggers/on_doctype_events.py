@@ -1,7 +1,8 @@
 import frappe
 
-from nextai.funnel.doctype.funnel_task.funnel_task import create_new_task, queue_execute_pending_tasks
-from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_nodes_from_trigger
+from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user
+from nextai.funnel.doctype.funnel_task.utils.create_tasks_from_triggers import create_tasks_from_triggers
+from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
 
 def get_doc_event_trigger_nodes(doctype, action):
@@ -13,7 +14,7 @@ def get_doc_event_trigger_nodes(doctype, action):
     SELECT *
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger'
-        and type = 'Document Event Trigger'
+        and type = 'document_event_trigger'
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
     """, values=values, as_dict=1)
@@ -39,15 +40,28 @@ def get_custom_event_trigger_nodes(doctype, event_name):
 
 
 # nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events
-def on_trigger_doc_events(doc, method):
-    triggers = get_doc_event_trigger_nodes(doc.doctype, method)
-    data = {
-        "doc": doc.as_dict(),
-        "event": method
-    }
-    if len(triggers):
+def on_trigger_doc_events(doc, event):
+    try:
+        # set_funnel_user()
+        triggers = get_doc_event_trigger_nodes(doc.doctype, event)
+        data = {
+            "doc": doc.as_dict(),
+            "event": event
+        }
+        valid_triggers = []
         for trigger in triggers:
-            actions = get_action_nodes_from_trigger(trigger.id)
-            for action_node in actions:
-                create_new_task(data, action_node.id, trigger.id, "")
-        queue_execute_pending_tasks()
+            node_data = frappe.parse_json(trigger.data)
+            updated_field = node_data.get("updated_field")
+            if event == "on_update":
+                doc_before_update = doc.get_doc_before_save()
+                if not updated_field:
+                    continue
+                if not doc_before_update:
+                    continue
+                if doc.get(updated_field) != doc_before_update.get(updated_field):
+                    valid_triggers.append(trigger)
+            else:
+                valid_triggers.append(trigger)
+        create_tasks_from_triggers(valid_triggers, data)
+    except Exception as e:
+        debug(str(e))

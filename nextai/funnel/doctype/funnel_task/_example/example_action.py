@@ -5,9 +5,9 @@ from nextai.funnel.doctype.funnel_task import action_return_keys
 
 # task data -> output from previous action or trigger
 # action_node -> action node from funnel definition
-def example_action(action_node, task_data):
+def example_action(action_node, variables):
     node_data = json.loads(action_node.data)  # data from form.io form
-    src_doc = task_data['doc']
+    src_doc = variables['doc']
 
     # do your things -- start
     print("example_action -> node data:", node_data)
@@ -20,7 +20,7 @@ def example_action(action_node, task_data):
     return {
         # result is to be used as inout of next action(s) in the chain
         action_return_keys.result: {  # or simply "result"
-            **task_data,
+            "variables": variables,
             **result_overrides
         }
     }

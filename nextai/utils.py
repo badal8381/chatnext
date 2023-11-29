@@ -3,7 +3,32 @@ import json
 
 import frappe
 import requests
+from frappe.core.api.file import create_new_folder
 from frappe.sessions import Session
+from frappe.utils.file_manager import save_file
+
+from nextai.config.api import API_URL
+
+
+def send_authed_core_request(payload, request_type, method, headers=None):
+    if headers is None:
+        headers = {}
+    user = frappe.get_doc("User", frappe.session.user)
+    headers = {
+        'Authorization': 'Token ' + user.chatnext_api_key + ':' + user.chatnext_api_secret,
+        **headers
+    }
+    url = f"{API_URL}/api/method/{method}"
+    response = send_request(url, payload, method=request_type, headers=headers)
+    return response
+
+
+def send_core_request(payload, request_type, method, headers=None):
+    if headers is None:
+        headers = {}
+    url = f"{API_URL}/api/method/{method}"
+    response = send_request(url, payload, method=request_type, headers=headers)
+    return response
 
 
 def create_response(type, message):
@@ -47,11 +72,36 @@ def create_session(user, host):
 
 
 def send_request(url, payload, method="GET", headers=None):
+    if payload is None:
+        payload = {}
     if headers is None:
         headers = {}
     headers = {
         'Content-Type': 'application/json',
         **headers
     }
-    response = requests.request(method, url, headers=headers, data=json.dumps(payload, default=str))
+    if method == "POST" or method == "PUT":
+        response = requests.request(method, url, headers=headers, data=json.dumps(payload, default=str))
+    else:
+        response = requests.request(method, url, headers=headers)
     return response
+
+
+def create_folder(folder, parent):
+    """Make sure the folder exists and return it's name."""
+    new_folder_name = "/".join([parent, folder])
+
+    if not frappe.db.exists("File", new_folder_name):
+        create_new_folder(folder, parent)
+
+    return new_folder_name
+
+
+def create_print_file_url(doctype, docname, file_name, format):
+    doctype_folder = create_folder(doctype, "Home")
+
+    html = frappe.get_print(doctype, docname, format)
+    pdf_data = frappe.utils.pdf.get_pdf(html)
+
+    pdf_url = save_file(file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=0)
+    return pdf_url.file_url

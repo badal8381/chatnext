@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "autoname": "field:collection_name",
+ "creation": "2023-10-17 18:38:12.037735",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "collection_name",
+  "permissions_section",
+  "permissions",
+  "sources_section",
+  "sources"
+ ],
+ "fields": [
+  {
+   "fieldname": "collection_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Collection Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "permissions",
+   "fieldtype": "Table MultiSelect",
+   "label": "Permissions",
+   "options": "Roles",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sources",
+   "fieldtype": "Table",
+   "label": "Sources",
+   "options": "Knowledgebase Sources",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sources_section",
+   "fieldtype": "Section Break",
+   "label": "Sources"
+  },
+  {
+   "fieldname": "permissions_section",
+   "fieldtype": "Section Break",
+   "label": "Permissions"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-10-17 18:44:53.518842",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "ChatNext Knowledgebase",
+ "name_case": "Title Case",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

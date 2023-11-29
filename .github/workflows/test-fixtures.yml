@@ -6,6 +6,7 @@ on:
       - funnel-rebuild
   pull_request:
     branches:
+      - main
       - master
       - funnel-rebuild
 

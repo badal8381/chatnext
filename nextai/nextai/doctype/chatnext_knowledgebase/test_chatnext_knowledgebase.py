@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestIntent(FrappeTestCase):
+class TestChatNextKnowledgebase(FrappeTestCase):
 	pass

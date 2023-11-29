@@ -5,12 +5,14 @@ import requests
 from frappe.utils import add_days, now_datetime
 
 from nextai.config.api import API_URL
+from nextai.utils import send_authed_core_request
 
 
 # -------------
 # for core app
 # -------------
-def create_core_request(payload, request_type, method):
+
+def send_handshake_request(payload, request_type, method):
     url = f"{API_URL}/api/method/chatnext_core.chatnext_handshake.{method}"
     headers = {
         'Content-Type': 'application/json',
@@ -42,17 +44,18 @@ def generate_authorization_code(user_id, client):
     # auth_code_doc
     return auth_code_doc
 
+
 def get_api_access_from_core(auth_code, user_id, redirect_uri):
     host = frappe.get_site_config().get('host_name')
     payload = json.dumps({
-        "site_url": host or "http://127.0.0.1:8000",
-        "user_id": user_id,
+        "site_url": host or "http://127.0.0.1:8001",
         "authorization_code": auth_code.authorization_code,
         "client_id": auth_code.client,
         "scopes": auth_code.scopes,
         "redirect_uri": redirect_uri
     })
-    response = create_core_request(payload, "POST", 'create_chatnext_api_access_key')
+    response = send_handshake_request(payload, "POST", 'create_chatnext_api_access_key')
+
     if not response.json().get("message"):
         frappe.throw(response.json())
 
@@ -131,7 +134,7 @@ def validate():
         "user_id": user_id,
         "scopes": client.scopes,
     })
-    response = create_core_request(payload, "GET", 'validate_chatnext_token')
+    response = send_authed_core_request(payload, "GET", 'chatnext_core.chatnext_handshake.validate_chatnext_token')
     if not response.json().get("message"):
         frappe.throw(response.json())
     return response.json().get("message")

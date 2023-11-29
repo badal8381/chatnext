@@ -3,12 +3,13 @@ import json
 import frappe
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.funnel.doctype.funnel_task.utils.get_assigned_users import get_assigned_users
 
 
-def send_mail(action_node, task_data):
+def send_mail(action_node, variables):
     node_data = json.loads(action_node.data)
-    src_doc = task_data['doc']
+    src_doc = variables['doc']
 
     send_to_assigned_users_also = node_data["sendToAssignedUsersAlso"]
     recepients = node_data["recepients"]
@@ -16,6 +17,8 @@ def send_mail(action_node, task_data):
     email_recepients_cc = []
     for r in recepients:
         recepient_field = r["recepientField"]
+        if recepient_field:
+            recepient_field = format_with_variables(recepient_field, variables)
         rec = src_doc.get(recepient_field)
         if rec:
             user = frappe.get_doc("User", rec)
@@ -24,6 +27,8 @@ def send_mail(action_node, task_data):
 
         if r['cc']:
             cc = r['cc']
+            if cc:
+                cc = format_with_variables(cc, variables)
             cc = [c.strip() for c in cc.split(",")]
             email_recepients_cc += cc
 
@@ -57,8 +62,8 @@ def send_mail(action_node, task_data):
         message = response
 
     args = {
-        **task_data,
-        "node_data": node_data
+        "node_data": node_data,
+        **variables,
     }
 
     message = frappe.render_template(message, args)
@@ -67,9 +72,10 @@ def send_mail(action_node, task_data):
     # remove from cc if in to
     email_recepients_cc = [e for e in email_recepients_cc if e not in email_recepients]
 
-    extra_email_args = task_data.get('extra_email_args', {})
+    extra_email_args = variables.get('extra_email_args', {})
     if extra_email_args.get("attachments"):
-        extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in extra_email_args.get("attachments")]
+        extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in
+                                           extra_email_args.get("attachments")]
 
     mail_result = frappe.sendmail(
         recipients=email_recepients,
@@ -82,7 +88,7 @@ def send_mail(action_node, task_data):
 
     return {
         action_return_keys.result: {
-            **task_data,
+            "variables": variables,
             "mail_result": mail_result
         }
     }

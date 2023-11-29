@@ -15,74 +15,55 @@
   "python_function_dotted_path",
   "default_doctype",
   "trigger_event_name",
+  "category",
   "node_name",
+  "label",
   "form_data",
   "form_preview",
   "form_builder",
-  "funnel_preview_image",
-  "on_drop_image",
   "handles",
-  "style",
-  "class_name"
+  "has_output"
  ],
  "fields": [
   {
    "fieldname": "node_name",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Name",
    "reqd": 1,
    "unique": 1
   },
   {
+   "default": "{}",
    "fieldname": "form_data",
-   "fieldtype": "Code",
-   "in_list_view": 1,
-   "label": "Form Data"
-  },
-  {
-   "fieldname": "funnel_preview_image",
-   "fieldtype": "Attach Image",
-   "label": "Funnel Preview Image"
-  },
-  {
-   "fieldname": "on_drop_image",
-   "fieldtype": "Attach Image",
-   "label": "On Drop Iage"
+   "fieldtype": "JSON",
+   "label": "Form Data",
+   "reqd": 1
   },
   {
    "fieldname": "form_preview",
    "fieldtype": "HTML",
    "label": "Form Preview",
-   "options": "<div>\n<h3>Form Preview</h3>\n<div id=\"form_preview\"></div><div></div></div>"
+   "options": "<div>\n<h2>Form Preview</h2>\n<div id=\"funnel_form_preview\"></div>\n</div>"
   },
   {
    "fieldname": "form_builder",
    "fieldtype": "HTML",
    "label": "Form Builder",
-   "options": "<div>\n<h3>Form Builder</h3>\n<div id=\"form_builder\"></div><div></div></div>"
+   "options": "<div id=\"funnel_form_builder\"><h2>Form Builder</h2></div>"
   },
   {
+   "default": "[\n  {\n    \"id\": \"input\",\n    \"position\": \"top\",\n    \"type\": \"target\"\n  },\n  {\n    \"id\": \"output\",\n    \"position\": \"bottom\",\n    \"type\": \"source\",\n    \"label\": \"\",\n    \"style\": {\n      \"backgroundColor\": \"black\",\n      \"height\": \"0.75rem\",\n      \"width\": \"0.75rem\",\n      \"bottom\": \"-0.375rem\",\n      \"fontSize\": \"0.5rem\",\n      \"color\": \"white\"\n    }\n  }\n]",
    "fieldname": "handles",
    "fieldtype": "JSON",
    "label": "Handles",
    "reqd": 1
   },
   {
-   "fieldname": "style",
-   "fieldtype": "JSON",
-   "label": "Style"
-  },
-  {
-   "fieldname": "class_name",
-   "fieldtype": "Data",
-   "label": "className"
-  },
-  {
    "fieldname": "element_type",
    "fieldtype": "Select",
    "label": "Element Type",
-   "options": "Action\nTrigger"
+   "options": "Action\nTrigger",
+   "reqd": 1
   },
   {
    "default": "0",
@@ -116,11 +97,31 @@
    "fieldtype": "Link",
    "label": "Default Doctype",
    "options": "DocType"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Category",
+   "options": "Triggers\nWhatsApp\nDecisional\nUtilities\nOthers\nExamples",
+   "reqd": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Label"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_output",
+   "fieldtype": "Check",
+   "label": "Has Output"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-18 21:57:23.930807",
+ "modified": "2023-11-22 21:07:23.591700",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
