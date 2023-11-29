@@ -2,7 +2,7 @@ import frappe
 
 from nextai.funnel.doctype.funnel_task.utils.is_on_cloud import is_on_cloud
 
-frappe.utils.logger.set_log_level("DEBUG")
+# frappe.utils.logger.set_log_level("DEBUG")
 
 
 def info(*args):
