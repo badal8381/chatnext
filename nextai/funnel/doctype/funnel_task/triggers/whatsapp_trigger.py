@@ -80,20 +80,24 @@ def whatsapp_trigger(whatsapp_message, contact_name):
     triggers = get_all_whatsapp_triggers()
     for trigger in triggers:
         trigger_data = json.loads(trigger.data)
-        trigger_on_first_message = trigger_data.get("trigger_on_first_message")
-        trigger_on_text_match = trigger_data.get("trigger_on_text_match")
-        trigger_text = trigger_data.get("trigger_text") or None
+        trigger_on_any_message = trigger_data.get("trigger_on_any_message")
 
         can_create_task = False
-
-        message_body = whatsapp_message.message_body or ""
-        can_match_trigger_text = trigger_on_text_match and message_body and trigger_text
-        if can_match_trigger_text and str(message_body).lower() == str(trigger_text).lower():
+        if trigger_on_any_message:
             can_create_task = True
-        elif trigger_on_first_message:
-            total_message_count = get_previous_message_count(contact_name)
-            if total_message_count == 1:
+        else:
+            trigger_on_first_message = trigger_data.get("trigger_on_first_message")
+            trigger_on_text_match = trigger_data.get("trigger_on_text_match")
+            trigger_text = trigger_data.get("trigger_text") or None
+
+            message_body = whatsapp_message.message_body or ""
+            can_match_trigger_text = trigger_on_text_match and message_body and trigger_text
+            if can_match_trigger_text and str(message_body).lower() == str(trigger_text).lower():
                 can_create_task = True
+            elif trigger_on_first_message:
+                total_message_count = get_previous_message_count(contact_name)
+                if total_message_count == 1:
+                    can_create_task = True
 
         if can_create_task:
             data = {
