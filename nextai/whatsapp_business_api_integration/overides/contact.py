@@ -10,7 +10,6 @@ class CustomContact(Contact):
         return
      
     def before_insert(self):
-
         if self.whatsapp_id:
             new_phone_object = {
                 'name': frappe.generate_hash('Contact Phone'),
@@ -27,13 +26,40 @@ class CustomContact(Contact):
                 'parentfield': 'phone_nos',
                 'parenttype': 'Contact',
                 'doctype': 'Contact Phone'
-            }
+            }   
 
             self.append('phone_nos', new_phone_object)  
+        else:
+            try:
+               if self.phone_nos and len(self.phone_nos) > 0:
+                 primary_phone_object = next((phone_obj for phone_obj in self.phone_nos if phone_obj.get('is_primary_phone') == 1), None)
+        
+                 if primary_phone_object:
+                  phone_number = primary_phone_object.get('phone')
+                  phone = str(phone_number).lstrip('+')
+            
+                  if len(phone) == 10:
+                    phone = '91' + phone 
+                  self.whatsapp_id = phone 
+
+            except: pass
+
 
     def after_insert(self):
         self.update_personal_type()
         self.update_is_whatsapp_registered()
+        self.update_whatsapp_id()
+
+
+    def update_whatsapp_id(self):
+        try:
+            phone = str(self.phone).lstrip('+')
+            if not self.whatsapp_id and phone and len(phone) >= 10:
+                if len(phone) == 10:
+                    phone = '91' + phone 
+                self.whatsapp_id = phone 
+                self.save()
+        except: pass           
 
     def on_update(self):
         self.update_personal_type()
