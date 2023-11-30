@@ -138,9 +138,6 @@ def execute_task(task):
             # fetch latest doc data
             variables["doc"] = frappe.get_doc(
                 variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
-        else:
-            raise Exception("No doc found in data to execute node: (" +
-                            target_node_id + ") " + action_node.type)
 
         return_data = execute_node(action_node, variables)
 
@@ -148,10 +145,11 @@ def execute_task(task):
         variable_path_for_output = node_data.get("variable_path_for_output")
         if variable_path_for_output:
             variables[variable_path_for_output] = return_data.get("result")
-        variables["doc"] = {
-            "doctype": variables["doc"]["doctype"],
-            "name": variables["doc"]["name"]
-        }
+        if variables.get("doc"):
+            variables["doc"] = {
+                "doctype": variables["doc"]["doctype"],
+                "name": variables["doc"]["name"]
+            }
         workflow_doc.variables = json.dumps(variables, default=str, indent=2)
         workflow_doc.save(ignore_permissions=True)
     except Exception as e:

@@ -41,6 +41,7 @@ const knownFunnelNodes = [
   'exec_python',
   'on_whatsapp_reply',
   'send_message_whatsapp',
+  'cron_node',
   'create_doctype',
   'update_doctype',
   'send_image_message_whatsapp',
