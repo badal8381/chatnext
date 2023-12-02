@@ -127,15 +127,13 @@ def handle():
             {"doctype": "Whatsapp Webhook Log", "payload": frappe.as_json(form_dict)}
         ).insert(ignore_permissions=True)
 
-        # send to botpress
+        # TODO: to be removed after testing on production
         forward_to_botpress = frappe.db.get_single_value("Whatsapp Settings", "forward_to_botpress")
         botpress_webhook_url = frappe.db.get_single_value("Whatsapp Settings", "botpress_webhook_url")
-        print(forward_to_botpress, botpress_webhook_url, message_contact)
         if forward_to_botpress and botpress_webhook_url and message_contact:
             contact_doc = frappe.get_doc("Contact", message_contact)
-            if not contact_doc.custom_botpress_disabled:
+            if not contact_doc.chatbot_disabled:
                 # TODO: use enqueue
-                print("sending to botpress")
                 send_request(botpress_webhook_url, {
                     **form_dict,
                     "contact": contact_doc.as_dict()

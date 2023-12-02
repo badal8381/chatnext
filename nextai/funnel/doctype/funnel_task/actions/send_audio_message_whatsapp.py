@@ -1,11 +1,13 @@
 import json
+
 import frappe
+
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_message
 
 
 def send_funnel_whatsapp_message(action_node, variables, message_type):
-    if not variables.get("whatsapp_contact"):
+    if not variables.get("contact_name"):
         raise Exception("No WhatsApp contact found in variables")
 
     node_data = json.loads(action_node.data)
@@ -34,7 +36,7 @@ def send_funnel_whatsapp_message(action_node, variables, message_type):
 
     if message_type == "Image":
         send_message(
-            variables.get("whatsapp_contact"),
+            variables.get("contact_name"),
             message_body,
             True,
             message_type="Image",
@@ -43,7 +45,7 @@ def send_funnel_whatsapp_message(action_node, variables, message_type):
         )
     else:
         send_message(
-            variables.get("whatsapp_contact"),
+            variables.get("contact_name"),
             message_body,
             True,
             message_type=message_type,

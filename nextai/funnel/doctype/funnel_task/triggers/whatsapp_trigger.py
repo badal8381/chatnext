@@ -38,7 +38,7 @@ def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
                 FROM
                     `tabFunnel Workflow`
                 WHERE
-                    JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.whatsapp_contact')) = %(contact)s
+                    JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.contact_name')) = %(contact)s
             )
         ORDER BY
             %(order_by)s %(desc)s
@@ -103,7 +103,7 @@ def whatsapp_trigger(whatsapp_message, contact_name):
             data = {
                 "doc": whatsapp_message.as_dict(),
                 "event": "after_insert",
-                "whatsapp_contact": contact_name,
+                "contact_name": contact_name,
             }
             workflow = frappe.get_doc({
                 "doctype": "Funnel Workflow",
@@ -136,6 +136,17 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                 debug("resolve_awaiting_whatsapp_tasks", task.name, task.type)
                 # execute task
                 action_node = get_action_node_from_id(task.target_node_id)[0]
+
+                # check if chatbot enabled and need to proceed
+                if contact_name and action_node.get("is_chatbot_node"):
+                    contact_doc = frappe.get_doc("Contact", contact_name)
+                    if contact_doc and contact_doc.chatbot_disabled:
+                        # mark task as cancelled
+                        update_task_status(task, task_states.CANCELLED, {
+                            "info": "Chatbot disabled for this contact"
+                        })
+                        return
+
                 # set whatsapp status to marked as read
                 wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
                 wa_doc.mark_as_seen()
@@ -162,6 +173,11 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     "stack_trace": stack_trace
                 })
     else:
+        # check if chatbot enabled and need to proceed
+        contact_doc = frappe.get_doc("Contact", contact_name)
+        if contact_doc and contact_doc.chatbot_disabled:
+            return
+
         whatsapp_trigger(whatsapp_message, contact_name)
 
 
