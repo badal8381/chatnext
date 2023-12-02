@@ -138,7 +138,10 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                 action_node = get_action_node_from_id(task.target_node_id)[0]
 
                 # check if chatbot enabled and need to proceed
-                if contact_name and action_node.get("is_chatbot_node"):
+                print(action_node)
+                print("is_chatbot_node", contact_name, action_node.get("is_chatbot_node"))
+                funnel_node = frappe.get_doc("Funnel Node", action_node.type)
+                if contact_name and funnel_node.get("is_chatbot_node"):
                     contact_doc = frappe.get_doc("Contact", contact_name)
                     if contact_doc and contact_doc.chatbot_disabled:
                         # mark task as cancelled
