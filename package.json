@@ -1,26 +1,26 @@
 {
-  "name": "nextai",
-  "version": "1.0.1",
-  "description": "AI chatbot for Frappe Apps",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/chromonav/chatnext.git"
-  },
-  "scripts": {
-    "test-fixtures": "node fixture-validation.js"
-  },
-  "keywords": [
-    "Frappe",
-    "ERPNext",
-    "ChatNext"
-  ],
-  "author": "Hybrowlabs Technologies",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/chromonav/chatnext/issues"
-  },
-  "homepage": "https://github.com/chromonav/chatnext#readme",
-  "dependencies": {
-    "chatnext-ui": "0.7.7"
-  }
+ "name": "nextai",
+ "version": "1.0.1",
+ "description": "AI chatbot for Frappe Apps",
+ "repository": {
+  "type": "git",
+  "url": "git+https://github.com/chromonav/chatnext.git"
+ },
+ "scripts": {
+  "test-fixtures": "node fixture-validation.js"
+ },
+ "keywords": [
+  "Frappe",
+  "ERPNext",
+  "ChatNext"
+ ],
+ "author": "Hybrowlabs Technologies",
+ "license": "ISC",
+ "bugs": {
+  "url": "https://github.com/chromonav/chatnext/issues"
+ },
+ "homepage": "https://github.com/chromonav/chatnext#readme",
+ "dependencies": {
+  "chatnext-ui": "0.7.8"
+ }
 }
