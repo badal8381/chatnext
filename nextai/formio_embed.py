@@ -68,11 +68,8 @@ def get_form_styles(**kwargs):
         form_styles = web_form.custom_css_style
 
         if form_styles:
-            # Parse the JSON string into a Python dictionary
-            parsed_form_styles = json.loads(form_styles)
-
-            return Response(json.dumps(parsed_form_styles), status=200, content_type='application/json')
+            return Response(form_styles, status=200, content_type='text/plain')
         else:
-            return Response(json.dumps({}), status=200, content_type='application/json')
+            return Response("", status=200, content_type='text/plain')
 
     raise Exception('Invalid request. Please provide a web_form_name parameter.')
