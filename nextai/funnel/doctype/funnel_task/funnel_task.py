@@ -11,6 +11,7 @@ from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
 from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
 from nextai.funnel.doctype.funnel_task.actions.create_print_file import create_print_file
 from nextai.funnel.doctype.funnel_task.actions.exec_python import exec_python
+from nextai.funnel.doctype.funnel_task.actions.frappe_exec_dotted_path import frappe_exec_dotted_path
 from nextai.funnel.doctype.funnel_task.actions.on_whatsapp_reply import on_whatsapp_reply
 from nextai.funnel.doctype.funnel_task.actions.send_audio_message_whatsapp import send_audio_message_whatsapp
 from nextai.funnel.doctype.funnel_task.actions.send_file_message_whatsapp import send_file_message_whatsapp
@@ -63,6 +64,18 @@ def execute_custom_action_node(action_node, variables):
 
 def execute_node(action_node, variables):
     funnel_node = frappe.get_doc("Funnel Node", action_node.type)
+
+    if variables.get('contact_name') and funnel_node.is_chatbot_node:
+        contact_name = variables.get('contact_name')
+        contact_doc = frappe.get_doc("Contact", contact_name)
+        if contact_doc:
+            variables['contact'] = contact_doc.as_dict()
+            if contact_doc.chatbot_disabled:
+                return {
+                    "skip_task_creation": True,
+                    "mark_as_cancelled": True,
+                }
+
     if funnel_node.is_custom:
         return execute_custom_action_node(action_node, variables)
     elif action_node.type == node_names.wait_node:
@@ -85,6 +98,8 @@ def execute_node(action_node, variables):
         return send_video_message_whatsapp(action_node, variables)
     elif action_node.type == node_names.exec_python:
         return exec_python(action_node, variables)
+    elif action_node.type == node_names.frappe_exec_dotted_path:
+        return frappe_exec_dotted_path(action_node, variables)
     elif action_node.type == node_names.on_whatsapp_reply:
         return on_whatsapp_reply(action_node, variables)
     elif action_node.type == node_names.create_doctype:
@@ -166,8 +181,10 @@ def execute_task(task):
     task_info = return_data.get("task_info") or None
     source_handle_id = return_data.get("source_handle_id") or None
     skip_task_creation = return_data.get("skip_task_creation") or False
+    mark_as_cancelled = return_data.get("mark_as_cancelled") or False
 
-    update_task_status(task, task_states.COMPLETED, result)
+    new_state = task_states.CANCELLED if mark_as_cancelled else task_states.COMPLETED
+    update_task_status(task, new_state, result)
 
     if skip_task_creation:
         return False

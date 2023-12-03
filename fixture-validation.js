@@ -6,7 +6,7 @@ const knownCustomFields = [
   'User-chatnext_api_key',
   'User-chatnext_api_secret',
   'Web Form-form_builder_ui',
-  'Contact-custom_botpress_disabled',
+  'Contact-chatbot_disabled',
   'Web Form-section_break_yrhjz',
   'Web Form-custom_form_data',
   'Web Form-custom_form_preview',
@@ -29,6 +29,7 @@ const knownCustomFields = [
 ]
 
 const knownFunnelNodes = [
+  'frappe_exec_dotted_path',
   'manual_trigger',
   'wait_node',
   'var_filter',

@@ -2,7 +2,7 @@ import frappe
 
 from nextai.core_handshake import get_api_access_from_core, generate_authorization_code
 
-funnel_user_id = 'funnel@chaatnext.hybrowlabs.com'
+funnel_user_id = 'funnel@chatnext.hybrowlabs.com'
 
 
 def has_funnel_user():
@@ -15,7 +15,7 @@ def has_funnel_user():
 def create_funnel_user():
     funnel_user = frappe.new_doc('User')
     funnel_user.update({
-        'email': "funnel@chaatnext.hybrowlabs.com",
+        'email': funnel_user_id,
         'first_name': "Funnel",
         'last_name': "Hybrowlabs",
         'user_type': 'System User',

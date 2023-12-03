@@ -1,14 +1,13 @@
 import json
+
 from nextai.funnel.doctype.funnel_task import action_return_keys, task_states
-from nextai.funnel.doctype.funnel_task.actions.send_message_whatsapp import send_message_whatsapp
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
-from nextai.funnel.doctype.funnel_task.utils.logger import debug
 from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_message
 
 
 def whatsapp_question_boolean(action_node, variables):
-    if not variables.get("whatsapp_contact"):
+    if not variables.get("contact_name"):
         raise Exception("No whatsapp contact found in variables")
     node_data = json.loads(action_node.data)
 
@@ -34,7 +33,7 @@ def whatsapp_question_boolean(action_node, variables):
         message_body = format_with_variables(message_body, variables)
 
     send_message(variables.get(
-        "whatsapp_contact"), message_body, message_type="Button",
+        "contact_name"), message_body, message_type="Button",
         interactive_message_data=interactive_message_data)
 
     task_name = variables["task_name"]

@@ -33,7 +33,7 @@ def send_template_whatsapp(action_node, variables):
     exceptions_ = []
     for recipient in whatsapp_recepients:
         if recipient["select_contact_manually"]:
-            variables["whatsapp_contact"] = recipient["contact"]
+            variables["contact_name"] = recipient["contact"]
             send_templated_message(
                 recipient["contact"], template, json.dumps(template_data))
         else:
@@ -79,7 +79,7 @@ def send_template_whatsapp(action_node, variables):
 
                             if len(contacts):
                                 contact = contacts[0].name
-                                variables["whatsapp_contact"] = contact
+                                variables["contact_name"] = contact
                                 send_templated_message(
                                     contact, template, json.dumps(template_data))
                             else:
@@ -92,7 +92,7 @@ def send_template_whatsapp(action_node, variables):
                                 contact.last_name = "(whatsapp)"
                                 contact.save()
                                 contact.reload()
-                                variables["whatsapp_contact"] = contact.name
+                                variables["contact_name"] = contact.name
                                 send_templated_message(
                                     contact.name, template, json.dumps(template_data))
                     else:
@@ -104,7 +104,7 @@ def send_template_whatsapp(action_node, variables):
                         src_doc.get("doctype"), src_doc.get("name"))
                     if len(contacts):
                         first_contact = contacts[0]
-                        variables["whatsapp_contact"] = first_contact
+                        variables["contact_name"] = first_contact
                         send_templated_message(
                             first_contact, template, json.dumps(template_data))
                 else:

@@ -11,6 +11,7 @@
  "field_order": [
   "is_enabled",
   "is_custom",
+  "is_chatbot_node",
   "element_type",
   "python_function_dotted_path",
   "default_doctype",
@@ -117,11 +118,17 @@
    "fieldname": "has_output",
    "fieldtype": "Check",
    "label": "Has Output"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_chatbot_node",
+   "fieldtype": "Check",
+   "label": "Is Chatbot Node"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-30 19:30:42.251009",
+ "modified": "2023-12-02 13:07:23.984115",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

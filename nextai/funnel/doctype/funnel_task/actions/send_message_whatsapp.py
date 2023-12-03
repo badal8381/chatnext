@@ -5,7 +5,7 @@ from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_
 
 
 def send_message_whatsapp(action_node, variables):
-    if not variables.get("whatsapp_contact"):
+    if not variables.get("contact_name"):
         raise Exception("No whatsapp contact found in variables")
     node_data = json.loads(action_node.data)
 
@@ -57,6 +57,6 @@ def send_message_whatsapp(action_node, variables):
     if message_body:
         message_body = format_with_variables(message_body, variables)
     send_message(variables.get(
-        "whatsapp_contact"), message_body, message_type=message_type,
+        "contact_name"), message_body, message_type=message_type,
         interactive_message_data=interactive_message_data or None)
     return {}
