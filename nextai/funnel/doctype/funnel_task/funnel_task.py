@@ -24,10 +24,12 @@ from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text
 from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
 from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
 from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import whatsapp_question_email
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
 from . import node_names
 from . import task_states
@@ -120,6 +122,10 @@ def execute_node(action_node, variables):
         return text_intent_detection(action_node, variables)
     elif action_node.type == node_names.create_print_file:
         return create_print_file(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_file:
+        return whatsapp_question_file(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_video:
+        return whatsapp_question_video(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 

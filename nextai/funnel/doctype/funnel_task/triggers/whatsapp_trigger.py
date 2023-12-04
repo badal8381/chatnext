@@ -9,6 +9,7 @@ from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_boolea
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_email import whatsapp_question_email
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_raw import whatsapp_question_raw
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_single_choice import \
     whatsapp_question_single_choice
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks, set_funnel_user
@@ -16,7 +17,7 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_ne
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_node_from_id, \
     get_action_nodes_from_trigger
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
-
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_video import whatsapp_question_video
 
 def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
     values = {
@@ -163,6 +164,10 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     whatsapp_question_raw(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_email:
                     whatsapp_question_email(action_node, task, whatsapp_message.as_dict())
+                elif action_node.type == node_names.whatsapp_question_file:
+                    whatsapp_question_file(action_node, task, whatsapp_message.as_dict())    
+                elif action_node.type == node_names.whatsapp_question_video:
+                    whatsapp_question_video(action_node, task, whatsapp_message.as_dict())
 
                     # would not reach here if something went wrong
             except Exception as e:

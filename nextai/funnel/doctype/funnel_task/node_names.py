@@ -20,6 +20,8 @@ whatsapp_question_email = "whatsapp_question_email"
 whatsapp_question_raw = "whatsapp_question_raw"
 whatsapp_question_mobile = "whatsapp_question_mobile"
 create_print_file = "create_print_file"
+whatsapp_question_file = "whatsapp_question_file"
+whatsapp_question_video = "whatsapp_question_video"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
