@@ -56,6 +56,8 @@ const knownFunnelNodes = [
   'create_print_file',
   'whatsapp_question_raw',
   'whatsapp_question_email',
+  'file_to_ocr',
+  'data_to_doc',
   'whatsapp_question_file',
   'whatsapp_question_video',
 ]

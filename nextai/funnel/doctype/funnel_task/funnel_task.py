@@ -31,6 +31,8 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import w
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
+from nextai.funnel.doctype.funnel_task.actions.file_to_ocr import file_to_ocr
+from nextai.funnel.doctype.funnel_task.actions.data_to_doc import data_to_doc
 from . import node_names
 from . import task_states
 from .utils.create_update_task import update_task_status, create_new_task
@@ -122,6 +124,10 @@ def execute_node(action_node, variables):
         return text_intent_detection(action_node, variables)
     elif action_node.type == node_names.create_print_file:
         return create_print_file(action_node, variables)
+    elif action_node.type == node_names.file_to_ocr:
+        return file_to_ocr(action_node, variables)
+    elif action_node.type == node_names.data_to_doc:
+        return data_to_doc(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_file:
         return whatsapp_question_file(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_video:
