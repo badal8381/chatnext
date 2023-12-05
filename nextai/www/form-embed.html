@@ -70,6 +70,8 @@
 
           // Calling custom function on submit
           form.on('submit', (submission) => {
+            const data = submission?.data ?? {}
+            if (data?.submit) delete data.submit
             fetch(`${window.location.origin}`, {
               method: 'POST',
               headers: {
@@ -77,7 +79,7 @@
                   'application/x-www-form-urlencoded; charset=UTF-8',
               },
               body: `data=${JSON.stringify(
-                convertKeysToSnakeCase(submission?.data || {})
+                convertKeysToSnakeCase(data)
               )}&web_form=formio-test&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
               mode: 'cors',
             })
