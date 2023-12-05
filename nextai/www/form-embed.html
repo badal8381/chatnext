@@ -60,6 +60,7 @@
       }
       document.addEventListener('DOMContentLoaded', function () {
         const webFormName = getQueryParam('web_form_name')
+        const doctype = getQueryParam('doctype')
 
         getFormStyles(webFormName)
         Formio.createForm(
@@ -72,6 +73,8 @@
           form.on('submit', (submission) => {
             const data = submission?.data ?? {}
             if (data?.submit) delete data.submit
+            if(doctype) data.doctype = doctype
+            data.web_form_name = webFormName
             fetch(`${window.location.origin}`, {
               method: 'POST',
               headers: {

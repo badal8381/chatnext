@@ -16,14 +16,14 @@ frappe.ui.form.on('Web Form', {
 
     const iframeWidth = 860
     const iframeHeight = 500
-    const baseUrl = `${window.location.origin}/form-embed?web_form_name=`
-
     const documentName = frm.doc.name
+    const docType = frm.doc.doc_type
+    const baseUrl = `${window.location.origin}/form-embed?web_form_name=${documentName}&doctype=${docType}`
 
     const iframeCode = `  <iframe
     width="${iframeWidth}"
     height="${iframeHeight}"
-    src="${baseUrl}${documentName}"
+    src="${baseUrl}"
     frameborder="0"
     scrolling="no"
     allowfullscreen
