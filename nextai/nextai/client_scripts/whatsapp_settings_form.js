@@ -14,10 +14,10 @@ frappe.ui.form.on("Whatsapp Settings", {
                 container.appendChild(formBuilder);
             });
     },
-    // doctypes: async function (frm) {
-    //     const FormBuilder = document.querySelector("#form-builder");
-    //     if (FormBuilder) {
-    //         FormBuilder.frm = frm;
-    //     }
-    // },
+    doctypes: async function (frm) {
+        const FormBuilder = document.querySelector("#form-builder");
+        if (FormBuilder) {
+            FormBuilder.frm = frm;
+        }
+    },
 });
