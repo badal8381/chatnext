@@ -80,7 +80,7 @@
               },
               body: `data=${JSON.stringify(
                 convertKeysToSnakeCase(data)
-              )}&web_form=formio-test&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
+              )}&web_form=${webFormName}&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
               mode: 'cors',
             })
               .then((response) => {
