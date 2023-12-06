@@ -105,10 +105,15 @@ def get_manual_trigger_funnels(doctype):
         'doctype': doctype,
     }
     nodes = frappe.db.sql("""
-    SELECT * 
+        SELECT * 
         FROM `tabFunnel Definition`
-        WHERE `element_type` = 'Trigger'
-        and type = 'Manual Trigger'
-        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+        WHERE `element_type` = 'Trigger' 
+        and parenttype = 'Funnel Published' 
+        and parent in (
+            select name from `tabFunnel Published`
+            where published = 1
+        )
+        and type = 'Manual Trigger' and
+        JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
     """, values=values, as_dict=1)
     return nodes

@@ -1,6 +1,5 @@
 import frappe
 
-from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user
 from nextai.funnel.doctype.funnel_task.utils.create_tasks_from_triggers import create_tasks_from_triggers
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
@@ -11,9 +10,15 @@ def get_doc_event_trigger_nodes(doctype, action):
         'action': action
     }
     nodes = frappe.db.sql("""
-    SELECT *
+        SELECT *
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger'
+        and parenttype = 'Funnel Published' 
+        and parent in (
+            select name 
+            from `tabFunnel Published`
+            where published = 1
+        )
         and type = 'document_event_trigger'
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.action')) = %(action)s
@@ -27,13 +32,20 @@ def get_custom_event_trigger_nodes(doctype, event_name):
         'event_name': event_name
     }
     nodes = frappe.db.sql("""
-    select *
+        select *
         from `tabFunnel Definition`
-        where  type in (select name
-              from `tabFunnel Node`
-              where is_custom = 1
-                and element_type = 'Trigger'
-                and trigger_event_name = %(event_name)s)
+        where  type in (
+            select name
+            from `tabFunnel Node`
+            where is_custom = 1
+            and parenttype = 'Funnel Published'
+            and parent in (
+                select name from `tabFunnel Published`
+                where published = 1
+            )
+            and element_type = 'Trigger'
+            and trigger_event_name = %(event_name)s
+        )
         and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
     """, values=values, as_dict=1)
     return nodes

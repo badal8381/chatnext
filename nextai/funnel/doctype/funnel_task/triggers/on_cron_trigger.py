@@ -1,9 +1,5 @@
-import json
-import frappe
-from werkzeug.wrappers import Response
 import frappe
 
-from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user
 from nextai.funnel.doctype.funnel_task.utils.create_tasks_from_triggers import create_tasks_from_triggers
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
@@ -13,11 +9,16 @@ def get_cron_trigger_nodes(interval):
         'interval': interval
     }
     nodes = frappe.db.sql("""
-    SELECT *
+        SELECT *
         FROM `tabFunnel Definition`
-        WHERE `element_type` = 'Trigger'
-        and type = 'cron_node'
-        and  JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.interval')) = %(interval)s
+        WHERE `element_type` = 'Trigger' 
+        and parenttype = 'Funnel Published' 
+        and parent in (
+            select name from `tabFunnel Published`
+            where published = 1
+        )
+        and type = 'cron_node' 
+        and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.interval')) = %(interval)s
     """, values=values, as_dict=1)
     return nodes
 

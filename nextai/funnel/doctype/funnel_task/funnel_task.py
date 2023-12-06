@@ -10,7 +10,9 @@ from frappe.model.document import Document
 from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
 from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
 from nextai.funnel.doctype.funnel_task.actions.create_print_file import create_print_file
+from nextai.funnel.doctype.funnel_task.actions.data_to_doc import data_to_doc
 from nextai.funnel.doctype.funnel_task.actions.exec_python import exec_python
+from nextai.funnel.doctype.funnel_task.actions.file_to_ocr import file_to_ocr
 from nextai.funnel.doctype.funnel_task.actions.frappe_exec_dotted_path import frappe_exec_dotted_path
 from nextai.funnel.doctype.funnel_task.actions.on_whatsapp_reply import on_whatsapp_reply
 from nextai.funnel.doctype.funnel_task.actions.send_audio_message_whatsapp import send_audio_message_whatsapp
@@ -24,15 +26,13 @@ from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text
 from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
 from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
 from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import whatsapp_question_email
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
-from nextai.funnel.doctype.funnel_task.actions.file_to_ocr import file_to_ocr
-from nextai.funnel.doctype.funnel_task.actions.data_to_doc import data_to_doc
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from . import node_names
 from . import task_states
 from .utils.create_update_task import update_task_status, create_new_task
@@ -145,12 +145,13 @@ def execute_task(task):
     try:
         # get variables from workflow data
         variables = {}
-        if task.workflow:
-            workflow_doc = frappe.get_doc("Funnel Workflow", task.workflow)
-            if workflow_doc.variables:
-                variables = json.loads(workflow_doc.variables)
-        else:
+        if not task.workflow:
             raise Exception("No workflow found for task:" + task.name)
+
+        workflow_doc = frappe.get_doc("Funnel Workflow", task.workflow)
+        if workflow_doc.variables:
+            variables = json.loads(workflow_doc.variables)
+
         variables["workflow_name"] = workflow_doc.name
         variables["task_name"] = task.name
 

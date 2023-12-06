@@ -1,0 +1,69 @@
+{
+ "actions": [],
+ "autoname": "format:{funnel}-v{####}",
+ "creation": "2023-11-24 22:02:54.607440",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_oh8z",
+  "published",
+  "funnel",
+  "funnel_definition"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_oh8z",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "label": "Published",
+   "read_only": 1
+  },
+  {
+   "fieldname": "funnel",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "label": "Funnel",
+   "options": "Funnel",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "funnel_definition",
+   "fieldtype": "Table",
+   "label": "Funnel Definition",
+   "options": "Funnel Definition",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-12-06 00:31:13.434137",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Published",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -7,17 +7,18 @@ from nextai.funnel.doctype.funnel_task import node_names, task_states
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_whatsapp_reply import on_whatsapp_reply
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_email import whatsapp_question_email
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_raw import whatsapp_question_raw
-from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_file import whatsapp_question_file
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_single_choice import \
     whatsapp_question_single_choice
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_video import whatsapp_question_video
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks, set_funnel_user
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_node_from_id, \
     get_action_nodes_from_trigger
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
-from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_video import whatsapp_question_video
+
 
 def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
     values = {
@@ -51,12 +52,15 @@ def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
 def get_all_whatsapp_triggers():
     values = {}
     nodes = frappe.db.sql("""
-     SELECT
-            *
-        FROM
-            `tabFunnel Definition`
-        WHERE
-            type = 'whatsapp_trigger'
+        SELECT *
+        FROM `tabFunnel Definition`
+        WHERE type = 'whatsapp_trigger'  
+        and parenttype = 'Funnel Published' 
+        and parent in (
+            SELECT name
+            FROM `tabFunnel Published`
+            WHERE published = 1
+        )
     """, values=values, as_dict=1)
     return nodes
 
@@ -81,13 +85,23 @@ def whatsapp_trigger(whatsapp_message, contact_name):
     triggers = get_all_whatsapp_triggers()
     for trigger in triggers:
         trigger_data = json.loads(trigger.data)
+        if trigger_data.get("container"):
+            trigger_data = {
+                **trigger_data,
+                **trigger_data.get("container")
+            }
         trigger_on_any_message = trigger_data.get("trigger_on_any_message")
+        trigger_on_first_message_only = trigger_data.get("trigger_on_first_message_only")
 
         can_create_task = False
         if trigger_on_any_message:
-            can_create_task = True
+            if trigger_on_first_message_only:
+                total_message_count = get_previous_message_count(contact_name)
+                if total_message_count == 1:
+                    can_create_task = True
+            else:
+                can_create_task = True
         else:
-            trigger_on_first_message = trigger_data.get("trigger_on_first_message")
             trigger_on_text_match = trigger_data.get("trigger_on_text_match")
             trigger_text = trigger_data.get("trigger_text") or None
 
@@ -95,10 +109,6 @@ def whatsapp_trigger(whatsapp_message, contact_name):
             can_match_trigger_text = trigger_on_text_match and message_body and trigger_text
             if can_match_trigger_text and str(message_body).lower() == str(trigger_text).lower():
                 can_create_task = True
-            elif trigger_on_first_message:
-                total_message_count = get_previous_message_count(contact_name)
-                if total_message_count == 1:
-                    can_create_task = True
 
         if can_create_task:
             data = {
@@ -165,7 +175,7 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                 elif action_node.type == node_names.whatsapp_question_email:
                     whatsapp_question_email(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_file:
-                    whatsapp_question_file(action_node, task, whatsapp_message.as_dict())    
+                    whatsapp_question_file(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_video:
                     whatsapp_question_video(action_node, task, whatsapp_message.as_dict())
 
@@ -183,7 +193,6 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
         contact_doc = frappe.get_doc("Contact", contact_name)
         if contact_doc and contact_doc.chatbot_disabled:
             return
-
         whatsapp_trigger(whatsapp_message, contact_name)
 
 

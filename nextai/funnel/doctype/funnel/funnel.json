@@ -8,7 +8,9 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "archived",
   "funnel_name",
+  "status",
   "funnel_definition",
   "viewport",
   "variable_list"
@@ -17,29 +19,52 @@
   {
    "fieldname": "funnel_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_preview": 1,
    "label": "Funnel Name",
+   "reqd": 1,
    "unique": 1
   },
   {
    "fieldname": "funnel_definition",
    "fieldtype": "Table",
    "label": "Funnel Definition",
-   "options": "Funnel Definition"
+   "options": "Funnel Definition",
+   "read_only": 1
   },
   {
    "fieldname": "viewport",
    "fieldtype": "Data",
-   "label": "Viewport"
+   "in_preview": 1,
+   "label": "Viewport",
+   "read_only": 1
   },
   {
    "default": "[]",
    "fieldname": "variable_list",
    "fieldtype": "JSON",
-   "label": "Variable List"
+   "in_preview": 1,
+   "label": "Variable List",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "archived",
+   "fieldtype": "Check",
+   "label": "Archived",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "draft\nupdated\npublished\narchived",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2023-11-02 00:03:47.560371",
+ "modified": "2023-12-05 13:30:08.560648",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",

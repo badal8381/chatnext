@@ -1,8 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
  "creation": "2023-07-29 04:11:29.043669",
- "description": "data: output from previous node",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -19,7 +17,8 @@
   {
    "fieldname": "trigger_after",
    "fieldtype": "Datetime",
-   "label": "Trigger After"
+   "label": "Trigger After",
+   "read_only": 1
   },
   {
    "fieldname": "execution_status",
@@ -27,45 +26,53 @@
    "in_list_view": 1,
    "label": "Execution Status",
    "options": "pending\nawaiting_trigger\nexecuting\ncancelled\ncompleted\nfailed",
+   "read_only": 1,
    "reqd": 1
   },
   {
    "fieldname": "result",
    "fieldtype": "JSON",
-   "label": "Result"
+   "label": "Result",
+   "read_only": 1
   },
   {
    "fieldname": "target_node_id",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Target Node Id",
+   "read_only": 1,
    "reqd": 1
   },
   {
    "fieldname": "parent_task",
-   "fieldtype": "Data",
-   "label": "Parent Task"
+   "fieldtype": "Link",
+   "label": "Parent Task",
+   "options": "Funnel Task",
+   "read_only": 1
   },
   {
    "fieldname": "info",
    "fieldtype": "JSON",
-   "label": "Info"
+   "label": "Info",
+   "read_only": 1
   },
   {
    "fieldname": "trigger_node_id",
    "fieldtype": "Data",
-   "label": "Trigger Node Id"
+   "label": "Trigger Node Id",
+   "read_only": 1
   },
   {
    "fieldname": "workflow",
    "fieldtype": "Link",
    "label": "Workflow",
-   "options": "Funnel Workflow"
+   "options": "Funnel Workflow",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-22 22:27:28.114813",
+ "modified": "2023-12-06 00:31:49.560814",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Task",

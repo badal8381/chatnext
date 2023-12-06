@@ -18,7 +18,7 @@ def trigger(trigger_name, doctype, doctype_name):
         "funnel": trigger_doc.parent,
         "variables": json.dumps({})
     })
-    workflow.insert(ignore_permissions=True)
+    workflow.insert()
     for action_node in actions:
         create_new_task(workflow.name, action_node.id, trigger_doc.id, "", task_info={
             "trigger": 'manual',

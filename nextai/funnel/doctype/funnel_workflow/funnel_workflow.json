@@ -1,6 +1,5 @@
 {
  "actions": [],
- "allow_rename": 1,
  "creation": "2023-10-29 20:10:45.940290",
  "default_view": "List",
  "doctype": "DocType",
@@ -17,7 +16,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Funnel",
-   "options": "Funnel",
+   "options": "Funnel Published",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -25,6 +25,7 @@
    "fieldtype": "JSON",
    "in_list_view": 1,
    "label": "Variables",
+   "read_only": 1,
    "reqd": 1
   },
   {
@@ -32,12 +33,13 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "running\nstopped\nfinished"
+   "options": "running\nstopped\nfinished",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-22 19:19:35.974970",
+ "modified": "2023-12-06 00:31:31.561155",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Workflow",
