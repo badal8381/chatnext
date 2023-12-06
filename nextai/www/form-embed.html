@@ -73,19 +73,22 @@
           form.on('submit', (submission) => {
             const data = submission?.data ?? {}
             if (data?.submit) delete data.submit
-            if(doctype) data.doctype = doctype
+            if (doctype) data.doctype = doctype
             data.web_form_name = webFormName
-            fetch(`${window.location.origin}`, {
-              method: 'POST',
-              headers: {
-                'Content-Type':
-                  'application/x-www-form-urlencoded; charset=UTF-8',
-              },
-              body: `data=${JSON.stringify(
-                convertKeysToSnakeCase(data)
-              )}&web_form=${webFormName}&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
-              mode: 'cors',
-            })
+            fetch(
+              `${window.location.origin}/api/method/nextai.formio_embed.get_web_form_data?web_form_name=${webFormName}`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type':
+                    'application/x-www-form-urlencoded; charset=UTF-8',
+                },
+                body: `data=${JSON.stringify(
+                  convertKeysToSnakeCase(data)
+                )}&web_form=${webFormName}&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
+                mode: 'cors',
+              }
+            )
               .then((response) => {
                 form.emit('submitDone', submission)
                 response.json()
