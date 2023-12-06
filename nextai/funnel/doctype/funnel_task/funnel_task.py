@@ -41,7 +41,8 @@ from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nod
 from .utils.get_pending_tasks import get_all_pending_tasks
 from .utils.is_on_cloud import is_on_cloud
 from .utils.logger import debug
-
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_image import whatsapp_question_image
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_audio import whatsapp_question_audio
 
 class FunnelTask(Document):
     pass
@@ -132,6 +133,10 @@ def execute_node(action_node, variables):
         return whatsapp_question_file(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_video:
         return whatsapp_question_video(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_image:
+        return whatsapp_question_image(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_audio:
+        return whatsapp_question_audio(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 

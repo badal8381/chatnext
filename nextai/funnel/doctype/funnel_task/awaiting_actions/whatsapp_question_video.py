@@ -56,7 +56,7 @@ def whatsapp_question_video(action_node, task, whatsapp_message):
     else:
         reply_if_wrong_option_received = node_data.get("reply_if_wrong_option_received")
         if reply_if_wrong_option_received:
-            send_message(variables.get("whatsapp_contact"), reply_if_wrong_option_received)
+            send_message(variables.get("contact_name"), reply_if_wrong_option_received)
             update_task_status(task, task_states.AWAITING_TRIGGER, {
                 "message": "Invalid file received. Waiting for a valid option."
             })

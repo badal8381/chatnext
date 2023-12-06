@@ -5,9 +5,11 @@ import frappe
 
 from nextai.funnel.doctype.funnel_task import node_names, task_states
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_whatsapp_reply import on_whatsapp_reply
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_audio import whatsapp_question_audio
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_email import whatsapp_question_email
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_file import whatsapp_question_file
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_image import whatsapp_question_image
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_raw import whatsapp_question_raw
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_single_choice import \
@@ -178,6 +180,10 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     whatsapp_question_file(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_video:
                     whatsapp_question_video(action_node, task, whatsapp_message.as_dict())
+                elif action_node.type == node_names.whatsapp_question_image:
+                    whatsapp_question_image(action_node, task, whatsapp_message.as_dict())
+                elif action_node.type == node_names.whatsapp_question_audio:
+                    whatsapp_question_audio(action_node, task, whatsapp_message.as_dict())
 
                     # would not reach here if something went wrong
             except Exception as e:

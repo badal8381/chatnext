@@ -24,6 +24,8 @@ file_to_ocr = "file_to_ocr"
 data_to_doc = "data_to_doc"
 whatsapp_question_file = "whatsapp_question_file"
 whatsapp_question_video = "whatsapp_question_video"
+whatsapp_question_image = "whatsapp_question_image"
+whatsapp_question_audio = "whatsapp_question_audio"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

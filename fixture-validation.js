@@ -60,6 +60,8 @@ const knownFunnelNodes = [
   'data_to_doc',
   'whatsapp_question_file',
   'whatsapp_question_video',
+  'whatsapp_question_image',
+  'whatsapp_question_audio',
 ]
 
 const knownRoles = ['Chatnext AI User']
