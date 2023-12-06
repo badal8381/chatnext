@@ -28,7 +28,10 @@
   "column_break_q7npm",
   "automatically_download_documents",
   "contact_access_tab",
-  "contact_permission"
+  "contact_permission",
+  "doctype_selector_tab",
+  "form_builder",
+  "doctypes"
  ],
  "fields": [
   {
@@ -146,12 +149,30 @@
   {
    "fieldname": "column_break_q7npm",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "doctype_selector_tab",
+   "fieldtype": "Tab Break",
+   "label": "Doctype Selector"
+  },
+  {
+   "fieldname": "form_builder",
+   "fieldtype": "HTML",
+   "label": "Form Builder",
+   "options": "<div id=\"form-builder-div\"></div>"
+  },
+  {
+   "fieldname": "doctypes",
+   "fieldtype": "Table",
+   "label": "Doctypes",
+   "options": "Select Doc Type"
   }
  ],
+ "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-11-16 01:35:54.663281",
+ "modified": "2023-12-05 12:17:34.941169",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",
