@@ -1,3 +1,28 @@
+const setIframeValue = (frm) => {
+  const iframeWidth = 860
+  const iframeHeight = 500
+  const documentName = frm.doc.route
+  const docType = frm.doc.doc_type
+  const baseUrl = `${
+    window.location.origin
+  }/form-embed?web_form_name=${documentName}${
+    docType ? '&doctype=' + docType : ''
+  }`
+
+  const iframeCode = `<iframe
+  width="${iframeWidth}"
+  height="${iframeHeight}"
+  src="${baseUrl}"
+  frameborder="0"
+  scrolling="no"
+  allowfullscreen
+  seamless="seamless"
+></iframe>`
+
+  frm.set_value('custom_iframe_code_snippet', iframeCode)
+  frm.refresh_field('custom_iframe_code_snippet')
+}
+
 frappe.ui.form.on('Web Form', {
   refresh: async function (frm) {
     setTimeout(() => {
@@ -13,29 +38,16 @@ frappe.ui.form.on('Web Form', {
         formEl.frm = frm
         FormBuilder.appendChild(formEl)
       })
-
-    const iframeWidth = 860
-    const iframeHeight = 500
-    const documentName = frm.doc.name
-    const docType = frm.doc.doc_type
-    const baseUrl = `${window.location.origin}/form-embed?web_form_name=${documentName}&doctype=${docType}`
-
-    const iframeCode = `  <iframe
-    width="${iframeWidth}"
-    height="${iframeHeight}"
-    src="${baseUrl}"
-    frameborder="0"
-    scrolling="no"
-    allowfullscreen
-    seamless="seamless"
-  ></iframe>`
-
-    frm.set_value('custom_iframe_code_snippet', iframeCode)
+    setIframeValue(frm)
   },
   doc_type: async function (frm) {
     const FormBuilder = document.querySelector('#form-builder')
     if (FormBuilder) {
       FormBuilder.frm = frm
     }
+    setIframeValue(frm)
+  },
+  route: async function (frm) {
+    setIframeValue(frm)
   },
 })
