@@ -117,6 +117,7 @@ def whatsapp_trigger(whatsapp_message, contact_name):
                 "doc": whatsapp_message.as_dict(),
                 "event": "after_insert",
                 "contact_name": contact_name,
+                "last_whatsapp_message": whatsapp_message.message_body or ""
             }
             workflow = frappe.get_doc({
                 "doctype": "Funnel Workflow",

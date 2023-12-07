@@ -15,7 +15,7 @@ def send_authed_core_request(payload, request_type, method, headers=None):
         headers = {}
     user = frappe.get_doc("User", frappe.session.user)
     headers = {
-        'Authorization': 'Token ' + user.chatnext_api_key + ':' + user.chatnext_api_secret,
+        'Authorization': 'Token ' + str(user.chatnext_api_key) + ':' + str(user.chatnext_api_secret),
         **headers
     }
     url = f"{API_URL}/api/method/{method}"
