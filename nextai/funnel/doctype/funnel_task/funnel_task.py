@@ -26,23 +26,25 @@ from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text
 from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
 from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
 from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_audio import whatsapp_question_audio
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import whatsapp_question_email
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
+from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_image import whatsapp_question_image
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import whatsapp_question_mobile
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from . import node_names
 from . import task_states
+from .actions.trigger_funnel import trigger_funnel
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
     get_next_action_nodes
 from .utils.get_pending_tasks import get_all_pending_tasks
 from .utils.is_on_cloud import is_on_cloud
 from .utils.logger import debug
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_image import whatsapp_question_image
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_audio import whatsapp_question_audio
+
 
 class FunnelTask(Document):
     pass
@@ -137,6 +139,8 @@ def execute_node(action_node, variables):
         return whatsapp_question_image(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_audio:
         return whatsapp_question_audio(action_node, variables)
+    elif action_node.type == node_names.trigger_funnel:
+        return trigger_funnel(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 

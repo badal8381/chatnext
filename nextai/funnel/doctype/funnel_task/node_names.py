@@ -26,6 +26,7 @@ whatsapp_question_file = "whatsapp_question_file"
 whatsapp_question_video = "whatsapp_question_video"
 whatsapp_question_image = "whatsapp_question_image"
 whatsapp_question_audio = "whatsapp_question_audio"
+trigger_funnel = "trigger_funnel"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
