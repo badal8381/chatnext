@@ -1,11 +1,12 @@
 import json
+
 import frappe
 
+from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
 from nextai.utils import send_authed_core_request
-from nextai.funnel.doctype.funnel_task import action_return_keys
 
 
 def data_to_doc(action_node, variables):
@@ -62,16 +63,12 @@ def data_to_doc(action_node, variables):
     ).json()
 
     doc_info = response["message"]
-    new_doc = frappe.new_doc(doctype)
-
-    new_doc.update(json.loads(doc_info))
-    new_doc.insert()
 
     if (
         node_data.get("doc_variable") is not None
         and node_data.get("doc_variable").strip() != ""
     ):
         ocr_path = node_data.get("doc_variable")
-        variables[ocr_path] = new_doc.as_dict()
+        variables[ocr_path] = json.loads(doc_info)
 
-    return {action_return_keys.result: new_doc.as_dict()}
+    return {action_return_keys.result: json.loads(doc_info)}

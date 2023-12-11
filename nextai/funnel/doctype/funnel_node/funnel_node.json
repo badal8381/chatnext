@@ -23,7 +23,8 @@
   "form_preview",
   "form_builder",
   "handles",
-  "has_output"
+  "has_output",
+  "created_variables"
  ],
  "fields": [
   {
@@ -124,11 +125,16 @@
    "fieldname": "is_chatbot_node",
    "fieldtype": "Check",
    "label": "Is Chatbot Node"
+  },
+  {
+   "fieldname": "created_variables",
+   "fieldtype": "JSON",
+   "label": "Created Variables"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-09 00:44:35.146474",
+ "modified": "2023-12-11 20:50:38.771640",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

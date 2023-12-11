@@ -16,11 +16,6 @@ def send_funnel_whatsapp_message(action_node, variables, message_type):
     if file_url:
         file_url = format_with_variables(file_url, variables)
 
-    message_body = node_data.get("message")
-
-    if message_body:
-        message_body = format_with_variables(message_body, variables)
-
     if file_url:
         file_name = file_url.split("/")[-1]
         file_doc = frappe.get_doc("File", {"file_url": file_url, "file_name": file_name})
@@ -49,7 +44,7 @@ def send_funnel_whatsapp_message(action_node, variables, message_type):
             message_body,
             True,
             message_type=message_type,
-            media_type=message_type if message_type == "Document" else message_type.lower(),
+            media_type=message_type.lower(),
             media_file=file_url
         )
 

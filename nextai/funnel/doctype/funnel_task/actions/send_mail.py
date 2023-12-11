@@ -16,7 +16,7 @@ def send_mail(action_node, variables):
     email_recepients = []
     email_recepients_cc = []
     for r in recepients:
-        recepient_field = r["recepientField"]
+        recepient_field = r["recepient"]
         if recepient_field:
             recepient_field = format_with_variables(recepient_field, variables)
         rec = src_doc.get(recepient_field)
