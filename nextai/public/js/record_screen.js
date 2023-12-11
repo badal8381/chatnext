@@ -24,6 +24,7 @@ genie.SupportTicket = class SupportTicket {
         this.init_config();
         this.setup_dialog();
         this.dialog.show();
+        this.startRecording()
     }
 
     setup_dialog() {
@@ -37,13 +38,13 @@ genie.SupportTicket = class SupportTicket {
                     fieldname: "record_title",
                     label: __("Title"),
                     fieldtype: "Data",
-                    reqd: 1
+                    reqd: 1,
+                    default: `${window.cur_frm.doctype}, ${window.cur_frm.docname}, ${new Date().toLocaleString()}`
                 },
                 {
                     fieldname: "record_description",
                     label: __("Description"),
                     fieldtype: "Text Editor",
-                    reqd: 1
                 },
                 {
                     fieldtype: "Section Break",
@@ -56,8 +57,9 @@ genie.SupportTicket = class SupportTicket {
                     click: () => {
                         if (this.recorder && this.recorder.state == "recording") {
                             this.stopRecording();
-                        } else {
-                            this.startRecording();
+                        }
+                        else {
+                            this.startRecording()
                         }
                     }
                 },
@@ -88,7 +90,7 @@ genie.SupportTicket = class SupportTicket {
                         genie.chunks = [];
                         genie.blob = null;
                         genie.blobURL = null;
-
+                        this.dialog.set_df_property("record_screen", "hidden", 0);
                         this.dialog.set_df_property("record_screen", "label", "Start Recording")
                         this.dialog.set_df_property("view_recording", "hidden", 1);
                         this.dialog.set_df_property("clear_recording", "hidden", 1);
@@ -156,7 +158,13 @@ genie.SupportTicket = class SupportTicket {
                         args: {
                             doctype: window.cur_frm.doctype,
                             docname: window.cur_frm.docname,
-                            comment: `<a href="${fileUrl}" target="_blank">${fileUrl}</a>`,
+                            comment: `
+                      <div style="padding:8px; background:white; border-radius:8px; border:1px solid #EEEEEE;">
+                      <div style="display:flex; align-items:flex-start;">
+                        ${window.cur_frm.doctype}, ${window.cur_frm.docname}, ${new Date().toLocaleString()}
+                      </div>
+                      <video width="320" height="240" src="${fileUrl}" controls/>
+                      </div>`,
                         },
                         callback: (response) => {
                             if (!response.exc && response.message) {
@@ -276,6 +284,7 @@ genie.SupportTicket = class SupportTicket {
         this.recorder.stop();
         this.setIndicator();
         this.dialog.set_df_property("record_screen", "label", "Start Recording");
+        this.dialog.set_df_property("record_screen", "hidden", 1);
         this.dialog.set_df_property("view_recording", "hidden", 0);
         this.dialog.set_df_property("clear_recording", "hidden", 0);
         frappe.show_alert({
