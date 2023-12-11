@@ -26,7 +26,6 @@
    "in_list_view": 1,
    "label": "Execution Status",
    "options": "pending\nawaiting_trigger\nexecuting\ncancelled\ncompleted\nfailed",
-   "read_only": 1,
    "reqd": 1
   },
   {
@@ -71,7 +70,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-07 21:51:28.754276",
+ "modified": "2023-12-09 01:56:32.784588",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Task",

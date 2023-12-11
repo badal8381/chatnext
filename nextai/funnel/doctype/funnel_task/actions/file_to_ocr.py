@@ -1,14 +1,14 @@
-from os import path
-import json
 import base64
-import frappe
+import json
 import mimetypes
 
-from nextai.utils import send_authed_core_request
+import frappe
+
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
+from nextai.utils import send_authed_core_request
 
 
 def file_to_ocr(action_node, variables):

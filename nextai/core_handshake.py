@@ -47,8 +47,9 @@ def generate_authorization_code(user_id, client):
 
 def get_api_access_from_core(auth_code, user_id, redirect_uri):
     host = frappe.get_site_config().get('host_name')
+    localhost = frappe.get_site_config().get('localhost_name')
     payload = json.dumps({
-        "site_url": host or "https://chatnext-local.ayandhara.me",
+        "site_url": host or localhost or "http://localhost:8000",
         "authorization_code": auth_code.authorization_code,
         "client_id": auth_code.client,
         "scopes": auth_code.scopes,
@@ -62,8 +63,6 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
     api_secret = api_details.get('api_secret')
-    # print(api_secret)
-    # update user with api key and secret
     user = frappe.get_doc('User', user_id)
     user.update({
         'chatnext_api_key': api_key,

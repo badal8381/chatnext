@@ -85,6 +85,7 @@ def get_previous_message_count(contact):
 
 def whatsapp_trigger(whatsapp_message, contact_name):
     triggers = get_all_whatsapp_triggers()
+    # TODO: ?? trigger a single funnel
     for trigger in triggers:
         trigger_data = json.loads(trigger.data)
         if trigger_data.get("container"):
@@ -143,11 +144,12 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
     # get all awaiting message tasks for this contact
     # redis cache ---- check
     tasks = get_awaiting_whatsapp_tasks(contact_name, desc=0)
-    debug("resolve_awaiting_whatsapp_tasks", str(len(tasks)))
+    debug("resolve_awaiting_whatsapp_tasks::", str(len(tasks)))
     if len(tasks):
+        # TODO: ?? execute a single task | last create task
         for task in tasks:
             try:
-                debug("resolve_awaiting_whatsapp_tasks", task.name, task.type)
+                debug("resolving_awaiting_whatsapp_tasks::", task.name, task.type)
                 # execute task
                 action_node = get_action_node_from_id(task.target_node_id)[0]
 
@@ -160,7 +162,7 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                         update_task_status(task, task_states.CANCELLED, {
                             "info": "Chatbot disabled for this contact"
                         })
-                        return
+                        continue
 
                 # set whatsapp status to marked as read
                 wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)

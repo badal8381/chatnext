@@ -104,7 +104,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Category",
-   "options": "Triggers\nWhatsApp Messages\nWhatsApp Questions\nDecisional\nUtilities\nOthers\nExamples",
+   "options": "Triggers\nWhatsApp Messages\nWhatsApp Questions\nUtilities\nOthers\nExamples",
    "reqd": 1
   },
   {
@@ -128,7 +128,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-02 13:07:23.984115",
+ "modified": "2023-12-09 00:44:35.146474",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
