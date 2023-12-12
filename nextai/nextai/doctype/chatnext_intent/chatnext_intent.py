@@ -14,6 +14,27 @@ class ChatNextIntent(Document):
         cn_secret = current_user.get("chatnext_api_secret")
         if (not cn_key) or (not cn_secret):
             frappe.throw("You need to authenticate to chatnext to access your data first")
+        self.check_deleted_utterances()
+
+    
+    def on_trash(self):
+        for utterance in self.utterances:
+            self.delete_utterance(utterance.name)
+
+
+    def check_deleted_utterances(self):
+        doc = self.get_doc_before_save()
+        if doc:
+            new_utterances = [i.name for i in self.utterances]
+            for utterance in doc.utterances:
+                if utterance.name not in new_utterances:
+                    self.delete_utterance(utterance.name)
+
+    def delete_utterance(self,utterance):
+        method = "chatnext_core.models.intent.delete_utterance?utterance=" + str(utterance)
+		send_authed_core_request({}, 'POST', method, headers={})    
+
+
 
     def on_update(self):
         self.sync_data()
