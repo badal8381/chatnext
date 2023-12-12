@@ -2,7 +2,6 @@
 # For license information, please see license.txt
 import json
 import traceback
-from datetime import datetime
 
 import frappe
 from frappe.model.document import Document
@@ -43,7 +42,7 @@ from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nod
     get_next_action_nodes
 from .utils.get_pending_tasks import get_all_pending_tasks
 from .utils.is_on_cloud import is_on_cloud
-from .utils.logger import debug
+from .utils.logger import error
 
 
 class FunnelTask(Document):
@@ -199,7 +198,7 @@ def execute_task(task):
         })
 
     result = return_data.get("result") or None
-    execute_after = return_data.get("execute_after") or datetime.now()
+    # execute_after = return_data.get("execute_after") or datetime.now()
     task_info = return_data.get("task_info") or None
     source_handle_id = return_data.get("source_handle_id") or None
     skip_task_creation = return_data.get("skip_task_creation") or False
@@ -220,11 +219,10 @@ def execute_task(task):
         next_action_nodes = get_next_action_nodes(target_node_id)
     # create new tasks
     for action_node in next_action_nodes:
-        create_new_task(task.workflow, action_node.id,
-                        target_node_id, task.name, execute_after, task_info)
+        create_new_task(task.workflow, action_node.id, target_node_id, task.name, task_info=task_info)
+        # , after=execute_after)
 
-    has_tasks_to_execute = len(
-        next_action_nodes) and not return_data.get("execute_after")
+    has_tasks_to_execute = len(next_action_nodes)  # and not return_data.get("execute_after")
     return has_tasks_to_execute
 
 
@@ -255,7 +253,7 @@ def execute_all_pending_tasks():
         if has_tasks_to_execute:
             queue_execute_pending_tasks()
     except Exception as e:
-        debug(str(e))
+        error(str(e))
 
 
 def on_cron_trigger():

@@ -1,14 +1,19 @@
 import json
 from datetime import datetime, timedelta
 
-from nextai.funnel.doctype.funnel_task import action_return_keys
+from nextai.funnel.doctype.funnel_task import action_return_keys, task_states
+from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
 
 
 def wait_node(action_node, variables):
     node_data = json.loads(action_node.data)
+
+    task_name = variables["task_name"]
+    workflow_name = variables["workflow_name"]
+    execution_time = datetime.now() + timedelta(0, int(node_data["seconds"]))
+    create_new_task(workflow_name, action_node.id, action_node.id, task_name, execution_time,
+                    status=task_states.AWAITING_TRIGGER)
+
     return {
-        action_return_keys.result: {
-            "variables": variables
-        },
-        action_return_keys.execute_after: datetime.now() + timedelta(0, int(node_data["seconds"])),
+        action_return_keys.skip_task_creation: True,
     }
