@@ -15,6 +15,7 @@
     <script src="https://cdn.form.io/js/formio.embed.js"></script>
   </head>
   <body>
+    <div id="error-msg"></div>
     <div id="formio"></div>
     <script>
       function getQueryParam(name) {
@@ -61,40 +62,66 @@
       document.addEventListener('DOMContentLoaded', function () {
         const webFormName = getQueryParam('web_form_name')
         const doctype = getQueryParam('doctype')
+        const formioElement = document.getElementById('formio')
+        const errorEle = document.getElementById('error-msg')
 
         getFormStyles(webFormName)
+
         Formio.createForm(
-          document.getElementById('formio'),
+          formioElement,
           `${window.location.origin}/api/method/nextai.formio_embed.get_web_form_data?web_form_name=${webFormName}`
         ).then(function (form) {
           form.nosubmit = true
 
           // Calling custom function on submit
-          form.on('submit', (submission) => {
-            const data = submission?.data ?? {}
-            if (data?.submit) delete data.submit
-            if (doctype) data.doctype = doctype
-            data.web_form_name = webFormName
-            fetch(
-              `${window.location.origin}/api/method/nextai.formio_embed.get_web_form_data?web_form_name=${webFormName}`,
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type':
-                    'application/x-www-form-urlencoded; charset=UTF-8',
-                },
-                body: `data=${JSON.stringify(
-                  convertKeysToSnakeCase(data)
-                )}&web_form=${webFormName}&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
-                mode: 'cors',
-              }
-            )
-              .then((response) => {
+          form.on('submit', async (submission) => {
+            try {
+              const data = submission?.data ?? {}
+              if (data?.submit) delete data.submit
+              if (doctype) data.doctype = doctype
+              data.web_form_name = webFormName
+
+              const response = await fetch(
+                `${window.location.origin}/api/method/nextai.formio_embed.get_web_form_data?web_form_name=${webFormName}`,
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type':
+                      'application/x-www-form-urlencoded; charset=UTF-8',
+                  },
+                  body: `data=${JSON.stringify(
+                    convertKeysToSnakeCase(data)
+                  )}&web_form=${webFormName}&for_payment=false&cmd=frappe.website.doctype.web_form.web_form.accept`,
+                  mode: 'cors',
+                }
+              )
+
+              const responseData = await response.json()
+
+              const serverErrMsg =
+                responseData?._server_messages &&
+                JSON.parse(JSON.parse(responseData._server_messages)?.[0])
+                  ?.message
+
+              if (!serverErrMsg) {
+                errorEle.innerHTML = ''
                 form.emit('submitDone', submission)
-                response.json()
-              })
-              .then((data) => console.log('Submitted Successfully.'))
-              .catch((error) => console.error('Error:', error))
+                return
+              }
+
+              const msgEle = document.createElement('div')
+              msgEle.className = 'alert alert-danger'
+              msgEle.innerHTML = serverErrMsg
+              msgEle.innerHTML = msgEle.innerText
+
+              errorEle.innerHTML = ''
+              errorEle.append(msgEle)
+
+              form.emit('submitError')
+            } catch (error) {
+              console.error('Error:', error)
+              form.emit('submitError', error)
+            }
           })
         })
       })
