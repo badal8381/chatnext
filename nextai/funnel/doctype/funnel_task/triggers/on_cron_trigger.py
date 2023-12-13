@@ -53,7 +53,7 @@ def resolve_timeout_awaiting_tasks():
             action_node = get_action_node_from_id(task.target_node_id)[0]
 
             if action_node.type == node_names.wait_node:
-                wait_node(task)
+                wait_node(action_node, task)
         except Exception as e:
             exec_trace = traceback.format_exc()
             stack_trace = traceback.format_stack()
