@@ -7,7 +7,8 @@
   "url": "git+https://github.com/chromonav/chatnext.git"
  },
  "scripts": {
-  "test-fixtures": "node fixture-validation.js"
+  "test-fixtures": "node fixture-validation.js",
+  "prepare": "husky install"
  },
  "keywords": [
   "Frappe",
@@ -22,5 +23,14 @@
  "homepage": "https://github.com/chromonav/chatnext#readme",
  "dependencies": {
   "chatnext-ui": "0.8.17"
+ },
+ "devDependencies": {
+  "husky": ">=6",
+  "lint-staged": ">=10",
+  "prettier": "^3.0.3"
+ },
+ "lint-staged": {
+  "*.{js,css,md}": "prettier --write",
+  "nextai/fixtures/*.json": "npm run test-fixtures"
  }
 }
