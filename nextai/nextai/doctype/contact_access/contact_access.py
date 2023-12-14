@@ -36,7 +36,7 @@ def contact_query(user):
         # Just to ruturn nothing if user is not System Manager and has no permission
         return "(`tabContact`.persona_type REGEXP 'NOTHING FOUND')"
 
-    return "(`tabContact`.persona_type REGEXP " + f"'{persona_type}')"
+    return f"(`tabContact`.persona_type REGEXP '{persona_type}')"
 
 
 def whatsapp_message_query(user):
@@ -66,4 +66,4 @@ def whatsapp_message_query(user):
         # Just to ruturn nothing if user is not System Manager and has no permission
         return "(`tabWhatsApp Message`.`to` REGEXP 'NOTHING FOUND')"
 
-    return "(`tabWhatsApp Message`.`to` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE " + f"(`tabContact`.persona_type REGEXP '{persona_type}'))) OR (`tabWhatsApp Message`.`from` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE " + f"(`tabContact`.persona_type REGEXP '{persona_type}')))"
+    return f"(`tabWhatsApp Message`.`to` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE (`tabContact`.persona_type REGEXP '{persona_type}'))) OR (`tabWhatsApp Message`.`from` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE (`tabContact`.persona_type REGEXP '{persona_type}')))"
