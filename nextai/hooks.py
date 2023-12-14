@@ -50,6 +50,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
 
 permission_query_conditions = {
     "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
+    "WhatsApp Message": "nextai.nextai.doctype.contact_access.contact_access.whatsapp_message_query",
 }
 
 # Includes in <head>
