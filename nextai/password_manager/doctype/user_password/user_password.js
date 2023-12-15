@@ -57,7 +57,14 @@ const addComment = async (doc, { comment = "viewed password" }) => {
 };
 
 frappe.ui.form.on("User Password", {
+  load: () => {
+    $(".form-assignments").hide();
+    $(".form-attachments").hide();
+  },
   refresh: (frm) => {
+    $(".form-assignments").hide();
+    $(".form-attachments").hide();
+
     if (frappe.user.name !== frm.doc.owner) {
       const showButton = $("div[data-fieldname='show_password']")?.[0];
       const cpUserBtn = $("div[data-fieldname='copy_user']")?.[0];
@@ -69,9 +76,9 @@ frappe.ui.form.on("User Password", {
       // Remove Show Password button if doc is not shared with the user
       const sharedWith = frm.get_docinfo?.()?.shared;
       if (!sharedWith.map((d) => d.user).includes(frappe.user.name)) {
-        showButton.remove();
-        cpPassBtn.remove();
-        cpUserBtn.remove();
+        showButton?.remove();
+        cpPassBtn?.remove();
+        cpUserBtn?.remove();
       }
 
       if (password) password.disabled = true;

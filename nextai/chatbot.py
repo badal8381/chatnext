@@ -3,20 +3,101 @@ import json
 import uuid
 
 import frappe
-import requests
 
-API_URL = frappe.get_site_config().get('chatnext_core_origin') or 'https://chatnext.hybrowlabs.com'
+from nextai.core_handshake import is_chatbot_enabled, send_authed_core_request
 
 
-def core_request(payload, method, request_type):
-    url = f"{API_URL}/api/method/chatnext_core.chatbot.{method}"
+def core_request():
     user_id = frappe.session.user
-    client = frappe.get_doc('User', user_id)
-    headers = {
-        'Content-Type': 'application/json',
-        'Authorization': f'token {client.chatnext_api_key}:{client.chatnext_api_secret}'
+    # get chatnext field from user doctype
+    user = frappe.get_doc("User", user_id)
+    if not is_chatbot_enabled():
+        return False
+    if user.chatnext_api_key and user.chatnext_api_secret:
+        return True
+    return False
+
+
+# check if chatnext core has access to chatnext
+@frappe.whitelist()
+def validate_core_access():
+    pass
+
+
+# check if chatnext core has access to chatnext
+@frappe.whitelist()
+def validate():
+    user_id = frappe.session.user
+    first_record = frappe.get_all("OAuth Client", {"app_name": "ChatNext"})
+    client = frappe.get_doc("OAuth Client", first_record[0].name)
+    if not client:
+        frappe.throw("Client Not Present")
+    host = frappe.get_site_config().get("host_name")
+    payload = json.dumps(
+        {
+            "site_url": host or "http://core.localhost:8000",
+            "user_id": user_id,
+            "scopes": client.scopes,
+        }
+    )
+    response = create_core_request(
+        payload, "GET", "chatnext_core.chatnext_handshake.validate_chatnext_token"
+    )
+    if not response.json().get("message"):
+        frappe.throw(response.json())
+    return response.json().get("message")
+
+
+@frappe.whitelist(methods=["POST"])
+def ocr_bot_request(file, doc_name):
+    fields = frappe.get_meta(doc_name).fields
+    meta = [
+        f"{d.fieldname} {'(mandatory)' if d.reqd is True or d.reqd == 1 else ''}"
+        + (
+            " value one of ({})".format(d.options.replace("\n", ","))
+            if d.fieldtype == "Select"
+            else ""
+        )
+        for d in fields
+        if (
+            d.fieldtype
+            not in [
+                "Section Break",
+                "Column Break",
+                "Read Only",
+                "Tab Break",
+                "Button",
+                "Link",
+            ]
+        )
+    ]
+
+    payload_image = {
+        "document_image_base64": file,
     }
-    return requests.request(request_type, url, headers=headers, data=payload).json()
+
+    headers = {
+        "Content-Type": "application/json",
+    }
+    ocr_res = send_authed_core_request(
+        payload_image,
+        "POST",
+        "chatnext_core.clients.ocr_client.file_to_ocr",
+        headers,
+    ).json()
+
+    payload_doc = {
+        "data": ocr_res["message"],
+        "document_meta": ", ".join(meta),
+        "doctype": doc_name,
+    }
+
+    return send_authed_core_request(
+        payload_doc,
+        "POST",
+        "chatnext_core.clients.ai_client.create_doctype",
+        headers,
+    ).json()
 
 
 @frappe.whitelist()
@@ -27,22 +108,27 @@ def bot_response(**kwargs):
     message = kwargs.get("message")
     channel = kwargs.get("user_id")
 
-    doc = frappe.get_doc({
-        'doctype': "Chatnext Conversation",
-        'id': id,
-        'sender': "BOT",
-        'created_at': current_time,
-        'channel': channel,
-        'message': message,
-        'session': session,
-    })
+    doc = frappe.get_doc(
+        {
+            "doctype": "Chatnext Conversation",
+            "id": id,
+            "sender": "BOT",
+            "created_at": current_time,
+            "channel": channel,
+            "message": message,
+            "session": session,
+        }
+    )
     doc.insert(ignore_permissions=True)
     doc.reload()
 
-    payload_data = {'message': message, 'id': id}
+    payload_data = {"message": message, "id": id}
 
-    frappe.publish_realtime(event="BOT_RESPONSE", message=json.dumps(payload_data, default=str),
-                            user=frappe.session.user)
+    frappe.publish_realtime(
+        event="BOT_RESPONSE",
+        message=json.dumps(payload_data, default=str),
+        user=frappe.session.user,
+    )
 
 
 @frappe.whitelist()
@@ -55,29 +141,31 @@ def bot_reply(**kwargs):
 
     user_id = frappe.session.user
     common_data = {
-        'channel': user_id,
-        'message': message,
-        'session': session,
+        "channel": user_id,
+        "message": message,
+        "session": session,
     }
 
-    host = frappe.get_site_config().get('host_name')
-    payload = json.dumps({
-        "site_url": host or "http://127.0.0.1:8000",
-        **common_data
-    })
+    host = frappe.get_site_config().get("host_name")
+    payload = json.dumps({"site_url": host or "http://127.0.0.1:8000", **common_data})
 
-    bot_acknowledgement = core_request(payload, "get_ai_answer", "GET")
+    bot_acknowledgement = core_request()
 
-    if 'status' in bot_acknowledgement["message"] and bot_acknowledgement["message"]["status"] == "OK":
-        doc = frappe.get_doc({
-            'doctype': "Chatnext Conversation",
-            'id': id,
-            'sender': sender,
-            'created_at': created_at,
-            **common_data
-        })
+    if (
+        "status" in bot_acknowledgement["message"]
+        and bot_acknowledgement["message"]["status"] == "OK"
+    ):
+        doc = frappe.get_doc(
+            {
+                "doctype": "Chatnext Conversation",
+                "id": id,
+                "sender": sender,
+                "created_at": created_at,
+                **common_data,
+            }
+        )
         doc.insert(ignore_permissions=True)
         doc.reload()
-        return {'success': True, 'status': "OK"}
+        return {"success": True, "status": "OK"}
 
-    raise Exception('Unable to connect chatnext bot.')
+    raise Exception("Unable to connect chatnext bot.")

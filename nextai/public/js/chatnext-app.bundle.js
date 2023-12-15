@@ -1,6 +1,7 @@
 import "chatnext-ui/dist/index";
 import { get_bookmarks } from "./search_bookmark";
 import "./fixes/capture";
+import { addOCRMenuItem } from "./ocr";
 
 frappe.provide("frappe.search");
 
@@ -298,6 +299,8 @@ frappe.router.on("change", () => {
   ) {
     requestMobilePrintUI();
   }
+
+  setTimeout(addOCRMenuItem, 200);
 });
 
 const requestMobilePrintUI = () => {
