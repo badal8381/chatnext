@@ -56,7 +56,6 @@ def send_message_whatsapp(action_node, variables):
     message_body = node_data.get("message")
     if message_body:
         message_body = format_with_variables(message_body, variables)
-    send_message(variables.get(
-        "contact_name"), message_body, message_type=message_type,
-        interactive_message_data=interactive_message_data or None)
+    send_message(variables.get("contact_name"), message_body, message_type=message_type,
+                 interactive_message_data=interactive_message_data or None)
     return {}

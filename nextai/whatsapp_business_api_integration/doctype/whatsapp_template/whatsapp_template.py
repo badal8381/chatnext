@@ -348,9 +348,6 @@ def fetchTemplate(template_name):
             doc.header_type = "NONE"
             # update components
             for component in template['components']:
-
-                print(component)
-
                 # update header
                 if component['type'] == "HEADER":
                     doc.header_type = component['format']
@@ -369,7 +366,7 @@ def fetchTemplate(template_name):
                         doc.sample_values = ','.join(
                             component['example']['body_text'][0])
 
-            print(f"{flags} :- ", doc.as_dict())
+            # print(f"{flags} :- ", doc.as_dict())
             # if document exists update else insert
             # used db_update and db_insert to ignore hooks
             if flags:

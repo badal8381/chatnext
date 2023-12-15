@@ -57,4 +57,4 @@ def file_to_ocr(action_node, variables):
     ocr_path = node_data.get("ocr_variable")
     variables[ocr_path] = ocr_data
 
-    return {action_return_keys.result: {ocr_path: ocr_data, "file_path": uri_path}}
+    return {action_return_keys.result: ocr_data}

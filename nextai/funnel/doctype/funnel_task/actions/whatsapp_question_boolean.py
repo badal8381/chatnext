@@ -32,9 +32,8 @@ def whatsapp_question_boolean(action_node, variables):
     if message_body:
         message_body = format_with_variables(message_body, variables)
 
-    send_message(variables.get(
-        "contact_name"), message_body, message_type="Button",
-        interactive_message_data=interactive_message_data)
+    send_message(variables.get("contact_name"), message_body, message_type="Button",
+                 interactive_message_data=interactive_message_data)
 
     task_name = variables["task_name"]
     workflow_name = variables["workflow_name"]

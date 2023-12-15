@@ -5,35 +5,39 @@ import frappe
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.funnel.doctype.funnel_task.utils.get_assigned_users import get_assigned_users
+from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
 
 def send_mail(action_node, variables):
     node_data = json.loads(action_node.data)
-    src_doc = variables['doc']
+    doc = variables.get('doc')
 
-    send_to_assigned_users_also = node_data["sendToAssignedUsersAlso"]
+    select_template = node_data.get("select_template")
+    email_template = node_data.get("email_template")
+    email_subject = node_data.get("email_subject")
+    email_content = node_data.get("email_content")
+    send_to_assigned_users = node_data.get("send_to_assigned_users")
+
+    email_account = node_data["email_account"]
     recepients = node_data["recepients"]
+
     email_recepients = []
     email_recepients_cc = []
+
     for r in recepients:
-        recepient_field = r["recepient"]
-        if recepient_field:
-            recepient_field = format_with_variables(recepient_field, variables)
-        rec = src_doc.get(recepient_field)
-        if rec:
-            user = frappe.get_doc("User", rec)
-            if user.email:
-                email_recepients.append(user.email)
+        recipient_field = r["recipient"]
+        if recipient_field:
+            recipient_field = format_with_variables(recipient_field, variables)
+            email_recepients.append(recipient_field)
 
-        if r['cc']:
-            cc = r['cc']
-            if cc:
-                cc = format_with_variables(cc, variables)
-            cc = [c.strip() for c in cc.split(",")]
-            email_recepients_cc += cc
+        recipient_cc_field = r.get("cc")
+        if recipient_cc_field:
+            recipient_cc_field = format_with_variables(recipient_cc_field, variables)
+            recipient_cc_field = [c.strip() for c in recipient_cc_field.split(",")]
+            email_recepients_cc += recipient_cc_field
 
-    if send_to_assigned_users_also:
-        assigned_users = get_assigned_users(src_doc.get("doctype"), src_doc.get("name"))
+    if send_to_assigned_users and doc and doc.get("doctype") and doc.get("name"):
+        assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name"))
         for user in assigned_users:
             if user.get("allocated_to"):
                 # check if a email or not
@@ -41,33 +45,32 @@ def send_mail(action_node, variables):
                     email_recepients_cc.append(user.get("allocated_to"))
                 else:
                     user_doc = frappe.get_doc("User", user.get("allocated_to"))
-                    if user_doc.email:
-                        email_recepients_cc.append(user_doc.email)
+                    email = user_doc.get("email")
+                    if "@" in email:
+                        email_recepients_cc.append(email)
+                    else:
+                        debug("cannot send email to user: " + user.get("allocated_to") + " as no email found")
 
-    email_account = node_data["emailAccount"]
     email_account = frappe.get_doc("Email Account", email_account)
     sender_email = email_account.email_id
 
-    email_template = node_data["emailTemplate"]
-    email_template_doc = frappe.get_doc("Email Template", email_template)
+    if select_template:
+        email_template_doc = frappe.get_doc("Email Template", email_template)
+        subject = email_template_doc.subject
+        use_html = email_template_doc.use_html
+        response_html = email_template_doc.response_html
+        response = email_template_doc.response
 
-    subject = email_template_doc.subject
-    use_html = email_template_doc.use_html
-    response_html = email_template_doc.response_html
-    response = email_template_doc.response
-
-    if use_html:
-        message = response_html
+        if use_html:
+            message = response_html
+        else:
+            message = response
     else:
-        message = response
+        subject = email_subject
+        message = email_content
 
-    args = {
-        "node_data": node_data,
-        **variables,
-    }
-
-    message = frappe.render_template(message, args)
-    subject = frappe.render_template(subject, args)
+    message = format_with_variables(message, variables)
+    subject = format_with_variables(subject, variables)
 
     # remove from cc if in to
     email_recepients_cc = [e for e in email_recepients_cc if e not in email_recepients]
@@ -77,7 +80,7 @@ def send_mail(action_node, variables):
         extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in
                                            extra_email_args.get("attachments")]
 
-    mail_result = frappe.sendmail(
+    frappe.sendmail(
         recipients=email_recepients,
         subject=subject,
         message=message,
@@ -88,7 +91,7 @@ def send_mail(action_node, variables):
 
     return {
         action_return_keys.result: {
-            "variables": variables,
-            "mail_result": mail_result
+            "cc": email_recepients_cc,
+            "recepients": email_recepients,
         }
     }

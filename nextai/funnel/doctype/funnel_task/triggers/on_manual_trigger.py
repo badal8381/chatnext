@@ -12,11 +12,15 @@ def trigger(trigger_name, doctype, doctype_name):
     set_funnel_user()
     trigger_doc = frappe.get_doc("Funnel Definition", trigger_name)
     actions = get_action_nodes_from_trigger(trigger_doc.id)
+    doc = frappe.get_doc(doctype, doctype_name)
 
     workflow = frappe.get_doc({
         "doctype": "Funnel Workflow",
         "funnel": trigger_doc.parent,
-        "variables": json.dumps({})
+        "variables": json.dumps({
+            "doc": doc.as_dict(),
+            "event": "manual_trigger",
+        })
     })
     workflow.insert()
     for action_node in actions:

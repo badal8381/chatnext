@@ -13,6 +13,7 @@ def on_whatsapp_reply(action_node, task, whatsapp_message):
     workflow_name = task.workflow
     workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
     variables = frappe.parse_json(workflow_doc.variables)
+
     whatsapp_answers = variables.get("whatsapp_answers") or {}
     whatsapp_answers[answer_key] = whatsapp_message.message_body
     variables["whatsapp_answers"] = whatsapp_answers

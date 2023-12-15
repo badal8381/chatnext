@@ -139,17 +139,29 @@ def whatsapp_trigger(whatsapp_message, contact_name):
         queue_execute_pending_tasks()
 
 
+whatsapp_awaiting_nodes = [
+    node_names.on_whatsapp_reply,
+    node_names.whatsapp_question_single_choice,
+    node_names.whatsapp_question_boolean,
+    node_names.whatsapp_question_mobile,
+    node_names.whatsapp_question_raw,
+    node_names.whatsapp_question_email,
+    node_names.whatsapp_question_file,
+    node_names.whatsapp_question_video,
+    node_names.whatsapp_question_image,
+    node_names.whatsapp_question_audio,
+]
+
+
 # move these two functions outside this when whatsapp message trigger is being implemented
 def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
     # get all awaiting message tasks for this contact
     # redis cache ---- check
     tasks = get_awaiting_whatsapp_tasks(contact_name, desc=0)
-    debug("resolve_awaiting_whatsapp_tasks::", str(len(tasks)))
     if len(tasks):
         # TODO: ?? execute a single task | last create task
         for task in tasks:
             try:
-                debug("resolving_awaiting_whatsapp_tasks::", task.name, task.type)
                 # execute task
                 action_node = get_action_node_from_id(task.target_node_id)[0]
 
@@ -164,9 +176,11 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                         })
                         continue
 
-                # set whatsapp status to marked as read
-                wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
-                wa_doc.mark_as_seen()
+                if action_node.type in whatsapp_awaiting_nodes:
+                    # set whatsapp status to marked as read
+                    wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
+                    wa_doc.mark_as_seen()
+
                 if action_node.type == node_names.on_whatsapp_reply:
                     on_whatsapp_reply(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_single_choice:

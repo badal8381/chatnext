@@ -208,6 +208,7 @@ class WhatsAppMessage(Document):
             },
         )
 
+        self.reload()
         if response.ok:
             self.id = response.json().get("messages")[0]["id"]
             self.status = "Sent"
@@ -345,6 +346,7 @@ class WhatsAppMessage(Document):
 
         # TODO: ?? cane be marked as seen even if api fails
         if response.ok:
+            self.reload()
             self.status = "Marked As Seen"
             self.save(ignore_permissions=True)
             frappe.db.set_value(
@@ -357,12 +359,11 @@ class WhatsAppMessage(Document):
     def after_insert(self):
         contact_id = self.get('from') or self.get('to')
         if contact_id:
-            contact = frappe.get_doc("Contact", contact_id)
-            contact.custom_last_message_interaction = self.creation
             if self.type == "Incoming":
-                contact.last_whatsapp_message_received = self.creation
                 subject = f"Message From <b>{self.get('from')}</b>"
                 notify_to_assignees(contact_id, subject, self.get("message_body"), self.doctype, self.name)
+            contact = frappe.get_doc("Contact", contact_id)
+            contact.custom_last_message_interaction = self.creation
             contact.save(ignore_permissions=True)
 
     def before_insert(self):
@@ -575,6 +576,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
     if message.link_doctype and link_doctype_name:
         message.link_doctype_name = link_doctype_name
     message.save(ignore_permissions=True)
+    message.reload()
     message.send()
     return message
 

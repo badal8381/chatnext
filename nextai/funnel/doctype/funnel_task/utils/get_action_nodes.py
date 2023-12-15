@@ -1,7 +1,5 @@
 import frappe
 
-from nextai.funnel.doctype.funnel_task.utils.logger import debug
-
 
 def get_next_action_nodes(action_node_id):
     values = {
@@ -75,7 +73,6 @@ def get_action_nodes_from_trigger(trigger_id):
 
 
 def get_action_node_from_id(node_id):
-    debug("node_id", node_id)
     values = {
         'id': node_id
     }

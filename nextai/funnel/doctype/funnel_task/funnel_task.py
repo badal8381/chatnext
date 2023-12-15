@@ -75,7 +75,6 @@ def execute_node(action_node, variables):
         contact_name = variables.get('contact_name')
         contact_doc = frappe.get_doc("Contact", contact_name)
         if contact_doc:
-            variables['contact'] = contact_doc.as_dict()
             if contact_doc.chatbot_disabled:
                 return {
                     "skip_task_creation": True,
@@ -172,8 +171,7 @@ def execute_task(task):
 
         if variables.get("doc"):
             # fetch latest doc data
-            variables["doc"] = frappe.get_doc(
-                variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
+            variables["doc"] = frappe.get_doc(variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
 
         return_data = execute_node(action_node, variables)
 
@@ -219,7 +217,8 @@ def execute_task(task):
         next_action_nodes = get_next_action_nodes(target_node_id)
     # create new tasks
     for action_node in next_action_nodes:
-        create_new_task(task.workflow, action_node.id, target_node_id, task.name, task_info=task_info)
+        create_new_task(task.workflow, action_node.id, target_node_id, task.name,
+                        task_info=task_info, target_node_name=action_node.type)
         # , after=execute_after)
 
     has_tasks_to_execute = len(next_action_nodes)  # and not return_data.get("execute_after")
@@ -238,7 +237,7 @@ def set_funnel_user():
     has_funnel_user = check()
     if not has_funnel_user:
         raise Exception("Funnel user not found")
-    frappe.session.user = funnel_user_id
+    frappe.set_user(funnel_user_id)
 
 
 def execute_all_pending_tasks():

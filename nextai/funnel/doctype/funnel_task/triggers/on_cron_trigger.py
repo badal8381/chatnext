@@ -26,7 +26,7 @@ def get_cron_trigger_nodes(interval):
             where published = 1
         )
         and type = 'cron_node' 
-        and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.interval')) = %(interval)s
+        and JSON_UNQUOTE(JSON_EXTRACT(`data`, '.interval')) = %(interval)s
     """, values=values, as_dict=1)
     return nodes
 
@@ -48,7 +48,6 @@ def resolve_timeout_awaiting_tasks():
     awaiting_tasks = get_all_awaiting_tasks()
     for task in awaiting_tasks:
         try:
-            debug("resolving_awaiting_timeout_tasks::", task.name, task.type)
             # execute task
             action_node = get_action_node_from_id(task.target_node_id)[0]
 

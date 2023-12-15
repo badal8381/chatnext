@@ -8,15 +8,10 @@ from nextai.funnel.doctype.funnel_task import task_states
 
 def create_new_task(workflow_id, target_node_id, trigger_node_id, parent_task_name, after=datetime.now(),
                     task_info=None,
-                    status=task_states.PENDING):
-    # NOT TO REMOVE::  sometimes required for debugging
-    # if not task_info:
-    #     stack_trace = traceback.format_stack()
-    #     task_info = {
-    #         "stack": stack_trace
-    #     }
-    # else:
-    #     task_info["stack"] = traceback.format_stack()
+                    status=task_states.PENDING, target_node_name=None):
+    if not target_node_name:
+        node_doc = frappe.get_doc("Funnel Definition", {"id": target_node_id})
+        target_node_name = node_doc.type
 
     task = json.loads(json.dumps({
         "doctype": "Funnel Task",
@@ -25,10 +20,12 @@ def create_new_task(workflow_id, target_node_id, trigger_node_id, parent_task_na
         "target_node_id": target_node_id,
         "trigger_node_id": trigger_node_id,
         "execution_status": status,
+        "target_node_name": target_node_name,
         "parent_task": parent_task_name,
         "info": json.dumps(task_info, default=str, indent=6) if task_info else None
     }, default=str))
     frappe.get_doc(task).insert(ignore_permissions=True)
+    frappe.db.commit()
 
 
 def update_task_status(task, status, result=None):
@@ -37,3 +34,4 @@ def update_task_status(task, status, result=None):
     if result:
         task.result = json.dumps(result, default=str, indent=6)
     task.save(ignore_permissions=True)
+    frappe.db.commit()

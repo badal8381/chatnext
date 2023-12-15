@@ -1,5 +1,5 @@
 import frappe
-import re
+
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
@@ -19,7 +19,7 @@ def has_video(whatsapp_doc):
         return False
     if not whatsapp_doc.media_mime_type.startswith("video/"):
         return False
-    return True    
+    return True
 
 
 def whatsapp_question_video(action_node, task, whatsapp_message):
@@ -27,7 +27,7 @@ def whatsapp_question_video(action_node, task, whatsapp_message):
     workflow_name = task.workflow
     workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
     variables = frappe.parse_json(workflow_doc.variables)
-    whatsapp_doc = frappe.get_doc("WhatsApp Message",whatsapp_message.name)
+    whatsapp_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
 
     if has_video(whatsapp_doc):
         connected_nodes = get_next_action_nodes(action_node.id)
