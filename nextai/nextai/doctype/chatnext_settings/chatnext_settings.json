@@ -10,6 +10,7 @@
   "enable_chat_assistant",
   "enable_document_chat",
   "enable_screen_record",
+  "enable_audio_record",
   "enable_todo_icon",
   "allow_auto_disable_chatbot",
   "openai_api_key",
@@ -38,6 +39,12 @@
    "fieldname": "enable_screen_record",
    "fieldtype": "Check",
    "label": "Enable Screen Record"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_audio_record",
+   "fieldtype": "Check",
+   "label": "Enable Audio Record"
   },
   {
    "fieldname": "deeplink_url",

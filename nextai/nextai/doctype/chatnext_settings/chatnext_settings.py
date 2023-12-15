@@ -30,3 +30,8 @@ def is_todo_enabled():
 @frappe.whitelist()
 def is_screen_record_enabled():
     return frappe.db.get_single_value('Chatnext Settings', 'enable_screen_record')
+
+# nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_audio_record_enabled
+@frappe.whitelist()
+def is_audio_record_enabled():
+    return frappe.db.get_single_value('Chatnext Settings', 'enable_audio_record')
