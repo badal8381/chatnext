@@ -101,19 +101,25 @@ def get_trigger_field_list_with_contact(trigger_doc, field_type=None):
 
 @frappe.whitelist()
 def get_manual_trigger_funnels(doctype):
+    if not isinstance(doctype, (list, tuple)):
+        # If a single doctype is passed, convert it to a list
+        doctype = doctype.split(',')
+
     values = {
-        'doctype': doctype,
+        'doctypes': doctype,
     }
+
     nodes = frappe.db.sql("""
         SELECT * 
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger' 
-        and parenttype = 'Funnel Published' 
-        and parent in (
-            select name from `tabFunnel Published`
-            where published = 1
+        AND parenttype = 'Funnel Published' 
+        AND parent IN (
+            SELECT name 
+            FROM `tabFunnel Published`
+            WHERE published = 1
         )
-        and type = 'Manual Trigger' and
-        JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+        AND type = 'manual_trigger' 
+        AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) IN %(doctypes)s
     """, values=values, as_dict=1)
     return nodes
