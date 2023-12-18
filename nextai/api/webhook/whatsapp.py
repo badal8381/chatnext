@@ -95,9 +95,9 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
     ):
         try:
             current_user = frappe.session.user
-            frappe.set_user("Administrator")
+            frappe.session.user = "Administrator"
             wa_message_docs.download_media()
-            frappe.set_user(current_user)
+            frappe.session.user = current_user
         except:
             frappe.log_error(f"Problem downloading {wa_message_docs.message_type}", frappe.get_traceback())
 

@@ -30,17 +30,17 @@ class ChatNextIntent(Document):
 
     def delete_utterance(self, utterance):
         current_user = frappe.session.user
-        frappe.set_user(funnel_user_id)
+        frappe.session.user = funnel_user_id
         method = "chatnext_core.models.intent.delete_utterance?utterance=" + str(utterance)
         send_authed_core_request({}, 'GET', method, headers={})
-        frappe.set_user(current_user)
+        frappe.session.user = current_user
 
     def on_update(self):
         self.sync_data()
 
     def sync_data(self):
         current_user = frappe.session.user
-        frappe.set_user(funnel_user_id)
+        frappe.session.user = funnel_user_id
         try:
             method = "chatnext_core.models.intent.update_utterances"
             payload = {
@@ -52,4 +52,4 @@ class ChatNextIntent(Document):
             })
         except Exception as e:
             frappe.logger('intent').exception(e)
-        frappe.set_user(current_user)
+        frappe.session.user = current_user

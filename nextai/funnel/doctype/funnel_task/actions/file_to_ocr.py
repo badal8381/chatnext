@@ -22,10 +22,7 @@ def file_to_ocr(action_node, variables):
 
     uri_path = format_with_variables(node_data.get("file_url_path"), variables)
 
-    if variables["doc"].get("is_private", 0) == 1:
-        file_path = frappe.get_site_path() + uri_path
-    else:
-        file_path = frappe.get_site_path("public") + uri_path
+    file_path = frappe.get_site_path() + uri_path
 
     mime_type, _ = mimetypes.guess_type(file_path)
 
