@@ -237,7 +237,7 @@ def set_funnel_user():
     has_funnel_user = check()
     if not has_funnel_user:
         raise Exception("Funnel user not found")
-    frappe.set_user(funnel_user_id)
+    frappe.session.user = funnel_user_id
 
 
 def execute_all_pending_tasks():

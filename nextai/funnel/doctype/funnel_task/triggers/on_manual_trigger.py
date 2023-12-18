@@ -20,7 +20,7 @@ def trigger(trigger_name, doctype, doctype_name):
         "variables": json.dumps({
             "doc": doc.as_dict(),
             "event": "manual_trigger",
-        })
+        }, default=str)
     })
     workflow.insert()
     for action_node in actions:
