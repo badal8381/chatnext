@@ -359,10 +359,14 @@ class WhatsAppMessage(Document):
     def after_insert(self):
         contact_id = self.get('from') or self.get('to')
         if contact_id:
+            creation_time = None
             if self.type == "Incoming":
+                creation_time = self.creation
                 subject = f"Message From <b>{self.get('from')}</b>"
                 notify_to_assignees(contact_id, subject, self.get("message_body"), self.doctype, self.name)
             contact = frappe.get_doc("Contact", contact_id)
+            if creation_time:
+                contact.last_whatsapp_message_received = creation_time
             contact.custom_last_message_interaction = self.creation
             contact.save(ignore_permissions=True)
 
