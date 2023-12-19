@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{route}",
+ "creation": "2023-12-15 18:18:13.107818",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "navigation_type",
+  "route",
+  "page_defination"
+ ],
+ "fields": [
+  {
+   "fieldname": "navigation_type",
+   "fieldtype": "Select",
+   "label": "Navigation Type",
+   "options": "Standard\nChild"
+  },
+  {
+   "description": "<-appName->/<-route->",
+   "fieldname": "route",
+   "fieldtype": "Data",
+   "label": "Route"
+  },
+  {
+   "fieldname": "page_defination",
+   "fieldtype": "Text Editor",
+   "label": "Page Defination"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-12-19 14:13:42.535149",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Microapp Page",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
