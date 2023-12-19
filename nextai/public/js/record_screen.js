@@ -6,12 +6,7 @@ frappe.ui.form.ControlComment = class ControlComment extends (
     const enableScreenRecord = await frappe.call({
       method:
         'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_screen_record_enabled',
-      args: {
-        doctype: 'Chatnext Settings',
-        fieldname: 'enable_screen_record',
-      },
       freeze: true,
-      async: false,
     })
 
     if (enableScreenRecord?.message) {
@@ -24,12 +19,7 @@ frappe.ui.form.ControlComment = class ControlComment extends (
     const enableAudioRecord = await frappe.call({
       method:
         'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_audio_record_enabled',
-      args: {
-        doctype: 'Chatnext Settings',
-        fieldname: 'enable_audio_record',
-      },
       freeze: true,
-      async: false,
     })
 
     if (enableAudioRecord?.message) {
