@@ -173,19 +173,30 @@ def execute_task(task):
             # fetch latest doc data
             variables["doc"] = frappe.get_doc(variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
 
-        return_data = execute_node(action_node, variables)
+        try:
+            return_data = execute_node(action_node, variables)
+            node_data = frappe.parse_json(action_node.data)
+            variable_path_for_output = node_data.get("variable_path_for_output")
+            if variable_path_for_output:
+                variables[variable_path_for_output] = return_data.get("result")
+            if variables.get("doc"):
+                variables["doc"] = {
+                    "doctype": variables["doc"]["doctype"],
+                    "name": variables["doc"]["name"]
+                }
+            workflow_doc.variables = json.dumps(variables, default=str, indent=2)
+            workflow_doc.save(ignore_permissions=True)
+        except Exception as e:
+            # on exec error - try to run error flow then raise same error for the error handler
+            action_nodes = get_next_action_nodes_with_source_handle_id(target_node_id, "$__on__error__$")
+            if len(action_nodes):
+                # create new tasks
+                for action_node in action_nodes:
+                    create_new_task(task.workflow, action_node.id, target_node_id, task.name, task_info={
+                        "error": str(e),
+                    }, target_node_name=action_node.type)
+            raise e
 
-        node_data = frappe.parse_json(action_node.data)
-        variable_path_for_output = node_data.get("variable_path_for_output")
-        if variable_path_for_output:
-            variables[variable_path_for_output] = return_data.get("result")
-        if variables.get("doc"):
-            variables["doc"] = {
-                "doctype": variables["doc"]["doctype"],
-                "name": variables["doc"]["name"]
-            }
-        workflow_doc.variables = json.dumps(variables, default=str, indent=2)
-        workflow_doc.save(ignore_permissions=True)
     except Exception as e:
         exec_trace = traceback.format_exc()
         stack_trace = traceback.format_stack()

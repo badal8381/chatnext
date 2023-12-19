@@ -67,8 +67,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "UTILITY",
-   "description": "For V16 use UTILITY and AUTHENTICATION in place of TRANSACTIONAL and OTP",
+   "default": "MARKETING",
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
@@ -81,10 +80,12 @@
    "read_only": 1
   },
   {
-   "default": "Pending",
+   "default": "PENDING",
    "fieldname": "status",
-   "fieldtype": "Data",
-   "label": "Status"
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "APPROVED\nREJECTED\nPENDING\nDELETED"
   },
   {
    "fieldname": "header_type",
@@ -125,7 +126,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-14 03:27:47.239278",
+ "modified": "2023-12-19 18:08:47.596190",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Template",

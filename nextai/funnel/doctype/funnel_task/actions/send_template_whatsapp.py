@@ -52,6 +52,8 @@ def send_template_whatsapp(action_node, variables):
             if len(contacts):
                 contact = contacts[0].name
                 send_templated_message(contact, template, json.dumps(template_data))
+                if not variables.get("contact_name"):
+                    variables["contact_name"] = contact
             else:
                 # create a contact with this whatsapp id
                 contact = frappe.new_doc("Contact")
@@ -61,9 +63,9 @@ def send_template_whatsapp(action_node, variables):
                 contact.save()
                 frappe.db.commit()
                 contact.reload()
-                send_templated_message(
-                    contact.name, template, json.dumps(template_data)
-                )
+                if not variables.get("contact_name"):
+                    variables["contact_name"] = contact.name
+                send_templated_message(contact.name, template, json.dumps(template_data))
     else:
         raise Exception("No whatsapp id found")
     return {}

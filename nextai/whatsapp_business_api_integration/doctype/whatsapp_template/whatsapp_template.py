@@ -20,8 +20,7 @@ class WhatsAppTemplate(Document):
     def validate(self):
         name = self.name or self.template_name
         if not re.compile("^([_a-z]{1,})([_a-z0-9]*)$").match(name):
-            raise Exception(
-                "Template name must contain only lowercase letters, underscore and numbers only")
+            raise Exception("Template name must contain only lowercase letters, underscore and numbers only")
 
         if self.template:
             template_placeholders = re.findall(r'\{\{\d+\}\}', self.template)
@@ -204,6 +203,62 @@ class WhatsAppTemplate(Document):
         return header
 
 
+def create_or_update_template(template):
+    # set flag to insert or update
+    flags = 1
+    if frappe.db.exists("WhatsApp Template", template['name']):
+        doc = frappe.get_doc("WhatsApp Template", template['name'])
+    else:
+        flags = 0
+        doc = frappe.new_doc("WhatsApp Template")
+        doc.template_name = template['name']
+        # saving here to ignore child table error
+        doc.db_insert()
+    doc.reload()
+    doc.status = template['status']
+    doc.language_code = template['language']
+    doc.category = template['category']
+    doc.id = template['id']
+
+    doc.header_type = "NONE"
+    # update components
+    for component in template['components']:
+
+        # update header
+        if component['type'] == "HEADER":
+            doc.header_type = component['format']
+
+            # if format is text update sample text
+            if component['format'] == 'TEXT':
+                doc.header = component['text']
+        # Update footer text
+        elif component['type'] == 'FOOTER':
+            doc.footer = component['text']
+
+        elif component['type'] == "BUTTONS":
+            for button in component['buttons']:
+                filtered_buttons = [i for i in doc.quick_reply_buttons if i.button_text == button["text"]]
+                if not len(filtered_buttons):
+                    new_button_doc = frappe.new_doc(
+                        "WhatsApp Template Quick Reply Button")
+                    new_button_doc.button_text = button['text']
+                    new_button_doc.parent = template['name']
+                    new_button_doc.parentfield = 'quick_reply_buttons'
+                    new_button_doc.parenttype = 'WhatsApp Template'
+                    new_button_doc.insert()
+        # update template text
+        elif component['type'] == 'BODY':
+            doc.template = component['text']
+            if component.get('example'):
+                doc.sample_values = ','.join(
+                    component['example']['body_text'][0])
+
+    # if document exists update else insert
+    # used db_update to ignore hooks
+    doc.db_update()
+    frappe.db.commit()
+
+
 @frappe.whitelist()
 def fetch():
     """Fetch templates from meta."""
@@ -234,62 +289,7 @@ def fetch():
         """)
 
         for template in response['data']:
-            # set flag to insert or update
-            flags = 1
-            if frappe.db.exists("WhatsApp Template", template['name']):
-                doc = frappe.get_doc("WhatsApp Template", template['name'])
-            else:
-                flags = 0
-                doc = frappe.new_doc("WhatsApp Template")
-                doc.template_name = template['name']
-
-            doc.status = template['status']
-            doc.language_code = template['language']
-            doc.category = template['category']
-            doc.id = template['id']
-
-            doc.header_type = "NONE"
-            # update components
-            for component in template['components']:
-
-                # update header
-                if component['type'] == "HEADER":
-                    doc.header_type = component['format']
-
-                    # if format is text update sample text
-                    if component['format'] == 'TEXT':
-                        doc.header = component['text']
-                # Update footer text
-                elif component['type'] == 'FOOTER':
-                    doc.footer = component['text']
-
-                elif component['type'] == "BUTTONS":
-
-                    for button in component['buttons']:
-                        filtered_buttons = [
-                            i for i in doc.quick_reply_buttons if i.button_text == button["text"]]
-                        if not len(filtered_buttons):
-                            new_button_doc = frappe.new_doc(
-                                "WhatsApp Template Quick Reply Button")
-                            new_button_doc.button_text = button['text']
-                            new_button_doc.parent = template['name']
-                            new_button_doc.parentfield = 'quick_reply_buttons'
-                            new_button_doc.parenttype = 'WhatsApp Template'
-                            new_button_doc.insert()
-                # update template text
-                elif component['type'] == 'BODY':
-                    doc.template = component['text']
-                    if component.get('example'):
-                        doc.sample_values = ','.join(
-                            component['example']['body_text'][0])
-
-            # if document exists update else insert
-            # used db_update and db_insert to ignore hooks
-            if flags:
-                doc.db_update()
-            else:
-                doc.db_insert()
-            frappe.db.commit()
+            create_or_update_template(template)
 
     except Exception as e:
         res = frappe.flags.integration_request.json()['error']
@@ -328,52 +328,22 @@ def fetchTemplate(template_name):
         )
 
         for template in response['data']:
-            if not template_name == template['name']:
-                continue
-            found = 1
-            # set flag to insert or update
-            flags = 1
-            if frappe.db.exists("WhatsApp Template", template['name']):
-                doc = frappe.get_doc("WhatsApp Template", template['name'])
-            else:
-                flags = 0
-                doc = frappe.new_doc("WhatsApp Template")
-                doc.template_name = template['name']
+            if template_name == template['name']:
+                found = 1
+                frappe.db.sql("""
+                    UPDATE `tabWhatsApp Template`
+                    SET status = 'DELETED'
+                    where name = %(name)s
+                """, values={"name": template_name})
+                create_or_update_template(template)
+                return "Successfully fetched template from meta"
 
-            doc.status = template['status']
-            doc.language_code = template['language']
-            doc.category = template['category']
-            doc.id = template['id']
-
-            doc.header_type = "NONE"
-            # update components
-            for component in template['components']:
-                # update header
-                if component['type'] == "HEADER":
-                    doc.header_type = component['format']
-
-                    # if format is text update sample text
-                    if component['format'] == 'TEXT':
-                        doc.header = component['text']
-                # Update footer text
-                elif component['type'] == 'FOOTER':
-                    doc.footer = component['text']
-
-                # update template text
-                elif component['type'] == 'BODY':
-                    doc.template = component['text']
-                    if component.get('example'):
-                        doc.sample_values = ','.join(
-                            component['example']['body_text'][0])
-
-            # print(f"{flags} :- ", doc.as_dict())
-            # if document exists update else insert
-            # used db_update and db_insert to ignore hooks
-            if flags:
-                doc.db_update()
-            else:
-                doc.db_insert()
-            frappe.db.commit()
+        frappe.db.sql("""
+            UPDATE `tabWhatsApp Template`
+            SET status = 'DELETED'
+            where name = %(name)s
+        """, values={"name": template_name})
+        return "This template not available in meta"
 
     except Exception as e:
         res = frappe.flags.integration_request.json()['error']
@@ -383,4 +353,4 @@ def fetchTemplate(template_name):
             title=res.get("error_user_title", "Error"),
         )
 
-    return "Successfully fetched template from meta" if found == 1 else "Cannot fetch this template from meta"
+    return "Successfully fetched template from meta" if found == 1 else "This template not available in meta"

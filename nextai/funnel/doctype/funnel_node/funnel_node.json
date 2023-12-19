@@ -23,8 +23,9 @@
   "form_preview",
   "form_builder",
   "handles",
-  "has_output",
-  "created_variables"
+  "show_error_handle",
+  "created_variables",
+  "has_output"
  ],
  "fields": [
   {
@@ -130,11 +131,17 @@
    "fieldname": "created_variables",
    "fieldtype": "JSON",
    "label": "Created Variables"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_error_handle",
+   "fieldtype": "Check",
+   "label": "Show Error Handle"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-11 20:50:38.771640",
+ "modified": "2023-12-19 21:38:08.819911",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
