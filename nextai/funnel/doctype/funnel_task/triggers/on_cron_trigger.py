@@ -4,7 +4,6 @@ import frappe
 
 from nextai.funnel.doctype.funnel_task import task_states, node_names
 from nextai.funnel.doctype.funnel_task.awaiting_actions.wait_node import wait_node
-from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_tasks_from_triggers import create_tasks_from_triggers
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_node_from_id
@@ -19,14 +18,14 @@ def get_cron_trigger_nodes(interval):
     nodes = frappe.db.sql("""
         SELECT *
         FROM `tabFunnel Definition`
-        WHERE `element_type` = 'Trigger' 
-        and parenttype = 'Funnel Published' 
+        WHERE `element_type` = 'Trigger'
+        and parenttype = 'Funnel Published'
         and parent in (
             select name from `tabFunnel Published`
             where published = 1
         )
-        and type = 'cron_node' 
-        and JSON_UNQUOTE(JSON_EXTRACT(`data`, '.interval')) = %(interval)s
+        and type = 'cron_node'
+        and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.interval')) = %(interval)s
     """, values=values, as_dict=1)
     return nodes
 
@@ -76,10 +75,12 @@ def every_day():
 
 
 def every_hour():
+    print("every_hour")
     execute_corn_triggers("every_hour")
 
 
 def every_minute():
+    print("every_minute")
     execute_corn_triggers("every_minute")
-    queue_execute_pending_tasks()
-    resolve_timeout_awaiting_tasks()
+    # queue_execute_pending_tasks()
+    # resolve_timeout_awaiting_tasks()
