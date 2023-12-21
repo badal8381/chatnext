@@ -36,7 +36,7 @@ fixtures = [
             ["Custom Field", "dt", "=", "Contact"],
         ],
     },
-    {"doctype": "Funnel Node", "filters": []},
+    {"doctype": "Funnel Node"},
     {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]},
 ]
 
@@ -185,12 +185,13 @@ doc_events = {
 # }
 
 scheduler_events = {
-    "all": [
-        # will run every 60 seconds
-        "nextai.funnel.doctype.funnel_task.funnel_task.on_cron_trigger",
-        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_minute",
-        "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages"
-    ],
+    "cron": {
+        "* * * * *": [
+            # will run every minute
+            "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_minute",
+            "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages"
+        ]
+    },
     "hourly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"
     ],

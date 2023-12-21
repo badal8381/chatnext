@@ -10,7 +10,7 @@ def wait_node(action_node, variables):
 
     task_name = variables["task_name"]
     workflow_name = variables["workflow_name"]
-    execution_time = datetime.now() + timedelta(0, int(node_data["seconds"]))
+    execution_time = datetime.now() + timedelta(0, int(node_data["minutes"]) * 60)
     create_new_task(workflow_name, action_node.id, action_node.id, task_name, execution_time,
                     status=task_states.AWAITING_TRIGGER)
 

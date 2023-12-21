@@ -64,6 +64,7 @@ const knownFunnelNodes = [
   'whatsapp_question_audio',
   'on_funnel_trigger',
   'trigger_funnel',
+  'set_chatbot_status',
 ]
 
 const knownRoles = ['Chatnext AI User']

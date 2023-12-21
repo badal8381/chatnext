@@ -25,7 +25,6 @@ from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text
 from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
 from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
 from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_audio import whatsapp_question_audio
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import whatsapp_question_email
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import whatsapp_question_file
@@ -36,6 +35,7 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice i
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from . import node_names
 from . import task_states
+from .actions.set_chatbot_status import set_chatbot_status
 from .actions.trigger_funnel import trigger_funnel
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
@@ -136,7 +136,9 @@ def execute_node(action_node, variables):
     elif action_node.type == node_names.whatsapp_question_image:
         return whatsapp_question_image(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_audio:
-        return whatsapp_question_audio(action_node, variables)
+        return whatsapp_question_image(action_node, variables)
+    elif action_node.type == node_names.set_chatbot_status:
+        return set_chatbot_status(action_node, variables)
     elif action_node.type == node_names.trigger_funnel:
         return trigger_funnel(action_node, variables)
     else:
