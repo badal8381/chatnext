@@ -25,7 +25,7 @@ def contact_query(user):
     } for contact in settings.contact_permission]
 
     if "System Manager" in user_roles:
-        return "(`tabContact`.name REGEXP '' OR `tabContact`.name IS NULL)"
+        return
 
     # Create persona_type
     result_array = [item["contact_linked_to_doctype"]
@@ -34,7 +34,7 @@ def contact_query(user):
 
     if len(persona_type) == 0:
         # Just to ruturn nothing if user is not System Manager and has no permission
-        return "(`tabContact`.persona_type REGEXP 'NOTHING FOUND')"
+        return "0"
 
     return f"(`tabContact`.persona_type REGEXP '{persona_type}')"
 
@@ -55,7 +55,7 @@ def whatsapp_message_query(user):
     } for contact in settings.contact_permission]
 
     if "System Manager" in user_roles:
-        return "(`tabWhatsApp Message`.name REGEXP '' OR `tabWhatsApp Message`.name IS NULL)"
+        return
 
     # Create persona_type
     result_array = [item["contact_linked_to_doctype"]
@@ -64,6 +64,17 @@ def whatsapp_message_query(user):
 
     if len(persona_type) == 0:
         # Just to ruturn nothing if user is not System Manager and has no permission
-        return "(`tabWhatsApp Message`.`to` REGEXP 'NOTHING FOUND')"
+        return "0"
 
-    return f"(`tabWhatsApp Message`.`to` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE (`tabContact`.persona_type REGEXP '{persona_type}'))) OR (`tabWhatsApp Message`.`from` REGEXP (SELECT GROUP_CONCAT(`tabContact`.`name` SEPARATOR '|') FROM `tabContact` WHERE (`tabContact`.persona_type REGEXP '{persona_type}')))"
+    return f"""
+        (
+            `tabWhatsApp Message`.`to` IN 
+            (
+                SELECT `name` FROM `tabContact` WHERE `tabContact`.persona_type REGEXP '{persona_type}'
+            )
+            OR `tabWhatsApp Message`.`from` IN 
+            (
+                SELECT `name` FROM `tabContact` WHERE `tabContact`.persona_type REGEXP '{persona_type}' 
+            )
+        )
+    """
