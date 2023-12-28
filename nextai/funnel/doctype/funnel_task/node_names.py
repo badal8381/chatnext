@@ -28,6 +28,7 @@ whatsapp_question_image = "whatsapp_question_image"
 whatsapp_question_audio = "whatsapp_question_audio"
 set_chatbot_status = "set_chatbot_status"
 trigger_funnel = "trigger_funnel"
+whatsapp_question_ai_qa_agent = "whatsapp_question_ai_qa_agent"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

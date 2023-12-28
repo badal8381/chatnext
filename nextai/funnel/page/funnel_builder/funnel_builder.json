@@ -4,7 +4,7 @@
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2023-07-12 12:01:39.034964",
+ "modified": "2023-12-21 22:44:12.121146",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "funnel-builder",
@@ -19,5 +19,5 @@
  "standard": "Yes",
  "style": null,
  "system_page": 0,
- "title": "Funnel Bulider"
+ "title": "Funnel Builder"
 }

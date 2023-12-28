@@ -24,8 +24,6 @@ def send_authed_core_request(payload, request_type, method, headers=None):
 
 
 def send_core_request(payload, request_type, method, headers=None):
-    if headers is None:
-        headers = {}
     url = f"{API_URL}/api/method/{method}"
     response = send_request(url, payload, method=request_type, headers=headers)
     return response

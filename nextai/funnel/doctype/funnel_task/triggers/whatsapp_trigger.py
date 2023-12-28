@@ -5,6 +5,8 @@ import frappe
 
 from nextai.funnel.doctype.funnel_task import node_names, task_states
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_whatsapp_reply import on_whatsapp_reply
+from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_ai_qa_agent import \
+    whatsapp_question_ai_qa_agent
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_audio import whatsapp_question_audio
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_boolean import whatsapp_question_boolean
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_email import whatsapp_question_email
@@ -150,6 +152,7 @@ whatsapp_awaiting_nodes = [
     node_names.whatsapp_question_video,
     node_names.whatsapp_question_image,
     node_names.whatsapp_question_audio,
+    node_names.whatsapp_question_ai_qa_agent,
 ]
 
 
@@ -201,6 +204,8 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     whatsapp_question_image(action_node, task, whatsapp_message.as_dict())
                 elif action_node.type == node_names.whatsapp_question_audio:
                     whatsapp_question_audio(action_node, task, whatsapp_message.as_dict())
+                elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
+                    whatsapp_question_ai_qa_agent(action_node, task, whatsapp_message.as_dict())
 
                     # would not reach here if something went wrong
             except Exception as e:

@@ -62,6 +62,7 @@ const knownFunnelNodes = [
   'whatsapp_question_video',
   'whatsapp_question_image',
   'whatsapp_question_audio',
+  'whatsapp_question_ai_qa_agent',
   'on_funnel_trigger',
   'trigger_funnel',
   'set_chatbot_status',

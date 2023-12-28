@@ -1,6 +1,8 @@
 import frappe
 
+from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user
 from nextai.funnel.doctype.funnel_task.utils.get_fields import get_all_fields, get_fields
+from nextai.utils import send_authed_core_request
 
 
 # nextai.funnel.doctype.funnel_task.api.get_doc_fields
@@ -123,3 +125,19 @@ def get_manual_trigger_funnels(doctype):
         AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) IN %(doctypes)s
     """, values=values, as_dict=1)
     return nodes
+
+
+@frappe.whitelist()
+def get_ai_assistant_list():
+    set_funnel_user()
+    core_method = 'chatnext_core.clients.ai_assistant_client.get_list'
+    response = send_authed_core_request({}, "GET", core_method)
+    return response.json().get('message')
+
+
+@frappe.whitelist()
+def delete_ai_assistant(assistant_id):
+    set_funnel_user()
+    core_method = 'chatnext_core.clients.ai_assistant_client.delete_assistant?assistant_id=' + assistant_id
+    response = send_authed_core_request({}, "DELETE", core_method)
+    return response.json().get('message')

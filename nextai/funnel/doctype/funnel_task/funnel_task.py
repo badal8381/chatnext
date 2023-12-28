@@ -37,6 +37,7 @@ from . import node_names
 from . import task_states
 from .actions.set_chatbot_status import set_chatbot_status
 from .actions.trigger_funnel import trigger_funnel
+from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
     get_next_action_nodes
@@ -141,6 +142,8 @@ def execute_node(action_node, variables):
         return set_chatbot_status(action_node, variables)
     elif action_node.type == node_names.trigger_funnel:
         return trigger_funnel(action_node, variables)
+    elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
+        return whatsapp_question_ai_qa_agent(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 
