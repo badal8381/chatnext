@@ -24,7 +24,7 @@ def is_document_search_enabled():
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_todo_enabled
 @frappe.whitelist()
 def is_todo_enabled():
-    return frappe.db.get_single_value('Chatnext Settings', 'enable_todo_icon')
+    return frappe.db.get_single_value('Chatnext Settings', 'enable_todo_icon') == 1
 
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_screen_record_enabled
 @frappe.whitelist()

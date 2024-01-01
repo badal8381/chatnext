@@ -30,7 +30,6 @@
   "contact_access_tab",
   "contact_permission",
   "doctype_selector_tab",
-  "form_builder",
   "doctypes"
  ],
  "fields": [
@@ -156,12 +155,6 @@
    "label": "Doctype Selector"
   },
   {
-   "fieldname": "form_builder",
-   "fieldtype": "HTML",
-   "label": "Form Builder",
-   "options": "<div id=\"form-builder-div\"></div>"
-  },
-  {
    "fieldname": "doctypes",
    "fieldtype": "Table",
    "label": "Doctypes",
@@ -172,7 +165,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-12-05 12:17:34.941169",
+ "modified": "2023-12-27 18:32:15.982483",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

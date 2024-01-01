@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:{doc_type}",
  "creation": "2023-12-19 17:22:32.518663",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -38,10 +39,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-19 18:04:58.232070",
+ "modified": "2023-12-26 15:57:54.018864",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Microapp Form Widget",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
