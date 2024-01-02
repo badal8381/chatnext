@@ -84,9 +84,9 @@
 {{ include_script('frappe-web.bundle.js') }}
 {% endblock %}
 
-{%- for link in web_include_js %}
-{{ include_script(link) }}
-{%- endfor -%}
+<!--{%- for link in web_include_js %}-->
+<!--{{ include_script(link) }}-->
+<!--{%- endfor -%}-->
 
 {%- block script %}
 {% if colocated_js -%}

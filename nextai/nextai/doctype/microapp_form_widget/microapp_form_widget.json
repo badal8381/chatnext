@@ -26,7 +26,6 @@
   {
    "fieldname": "custom_form_data",
    "fieldtype": "JSON",
-   "hidden": 1,
    "label": "Custom form Data"
   },
   {
@@ -39,7 +38,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-26 15:57:54.018864",
+ "modified": "2024-01-01 19:06:51.761637",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Microapp Form Widget",
