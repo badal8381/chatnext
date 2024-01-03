@@ -45,9 +45,10 @@ class Funnel(Document):
         elif not self.status:
             self.status = "draft"
             self.save()
-        elif self.status == "published" and pre_doc.status == "published":
-            self.status = "updated"
-            self.save()
+        if pre_doc:
+            if self.status == "published" and pre_doc.status == "published":
+                self.status = "updated"
+                self.save()
 
     def on_update(self):
         self.update_status()
