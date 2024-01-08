@@ -29,8 +29,7 @@
    "fieldname": "funnel_definition",
    "fieldtype": "Table",
    "label": "Funnel Definition",
-   "options": "Funnel Definition",
-   "read_only": 1
+   "options": "Funnel Definition"
   },
   {
    "fieldname": "viewport",

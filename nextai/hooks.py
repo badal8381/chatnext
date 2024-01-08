@@ -164,6 +164,7 @@ doc_events = {
         "on_update": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "after_delete": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "after_cancel": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "on_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"
