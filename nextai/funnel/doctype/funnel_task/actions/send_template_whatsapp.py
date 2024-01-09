@@ -1,8 +1,7 @@
 import json
 import re
 
-import frappe
-
+from nextai.api.webhook.whatsapp import create_or_get_contact
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_templated_message
 
@@ -41,31 +40,10 @@ def send_template_whatsapp(action_node, variables):
             if len(whatsapp) == 10:
                 whatsapp = "91" + whatsapp
 
-            # check if a contact exists with this whatsapp id
-            contacts = frappe.db.sql("""
-                select name
-                from
-                `tabContact` where
-                whatsapp_id = %(whatsapp)s
-            """, values={"whatsapp": whatsapp}, as_dict=1)
-
-            if len(contacts):
-                contact = contacts[0].name
-                send_templated_message(contact, template, json.dumps(template_data))
-                if not variables.get("contact_name"):
-                    variables["contact_name"] = contact
-            else:
-                # create a contact with this whatsapp id
-                contact = frappe.new_doc("Contact")
-                contact.whatsapp_id = whatsapp
-                contact.first_name = whatsapp
-                contact.last_name = "(whatsapp)"
-                contact.save()
-                frappe.db.commit()
-                contact.reload()
-                if not variables.get("contact_name"):
-                    variables["contact_name"] = contact.name
-                send_templated_message(contact.name, template, json.dumps(template_data))
+            contact = create_or_get_contact(whatsapp, whatsapp)
+            send_templated_message(contact.name, template, json.dumps(template_data))
+            if not variables.get("contact_name"):
+                variables["contact_name"] = contact
     else:
         raise Exception("No whatsapp id found")
     return {}

@@ -18,6 +18,7 @@ def create_or_get_contact(wa_id, contact_name):
             "first_name": contact_name,
             "whatsapp_id": wa_id,
         }).insert(ignore_permissions=True)
+        frappe.db.commit()
     return contact
 
 
