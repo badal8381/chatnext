@@ -694,7 +694,7 @@ record.AudioRecord = class AudioRecord {
 record.UploadFile = async function (blob) {
   const formData = new FormData()
   formData.append('file', blob, 'recording.mp4')
-  formData.append('is_private', 1)
+  formData.append('is_private', 0)
   const myHeaders = new Headers()
   myHeaders.append('X-Frappe-CSRF-Token', window?.frappe?.csrf_token ?? 'None')
 
