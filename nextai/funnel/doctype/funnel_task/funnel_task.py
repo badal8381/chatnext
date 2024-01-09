@@ -40,10 +40,11 @@ from .actions.trigger_funnel import trigger_funnel
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
-    get_next_action_nodes
+    get_next_action_nodes, ON_ERROR_HANDLE_NAME
 from .utils.get_pending_tasks import get_all_pending_tasks
 from .utils.is_on_cloud import is_on_cloud
 from .utils.logger import error
+from .utils.update_workflow import update_workflow
 
 
 class FunnelTask(Document):
@@ -154,6 +155,7 @@ def execute_task(task):
     target_node_id = task.target_node_id
 
     return_data = {}
+    has_tasks_to_execute = False
     try:
         # get variables from workflow data
         variables = {}
@@ -189,17 +191,17 @@ def execute_task(task):
                     "doctype": variables["doc"]["doctype"],
                     "name": variables["doc"]["name"]
                 }
-            workflow_doc.variables = json.dumps(variables, default=str, indent=2)
-            workflow_doc.save(ignore_permissions=True)
+            update_workflow(task.workflow, variables)
         except Exception as e:
             # on exec error - try to run error flow then raise same error for the error handler
-            action_nodes = get_next_action_nodes_with_source_handle_id(target_node_id, "$__on__error__$")
+            action_nodes = get_next_action_nodes_with_source_handle_id(target_node_id, ON_ERROR_HANDLE_NAME)
             if len(action_nodes):
                 # create new tasks
                 for action_node in action_nodes:
                     create_new_task(task.workflow, action_node.id, target_node_id, task.name, task_info={
                         "error": str(e),
                     }, target_node_name=action_node.type)
+                has_tasks_to_execute = True
             raise e
 
     except Exception as e:
@@ -237,7 +239,7 @@ def execute_task(task):
                         task_info=task_info, target_node_name=action_node.type)
         # , after=execute_after)
 
-    has_tasks_to_execute = len(next_action_nodes)  # and not return_data.get("execute_after")
+    has_tasks_to_execute = has_tasks_to_execute or len(next_action_nodes)  # and not return_data.get("execute_after")
     return has_tasks_to_execute
 
 

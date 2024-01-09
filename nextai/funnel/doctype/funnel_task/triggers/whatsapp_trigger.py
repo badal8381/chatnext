@@ -24,9 +24,9 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
 
-def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
+def get_awaiting_whatsapp_tasks(whatsapp_number, order_by="creation", desc=1):
     values = {
-        'contact': contact,
+        'whatsapp_number': whatsapp_number,
         "execution_status": task_states.AWAITING_TRIGGER,
         'order_by': order_by,
         'desc': "desc" if desc else "",
@@ -44,7 +44,7 @@ def get_awaiting_whatsapp_tasks(contact, order_by="creation", desc=1):
                 FROM
                     `tabFunnel Workflow`
                 WHERE
-                    JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.contact_name')) = %(contact)s
+                    JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.whatsapp_number')) = %(whatsapp_number)s
             )
         ORDER BY
             %(order_by)s %(desc)s
@@ -85,9 +85,8 @@ def get_previous_message_count(contact):
     return nodes[0].get("count(*)") or 0
 
 
-def whatsapp_trigger(whatsapp_message, contact_name):
+def whatsapp_trigger(whatsapp_message, contact_name, whatsapp_number):
     triggers = get_all_whatsapp_triggers()
-    # TODO: ?? trigger a single funnel
     for trigger in triggers:
         trigger_data = json.loads(trigger.data)
         if trigger_data.get("container"):
@@ -120,6 +119,7 @@ def whatsapp_trigger(whatsapp_message, contact_name):
                 "doc": whatsapp_message.as_dict(),
                 "event": "after_insert",
                 "contact_name": contact_name,
+                "whatsapp_number": whatsapp_number,
                 "last_whatsapp_message": whatsapp_message.message_body or ""
             }
             workflow = frappe.get_doc({
@@ -135,8 +135,8 @@ def whatsapp_trigger(whatsapp_message, contact_name):
                 # set whatsapp status to marked as read
                 wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
                 wa_doc.mark_as_seen()
-        if len(get_awaiting_whatsapp_tasks(contact_name)) != 0:
-            break
+        # if len(get_awaiting_whatsapp_tasks(contact_name)) != 0:
+        #     break
     if len(triggers):
         queue_execute_pending_tasks()
 
@@ -160,7 +160,16 @@ whatsapp_awaiting_nodes = [
 def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
     # get all awaiting message tasks for this contact
     # redis cache ---- check
-    tasks = get_awaiting_whatsapp_tasks(contact_name, desc=0)
+
+    contact_doc = frappe.get_doc("Contact", contact_name)
+    if not contact_doc:
+        return
+
+    whatsapp_number = contact_doc.get("whatsapp_id")
+    if not whatsapp_number:
+        return
+
+    tasks = get_awaiting_whatsapp_tasks(whatsapp_number, desc=0)
     if len(tasks):
         # TODO: ?? execute a single task | last create task
         for task in tasks:
@@ -170,9 +179,8 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
 
                 # check if chatbot enabled and need to proceed
                 funnel_node = frappe.get_doc("Funnel Node", action_node.type)
-                if contact_name and funnel_node.get("is_chatbot_node"):
-                    contact_doc = frappe.get_doc("Contact", contact_name)
-                    if contact_doc and contact_doc.chatbot_disabled:
+                if funnel_node.get("is_chatbot_node"):
+                    if contact_doc.chatbot_disabled:
                         # mark task as cancelled
                         update_task_status(task, task_states.CANCELLED, {
                             "info": "Chatbot disabled for this contact"
@@ -218,10 +226,9 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                 })
     else:
         # check if chatbot enabled and need to proceed
-        contact_doc = frappe.get_doc("Contact", contact_name)
-        if contact_doc and contact_doc.chatbot_disabled:
+        if contact_doc.chatbot_disabled:
             return
-        whatsapp_trigger(whatsapp_message, contact_name)
+        whatsapp_trigger(whatsapp_message, contact_name, whatsapp_number)
 
 
 def on_new_whatsapp_message_created(doc, event):
@@ -232,6 +239,7 @@ def on_new_whatsapp_message_created(doc, event):
     contact_name = doc.get("from")
     if not contact_name:
         return
+
     try:
         set_funnel_user()
         resolve_awaiting_whatsapp_tasks(doc, contact_name)

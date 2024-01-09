@@ -219,9 +219,6 @@ class WhatsAppMessage(Document):
             if (response.json().get("error").get("message")):
                 self.send_error = response.json().get("error").get("message")
                 self.save(ignore_permissions=True)
-            if response.json().get("error").get("message") == "(#131030) Recipient phone number not in allowed list":
-                contact_person = frappe.get_doc("Contact", self.to)
-                contact_person.mark_whatsapp_unregistered()
             return response.json().get("error").get("message")
             # frappe.throw(response.json().get("error").get("message"))
 
@@ -404,9 +401,10 @@ class WhatsAppMessage(Document):
         if not user_id:
             return
 
+        whatsapp_unread_count = frappe.db.count("WhatsApp Message",
+                                                {"from": self.get('from'), "status": "Received"})
         contact = frappe.get_doc("Contact", user_id)
-        contact.whatsapp_unread_count = frappe.db.count("WhatsApp Message",
-                                                        {"from": self.get('from'), "status": "Received"})
+        contact.whatsapp_unread_count = whatsapp_unread_count
         contact.save(ignore_permissions=True)
 
         # for fetching after save

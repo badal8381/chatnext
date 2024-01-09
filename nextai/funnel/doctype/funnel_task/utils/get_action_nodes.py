@@ -1,9 +1,12 @@
 import frappe
 
+ON_ERROR_HANDLE_NAME = "$__on__error__$"
+
 
 def get_next_action_nodes(action_node_id):
     values = {
         'id': action_node_id,
+        'error_handle_id': ON_ERROR_HANDLE_NAME
     }
     # TODO: update for multiple action targeting one action
     nodes = frappe.db.sql("""
@@ -14,6 +17,7 @@ def get_next_action_nodes(action_node_id):
             from `tabFunnel Definition`
             WHERE `element_type` = 'edge'
             and parenttype = 'Funnel Published' 
+            and sourcehandle != %(error_handle_id)s
             and source in (
                 SELECT id
                 FROM `tabFunnel Definition`

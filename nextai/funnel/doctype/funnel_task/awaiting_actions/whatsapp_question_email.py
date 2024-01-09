@@ -6,6 +6,7 @@ from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_next_action_nodes
+from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_message
 
 
@@ -38,8 +39,7 @@ def whatsapp_question_email(action_node, task, whatsapp_message):
             if variable_path_for_output:
                 variables[variable_path_for_output] = whatsapp_message.message_body
 
-            workflow_doc.variables = frappe.as_json(variables)
-            workflow_doc.save(ignore_permissions=True)
+            update_workflow(workflow_name, variables)
 
             update_task_status(task, task_states.COMPLETED, whatsapp_message.message_body)
             for next_node in connected_nodes:
