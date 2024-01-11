@@ -67,9 +67,8 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
         message_data["media_id"] = message.get(message_type).get("id")
         message_data["media_mime_type"] = message.get(message_type).get("mime_type")
         message_data["media_hash"] = message.get(message_type).get("sha256")
-        if message_type == "document":
-            message_data["media_filename"] = message.get("document").get("filename")
-            message_data["media_caption"] = message.get("document").get("caption")
+        message_data["media_filename"] = message.get(message_type).get("filename")
+        message_data["media_caption"] = message.get(message_type).get("caption")
     elif message_type == "interactive":
         message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
     elif message_type == "button":
@@ -78,30 +77,6 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
     # print("message_data", json.dumps(message_data, default=str, indent=6))
     wa_message_docs = frappe.get_doc(message_data).insert(ignore_permissions=True)
     wa_message_docs.notify_update()
-
-    wants_automatic_image_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_images")
-    wants_automatic_audio_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_audio")
-    wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings",
-                                                                     "automatically_download_documents")
-    wants_automatic_videos_downloads = frappe.db.get_single_value("WhatsApp Settings", "automatically_download_videos")
-
-    if (
-        message_type == "image" and wants_automatic_image_downloads
-    ) or (
-        message_type == "audio" and wants_automatic_audio_downloads
-    ) or (
-        message_type == "document" and wants_automatic_documents_downloads
-    ) or (
-        message_type == "video" and wants_automatic_videos_downloads
-    ):
-        try:
-            current_user = frappe.session.user
-            frappe.session.user = "Administrator"
-            wa_message_docs.download_media()
-            frappe.session.user = current_user
-        except:
-            frappe.log_error(f"Problem downloading {wa_message_docs.message_type}", frappe.get_traceback())
-
     return wa_message_docs
 
 

@@ -22,6 +22,7 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_ne
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_node_from_id, \
     get_action_nodes_from_trigger
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
+from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 
 
 def get_awaiting_whatsapp_tasks(whatsapp_number, order_by="creation", desc=1):
@@ -192,30 +193,36 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     wa_doc = frappe.get_doc("WhatsApp Message", whatsapp_message.name)
                     wa_doc.mark_as_seen()
 
-                if action_node.type == node_names.on_whatsapp_reply:
-                    on_whatsapp_reply(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_single_choice:
-                    whatsapp_question_single_choice(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_boolean:
-                    whatsapp_question_boolean(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_mobile:
-                    whatsapp_question_mobile(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_raw:
-                    whatsapp_question_raw(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_email:
-                    whatsapp_question_email(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_file:
-                    whatsapp_question_file(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_video:
-                    whatsapp_question_video(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_image:
-                    whatsapp_question_image(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_audio:
-                    whatsapp_question_audio(action_node, task, whatsapp_message.as_dict())
-                elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
-                    whatsapp_question_ai_qa_agent(action_node, task, whatsapp_message.as_dict())
+                workflow_name = task.workflow
+                workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
+                variables = frappe.parse_json(workflow_doc.variables)
+                variables['contact_name'] = contact_name
 
-                    # would not reach here if something went wrong
+                if action_node.type == node_names.on_whatsapp_reply:
+                    on_whatsapp_reply(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_single_choice:
+                    whatsapp_question_single_choice(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_boolean:
+                    whatsapp_question_boolean(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_mobile:
+                    whatsapp_question_mobile(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_raw:
+                    whatsapp_question_raw(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_email:
+                    whatsapp_question_email(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_file:
+                    whatsapp_question_file(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_video:
+                    whatsapp_question_video(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_image:
+                    whatsapp_question_image(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_audio:
+                    whatsapp_question_audio(action_node, task, whatsapp_message.as_dict(), variables)
+                elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
+                    whatsapp_question_ai_qa_agent(action_node, task, whatsapp_message.as_dict(), variables)
+
+                # would not reach here if something went wrong
+                update_workflow(workflow_name, variables)
             except Exception as e:
                 exec_trace = traceback.format_exc()
                 stack_trace = traceback.format_stack()

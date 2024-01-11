@@ -70,7 +70,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled"
+   "options": "Pending\nSent\nDelivered\nRead\nReceived\nMarked As Seen\nScheduled\nFailed"
   },
   {
    "depends_on": "eval:doc.type===\"Incoming\"",
@@ -240,7 +240,7 @@
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-11-15 23:11:45.064151",
+ "modified": "2024-01-10 21:16:44.061125",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",

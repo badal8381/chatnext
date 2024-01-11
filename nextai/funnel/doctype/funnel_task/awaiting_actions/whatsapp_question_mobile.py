@@ -4,7 +4,6 @@ from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_next_action_nodes
-from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 from nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message import send_message
 
 
@@ -16,11 +15,9 @@ def is_valid_phone_number(phone_number):
     return phone_number.isdigit()
 
 
-def whatsapp_question_mobile(action_node, task, whatsapp_message):
+def whatsapp_question_mobile(action_node, task, whatsapp_message, variables):
     node_data = frappe.parse_json(action_node.data)
     workflow_name = task.workflow
-    workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
-    variables = frappe.parse_json(workflow_doc.variables)
     # check if valid answer
     message_body = whatsapp_message.message_body
     if is_valid_phone_number(message_body):
@@ -39,8 +36,6 @@ def whatsapp_question_mobile(action_node, task, whatsapp_message):
             variable_path_for_output = node_data.get("variable_path_for_output")
             if variable_path_for_output:
                 variables[variable_path_for_output] = whatsapp_message.message_body
-
-            update_workflow(workflow_name, variables)
 
             update_task_status(task, task_states.COMPLETED, whatsapp_message.message_body)
             for next_node in connected_nodes:

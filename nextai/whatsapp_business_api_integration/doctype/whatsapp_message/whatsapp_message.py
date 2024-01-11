@@ -222,8 +222,7 @@ class WhatsAppMessage(Document):
             return response.json().get("error").get("message")
             # frappe.throw(response.json().get("error").get("message"))
 
-    @frappe.whitelist()
-    def download_media(self) -> Dict:
+    def attach_media(self):
         url = self.get_media_url()
         access_token = self.get_access_token()
         response = requests.get(
@@ -233,16 +232,12 @@ class WhatsAppMessage(Document):
             },
         )
 
-        file_name = get_media_extension(
-            self, response.headers.get("Content-Type"))
+        file_name = get_media_name(self, response.headers.get("Content-Type"))
         file_doc = frappe.get_doc(
             {
                 "doctype": "File",
                 "file_name": file_name,
                 "content": response.content,
-                "attached_to_doctype": "WhatsApp Message",
-                "attached_to_name": self.name,
-                "attached_to_field": "media_file",
             }
         ).insert(ignore_permissions=True)
 
@@ -252,9 +247,15 @@ class WhatsAppMessage(Document):
         if self.message_type == "Image":
             self.set("media_image", file_doc.file_url)
 
-        self.save()
-
         return file_doc.as_dict()
+
+    @frappe.whitelist()
+    def download_media(self) -> Dict:
+        self.reload()
+        file_doc = self.attach_media()
+        self.save()
+        self.reload()
+        return file_doc
 
     def get_media_url(self) -> str:
         if not self.media_id:
@@ -356,18 +357,47 @@ class WhatsAppMessage(Document):
     def after_insert(self):
         contact_id = self.get('from') or self.get('to')
         if contact_id:
-            creation_time = None
+            receive_time = None
             if self.type == "Incoming":
-                creation_time = self.creation
+                receive_time = self.creation
                 subject = f"Message From <b>{self.get('from')}</b>"
                 notify_to_assignees(contact_id, subject, self.get("message_body"), self.doctype, self.name)
             contact = frappe.get_doc("Contact", contact_id)
-            if creation_time:
-                contact.last_whatsapp_message_received = creation_time
+            if receive_time:
+                contact.last_whatsapp_message_received = receive_time
             contact.custom_last_message_interaction = self.creation
-            contact.save(ignore_permissions=True)
+            try:
+                contact.save(ignore_permissions=True)
+            except Exception as e:
+                print(e)
 
     def before_insert(self):
+        # download medias
+        wants_automatic_image_downloads = frappe.db.get_single_value("WhatsApp Settings",
+                                                                     "automatically_download_images")
+        wants_automatic_audio_downloads = frappe.db.get_single_value("WhatsApp Settings",
+                                                                     "automatically_download_audio")
+        wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings",
+                                                                         "automatically_download_documents")
+        wants_automatic_videos_downloads = frappe.db.get_single_value("WhatsApp Settings",
+                                                                      "automatically_download_videos")
+
+        auto_download_media = ((self.message_type == "Image" and wants_automatic_image_downloads) or
+                               (self.message_type == "Audio" and wants_automatic_audio_downloads) or
+                               (self.message_type == "Document" and wants_automatic_documents_downloads) or
+                               (self.message_type == "Video" and wants_automatic_videos_downloads))
+
+        if auto_download_media:
+            try:
+                current_user = frappe.session.user
+                frappe.session.user = "Administrator"
+                self.attach_media()
+                frappe.session.user = current_user
+            except Exception as e:
+                print(f"Problem downloading {self.message_type}", frappe.get_traceback(), e)
+                frappe.log_error(f"Problem downloading {self.message_type}", frappe.get_traceback())
+
+        # resolve template
         if self.is_template:
             doc = frappe.get_doc("WhatsApp Template", self.template)
 
@@ -380,6 +410,8 @@ class WhatsAppMessage(Document):
                         placeholder, item["text"])
 
             self.message_body = actual_message
+
+        # resolve interactive messages
         try:
             if self.type == "Incoming":
                 if self.message_type == "Button":
@@ -470,7 +502,7 @@ def create_whatsapp_message(message: Dict, contacts: Dict = None, outgoing=False
     return create_message(message, contacts, outgoing, bot)
 
 
-def get_media_extension(message_doc: WhatsAppMessage, content_type: str) -> str:
+def get_media_name(message_doc: WhatsAppMessage, content_type: str) -> str:
     return message_doc.media_filename or (
         "attachment_." + content_type.split(";")[0].split("/")[1]
     )

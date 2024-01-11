@@ -4,16 +4,13 @@ from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import update_task_status, create_new_task
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_next_action_nodes
-from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 
 
-def on_whatsapp_reply(action_node, task, whatsapp_message):
+def on_whatsapp_reply(action_node, task, whatsapp_message, variables):
     # save answer in workflow variables
     node_data = frappe.parse_json(action_node.data)
     answer_key = node_data.answer_key
     workflow_name = task.workflow
-    workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
-    variables = frappe.parse_json(workflow_doc.variables)
 
     whatsapp_answers = variables.get("whatsapp_answers") or {}
     whatsapp_answers[answer_key] = whatsapp_message.message_body
@@ -26,8 +23,6 @@ def on_whatsapp_reply(action_node, task, whatsapp_message):
     variable_path_for_output = node_data.get("variable_path_for_output")
     if variable_path_for_output:
         variables[variable_path_for_output] = whatsapp_message.message_body
-
-    update_workflow(workflow_name, variables)
 
     # update task status
     update_task_status(task, task_states.COMPLETED, whatsapp_message.message_body)

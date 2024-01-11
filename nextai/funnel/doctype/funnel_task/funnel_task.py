@@ -205,7 +205,7 @@ def execute_task(task):
             raise e
 
     except Exception as e:
-        exec_trace = traceback.format_exc()
+        exec_trace = str(traceback.format_exc()).split('\n')
         stack_trace = traceback.format_stack()
         return update_task_status(task, task_states.FAILED, {
             "error": str(e),
