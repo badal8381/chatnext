@@ -41,7 +41,9 @@ def send_template_whatsapp(action_node, variables):
                 whatsapp = "91" + whatsapp
 
             contact = create_or_get_contact(whatsapp, whatsapp)
-            send_templated_message(contact.name, template, json.dumps(template_data))
+            
+            message = send_templated_message(contact.name, template, json.dumps(template_data))
+            variables["sent_templated_message"] = message.as_dict() 
             if not variables.get("contact_name"):
                 variables["contact_name"] = contact
     else:
