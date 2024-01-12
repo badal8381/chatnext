@@ -49,6 +49,10 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
               "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
               }
 
+doctype_list_js = {
+     "Lead": "public/js/list/lead_list.js",
+}
+
 permission_query_conditions = {
     "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
     "WhatsApp Message": "nextai.nextai.doctype.contact_access.contact_access.whatsapp_message_query",
