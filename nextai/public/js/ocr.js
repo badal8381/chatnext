@@ -1,9 +1,8 @@
 export const addOCRMenuItem = async () => {
   if (frappe.router.current_route?.[0] === 'List') {
-
     const [list, doctype, list2] = frappe.router.current_route
     if (list === 'List' && list2 === 'List') {
-      cur_list.page.add_menu_item(__('Generate OCR'), function () {
+      cur_list?.page?.add_menu_item(__('Generate OCR'), function () {
         const progressName = 'Converting OCR to document..'
 
         let uploader = new frappe.ui.FileUploader({
