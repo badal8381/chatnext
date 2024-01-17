@@ -20,13 +20,6 @@
   "forward_webhook_section",
   "forward_to_botpress",
   "botpress_webhook_url",
-  "attachment_preferences_section",
-  "automatically_download_images",
-  "automatically_download_audio",
-  "column_break_9",
-  "automatically_download_videos",
-  "column_break_q7npm",
-  "automatically_download_documents",
   "contact_access_tab",
   "contact_permission",
   "doctype_selector_tab",
@@ -58,27 +51,6 @@
    "fieldname": "webhook_verify_token",
    "fieldtype": "Data",
    "label": "Webhook Verify Token"
-  },
-  {
-   "fieldname": "attachment_preferences_section",
-   "fieldtype": "Section Break",
-   "label": "Attachment Preferences"
-  },
-  {
-   "default": "0",
-   "fieldname": "automatically_download_images",
-   "fieldtype": "Check",
-   "label": "Automatically Download Images"
-  },
-  {
-   "fieldname": "column_break_9",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "automatically_download_audio",
-   "fieldtype": "Check",
-   "label": "Automatically Download Audio"
   },
   {
    "fieldname": "copy_webhook_link_to_clipboard",
@@ -134,22 +106,6 @@
    "label": "App ID"
   },
   {
-   "default": "0",
-   "fieldname": "automatically_download_videos",
-   "fieldtype": "Check",
-   "label": "Automatically Download Videos"
-  },
-  {
-   "default": "0",
-   "fieldname": "automatically_download_documents",
-   "fieldtype": "Check",
-   "label": "Automatically Download Documents"
-  },
-  {
-   "fieldname": "column_break_q7npm",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "doctype_selector_tab",
    "fieldtype": "Tab Break",
    "label": "Doctype Selector"
@@ -165,7 +121,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-12-27 18:32:15.982483",
+ "modified": "2024-01-16 13:42:29.026739",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

@@ -372,22 +372,9 @@ class WhatsAppMessage(Document):
                 print(e)
 
     def before_insert(self):
-        # download medias
-        wants_automatic_image_downloads = frappe.db.get_single_value("WhatsApp Settings",
-                                                                     "automatically_download_images")
-        wants_automatic_audio_downloads = frappe.db.get_single_value("WhatsApp Settings",
-                                                                     "automatically_download_audio")
-        wants_automatic_documents_downloads = frappe.db.get_single_value("WhatsApp Settings",
-                                                                         "automatically_download_documents")
-        wants_automatic_videos_downloads = frappe.db.get_single_value("WhatsApp Settings",
-                                                                      "automatically_download_videos")
-
-        auto_download_media = ((self.message_type == "Image" and wants_automatic_image_downloads) or
-                               (self.message_type == "Audio" and wants_automatic_audio_downloads) or
-                               (self.message_type == "Document" and wants_automatic_documents_downloads) or
-                               (self.message_type == "Video" and wants_automatic_videos_downloads))
-
-        if auto_download_media:
+        is_message_media_type = self.message_type == "Image" or self.message_type == "Audio"  or self.message_type == "Document" or self.message_type == "Video"
+        
+        if is_message_media_type:
             try:
                 current_user = frappe.session.user
                 frappe.session.user = "Administrator"
