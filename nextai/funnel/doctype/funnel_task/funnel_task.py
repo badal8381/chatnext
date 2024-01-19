@@ -35,7 +35,10 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice i
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
 from . import node_names
 from . import task_states
+from .actions.on_email_reply import on_email_reply
+from .actions.reply_to_mail import reply_to_mail
 from .actions.set_chatbot_status import set_chatbot_status
+from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
@@ -109,6 +112,10 @@ def execute_node(action_node, variables):
         return frappe_exec_dotted_path(action_node, variables)
     elif action_node.type == node_names.on_whatsapp_reply:
         return on_whatsapp_reply(action_node, variables)
+    elif action_node.type == node_names.on_email_reply:
+        return on_email_reply(action_node, variables)
+    elif action_node.type == node_names.reply_to_mail:
+        return reply_to_mail(action_node, variables)
     elif action_node.type == node_names.create_doctype:
         return create_doctype(action_node, variables)
     elif action_node.type == node_names.update_doctype:
@@ -141,6 +148,8 @@ def execute_node(action_node, variables):
         return whatsapp_question_image(action_node, variables)
     elif action_node.type == node_names.set_chatbot_status:
         return set_chatbot_status(action_node, variables)
+    elif action_node.type == node_names.stop_current_workflow:
+        return stop_current_workflow(action_node, variables)
     elif action_node.type == node_names.trigger_funnel:
         return trigger_funnel(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_ai_qa_agent:

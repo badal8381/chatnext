@@ -20,8 +20,14 @@ class FunnelPublished(Document):
 
         for row in definitions:
             if row.element_type == "edge":
-                row.source = id_maps[row.source]
-                row.target = id_maps[row.target]
+                try:
+                    row.source = id_maps[row.source]
+                    row.target = id_maps[row.target]
+                except KeyError:
+                    # remove edge from definition of main funnel
+                    row.delete()
+                    # remove edge from definition here
+                    definitions.remove(row)
             row.id = id_maps[row.id]
 
         defination_jsons = [definition.as_dict() for definition in definitions]

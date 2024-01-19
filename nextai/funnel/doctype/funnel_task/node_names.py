@@ -29,8 +29,13 @@ whatsapp_question_audio = "whatsapp_question_audio"
 set_chatbot_status = "set_chatbot_status"
 trigger_funnel = "trigger_funnel"
 whatsapp_question_ai_qa_agent = "whatsapp_question_ai_qa_agent"
+on_email_reply = "on_email_reply"
+on_email_seen = "on_email_seen"
+reply_to_mail = "reply_to_mail"
+stop_current_workflow = "stop_current_workflow"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
 whatsapp_trigger = "whatsapp_trigger"
+email_trigger = "email_trigger"
 manual_trigger = "manual_trigger"

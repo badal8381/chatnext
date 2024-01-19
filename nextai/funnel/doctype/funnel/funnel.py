@@ -33,6 +33,7 @@ class Funnel(Document):
     @frappe.whitelist()
     def archive(self):
         self.unpublish()
+        self.reload()
         self.archived = 1
         self.save()
 

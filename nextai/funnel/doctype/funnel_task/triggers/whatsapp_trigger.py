@@ -49,7 +49,6 @@ def get_awaiting_whatsapp_tasks(whatsapp_number, order_by="creation", desc=1):
             )
         ORDER BY
             %(order_by)s %(desc)s
-        limit 1
     """, values=values, as_dict=1)
     return nodes
 
@@ -157,11 +156,7 @@ whatsapp_awaiting_nodes = [
 ]
 
 
-# move these two functions outside this when whatsapp message trigger is being implemented
 def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
-    # get all awaiting message tasks for this contact
-    # redis cache ---- check
-
     contact_doc = frappe.get_doc("Contact", contact_name)
     if not contact_doc:
         return
@@ -174,8 +169,9 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
     if len(tasks):
         # TODO: ?? execute a single task | last create task
         for task in tasks:
+            # this would execute only once
+            no_matched_action = False
             try:
-                # execute task
                 action_node = get_action_node_from_id(task.target_node_id)[0]
 
                 # check if chatbot enabled and need to proceed
@@ -220,6 +216,8 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     whatsapp_question_audio(action_node, task, whatsapp_message.as_dict(), variables)
                 elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
                     whatsapp_question_ai_qa_agent(action_node, task, whatsapp_message.as_dict(), variables)
+                else:
+                    no_matched_action = True
 
                 # would not reach here if something went wrong
                 update_workflow(workflow_name, variables)
@@ -231,6 +229,8 @@ def resolve_awaiting_whatsapp_tasks(whatsapp_message, contact_name):
                     "exec_trace": exec_trace,
                     "stack_trace": stack_trace
                 })
+            if not no_matched_action:
+                break
     else:
         # check if chatbot enabled and need to proceed
         if contact_doc.chatbot_disabled:

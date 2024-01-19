@@ -1,6 +1,7 @@
 import json
 
 import frappe
+from frappe.core.doctype.communication.email import make as create_email
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
@@ -80,14 +81,18 @@ def send_mail(action_node, variables):
         extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in
                                            extra_email_args.get("attachments")]
 
-    frappe.sendmail(
+    create_email(
         recipients=email_recepients,
         subject=subject,
-        message=message,
+        content=message,
         cc=email_recepients_cc,
         sender=sender_email,
+        send_email=True,
+        read_receipt=True,
         **extra_email_args
     )
+
+    variables['funnel_email_id'] = email_recepients[0]
 
     return {
         action_return_keys.result: {

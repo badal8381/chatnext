@@ -66,6 +66,11 @@ const knownFunnelNodes = [
   'on_funnel_trigger',
   'trigger_funnel',
   'set_chatbot_status',
+  'email_trigger',
+  'on_email_reply',
+  'reply_to_mail',
+  'on_email_seen',
+  'stop_current_workflow',
 ]
 
 const knownRoles = ['Chatnext AI User']

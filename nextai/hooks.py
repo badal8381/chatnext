@@ -50,7 +50,7 @@ doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
               }
 
 doctype_list_js = {
-     "Lead": "public/js/list/lead_list.js",
+    "Lead": "public/js/list/lead_list.js",
 }
 
 permission_query_conditions = {
@@ -175,6 +175,9 @@ doc_events = {
     },
     "WhatsApp Message": {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.whatsapp_trigger.on_new_whatsapp_message_created"
+    },
+    "Communication": {
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_created"
     },
 }
 
