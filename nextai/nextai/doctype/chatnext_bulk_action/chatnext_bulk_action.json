@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-01-22 18:41:37.930809",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "funnel",
+  "list",
+  "initiate_immediately",
+  "time_interval",
+  "from_time",
+  "to_time",
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thrusday",
+  "friday",
+  "saturday",
+  "last_execution_time",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "funnel",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Funnel",
+   "options": "Funnel",
+   "reqd": 1
+  },
+  {
+   "fieldname": "list",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "List",
+   "options": "ChatNext Bulk Action List",
+   "reqd": 1
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "CN BA Item"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label"
+  },
+  {
+   "default": "0",
+   "fieldname": "initiate_immediately",
+   "fieldtype": "Check",
+   "label": "Initiate All Immediately"
+  },
+  {
+   "fieldname": "time_interval",
+   "fieldtype": "Int",
+   "label": "Time Interval (minutes)"
+  },
+  {
+   "fieldname": "from_time",
+   "fieldtype": "Time",
+   "label": "From Time"
+  },
+  {
+   "fieldname": "to_time",
+   "fieldtype": "Time",
+   "label": "To Time"
+  },
+  {
+   "default": "0",
+   "fieldname": "sunday",
+   "fieldtype": "Check",
+   "label": "Sunday"
+  },
+  {
+   "default": "0",
+   "fieldname": "monday",
+   "fieldtype": "Check",
+   "label": "Monday"
+  },
+  {
+   "default": "0",
+   "fieldname": "tuesday",
+   "fieldtype": "Check",
+   "label": "Tuesday"
+  },
+  {
+   "default": "0",
+   "fieldname": "wednesday",
+   "fieldtype": "Check",
+   "label": "Wednesday"
+  },
+  {
+   "default": "0",
+   "fieldname": "thrusday",
+   "fieldtype": "Check",
+   "label": "Thrusday"
+  },
+  {
+   "default": "0",
+   "fieldname": "friday",
+   "fieldtype": "Check",
+   "label": "Friday"
+  },
+  {
+   "default": "0",
+   "fieldname": "saturday",
+   "fieldtype": "Check",
+   "label": "Saturday"
+  },
+  {
+   "fieldname": "last_execution_time",
+   "fieldtype": "Datetime",
+   "label": "Last Execution Time"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-01-22 19:20:55.073379",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "ChatNext Bulk Action",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
