@@ -23,8 +23,6 @@ def send_message_whatsapp(action_node, variables):
 
         for option in list_data:
             option_data = option['option']
-            if option_data:
-                option_data = format_with_variables(option_data, variables)
             interactive_message_data.append({
                 'type': "reply",
                 'reply': {
@@ -42,7 +40,7 @@ def send_message_whatsapp(action_node, variables):
             option_data = option['option']
             description = option.get('description') or ""
             if option_data:
-                option_data = format_with_variables(option_data, variables)
+                description = format_with_variables(description, variables)
                 list_option_rows.append({
                     'id': "ans-" + str(i),
                     'title': option_data,

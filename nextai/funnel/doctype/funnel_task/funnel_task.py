@@ -186,7 +186,7 @@ def execute_task(task):
         action_node = action_nodes[0]
 
         if variables.get("doc"):
-            # fetch latest doc data
+            # TODO: THIS NEEDS TO BE REMOVED and moved in to funnel builder
             variables["doc"] = frappe.get_doc(variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
 
         try:
@@ -195,11 +195,6 @@ def execute_task(task):
             variable_path_for_output = node_data.get("variable_path_for_output")
             if variable_path_for_output:
                 variables[variable_path_for_output] = return_data.get("result")
-            if variables.get("doc"):
-                variables["doc"] = {
-                    "doctype": variables["doc"]["doctype"],
-                    "name": variables["doc"]["name"]
-                }
             update_workflow(task.workflow, variables)
         except Exception as e:
             # on exec error - try to run error flow then raise same error for the error handler

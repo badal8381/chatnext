@@ -1,6 +1,7 @@
 import frappe
 
 from nextai.funnel.doctype.funnel_task import task_states
+from nextai.funnel.doctype.funnel_task.actions.send_message_whatsapp import send_message_whatsapp
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_next_action_nodes_with_source_handle_id
@@ -38,6 +39,8 @@ def whatsapp_question_single_choice(action_node, task, whatsapp_message, variabl
         reply_if_wrong_option_received = node_data.get("reply_if_wrong_option_received")
         if reply_if_wrong_option_received:
             send_message(variables.get("contact_name"), reply_if_wrong_option_received)
+            send_message_whatsapp(action_node, variables)
             update_task_status(task, task_states.AWAITING_TRIGGER, {
-                "message": "Invalid option received. waiting for valid option."
+                "message": "Invalid option received. waiting for valid option.",
+                "reply": message_body
             })
