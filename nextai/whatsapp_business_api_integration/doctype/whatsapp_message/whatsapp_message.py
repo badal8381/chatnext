@@ -420,43 +420,53 @@ class WhatsAppMessage(Document):
         if not user_id:
             return
 
-        last_message = None
-        if self.type == "Incoming":
-            last_message = frappe.get_last_doc("WhatsApp Message",
-                                               {"from": self.get('from'), "status": "Marked As Seen"})
-        else:
-            last_message = frappe.get_last_doc("WhatsApp Message", {"to": self.get('to'), "status": "Read"})
-
         try:
-            if last_message.type == "Incoming":
-                received_messages = frappe.get_all("WhatsApp Message",
-                                                   {"from": self.get('from'), "status": "Received"})
-                for message in received_messages:
-                    message_doc = frappe.get_doc("WhatsApp Message", message.get("name"))
-                    try:
-                        self_datetime_object = datetime.strptime(last_message.creation, "%Y-%m-%d %H:%M:%S.%f") \
-                            if isinstance(last_message.creation, str) else last_message.creation
-                        if self_datetime_object >= message_doc.creation:
-                            message_doc.db_set('status', "Marked As Seen")
-                    except:
-                        pass
+            last_message = None
+            try:
+                if self.type == "Incoming":
+                    last_message = frappe.get_last_doc("WhatsApp Message",
+                                                       {"from": self.get('from'), "status": "Marked As Seen"})
+                else:
+                    last_message = frappe.get_last_doc("WhatsApp Message", {"to": self.get('to'), "status": "Read"})
+            except:
+                pass
 
+            if last_message:
+                if last_message.type == "Incoming":
+                    received_messages = frappe.get_all("WhatsApp Message",
+                                                       {"from": self.get('from'), "status": "Received"})
+                    for message in received_messages:
+                        message_doc = frappe.get_doc("WhatsApp Message", message.get("name"))
+                        try:
+                            self_datetime_object = datetime.strptime(last_message.creation, "%Y-%m-%d %H:%M:%S.%f") \
+                                if isinstance(last_message.creation, str) else last_message.creation
+                            if self_datetime_object >= message_doc.creation:
+                                message_doc.db_set('status', "Marked As Seen")
+                        except:
+                            pass
+
+                    whatsapp_unread_count = frappe.db.count("WhatsApp Message",
+                                                            {"from": self.get('from'), "status": "Received"})
+                    contact = frappe.get_doc("Contact", user_id)
+                    contact.whatsapp_unread_count = whatsapp_unread_count
+                    contact.save(ignore_permissions=True)
+                else:
+                    sent_messages = frappe.get_all("WhatsApp Message", {"to": self.get('to'), "status": "Delivered"})
+                    for message in sent_messages:
+                        message_doc = frappe.get_doc("WhatsApp Message", message.get("name"))
+                        try:
+                            self_datetime_object = datetime.strptime(last_message.creation, "%Y-%m-%d %H:%M:%S.%f") \
+                                if isinstance(last_message.creation, str) else last_message.creation
+                            if self_datetime_object >= message_doc.creation:
+                                message_doc.db_set('status', "Read")
+                        except:
+                            pass
+            else:
                 whatsapp_unread_count = frappe.db.count("WhatsApp Message",
                                                         {"from": self.get('from'), "status": "Received"})
                 contact = frappe.get_doc("Contact", user_id)
                 contact.whatsapp_unread_count = whatsapp_unread_count
                 contact.save(ignore_permissions=True)
-            else:
-                sent_messages = frappe.get_all("WhatsApp Message", {"to": self.get('to'), "status": "Delivered"})
-                for message in sent_messages:
-                    message_doc = frappe.get_doc("WhatsApp Message", message.get("name"))
-                    try:
-                        self_datetime_object = datetime.strptime(last_message.creation, "%Y-%m-%d %H:%M:%S.%f") \
-                            if isinstance(last_message.creation, str) else last_message.creation
-                        if self_datetime_object >= message_doc.creation:
-                            message_doc.db_set('status', "Read")
-                    except:
-                        pass
         except:
             pass
 
