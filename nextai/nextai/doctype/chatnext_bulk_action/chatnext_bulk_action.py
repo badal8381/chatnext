@@ -19,7 +19,7 @@ def create_bulk_action():
     doctype = parsed_request.get("doctype")
     filters = ast.literal_eval(parsed_request.get("filters"))
     funnel = parsed_request.get("funnel_definition")
-    label = parsed_request.get("name")
+    label = parsed_request.get("label")
 
     if not parsed_request.get("specific_day"):
         parsed_request["sunday"] = True
