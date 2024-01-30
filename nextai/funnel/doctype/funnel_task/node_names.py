@@ -1,6 +1,7 @@
 # action_node_names
 var_filter = "var_filter"
 send_mail = "send_mail"
+send_bulk_mail = "send_bulk_mail"
 whatsapp_question_single_choice = "whatsapp_question_single_choice"
 update_doctype = "update_doctype"
 text_intent_detection = "text_intent_detection"

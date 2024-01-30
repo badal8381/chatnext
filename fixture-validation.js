@@ -34,6 +34,7 @@ const knownFunnelNodes = [
   'wait_node',
   'var_filter',
   'send_mail',
+  'send_bulk_mail',
   'example_custom_action',
   'example_custom_trigger',
   'whatsapp_trigger',

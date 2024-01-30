@@ -37,6 +37,7 @@ from . import node_names
 from . import task_states
 from .actions.on_email_reply import on_email_reply
 from .actions.reply_to_mail import reply_to_mail
+from .actions.send_bulk_mail import send_bulk_mail
 from .actions.set_chatbot_status import set_chatbot_status
 from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
@@ -94,6 +95,8 @@ def execute_node(action_node, variables):
         return var_filter(action_node, variables)
     elif action_node.type == node_names.send_mail:
         return send_mail(action_node, variables)
+    elif action_node.type == node_names.send_bulk_mail:
+        return send_bulk_mail(action_node, variables)
     elif action_node.type == node_names.send_template_whatsapp:
         return send_template_whatsapp(action_node, variables)
     elif action_node.type == node_names.send_message_whatsapp:

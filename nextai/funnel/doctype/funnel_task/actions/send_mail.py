@@ -77,9 +77,9 @@ def send_mail(action_node, variables):
     email_recepients_cc = [e for e in email_recepients_cc if e not in email_recepients]
 
     extra_email_args = variables.get('extra_email_args', {})
+    attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
-        extra_email_args["attachments"] = [frappe.attach_print(**attachment) for attachment in
-                                           extra_email_args.get("attachments")]
+        attachments = [frappe.attach_print(**attachment) for attachment in extra_email_args.get("attachments")]
 
     create_email(
         recipients=email_recepients,
@@ -89,7 +89,10 @@ def send_mail(action_node, variables):
         sender=sender_email,
         send_email=True,
         read_receipt=True,
-        **extra_email_args
+        **{
+            **extra_email_args,
+            "attachments": attachments,
+        }
     )
 
     variables['funnel_email_id'] = email_recepients[0]

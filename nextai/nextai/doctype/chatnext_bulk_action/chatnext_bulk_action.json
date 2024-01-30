@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "label",
+  "funnel_definition",
   "funnel",
   "list",
   "initiate_immediately",
@@ -16,14 +17,16 @@
   "monday",
   "tuesday",
   "wednesday",
-  "thrusday",
+  "thursday",
   "friday",
   "saturday",
   "last_execution_time",
-  "items"
+  "items",
+  "status"
  ],
  "fields": [
   {
+   "fetch_from": ".position",
    "fieldname": "funnel",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -59,7 +62,8 @@
   {
    "fieldname": "time_interval",
    "fieldtype": "Int",
-   "label": "Time Interval (minutes)"
+   "label": "Time Interval (minutes)",
+   "mandatory_depends_on": "eval:!doc.initiate_immediately"
   },
   {
    "fieldname": "from_time",
@@ -97,12 +101,6 @@
   },
   {
    "default": "0",
-   "fieldname": "thrusday",
-   "fieldtype": "Check",
-   "label": "Thrusday"
-  },
-  {
-   "default": "0",
    "fieldname": "friday",
    "fieldtype": "Check",
    "label": "Friday"
@@ -117,11 +115,30 @@
    "fieldname": "last_execution_time",
    "fieldtype": "Datetime",
    "label": "Last Execution Time"
+  },
+  {
+   "default": "enabled",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "enabled\ndisabled\ncompleted"
+  },
+  {
+   "fieldname": "funnel_definition",
+   "fieldtype": "Link",
+   "label": "Manual Trigger Definition",
+   "options": "Funnel Definition"
+  },
+  {
+   "default": "0",
+   "fieldname": "thursday",
+   "fieldtype": "Check",
+   "label": "Thrusday"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-22 19:20:55.073379",
+ "modified": "2024-01-31 00:37:39.468665",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Bulk Action",

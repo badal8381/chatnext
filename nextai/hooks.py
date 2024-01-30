@@ -197,7 +197,8 @@ scheduler_events = {
         "* * * * *": [
             # will run every minute
             "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_minute",
-            "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages"
+            "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages",
+            "nextai.nextai.doctype.chatnext_bulk_action.chatnext_bulk_action.every_minute"
         ]
     },
     "hourly": [
