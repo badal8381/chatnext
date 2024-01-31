@@ -2,6 +2,7 @@ import json
 import random
 
 import frappe
+import spintax
 from frappe.core.doctype.communication.email import make as create_email
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
@@ -50,6 +51,8 @@ def send_bulk_mail(action_node, variables):
         message = email_content
 
     message = format_with_variables(message, variables)
+    message = spintax.spin(message)
+
     subject = format_with_variables(subject, variables)
     recipients = format_with_variables(recipients, variables)
     cc = format_with_variables(cc, variables)

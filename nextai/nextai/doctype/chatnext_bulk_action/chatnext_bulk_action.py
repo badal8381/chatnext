@@ -183,7 +183,7 @@ class ChatNextBulkAction(Document):
         })
         self.reload()
         self.items.append(new_item)
-        self.last_execution_time = datetime.now()
+        self.last_execution_time = datetime.strptime(now(), '%Y-%m-%d %H:%M:%S.%f')
         self.save(ignore_permissions=True)
 
 

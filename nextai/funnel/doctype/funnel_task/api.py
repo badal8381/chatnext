@@ -123,28 +123,3 @@ def get_manual_trigger_funnels(doctype):
         AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) IN %(doctypes)s
     """, values=values, as_dict=1)
     return nodes
-
-
-@frappe.whitelist()
-def get_manual_trigger_published_funnel_root_definitions(doctype):
-    if not isinstance(doctype, (list, tuple)):
-        # If a single doctype is passed, convert it to a list
-        doctype = doctype.split(',')
-
-    values = {
-        'doctypes': doctype,
-    }
-
-    nodes = frappe.db.sql("""
-        SELECT *
-        FROM `tabFunnel Definition`
-        WHERE `element_type` = 'Trigger'
-        AND parenttype = 'Funnel'
-        AND parent IN (
-            SELECT name
-            FROM `tabFunnel`
-        )
-        AND type = 'manual_trigger'
-        AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) IN %(doctypes)s
-    """, values=values, as_dict=1)
-    return nodes
