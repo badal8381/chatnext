@@ -160,7 +160,59 @@ class ChatNextBulkAction(Document):
         if next_item and len(next_item) > 0:
             return next_item[0]
 
+    def execute_immediately(self):
+        values = {
+            # 'item_names': [i.list_item for i in self.items],
+            "list_name": self.list,
+            'name': self.name,
+        }
+        list_items = frappe.db.sql("""            
+            select * from `tabCN BA List Item` 
+                where parent = %(list_name)s  and 
+                name not in (
+                    select list_item from `tabCN BA Item`
+                    where parent = %(name)s
+                )
+        """, values, as_dict=1)
+
+        if not list_items:
+            return
+
+        if not len(list_items):
+            return
+
+        sequence = max([i.sequence for i in self.items]) + 1 if self.items and len(self.items) else 1
+        for list_item in list_items:
+            variables = {
+                'sequence': sequence,
+            }
+            funnel_definition = get_published_definition(self.funnel, list_item.doc_type)
+            workflow_id = None
+            if funnel_definition:
+                workflow_id = trigger(funnel_definition, list_item.doc_type, list_item.docname, variables)
+            new_item = frappe.new_doc("CN BA Item")
+            new_item.update({
+                "doctype": "CN BA Item",
+                "list_item": list_item.name,
+                "workflow": workflow_id,
+                "sequence": sequence,
+            })
+            self.reload()
+            self.items.append(new_item)
+            self.save(ignore_permissions=True)
+            sequence += 1
+
+        self.reload()
+        self.last_execution_time = datetime.strptime(now(), '%Y-%m-%d %H:%M:%S.%f')
+        self.status = "completed"
+        self.save(ignore_permissions=True)
+
     def execute(self):
+        if self.initiate_immediately:
+            self.execute_immediately()
+
+            return
+
         next_item = self.get_next_item()
         if not next_item:
             self.status = "completed"
