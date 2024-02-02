@@ -61,10 +61,10 @@ def execute_custom_action_node(action_node, variables):
     if not node_doc:
         raise Exception("No node found with id:" + action_node.type)
 
-    if not node_doc.is_custom:
+    if not node_doc.get("is_custom"):
         raise Exception("Node is not custom node:" + node_doc.name)
 
-    python_function_dotted_path = node_doc.python_function_dotted_path
+    python_function_dotted_path = node_doc.get("python_function_dotted_path")
     if not python_function_dotted_path:
         raise Exception("No python function defined for node:" + node_doc.name)
 
@@ -265,6 +265,20 @@ def set_funnel_user():
     frappe.session.user = funnel_user_id
 
 
+def get_finished_workflows():
+    values = {}
+    workflows = frappe.db.sql("""
+        select *  from `tabFunnel Workflow`
+            where status = 'running'
+            and name not in (select workflow
+                from `tabFunnel Task`
+                where execution_status != 'completed'
+                    and execution_status != 'cancelled'
+                    and execution_status != 'failed')
+        """, values=values, as_dict=1)
+    return workflows
+
+
 def execute_all_pending_tasks():
     try:
         set_funnel_user()
@@ -276,6 +290,10 @@ def execute_all_pending_tasks():
             has_tasks_to_execute = has_tasks_to_execute or execute_task(task)
         if has_tasks_to_execute:
             queue_execute_pending_tasks()
+        else:
+            workflows = get_finished_workflows()
+            for workflow in workflows:
+                update_workflow(workflow.name, status="finished")
     except Exception as e:
         error(str(e))
 

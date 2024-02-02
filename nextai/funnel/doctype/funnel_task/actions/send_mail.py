@@ -20,22 +20,34 @@ def send_mail(action_node, variables):
     send_to_assigned_users = node_data.get("send_to_assigned_users")
 
     email_account = node_data["email_account"]
-    recepients = node_data["recepients"]
+    recepients_ = node_data["recepients"]
+
+    recipient = node_data.get("recipient")
+    cc = node_data.get("cc")
+    bcc = node_data.get("bcc")
 
     email_recepients = []
     email_recepients_cc = []
+    email_recepients_bcc = []
 
-    for r in recepients:
-        recipient_field = r["recipient"]
-        if recipient_field:
-            recipient_field = format_with_variables(recipient_field, variables)
-            email_recepients.append(recipient_field)
+    if recipient:
+        recipient = format_with_variables(recipient, variables)
+        email_recepients = [r.strip() for r in recipient.split(",") if r]
+        email_recepients_cc = [r.strip() for r in cc.split(",") if r]
+        email_recepients_bcc = [r.strip() for r in bcc.split(",") if r]
 
-        recipient_cc_field = r.get("cc")
-        if recipient_cc_field:
-            recipient_cc_field = format_with_variables(recipient_cc_field, variables)
-            recipient_cc_field = [c.strip() for c in recipient_cc_field.split(",")]
-            email_recepients_cc += recipient_cc_field
+    else:
+        for r in recepients_:
+            recipient_field = r["recipient"]
+            if recipient_field:
+                recipient_field = format_with_variables(recipient_field, variables)
+                email_recepients.append(recipient_field)
+
+            recipient_cc_field = r.get("cc")
+            if recipient_cc_field:
+                recipient_cc_field = format_with_variables(recipient_cc_field, variables)
+                recipient_cc_field = [c.strip() for c in recipient_cc_field.split(",")]
+                email_recepients_cc += recipient_cc_field
 
     if send_to_assigned_users and doc and doc.get("doctype") and doc.get("name"):
         assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name"))
@@ -73,9 +85,6 @@ def send_mail(action_node, variables):
     message = format_with_variables(message, variables)
     subject = format_with_variables(subject, variables)
 
-    # remove from cc if in to
-    email_recepients_cc = [e for e in email_recepients_cc if e not in email_recepients]
-
     extra_email_args = variables.get('extra_email_args', {})
     attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
@@ -86,6 +95,7 @@ def send_mail(action_node, variables):
         subject=subject,
         content=message,
         cc=email_recepients_cc,
+        bcc=email_recepients_bcc,
         sender=sender_email,
         send_email=True,
         read_receipt=True,
@@ -100,6 +110,7 @@ def send_mail(action_node, variables):
     return {
         action_return_keys.result: {
             "cc": email_recepients_cc,
+            "bcc": email_recepients_bcc,
             "recepients": email_recepients,
         }
     }
