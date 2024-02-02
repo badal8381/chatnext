@@ -30,7 +30,7 @@ def send_bulk_mail(action_node, variables):
         selected_mail = mail_accs[sequence % len(mail_accs)]
         selected_mail_account = frappe.get_doc("Email Account", selected_mail).as_dict()
     else:
-        email_accounts = frappe.get_all("Email Account", fields=["email_id"], filters={"enable_outgoing": 1})
+        email_accounts = frappe.get_all("Email Account", fields=["*"], filters={"enable_outgoing": 1})
         sequence = sequence or random.randint(1, len(email_accounts))
         sequence = sequence - 1
         selected_mail_account = email_accounts[sequence % len(email_accounts)]
