@@ -28,12 +28,12 @@ def send_bulk_mail(action_node, variables):
         sequence = sequence or random.randint(1, len(mail_accs))
         sequence = sequence - 1
         selected_mail = mail_accs[sequence % len(mail_accs)]
-        selected_mail_account = frappe.get_doc("Email Account", selected_mail).get("email_id")
+        selected_mail_account = frappe.get_doc("Email Account", selected_mail).as_dict()
     else:
         email_accounts = frappe.get_all("Email Account", fields=["email_id"], filters={"enable_outgoing": 1})
         sequence = sequence or random.randint(1, len(email_accounts))
         sequence = sequence - 1
-        selected_mail_account = email_accounts[sequence % len(email_accounts)].get("email_id")
+        selected_mail_account = email_accounts[sequence % len(email_accounts)]
 
     if select_template:
         email_template_doc = frappe.get_doc("Email Template", email_template)
@@ -49,6 +49,8 @@ def send_bulk_mail(action_node, variables):
     else:
         subject = email_subject
         message = email_content
+
+    variables['sender_email_account'] = selected_mail_account
 
     message = format_with_variables(message, variables)
     message = spintax.spin(message)
@@ -73,7 +75,7 @@ def send_bulk_mail(action_node, variables):
         bcc=email_recepients_bcc,
         subject=subject,
         content=message,
-        sender=selected_mail_account,
+        sender=selected_mail_account.get("email_id"),
         send_email=True,
         read_receipt=True,
         **{
