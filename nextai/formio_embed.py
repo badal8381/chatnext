@@ -1,7 +1,9 @@
-import frappe
 import json
 import re
+
+import frappe
 from werkzeug.wrappers import Response
+
 
 # Convert camelCase to snake_case
 
@@ -15,7 +17,7 @@ def camel_to_snake(key):
 def get_web_form_data(**kwargs):
     try:
         if frappe.request and frappe.request.method == "POST":
-            data = kwargs.get("data")
+            data = kwargs.get("file")
 
             web_form_name = frappe.request.args.get('web_form_name')
 
@@ -32,7 +34,8 @@ def get_web_form_data(**kwargs):
             frappe.form_dict.web_form = web_form_name
             frappe.form_dict.data = json.dumps(submitted_data)
 
-            doc = frappe.website.doctype.web_form.web_form.accept(web_form=web_form_name, data=json.dumps(submitted_data))
+            doc = frappe.website.doctype.web_form.web_form.accept(web_form=web_form_name,
+                                                                  data=json.dumps(submitted_data))
 
             response_data = {
                 'web_form_name': web_form_name,

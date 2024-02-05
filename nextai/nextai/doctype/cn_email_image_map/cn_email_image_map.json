@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-02-05 21:08:45.739259",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "communication",
+  "image_id",
+  "view_count",
+  "open_timestamps"
+ ],
+ "fields": [
+  {
+   "fieldname": "communication",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Communication",
+   "options": "Communication",
+   "reqd": 1
+  },
+  {
+   "fieldname": "image_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Image Id",
+   "reqd": 1
+  },
+  {
+   "default": "[]",
+   "fieldname": "open_timestamps",
+   "fieldtype": "JSON",
+   "label": "Open Timestamps",
+   "reqd": 1
+  },
+  {
+   "fieldname": "view_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "View Count",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-02-05 21:58:13.514268",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "CN Email Image Map",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

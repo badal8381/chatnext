@@ -1,12 +1,24 @@
 import json
 import random
+from hashlib import blake2b
 
 import frappe
 import spintax
 from frappe.core.doctype.communication.email import make as create_email
+from frappe.utils import now
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
+from nextai.utils import get_host_with_protocol
+
+
+def create_email_image_id(recepients):
+    rec_str = recepients if isinstance(recepients, str) else ",".join(recepients)
+    current_time_str = str(now())
+    site_hash = blake2b(digest_size=15)
+    site_hash.update(bytes(rec_str, 'utf-8'))
+    site_hash.update(bytes(current_time_str, 'utf-8'))
+    return site_hash.hexdigest()
 
 
 def send_bulk_mail(action_node, variables):
@@ -69,7 +81,10 @@ def send_bulk_mail(action_node, variables):
     if extra_email_args.get("attachments"):
         attachments = [frappe.attach_print(**attachment) for attachment in extra_email_args.get("attachments")]
 
-    create_email(
+    email_image_id = create_email_image_id(email_recepients)
+    host = get_host_with_protocol()
+    message = message + '<img alt="" src="' + host + '/email/image?' + email_image_id + '">'
+    make_response = create_email(
         recipients=email_recepients,
         cc=email_recepients_cc,
         bcc=email_recepients_bcc,
@@ -84,6 +99,14 @@ def send_bulk_mail(action_node, variables):
         }
     )
 
+    comm_name = make_response.get("name")
+
+    if comm_name:
+        ei_map_doc = frappe.new_doc("CN Email Image Map")
+        ei_map_doc.communication = comm_name
+        ei_map_doc.image_id = email_image_id
+        ei_map_doc.save()
+
     variables['funnel_email_id'] = email_recepients[0]
 
     return {
@@ -91,5 +114,6 @@ def send_bulk_mail(action_node, variables):
             "cc": email_recepients_cc,
             "recepients": email_recepients,
             "bcc": email_recepients_bcc,
+            "communication": comm_name
         }
     }

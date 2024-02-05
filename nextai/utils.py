@@ -41,14 +41,17 @@ def get_host_with_protocol():
     if host_name:
         return host_name
 
-    current_host = frappe.get_request_header("Host")
-    current_protocol = frappe.get_request_header("X-Forwarded-Proto")
+    try:
+        current_host = frappe.get_request_header("Host")
+        current_protocol = frappe.get_request_header("X-Forwarded-Proto")
 
-    if current_protocol:
-        current_url = f"{current_protocol}://{current_host}"
-    else:
-        current_url = f"http://{current_host}"
-    return current_url
+        if current_protocol:
+            current_url = f"{current_protocol}://{current_host}"
+        else:
+            current_url = f"http://{current_host}"
+        return current_url
+    except:
+        return frappe.get_site_config().get('localhost_name', "http://localhost:8000")
 
 
 @frappe.whitelist()
