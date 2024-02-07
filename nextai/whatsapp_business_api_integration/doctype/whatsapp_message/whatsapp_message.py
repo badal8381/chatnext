@@ -374,15 +374,17 @@ class WhatsAppMessage(Document):
     def before_insert(self):
         is_message_media_type = self.message_type == "Image" or self.message_type == "Audio" or self.message_type == "Document" or self.message_type == "Video"
 
-        if is_message_media_type:
+        if is_message_media_type and self.media_id:
             try:
                 current_user = frappe.session.user
                 frappe.session.user = "Administrator"
                 self.attach_media()
                 frappe.session.user = current_user
             except Exception as e:
-                print(f"Problem downloading {self.message_type}", frappe.get_traceback(), e)
-                frappe.log_error(f"Problem downloading {self.message_type}", frappe.get_traceback())
+                try:
+                    frappe.log_error(f"Problem downloading {self.message_type}", frappe.get_traceback())
+                except:
+                    pass
 
         # resolve template
         if self.is_template:
