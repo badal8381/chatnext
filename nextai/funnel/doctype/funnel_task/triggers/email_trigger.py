@@ -144,7 +144,35 @@ def on_new_email_updated(doc, event):
     pass
 
 
+def get_contacts_from_conn_doc(conn_doc):
+    return []
+
+
+def get_contacts_from_email():
+    pass
+
+
+def update_contact(doc):
+    sender_emails = [e.strip() for e in doc.sender.split(",") if e.strip()]
+    recipient_emails = [e.strip() for e in doc.recipients.split(",") if e.strip()]
+    all_emails = sender_emails + recipient_emails
+    contacts = frappe.get_all("Contact", fields=["name"], filters={"email_id": ["in", all_emails]})
+    for contact in contacts:
+        try:
+            contact_doc = frappe.get_doc("Contact", contact.name)
+            contact_doc.custom_last_email_interaction_time = doc.creation
+            contact_doc.save()
+            frappe.db.commit()
+        except:
+            pass
+
+
 def on_new_email_created(doc, event):
+    try:
+        update_contact(doc)
+    except:
+        pass
+
     # return if outgoing message
     if doc.get("sent_or_received") != "Received":
         return
