@@ -5,6 +5,7 @@ import frappe
 
 from nextai.funnel.doctype.funnel_task import task_states, node_names
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_email_reply import on_email_reply
+from nextai.funnel.doctype.funnel_task.awaiting_actions.on_email_seen import on_email_seen
 from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user, queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task, update_task_status
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_nodes_from_trigger, \
@@ -139,19 +140,6 @@ def resolve_awaiting_email_tasks(email_doc):
         email_trigger(email_doc)
 
 
-def on_new_email_updated(doc, event):
-    # check if email is marked as seen
-    pass
-
-
-def get_contacts_from_conn_doc(conn_doc):
-    return []
-
-
-def get_contacts_from_email():
-    pass
-
-
 def update_contact(doc):
     sender_emails = [e.strip() for e in doc.sender.split(",") if e.strip()]
     recipient_emails = [e.strip() for e in doc.recipients.split(",") if e.strip()]
@@ -165,6 +153,58 @@ def update_contact(doc):
             frappe.db.commit()
         except:
             pass
+
+
+def on_email_marked_as_read(email_doc):
+    # print("resolve_awaiting_email_tasks", email_doc.as_dict())
+    sender = email_doc.sender
+    tasks = get_awaiting_email_tasks(sender, desc=0)
+    if len(tasks):
+        for task in tasks:
+            # this would execute only once
+            no_matched_action = False
+            try:
+                # execute task
+                action_node = get_action_node_from_id(task.target_node_id)[0]
+
+                workflow_name = task.workflow
+                workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
+                variables = frappe.parse_json(workflow_doc.variables)
+                try:
+                    contact_doc = frappe.get_doc("Contact", {
+                        "email_id": email_doc.sender,
+                    })
+                    variables['contact_name'] = contact_doc.name
+                except:
+                    pass
+
+                if action_node.type == node_names.on_email_seen:
+                    on_email_seen(action_node, task, email_doc.as_dict(), variables)
+                else:
+                    no_matched_action = True
+
+                # would not reach here if something went wrong
+                update_workflow(workflow_name, variables)
+            except Exception as e:
+                exec_trace = traceback.format_exc()
+                stack_trace = traceback.format_stack()
+                update_task_status(task, task_states.FAILED, {
+                    "error": str(e),
+                    "exec_trace": exec_trace,
+                    "stack_trace": stack_trace
+                })
+            if not no_matched_action:
+                break
+
+
+def on_new_email_updated(doc, event):
+    # check of if marked as read
+    try:
+        prev_doc = doc.get_doc_before_save()
+        if prev_doc and doc.read_by_recipient and not prev_doc.read_by_recipient:
+            on_email_marked_as_read(doc)
+    except:
+        pass
 
 
 def on_new_email_created(doc, event):

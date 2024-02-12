@@ -177,7 +177,8 @@ doc_events = {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.whatsapp_trigger.on_new_whatsapp_message_created"
     },
     "Communication": {
-        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_created"
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_created",
+        "on_update": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_updated"
     },
 }
 

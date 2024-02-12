@@ -20,9 +20,9 @@ def send_mail(action_node, variables):
     send_to_assigned_users = node_data.get("send_to_assigned_users")
 
     email_account = node_data["email_account"]
-    recepients_ = node_data["recepients"]
+    recepients = node_data.get("recepients")  # older version
 
-    recipient = node_data.get("recipient")
+    recipients = node_data.get("recipients")
     cc = node_data.get("cc")
     bcc = node_data.get("bcc")
 
@@ -30,14 +30,15 @@ def send_mail(action_node, variables):
     email_recepients_cc = []
     email_recepients_bcc = []
 
-    if recipient:
-        recipient = format_with_variables(recipient, variables)
-        email_recepients = [r.strip() for r in recipient.split(",") if r]
+    if recipients:
+        recipients = format_with_variables(recipients, variables)
+        email_recepients = [r.strip() for r in recipients.split(",") if r]
         email_recepients_cc = [r.strip() for r in cc.split(",") if r]
         email_recepients_bcc = [r.strip() for r in bcc.split(",") if r]
 
     else:
-        for r in recepients_:
+        # to support the old version
+        for r in recepients:
             recipient_field = r["recipient"]
             if recipient_field:
                 recipient_field = format_with_variables(recipient_field, variables)

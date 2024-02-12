@@ -24,7 +24,7 @@ def create_email_image_id(recepients):
 def send_bulk_mail(action_node, variables):
     node_data = json.loads(action_node.data)
 
-    selectSpecificMailAccounts = node_data.get("selectSpecificMailAccounts")
+    select_specific_mail_accounts = node_data.get("selectSpecificMailAccounts")
     mail_accounts = node_data.get("mail_accounts")
     select_template = node_data.get("select_template")
     email_template = node_data.get("email_template")
@@ -35,17 +35,17 @@ def send_bulk_mail(action_node, variables):
     bcc = node_data.get("bcc")
 
     sequence = variables.get("sequence")
-    if selectSpecificMailAccounts:
+    if select_specific_mail_accounts:
         mail_accs = [mail_account.get("email_account") for mail_account in mail_accounts]
         sequence = sequence or random.randint(1, len(mail_accs))
-        sequence = sequence - 1
-        selected_mail = mail_accs[sequence % len(mail_accs)]
+        selected_mail = mail_accs[(sequence - 1) % len(mail_accs)]
         selected_mail_account = frappe.get_doc("Email Account", selected_mail).as_dict()
     else:
         email_accounts = frappe.get_all("Email Account", fields=["*"], filters={"enable_outgoing": 1})
         sequence = sequence or random.randint(1, len(email_accounts))
-        sequence = sequence - 1
-        selected_mail_account = email_accounts[sequence % len(email_accounts)]
+        selected_mail_account = email_accounts[(sequence - 1) % len(email_accounts)]
+
+    variables[sequence] = sequence
 
     if select_template:
         email_template_doc = frappe.get_doc("Email Template", email_template)

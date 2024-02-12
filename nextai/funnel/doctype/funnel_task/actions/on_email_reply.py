@@ -3,9 +3,6 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_ne
 
 
 def on_email_reply(action_node, variables):
-    if not variables.get("contact_name"):
-        raise Exception("No whatsapp contact found in variables")
-
     task_name = variables["task_name"]
     workflow_name = variables["workflow_name"]
     # create awaiting task
