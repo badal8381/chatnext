@@ -34,6 +34,9 @@ on_email_reply = "on_email_reply"
 on_email_seen = "on_email_seen"
 reply_to_mail = "reply_to_mail"
 stop_current_workflow = "stop_current_workflow"
+add_comment = "add_comment"
+set_assign_user = "set_assign_user"
+send_notification = "send_notification"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

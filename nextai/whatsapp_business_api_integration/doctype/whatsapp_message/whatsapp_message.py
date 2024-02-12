@@ -651,7 +651,7 @@ def send_message(conatct_name: str, message_body: str, has_media: bool = False, 
 @frappe.whitelist()
 def update_comment(doctype, docname, comment):
     doc = frappe.get_doc(doctype, docname)
-    new_doc_comment = doc.add_comment('Attachment', comment)
+    doc.add_comment('Attachment', comment)
     doc.save(ignore_permissions=True)
 
 

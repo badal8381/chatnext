@@ -7,6 +7,8 @@ import frappe
 from frappe.model.document import Document
 
 from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
+from nextai.funnel.doctype.funnel_task.actions.add_comment import add_comment
+from nextai.funnel.doctype.funnel_task.actions.assign_user import set_assign_user
 from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
 from nextai.funnel.doctype.funnel_task.actions.create_print_file import create_print_file
 from nextai.funnel.doctype.funnel_task.actions.data_to_doc import data_to_doc
@@ -19,6 +21,7 @@ from nextai.funnel.doctype.funnel_task.actions.send_file_message_whatsapp import
 from nextai.funnel.doctype.funnel_task.actions.send_image_message_whatsapp import send_image_message_whatsapp
 from nextai.funnel.doctype.funnel_task.actions.send_mail import send_mail
 from nextai.funnel.doctype.funnel_task.actions.send_message_whatsapp import send_message_whatsapp
+from nextai.funnel.doctype.funnel_task.actions.send_notification import send_notification
 from nextai.funnel.doctype.funnel_task.actions.send_template_whatsapp import send_template_whatsapp
 from nextai.funnel.doctype.funnel_task.actions.send_video_message_whatsapp import send_video_message_whatsapp
 from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import text_intent_detection
@@ -36,6 +39,7 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import wh
 from . import node_names
 from . import task_states
 from .actions.on_email_reply import on_email_reply
+from .actions.on_email_seen import on_email_seen
 from .actions.reply_to_mail import reply_to_mail
 from .actions.send_bulk_mail import send_bulk_mail
 from .actions.set_chatbot_status import set_chatbot_status
@@ -117,6 +121,8 @@ def execute_node(action_node, variables):
         return on_whatsapp_reply(action_node, variables)
     elif action_node.type == node_names.on_email_reply:
         return on_email_reply(action_node, variables)
+    elif action_node.type == node_names.on_email_seen:
+        return on_email_seen(action_node, variables)
     elif action_node.type == node_names.reply_to_mail:
         return reply_to_mail(action_node, variables)
     elif action_node.type == node_names.create_doctype:
@@ -157,6 +163,12 @@ def execute_node(action_node, variables):
         return trigger_funnel(action_node, variables)
     elif action_node.type == node_names.whatsapp_question_ai_qa_agent:
         return whatsapp_question_ai_qa_agent(action_node, variables)
+    elif action_node.type == node_names.set_assign_user:
+        return set_assign_user(action_node, variables)
+    elif action_node.type == node_names.add_comment:
+        return add_comment(action_node, variables)
+    elif action_node.type == node_names.send_notification:
+        return send_notification(action_node, variables)
     else:
         raise Exception("Action type not handled:" + action_node.type)
 

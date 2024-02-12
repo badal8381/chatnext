@@ -26,6 +26,8 @@ const knownCustomFields = [
   'Contact-custom_last_message_interaction',
   'User-chatnext_api_key',
   'User-chatnext_api_secret',
+  'Contact-custom_email_unread_count',
+  'Contact-custom_last_email_interaction_time',
 ]
 
 const knownFunnelNodes = [
@@ -72,6 +74,9 @@ const knownFunnelNodes = [
   'reply_to_mail',
   'on_email_seen',
   'stop_current_workflow',
+  'add_comment',
+  'set_assign_user',
+  'send_notification',
 ]
 
 const knownRoles = ['Chatnext AI User']
