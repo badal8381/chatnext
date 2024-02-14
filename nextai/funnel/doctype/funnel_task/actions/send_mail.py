@@ -32,6 +32,8 @@ def send_mail(action_node, variables):
 
     if recipients:
         recipients = format_with_variables(recipients, variables)
+        cc = format_with_variables(cc, variables)
+        bcc = format_with_variables(bcc, variables)
         email_recepients = [r.strip() for r in recipients.split(",") if r]
         email_recepients_cc = [r.strip() for r in cc.split(",") if r]
         email_recepients_bcc = [r.strip() for r in bcc.split(",") if r]
