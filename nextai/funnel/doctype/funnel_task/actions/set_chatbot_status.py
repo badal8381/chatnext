@@ -11,18 +11,10 @@ def set_chatbot_status(action_node, variables):
     if not variables.get("contact_name"):
         raise Exception("No WhatsApp contact found in variables")
 
-    existing_doc = frappe.get_doc("Contact", variables["contact_name"])
-
     if node_data.get("status") == "enabled":
-        existing_doc.update({
-            "chatbot_disabled": 0
-        })
+        frappe.db.set_value("Contact", variables["contact_name"], "chatbot_disabled", 0)
     else:
-        existing_doc.update({
-            "chatbot_disabled": 1
-        })
-
-    existing_doc.save()
+        frappe.db.set_value("Contact", variables["contact_name"], "chatbot_disabled", 1)
 
     return {
         action_return_keys.result: node_data.get("status"),

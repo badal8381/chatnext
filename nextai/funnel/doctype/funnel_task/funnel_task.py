@@ -200,9 +200,9 @@ def execute_task(task):
 
         action_node = action_nodes[0]
 
-        if variables.get("doc"):
-            # TODO: THIS NEEDS TO BE REMOVED and moved in to funnel builder
-            variables["doc"] = frappe.get_doc(variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
+        # if variables.get("doc"):
+        #     # TODO: THIS NEEDS TO BE REMOVED and moved in to funnel builder
+        #     variables["doc"] = frappe.get_doc(variables["doc"]["doctype"], variables["doc"]["name"]).as_dict()
 
         try:
             return_data = execute_node(action_node, variables)
