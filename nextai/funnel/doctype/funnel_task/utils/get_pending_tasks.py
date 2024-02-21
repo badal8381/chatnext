@@ -3,7 +3,7 @@ import frappe
 from nextai.funnel.doctype.funnel_task import task_states
 
 
-def get_all_pending_tasks(order_by="creation", desc=1):
+def get_all_pending_tasks(order_by="creation", desc=0):
     values = {
         'execution_status': task_states.PENDING,
         'order_by': order_by,
@@ -23,7 +23,7 @@ def get_all_pending_tasks(order_by="creation", desc=1):
     return tasks
 
 
-def get_all_awaiting_tasks(order_by="creation", desc=1):
+def get_all_awaiting_tasks(order_by="creation", desc=0):
     values = {
         'execution_status': task_states.AWAITING_TRIGGER,
         'order_by': order_by,
