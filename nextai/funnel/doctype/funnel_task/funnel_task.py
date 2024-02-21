@@ -266,7 +266,7 @@ def execute_task(task):
 
 def queue_execute_pending_tasks():
     if is_on_cloud():
-        frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks',
+        frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks', queue="long",
                        is_async=True, enqueue_after_commit=True)
     else:
         execute_all_pending_tasks()
