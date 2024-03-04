@@ -3,6 +3,7 @@
 import json
 import time
 import traceback
+from hashlib import blake2b
 
 import frappe
 from frappe.model.document import Document
@@ -56,7 +57,16 @@ from .utils.update_workflow import update_workflow
 
 
 class FunnelTask(Document):
-    pass
+    def autoname(self):
+        try:
+            site_hash = blake2b(digest_size=10)
+            site_hash.update(bytes(str(self.target_node_name), 'utf-8'))
+            site_hash.update(bytes(str(self.parent_task), 'utf-8'))
+            task_hash = site_hash.hexdigest()
+            task_name = str(self.workflow) + "_" + str(task_hash)
+            self.name = task_name
+        except:
+            pass
 
 
 def execute_custom_action_node(action_node, variables):
