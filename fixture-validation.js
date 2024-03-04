@@ -28,6 +28,9 @@ const knownCustomFields = [
   'User-chatnext_api_secret',
   'Contact-custom_email_unread_count',
   'Contact-custom_last_email_interaction_time',
+  'Lead-custom_whatapp__mail',
+  'Lead-custom_chat',
+  'Lead-custom_whatsapp__mail_chat',
 ]
 
 const knownFunnelNodes = [
