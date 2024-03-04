@@ -1,6 +1,7 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
 import json
+import time
 import traceback
 
 import frappe
@@ -50,7 +51,6 @@ from .utils.create_update_task import update_task_status, create_new_task
 from .utils.get_action_nodes import get_action_node_from_id, get_next_action_nodes_with_source_handle_id, \
     get_next_action_nodes, ON_ERROR_HANDLE_NAME
 from .utils.get_pending_tasks import get_all_pending_tasks
-from .utils.is_on_cloud import is_on_cloud
 from .utils.logger import error
 from .utils.update_workflow import update_workflow
 
@@ -265,11 +265,29 @@ def execute_task(task):
 
 
 def queue_execute_pending_tasks():
-    if is_on_cloud():
-        frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks', queue="long",
-                       is_async=True, enqueue_after_commit=True)
-    else:
-        execute_all_pending_tasks()
+    try:
+        # queue with only 1s delay
+        cache = frappe.cache()
+        last_task_queued_time = cache.get('last_funnel_tasks_task_queued_time')
+        if last_task_queued_time:
+            last_task_queued_time = float(last_task_queued_time)
+            if time.time() - last_task_queued_time < 1:
+                return
+
+        cache.set('last_funnel_tasks_task_queued_time', time.time())
+    except:
+        pass
+
+    queue_name = 'long'
+    try:
+        if frappe.get_site_config().get('workers').get('funnel').get('background_workers'):
+            queue_name = 'funnel'
+    except:
+        pass
+
+    frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks', queue=queue_name,
+                   is_async=True, enqueue_after_commit=True)
+    # execute_all_pending_tasks()
 
 
 def set_funnel_user():
@@ -298,11 +316,9 @@ def execute_all_pending_tasks():
         set_funnel_user()
         frappe.db.commit()
         pending_tasks = get_all_pending_tasks()
-        has_tasks_to_execute = False
-        for task in pending_tasks:
-            # change status to executing
-            has_tasks_to_execute = has_tasks_to_execute or execute_task(task)
-        if has_tasks_to_execute:
+        if len(pending_tasks):
+            for task in pending_tasks:
+                execute_task(task)
             queue_execute_pending_tasks()
         else:
             workflows = get_finished_workflows()

@@ -82,10 +82,19 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
 
 @frappe.whitelist(allow_guest=True)
 def handle():
+    phone_number_id = frappe.db.get_single_value("Whatsapp Settings", "phone_number_id")
+    if not phone_number_id:
+        frappe.throw("Whatsapp Settings not configured properly")
     if frappe.request.method == "GET":
         return verify_token_and_fulfill_challenge()
     try:
         form_dict = frappe.local.form_dict
+        try:
+            phone_id = form_dict["entry"][0]["changes"][0]["value"]["metadata"]["phone_number_id"]
+            if phone_id != phone_number_id:
+                return
+        except:
+            pass
         messages = form_dict["entry"][0]["changes"][0]["value"].get("messages", [])
         statuses = form_dict["entry"][0]["changes"][0]["value"].get("statuses", [])
         contacts = form_dict["entry"][0]["changes"][0]["value"].get("contacts", [])
