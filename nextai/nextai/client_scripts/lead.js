@@ -11,11 +11,12 @@ frappe.ui.form.on('Lead', {
       callback: function (response) {
         if (response.message) {
           const contact = response.message
+
           const whatsappChat = document.getElementById('whatsapp_mail_chat')
           const el = document.createElement('whatsapp-chat')
-
-          el.userName = contact?.name
-          el.userContact = contact?.whatsapp_id
+          el.userName = contact?.name; 
+          el.userContact = contact?.whatsapp_id; 
+          el.userEmail = contact?.email_id; 
           if (whatsappChat) {
             whatsappChat.appendChild(el)
           }
