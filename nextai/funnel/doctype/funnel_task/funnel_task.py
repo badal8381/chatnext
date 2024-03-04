@@ -59,7 +59,7 @@ from .utils.update_workflow import update_workflow
 class FunnelTask(Document):
     def autoname(self):
         try:
-            site_hash = blake2b(digest_size=10)
+            site_hash = blake2b(digest_size=8)
             site_hash.update(bytes(str(self.target_node_name), 'utf-8'))
             site_hash.update(bytes(str(self.parent_task), 'utf-8'))
             task_hash = site_hash.hexdigest()
@@ -184,6 +184,13 @@ def execute_node(action_node, variables):
 
 
 def execute_task(task):
+    try:
+        task = frappe.get_doc("Funnel Task", task.get("name")).as_dict()
+        if task.execution_status != task_states.PENDING:
+            return
+    except:
+        pass
+
     update_task_status(task, task_states.EXECUTING)
 
     target_node_id = task.target_node_id
