@@ -346,4 +346,4 @@ def execute_all_pending_tasks():
 
 
 def on_cron_trigger():
-    execute_all_pending_tasks()
+    queue_execute_pending_tasks()

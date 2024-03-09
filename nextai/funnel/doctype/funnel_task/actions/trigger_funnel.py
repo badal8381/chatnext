@@ -39,6 +39,4 @@ def trigger_funnel(action_node, variables):
                     "funnel": selected_funnel,
                     "published_funnel": published_funnel.name,
                 })
-            frappe.enqueue('nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks',
-                           is_async=True, enqueue_after_commit=True)
     return {}
