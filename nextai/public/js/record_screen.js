@@ -1,5 +1,3 @@
-console.log(frappe.ui.form)
-
 let lastAudioRecordableSettingCheckTime = 0
 let lastAudioRecordableSettingCheckResultPromise = null
 const isAudioRecordEnabled = async () => {
