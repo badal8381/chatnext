@@ -5,18 +5,24 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "search_data"
+  "search_data",
+  "label"
  ],
  "fields": [
   {
    "fieldname": "search_data",
    "fieldtype": "JSON",
    "label": "search_data"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-30 14:06:49.566610",
+ "modified": "2024-02-13 13:49:42.247905",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN BA Searches",
