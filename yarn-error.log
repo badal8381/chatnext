@@ -2,7 +2,7 @@ Arguments:
   /home/goblin/.nvm/versions/node/v18.16.1/bin/node /home/goblin/.nvm/versions/node/v18.16.1/bin/yarn install
 
 PATH: 
-  /home/goblin/frappe-bench/env/bin:/home/goblin/.pyenv/shims:/home/goblin/.nvm/versions/node/v18.16.1/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/home/goblin/Android/Sdk:/home/goblin/Android/Sdk/tools/:/home/goblin/Android/Sdk/platform-tools/:/home/goblin/.local/bin:/home/goblin/.local/share/JetBrains/Toolbox/scripts
+  /home/goblin/.nvm/versions/node/v18.16.1/bin:/home/goblin/.pyenv/shims:/usr/local/bin:/usr/bin:/usr/local/sbin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/home/goblin/Android/Sdk:/home/goblin/Android/Sdk/tools/:/home/goblin/Android/Sdk/platform-tools/:/home/goblin/.local/bin:/home/goblin/.local/share/JetBrains/Toolbox/scripts
 
 Yarn version: 
   1.22.19
@@ -14,7 +14,7 @@ Platform:
   linux x64
 
 Trace: 
-  Error: ENOENT: no such file or directory, lstat '/home/goblin/frappe-bench/apps/nextai/node_modules/chatnext-ui/node_modules/@nivo/core/node_modules'
+  Error: ENOENT: no such file or directory, lstat '/home/goblin/frappe-bench/apps/nextai/node_modules/chatnext-ui/node_modules/@react-spring/web/node_modules'
 
 npm manifest: 
   {
@@ -40,7 +40,7 @@ npm manifest:
     },
     "homepage": "https://github.com/chromonav/chatnext#readme",
     "dependencies": {
-      "chatnext-ui": "0.14.18"
+      "chatnext-ui": "0.15.18"
     },
     "devDependencies": {
       "prettier": "^3.0.3"
@@ -4886,10 +4886,10 @@ Lockfile:
     resolved "https://registry.npmjs.org/chartjs-adapter-moment/-/chartjs-adapter-moment-1.0.1.tgz"
     integrity sha512-Uz+nTX/GxocuqXpGylxK19YG4R3OSVf8326D+HwSTsNw1LgzyIGRo+Qujwro1wy6X+soNSnfj5t2vZ+r6EaDmA==
   
-  chatnext-ui@0.14.11:
-    version "0.14.11"
-    resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.14.11.tgz#726682e9cb00aaa28de1e7f3d1f6f9dc88adfdef"
-    integrity sha512-HJjCeBlq2zZi+wNN9lNMvRTWTL0O1bt1uIyNO6F+xCF2/8f7kg14Bd5rDZmjPH22ziq5lEOoT3JfZCSNzqqQmQ==
+  chatnext-ui@0.14.18:
+    version "0.14.18"
+    resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.14.18.tgz#1baa5e7c03bf75745c864521e2b5715e934aa831"
+    integrity sha512-1CCHqmczHXK7UED3Dhhu0ZQkmb749SGCotCfWTcWJUnT583rxdkC0jTx0tVgb3CHR8hxWvHNaa7q7OYMF49lOg==
     dependencies:
       "@calumk/editorjs-codeflask" "^1.0.9"
       "@craco/craco" "^6.2.0"
