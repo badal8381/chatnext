@@ -46,14 +46,27 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
         contact_name = "Unknown Number:" + whatsapp_no
 
     contact = create_or_get_contact(whatsapp_no, contact_name)
-
+    ctwa_clid = message.get('referral', {}).get('ctwa_clid')
+    # page_id = frappe.local.form_dict["entry"][0].get("id")
+    referral = message.get('referral', {})    
+    media_type = referral.get('media_type')
+    source_id = referral.get('source_id')
+    source_type = referral.get('source_type')
+    source_url = referral.get('source_url')
+    
     message_data = {
         "doctype": "WhatsApp Message",
         "type": "Outgoing" if outgoing else "Incoming",
         "status": "Sent" if outgoing else "Received",
         "id": message.get("id"),
         "message_type": message_type.title(),
-        "is_bot": True if bot else False
+        "is_bot": True if bot else False,
+        "referral_ctwa_clid": ctwa_clid,
+        # "referral_page_id": page_id,
+        "referral_media_type": media_type,
+        "referral_source_id": source_id,
+        "referral_source_type": source_type,
+        "referral_source_url": source_url,
     }
 
     if outgoing:
@@ -136,3 +149,4 @@ def verify_token_and_fulfill_challenge():
         frappe.throw("Verify token does not match")
 
     return Response(meta_challenge, status=200)
+

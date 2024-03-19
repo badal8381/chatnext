@@ -37,6 +37,8 @@ stop_current_workflow = "stop_current_workflow"
 add_comment = "add_comment"
 set_assign_user = "set_assign_user"
 send_notification = "send_notification"
+send_fb_conversion_offline = "send_fb_conversion_offline"
+send_fb_conversion_wa = "send_fb_conversion_wa"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

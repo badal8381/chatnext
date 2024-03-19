@@ -38,6 +38,8 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import w
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import whatsapp_question_raw
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import whatsapp_question_single_choice
 from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import whatsapp_question_video
+from nextai.funnel.doctype.funnel_task.actions.send_fb_conversion_offline import send_fb_conversion_offline
+from nextai.funnel.doctype.funnel_task.actions.send_fb_conversion_wa import send_fb_conversion_wa
 from . import node_names
 from . import task_states
 from .actions.on_email_reply import on_email_reply
@@ -179,6 +181,10 @@ def execute_node(action_node, variables):
         return add_comment(action_node, variables)
     elif action_node.type == node_names.send_notification:
         return send_notification(action_node, variables)
+    elif action_node.type == node_names.send_fb_conversion_offline:
+        return send_fb_conversion_offline(action_node, variables)
+    elif action_node.type == node_names.send_fb_conversion_wa:
+        return send_fb_conversion_wa(action_node, variables) 
     else:
         raise Exception("Action type not handled:" + action_node.type)
 

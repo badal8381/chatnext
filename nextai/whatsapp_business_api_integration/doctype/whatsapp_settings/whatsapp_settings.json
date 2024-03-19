@@ -12,6 +12,8 @@
   "phone_number_id",
   "business_account_id",
   "app_id",
+  "dataset_id",
+  "page_id",
   "column_break_4",
   "webhook_verify_token",
   "copy_token_to_clipboard",
@@ -115,13 +117,23 @@
    "fieldtype": "Table",
    "label": "Doctypes",
    "options": "Select Doc Type"
+  },
+  {
+   "fieldname": "dataset_id",
+   "fieldtype": "Data",
+   "label": "Dataset ID"
+  },
+  {
+   "fieldname": "page_id",
+   "fieldtype": "Data",
+   "label": "Page ID"
   }
  ],
  "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-16 13:42:29.026739",
+ "modified": "2024-03-18 20:03:32.523328",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

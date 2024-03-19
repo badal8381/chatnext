@@ -34,6 +34,8 @@ const knownCustomFields = [
 ]
 
 const knownFunnelNodes = [
+  "send_fb_conversion_offline",
+  "send_fb_conversion_wa",
   'frappe_exec_dotted_path',
   'manual_trigger',
   'wait_node',

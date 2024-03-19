@@ -38,7 +38,13 @@
   "media_file",
   "media_image",
   "media_uploaded",
-  "send_error"
+  "send_error",
+  "referral_details_section",
+  "referral_ctwa_clid",
+  "referral_media_type",
+  "referral_source_id",
+  "referral_source_type",
+  "referral_source_url"
  ],
  "fields": [
   {
@@ -235,12 +241,47 @@
    "fieldtype": "Table",
    "label": "Links",
    "options": "Dynamic Link"
+  },
+  {
+   "fieldname": "referral_ctwa_clid",
+   "fieldtype": "Data",
+   "label": "Ctwa Clid",
+   "read_only": 1
+  },
+  {
+   "fieldname": "referral_details_section",
+   "fieldtype": "Section Break",
+   "label": "Referral Details"
+  },
+  {
+   "fieldname": "referral_media_type",
+   "fieldtype": "Data",
+   "label": "Media type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "referral_source_id",
+   "fieldtype": "Data",
+   "label": "Source ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "referral_source_type",
+   "fieldtype": "Data",
+   "label": "Source Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "referral_source_url",
+   "fieldtype": "Data",
+   "label": "Source URL",
+   "read_only": 1
   }
  ],
  "image_field": "media_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-10 21:16:44.061125",
+ "modified": "2024-03-18 20:03:26.699742",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "WhatsApp Message",
