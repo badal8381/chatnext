@@ -216,10 +216,13 @@ class WhatsAppMessage(Document):
             self.save(ignore_permissions=True)
             return response.json()
         else:
-            if (response.json().get("error").get("message")):
-                self.send_error = response.json().get("error").get("message")
-                self.save(ignore_permissions=True)
-            return response.json().get("error").get("message")
+            try:
+                if (response.json().get("error").get("message")):
+                    self.send_error = response.json().get("error").get("message")
+                    self.save(ignore_permissions=True)
+                return response.json().get("error").get("message")
+            except Exception as e:
+                frappe.logger("Whatsapp_Send").exception(e)
             # frappe.throw(response.json().get("error").get("message"))
 
     def attach_media(self):
