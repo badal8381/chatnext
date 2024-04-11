@@ -11,6 +11,7 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_action_
 def trigger(trigger_name, doctype, doctype_name, variables=None):
     if variables is None:
         variables = {}
+    user_id = frappe.session.user
     set_funnel_user()
     trigger_doc = frappe.get_doc("Funnel Definition", trigger_name)
     actions = get_action_nodes_from_trigger(trigger_doc.id)
@@ -21,6 +22,7 @@ def trigger(trigger_name, doctype, doctype_name, variables=None):
         "variables": json.dumps({
             "doc": doc.as_dict(),
             "event": "manual_trigger",
+            "trigger_user_id": user_id,
             **variables
         }, default=str)
     })
