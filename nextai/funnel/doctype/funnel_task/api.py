@@ -66,7 +66,7 @@ def get_doc_whatsapp_fields(doctype):
 
 # nextai.funnel.doctype.funnel_task.api.get_doc_field_values
 @frappe.whitelist()
-def get_doc_field_values(doctype, field_name, limit=100, skip=0):
+def get_doc_field_values(doctype, field_name, limit=100, skip=0, unique=True):
     if not field_name:
         return []
     if not doctype:
@@ -91,7 +91,10 @@ def get_doc_field_values(doctype, field_name, limit=100, skip=0):
     # add unique values
     for value in fetched_values:
         field_value = value.get(field_name)
-        if field_value not in all_values:
+        if unique:
+            if field_value not in all_values:
+                all_values.append(field_value)
+        else:
             all_values.append(field_value)
 
     return [{"value": value} for value in all_values]
