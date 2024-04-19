@@ -6,6 +6,7 @@ import frappe
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_form_question import (
     chatnext_assistant_form_question,
 )
+from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_question_single_choice import chatnext_assistant_question_single_choice
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_text_question import (
     chatnext_assistant_text_question,
 )
@@ -181,7 +182,8 @@ def add_user_message(session_id: str, message: str):
     conversation.insert(ignore_permissions=True)
     frappe.db.commit()
 
-    chatnext_assistant_text_question(session_id, message)
+    chatnext_assistant_text_question(session_id, message, user_id)
+    chatnext_assistant_question_single_choice(session_id, message, user_id)
     return True
 
 
@@ -208,7 +210,7 @@ def create_new_conversation(message: str):
     conversation.insert(ignore_permissions=True)
     frappe.db.commit()
 
-    chatnext_assistant_text_question(session_id, message)
+    chatnext_assistant_text_question(session_id, message, user_id)
     return {"session": session_id}
 
 

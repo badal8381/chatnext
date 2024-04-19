@@ -87,6 +87,8 @@ const knownFunnelNodes = [
   'chatnext_assistant_trigger',
   'chatnext_assistant_text_question',
   'chatnext_assistant_ui_action',
+  'chatnext_assistant_question_single_choice',
+  'chatnext_assistant_close_modal',
 ]
 
 const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']

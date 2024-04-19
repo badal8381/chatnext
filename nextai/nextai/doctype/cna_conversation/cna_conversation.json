@@ -51,7 +51,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Message Type",
-   "options": "Trigger\nText\nForm\nSubmission\nUI Action",
+   "options": "Trigger\nText\nForm\nSubmission\nUI Action\nSingle Choice",
    "reqd": 1
   },
   {
@@ -75,7 +75,7 @@
   }
  ],
  "links": [],
- "modified": "2024-04-13 00:38:22.536872",
+ "modified": "2024-04-17 17:07:55.440523",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CNA Conversation",

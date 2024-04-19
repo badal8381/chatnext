@@ -24,6 +24,7 @@ def chatnext_assistant_text_question(action_node, variables):
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",
+            # TODO: change to pending add the code to handle it (also frontend)
             "status": "default",
             "user": user_id,
             "session": session,

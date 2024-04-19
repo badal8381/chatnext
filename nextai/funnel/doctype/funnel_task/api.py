@@ -1,7 +1,4 @@
-import json
-
 import frappe
-from werkzeug.wrappers import Response
 
 from nextai.funnel.doctype.funnel_task.utils.get_fields import (
     get_all_fields,
@@ -125,11 +122,7 @@ def get_manual_trigger_funnels(doctype):
     if user_id != "Administrator":
         roles = frappe.get_roles(user_id)
         if "Funnel Manager" not in roles and "Funnel Admin" not in roles:
-            return Response(
-                json.dumps({"success": False, "data": None, "msg": "Permission error"}),
-                status=400,
-                mimetype="application/json",
-            )
+            raise frappe.PermissionError("Permission error")
     if not isinstance(doctype, (list, tuple)):
         doctype = doctype.split(",")
 
@@ -170,9 +163,7 @@ def get_chatnext_assistant_trigger_list(
         raise frappe.ValidationError("Invalid page type")
     if page_type in ["doctype", "doclist", "workspace"]:
         if not page_name:
-            raise frappe.ValidationError("Missing doctype")
-    else:
-        page_name = ""
+            raise frappe.ValidationError("Missing page name")
     values = {"page_name": page_name, "page_type": page_type, "route": route}
 
     nodes = frappe.db.sql(

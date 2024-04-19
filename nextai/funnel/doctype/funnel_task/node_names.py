@@ -43,6 +43,8 @@ chatnext_assistant_form_question = "chatnext_assistant_form_question"
 chatnext_assistant_message = "chatnext_assistant_message"
 chatnext_assistant_ui_action = "chatnext_assistant_ui_action"
 chatnext_assistant_text_question = "chatnext_assistant_text_question"
+chatnext_assistant_question_single_choice = "chatnext_assistant_question_single_choice"
+chatnext_assistant_close_modal = "chatnext_assistant_close_modal"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
