@@ -2,6 +2,9 @@
 # For license information, please see license.txt
 import frappe
 from frappe.model.document import Document
+from werkzeug.wrappers import Response
+from frappe import PermissionError
+import json
 
 
 class Funnel(Document):
@@ -53,3 +56,18 @@ class Funnel(Document):
 
     def on_update(self):
         self.update_status()
+
+
+
+
+@frappe.whitelist()
+def check_funnel_permission():
+    user_id = frappe.session.user
+    funnels = frappe.get_all("Funnel", fields=["*"], filters={"owner": user_id})
+    if user_id != "Administrator":
+        roles = frappe.get_roles(user_id)
+        if "Funnel Admin" not in roles and "Funnel Manager" not in roles and len(funnels) == 0:
+            return False
+        else: return True 
+        
+    return True

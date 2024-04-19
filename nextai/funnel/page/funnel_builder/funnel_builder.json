@@ -4,7 +4,7 @@
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2023-12-21 22:44:12.121146",
+ "modified": "2024-02-28 12:04:13.469189",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "funnel-builder",
@@ -13,6 +13,15 @@
  "roles": [
   {
    "role": "System Manager"
+  },
+  {
+   "role": "Funnel Admin"
+  },
+  {
+   "role": "Funnel Manager"
+  },
+  {
+   "role": "All"
   }
  ],
  "script": null,

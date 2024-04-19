@@ -34,8 +34,8 @@ const knownCustomFields = [
 ]
 
 const knownFunnelNodes = [
-  "send_fb_conversion_offline",
-  "send_fb_conversion_wa",
+  'send_fb_conversion_offline',
+  'send_fb_conversion_wa',
   'frappe_exec_dotted_path',
   'manual_trigger',
   'wait_node',
@@ -82,9 +82,14 @@ const knownFunnelNodes = [
   'add_comment',
   'set_assign_user',
   'send_notification',
+  'chatnext_assistant_form_question',
+  'chatnext_assistant_message',
+  'chatnext_assistant_trigger',
+  'chatnext_assistant_text_question',
+  'chatnext_assistant_ui_action',
 ]
 
-const knownRoles = ['Chatnext AI User']
+const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']
 
 const knownFixtures = {
   custom_field: knownCustomFields,

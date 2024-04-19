@@ -38,7 +38,12 @@ fixtures = [
         ],
     },
     {"doctype": "Funnel Node"},
-    {"doctype": "Role", "filters": [["Role", "name", "=", "Chatnext AI User"]]},
+    {"doctype": "Role", "or_filters": [
+        ["Role", "name", "=", "Chatnext AI User"],
+        ["Role", "name", "=", "Funnel Admin"],
+        ["Role", "name", "=", "Funnel Manager"],
+        ]
+    },
 ]
 
 override_doctype_class = {
@@ -201,7 +206,8 @@ scheduler_events = {
             # will run every minute
             "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_minute",
             "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages",
-            "nextai.nextai.doctype.chatnext_bulk_action.chatnext_bulk_action.every_minute"
+            "nextai.nextai.doctype.chatnext_bulk_action.chatnext_bulk_action.every_minute",
+            "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks"
         ]
     },
     "hourly": [

@@ -39,6 +39,10 @@ set_assign_user = "set_assign_user"
 send_notification = "send_notification"
 send_fb_conversion_offline = "send_fb_conversion_offline"
 send_fb_conversion_wa = "send_fb_conversion_wa"
+chatnext_assistant_form_question = "chatnext_assistant_form_question"
+chatnext_assistant_message = "chatnext_assistant_message"
+chatnext_assistant_ui_action = "chatnext_assistant_ui_action"
+chatnext_assistant_text_question = "chatnext_assistant_text_question"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

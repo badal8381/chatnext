@@ -1,63 +1,63 @@
-import { fuzzy_match } from "./fuzzy_match";
-function bolden_match_part(str, subseq) {
+import { fuzzy_match } from './fuzzy_match'
+export function bolden_match_part(str, subseq) {
   if (fuzzy_match(subseq, str)[0] === false) {
-    return str;
+    return str
   }
   if (str.indexOf(subseq) == 0) {
-    var tail = str.split(subseq)[1];
-    return "<mark>" + subseq + "</mark>" + tail;
+    var tail = str.split(subseq)[1]
+    return '<mark>' + subseq + '</mark>' + tail
   }
-  var rendered = "";
-  var str_orig = str;
-  var str_len = str.length;
-  str = str.toLowerCase();
-  subseq = subseq.toLowerCase();
+  var rendered = ''
+  var str_orig = str
+  var str_len = str.length
+  str = str.toLowerCase()
+  subseq = subseq.toLowerCase()
 
   outer: for (var i = 0, j = 0; i < subseq.length; i++) {
-    var sub_ch = subseq.charCodeAt(i);
+    var sub_ch = subseq.charCodeAt(i)
     while (j < str_len) {
       if (str.charCodeAt(j) === sub_ch) {
-        var str_char = str_orig.charAt(j);
+        var str_char = str_orig.charAt(j)
         if (str_char === str_char.toLowerCase()) {
-          rendered += "<mark>" + subseq.charAt(i) + "</mark>";
+          rendered += '<mark>' + subseq.charAt(i) + '</mark>'
         } else {
-          rendered += "<mark>" + subseq.charAt(i).toUpperCase() + "</mark>";
+          rendered += '<mark>' + subseq.charAt(i).toUpperCase() + '</mark>'
         }
-        j++;
-        continue outer;
+        j++
+        continue outer
       }
-      rendered += str_orig.charAt(j);
-      j++;
+      rendered += str_orig.charAt(j)
+      j++
     }
-    return str_orig;
+    return str_orig
   }
-  rendered += str_orig.slice(j);
-  return rendered;
+  rendered += str_orig.slice(j)
+  return rendered
 }
 
 export const get_bookmarks = (obj) => {
-  const bookmark_data = frappe.boot.chatnextBookmarks;
+  const bookmark_data = frappe.boot.chatnextBookmarks
   const search_bookmarks_data = bookmark_data.map((x) => {
-    return `${x.label} ${x.route}`;
-  });
+    return `${x.label} ${x.route}`
+  })
 
-  const out = [];
+  const out = []
   bookmark_data.forEach((item, index) => {
-    let level, target;
-    level = fuzzy_match(obj, __(search_bookmarks_data[index]))[1];
+    let level, target
+    level = fuzzy_match(obj, __(search_bookmarks_data[index]))[1]
     if (level) {
-      target = item.label;
+      target = item.label
       out.push({
-        type: "Bookmark",
-        label: __( [bolden_match_part(item.label, obj)]),
-        value: __( [target]),
+        type: 'Bookmark',
+        label: __([bolden_match_part(item.label, obj)]),
+        value: __([target]),
         index: level + 0.5,
         match: search_bookmarks_data[index],
         onclick: function () {
-          frappe.set_route(item.route);
+          frappe.set_route(item.route)
         },
-      });
+      })
     }
-  });
-  return out;
-};
+  })
+  return out
+}

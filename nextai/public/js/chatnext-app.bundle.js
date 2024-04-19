@@ -2,6 +2,7 @@ import "chatnext-ui/dist/index";
 import { get_bookmarks } from "./search_bookmark";
 import "./fixes/capture";
 import { addOCRMenuItem } from "./ocr";
+import { get_chatnext_assistant_action_list } from "./chatnext_assistant_action_list";
 
 frappe.provide("frappe.search");
 
@@ -48,11 +49,11 @@ new Promise((resolve, reject) => {
     },
   });
 })
-  .then(() => {
-    frappe.call({
+  .then(async () => {
+    await frappe.call({
       method:
         "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
-      callback: (r) => {
+      callback: async (r) => {
         if (r.message == 1) {
           // Add csrf token to the window object so that react-frappe-sdk can access it
           window.csrf_token = window.frappe.csrf_token;
@@ -109,11 +110,20 @@ new Promise((resolve, reject) => {
             frappe.set_route(route);
           };
 
-          const getSearchContext = function (obj) {
-            if (obj.length <= 1)
+          const getSearchContext = async function (obj) {
+            const assistant_action_list =
+              await get_chatnext_assistant_action_list(obj);
+
+            if (obj.length <= 1) {
+              if (assistant_action_list.length) {
+                return {
+                  results: assistant_action_list,
+                };
+              }
               return {
                 results: [],
               };
+            }
 
             const options = frappe.search.utils
               .get_creatables(obj)
@@ -131,9 +141,10 @@ new Promise((resolve, reject) => {
             options.sort(function (a, b) {
               return b.index - a.index;
             });
-            return {
-              results: deduplicate(options),
-            };
+
+            return Promise.resolve({
+              results: deduplicate(options).concat(assistant_action_list),
+            });
           };
 
           el.handleRouteClick = handleRouteClick;
@@ -224,72 +235,72 @@ window.nativeInterface.nextAilogout = async function () {
       }
     },
   });
-      frappe.app.logout();
-      setTimeout(()=>{
-          window.nativeInterface
-              .execute("logout")
-              .catch((e) => {
-                  console.log(e);
-              });
-      }, 100)
+  frappe.app.logout();
+  setTimeout(() => {
+    window.nativeInterface.execute("logout").catch((e) => {
+      console.log(e);
+    });
+  }, 100);
 };
 
-
 window.nativeInterface.SyncContacts = async () => {
-    window.nativeInterface.execute("getContacts").then((data) => {
-      
-        let d = new frappe.ui.Dialog({
-            title: 'Enter details',
-            fields: data.map((contact) => {
-              return ({
-                label: contact?.name || "No Name",
-                fieldname: JSON.stringify({...contact}),
-                fieldtype: 'Check'
-            })}).sort((a, b) => {
-                const x = a?.label?.toLowerCase();
-                const y = b?.label?.toLowerCase();
-                if (x > y) return 1;
-                if (y > x) return -1;
-            }),
-            size: 'small', // small, large, extra-large
-            primary_action_label: 'Submit',
-            primary_action(values) {
-                const data = Object.keys(values).reduce((acc, key) => {
-                    if (values[key] === 1) {
-                        return [...acc, JSON.parse(key)];
-                    }
-                    return acc;
-                }, []);
-                frappe.call({
-                    method: "nextai.method.contact.insert_contacts",
-                    args: {
-                        contacts: data
-                    },
-                    callback: () => {
-                        frappe.msgprint('Successfully Added selected Contacts!')
-                    }
-                })
-                d.hide();
+  window.nativeInterface
+    .execute("getContacts")
+    .then((data) => {
+      let d = new frappe.ui.Dialog({
+        title: "Enter details",
+        fields: data
+          .map((contact) => {
+            return {
+              label: contact?.name || "No Name",
+              fieldname: JSON.stringify({ ...contact }),
+              fieldtype: "Check",
+            };
+          })
+          .sort((a, b) => {
+            const x = a?.label?.toLowerCase();
+            const y = b?.label?.toLowerCase();
+            if (x > y) return 1;
+            if (y > x) return -1;
+          }),
+        size: "small", // small, large, extra-large
+        primary_action_label: "Submit",
+        primary_action(values) {
+          const data = Object.keys(values).reduce((acc, key) => {
+            if (values[key] === 1) {
+              return [...acc, JSON.parse(key)];
             }
-        });
+            return acc;
+          }, []);
+          frappe.call({
+            method: "nextai.method.contact.insert_contacts",
+            args: {
+              contacts: data,
+            },
+            callback: () => {
+              frappe.msgprint("Successfully Added selected Contacts!");
+            },
+          });
+          d.hide();
+        },
+      });
 
-        d.show();
-
-    }).catch((e) => {
-        alert(e);
+      d.show();
     })
-}
-
+    .catch((e) => {
+      alert(e);
+    });
+};
 
 document.addEventListener("click", function () {
-    setTimeout(() => {
-        const ancherTabs = document.querySelectorAll(
-            ".nav.nav-tabs.card-header-tabs .nav-item a"
-        );
-        ancherTabs?.forEach((anchorTag) => {
-            anchorTag.removeAttribute("href");
-        });
-    }, 1000);
+  setTimeout(() => {
+    const ancherTabs = document.querySelectorAll(
+      ".nav.nav-tabs.card-header-tabs .nav-item a"
+    );
+    ancherTabs?.forEach((anchorTag) => {
+      anchorTag.removeAttribute("href");
+    });
+  }, 1000);
 });
 
 frappe.router.on("change", () => {

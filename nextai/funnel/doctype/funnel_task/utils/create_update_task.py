@@ -29,7 +29,7 @@ def create_new_task(workflow_id, target_node_id, trigger_node_id, parent_task_na
 
 
 def update_task_status(task, status, result=None):
-    task = frappe.get_doc("Funnel Task", task["name"])
+    task = frappe.get_doc("Funnel Task", task if isinstance(task, str) else task["name"])
     task.execution_status = status
     if result:
         task.result = json.dumps(result, default=str, indent=6)

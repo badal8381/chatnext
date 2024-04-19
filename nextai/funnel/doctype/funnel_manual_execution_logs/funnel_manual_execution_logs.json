@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-02-21 15:24:33.821073",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "time_and_date",
+  "funnel_definition",
+  "funnel",
+  "variables"
+ ],
+ "fields": [
+  {
+   "fieldname": "time_and_date",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Time and Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "variables",
+   "fieldtype": "Text",
+   "in_list_view": 1,
+   "label": "Data Passed",
+   "reqd": 1
+  },
+  {
+   "fieldname": "funnel_definition",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Funnel Definition",
+   "options": "Funnel Definition",
+   "reqd": 1
+  },
+  {
+   "fieldname": "funnel",
+   "fieldtype": "Link",
+   "label": "Funnel",
+   "options": "Funnel Published"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-02-22 16:25:41.294239",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Manual Execution Logs",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Funnel Admin",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
