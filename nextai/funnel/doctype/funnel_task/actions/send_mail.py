@@ -4,14 +4,18 @@ import frappe
 from frappe.core.doctype.communication.email import make as create_email
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
-from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
-from nextai.funnel.doctype.funnel_task.utils.get_assigned_users import get_assigned_users
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
+    format_with_variables,
+)
+from nextai.funnel.doctype.funnel_task.utils.get_assigned_users import (
+    get_assigned_users,
+)
 from nextai.funnel.doctype.funnel_task.utils.logger import debug
 
 
 def send_mail(action_node, variables):
     node_data = json.loads(action_node.data)
-    doc = variables.get('doc')
+    doc = variables.get("doc")
 
     select_template = node_data.get("select_template")
     email_template = node_data.get("email_template")
@@ -48,7 +52,9 @@ def send_mail(action_node, variables):
 
             recipient_cc_field = r.get("cc")
             if recipient_cc_field:
-                recipient_cc_field = format_with_variables(recipient_cc_field, variables)
+                recipient_cc_field = format_with_variables(
+                    recipient_cc_field, variables
+                )
                 recipient_cc_field = [c.strip() for c in recipient_cc_field.split(",")]
                 email_recepients_cc += recipient_cc_field
 
@@ -65,7 +71,11 @@ def send_mail(action_node, variables):
                     if "@" in email:
                         email_recepients_cc.append(email)
                     else:
-                        debug("cannot send email to user: " + user.get("allocated_to") + " as no email found")
+                        debug(
+                            "cannot send email to user: "
+                            + user.get("allocated_to")
+                            + " as no email found"
+                        )
 
     email_account = frappe.get_doc("Email Account", email_account)
     sender_email = email_account.email_id
@@ -88,10 +98,20 @@ def send_mail(action_node, variables):
     message = format_with_variables(message, variables)
     subject = format_with_variables(subject, variables)
 
-    extra_email_args = variables.get('extra_email_args', {})
+    extra_email_args = variables.get("extra_email_args", {})
     attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
-        attachments = [frappe.attach_print(**attachment) for attachment in extra_email_args.get("attachments")]
+        attachments = [
+            frappe.attach_print(**attachment)
+            for attachment in extra_email_args.get("attachments")
+        ]
+
+    if node_data.get("link_doctype"):
+        doctype = node_data["doctype"]
+        docname = node_data["docname"]
+        docname = format_with_variables(docname, variables)
+        extra_email_args["doctype"] = doctype
+        extra_email_args["name"] = docname
 
     create_email(
         recipients=email_recepients,
@@ -108,7 +128,7 @@ def send_mail(action_node, variables):
         }
     )
 
-    variables['funnel_email_id'] = email_recepients[0]
+    variables["funnel_email_id"] = email_recepients[0]
 
     return {
         action_return_keys.result: {
