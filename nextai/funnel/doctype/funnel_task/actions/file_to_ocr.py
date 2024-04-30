@@ -22,7 +22,7 @@ def file_to_ocr(action_node, variables):
 
     uri_path = format_with_variables(node_data.get("file_url_path"), variables)
 
-    file_path = frappe.get_site_path() + uri_path
+    file_path = get_absolute_path(uri_path)
 
     mime_type, _ = mimetypes.guess_type(file_path)
 
@@ -55,3 +55,12 @@ def file_to_ocr(action_node, variables):
     variables[ocr_path] = ocr_data
 
     return {action_return_keys.result: ocr_data}
+
+
+def get_absolute_path(file_url):
+    site_path = frappe.get_site_path()
+    if "private" in file_url:
+        file_path = site_path + file_url
+    else:
+        file_path = site_path + "/public" + file_url
+    return file_path
