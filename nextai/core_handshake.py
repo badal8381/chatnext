@@ -17,7 +17,8 @@ def send_handshake_request(payload, request_type, method):
     headers = {
         'Content-Type': 'application/json',
     }
-    response = requests.request(request_type, url, headers=headers, data=payload)
+    response = requests.request(
+        request_type, url, headers=headers, data=payload)
     return response
 
 
@@ -55,7 +56,8 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
         "scopes": auth_code.scopes,
         "redirect_uri": redirect_uri
     })
-    response = send_handshake_request(payload, "POST", 'create_chatnext_api_access_key')
+    response = send_handshake_request(
+        payload, "POST", 'create_chatnext_api_access_key')
 
     if not response.json().get("message"):
         frappe.throw(response.json())
@@ -77,7 +79,8 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
 
 def is_chatbot_enabled():
     user = frappe.session.user
-    has_role = frappe.get_all("Has Role", filters={"parent": user, "role": "Chatnext AI User"})
+    has_role = frappe.get_all(
+        "Has Role", filters={"parent": user, "role": "Chatnext AI User"})
     return len(has_role) > 0
 
 
@@ -93,7 +96,8 @@ def initiate():
         if not client:
             frappe.throw('Unauthorized client')
         auth_code = generate_authorization_code(user_id, client)
-        token = get_api_access_from_core(auth_code, user_id, client.default_redirect_uri)
+        token = get_api_access_from_core(
+            auth_code, user_id, client.default_redirect_uri)
         return token
     except Exception as e:
         frappe.logger('utils').exception(e)
@@ -133,7 +137,8 @@ def validate():
         "user_id": user_id,
         "scopes": client.scopes,
     })
-    response = send_authed_core_request(payload, "GET", 'chatnext_core.chatnext_handshake.validate_chatnext_token')
+    response = send_authed_core_request(
+        payload, "GET", 'chatnext_core.chatnext_handshake.validate_chatnext_token')
     if not response.json().get("message"):
         frappe.throw(response.json())
     return response.json().get("message")
