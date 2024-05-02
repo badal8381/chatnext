@@ -28,7 +28,6 @@ frappe.ui.form.on('Web Form', {
     setTimeout(() => {
       frm.remove_custom_button('Get Fields')
     }, 10)
-    frm.set_df_property('web_form_fields', 'hidden', 1)
     frappe
       .require(['/assets/nextai/node_modules/chatnext-ui/dist/index.css'])
       .then(() => {
