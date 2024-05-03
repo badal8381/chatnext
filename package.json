@@ -21,7 +21,7 @@
   },
   "homepage": "https://github.com/chromonav/chatnext#readme",
   "dependencies": {
-    "chatnext-ui": "0.17.9"
+    "chatnext-ui": "0.17.10"
   },
   "devDependencies": {
     "prettier": "^3.0.3"
