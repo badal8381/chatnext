@@ -10,6 +10,7 @@ from frappe.model.document import Document
 
 from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
 from nextai.funnel.doctype.funnel_task.actions.add_comment import add_comment
+from nextai.funnel.doctype.funnel_task.actions.add_tags_to_doc import add_tags_to_doc
 from nextai.funnel.doctype.funnel_task.actions.assign_user import set_assign_user
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_close_modal import chatnext_assistant_close_modal
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_ui_action import (
@@ -254,6 +255,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_question_single_choice(action_node, variables)
         case node_names.chatnext_assistant_close_modal:
             return chatnext_assistant_close_modal(action_node, variables)
+        case node_names.add_tags_to_doc:
+            return add_tags_to_doc(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 
