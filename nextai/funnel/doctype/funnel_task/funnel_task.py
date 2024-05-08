@@ -12,7 +12,9 @@ from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
 from nextai.funnel.doctype.funnel_task.actions.add_comment import add_comment
 from nextai.funnel.doctype.funnel_task.actions.add_tags_to_doc import add_tags_to_doc
 from nextai.funnel.doctype.funnel_task.actions.assign_user import set_assign_user
-from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_close_modal import chatnext_assistant_close_modal
+from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_close_modal import (
+    chatnext_assistant_close_modal,
+)
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_ui_action import (
     chatnext_assistant_ui_action,
 )
@@ -89,10 +91,13 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import (
 )
 from . import node_names
 from . import task_states
+from .actions.call_api import call_api
 from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
 from .actions.chatnext_assistant_message import chatnext_assistant_message
+from .actions.chatnext_assistant_question_single_choice import (
+    chatnext_assistant_question_single_choice,
+)
 from .actions.chatnext_assistant_text_question import chatnext_assistant_text_question
-from .actions.chatnext_assistant_question_single_choice import chatnext_assistant_question_single_choice
 from .actions.on_email_reply import on_email_reply
 from .actions.on_email_seen import on_email_seen
 from .actions.reply_to_mail import reply_to_mail
@@ -257,6 +262,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_close_modal(action_node, variables)
         case node_names.add_tags_to_doc:
             return add_tags_to_doc(action_node, variables)
+        case node_names.call_api:
+            return call_api(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 
@@ -305,8 +312,7 @@ def execute_task(task):
         try:
             return_data = execute_node(action_node, variables)
             node_data = frappe.parse_json(action_node.data)
-            variable_path_for_output = node_data.get(
-                "variable_path_for_output")
+            variable_path_for_output = node_data.get("variable_path_for_output")
             if variable_path_for_output:
                 variables[variable_path_for_output] = return_data.get("result")
             update_workflow(task.workflow, variables)
@@ -337,8 +343,7 @@ def execute_task(task):
         return update_task_status(
             task,
             task_states.FAILED,
-            {"error": str(e), "exec_trace": exec_trace,
-             "stack_trace": stack_trace},
+            {"error": str(e), "exec_trace": exec_trace, "stack_trace": stack_trace},
         )
 
     result = return_data.get("result") or None
@@ -453,7 +458,7 @@ def execute_all_pending_tasks():
             for task in pending_tasks:
                 execute_task(task)
             frappe.db.commit()
-            queue_execute_pending_tasks(True)
+            execute_all_pending_tasks()
         else:
             workflows = get_finished_workflows()
             for workflow in workflows:

@@ -6,7 +6,9 @@ import frappe
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_form_question import (
     chatnext_assistant_form_question,
 )
-from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_question_single_choice import chatnext_assistant_question_single_choice
+from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_question_single_choice import (
+    chatnext_assistant_question_single_choice,
+)
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_text_question import (
     chatnext_assistant_text_question,
 )
@@ -52,6 +54,7 @@ def trigger(definition_name, variables=None):
                     "event": "chatnext_trigger",
                     "session_id": session_id,
                     "user_id": user_id,
+                    "trigger_user_id": user_id,
                     **variables,
                 },
                 default=str,

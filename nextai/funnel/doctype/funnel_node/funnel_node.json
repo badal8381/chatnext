@@ -141,7 +141,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-10 16:26:50.189437",
+ "modified": "2024-05-08 12:09:24.138548",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
@@ -168,6 +168,10 @@
    "report": 1,
    "role": "Funnel Manager",
    "share": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
   }
  ],
  "sort_field": "modified",
