@@ -27,7 +27,6 @@ def call_api(action_node, variables):
 
     response = requests.request(method, api_url, headers=headers, data=payload)
 
-    returned_data = None
     try:
         returned_data = response.json()
     except:
@@ -38,8 +37,7 @@ def call_api(action_node, variables):
         variables[variable_path] = returned_data
     return {
         action_return_keys.result: {
-            "data": returned_data,
-            "c": response.status_code,
             "payload": payload,
+            "returned_data": returned_data,
         }
     }

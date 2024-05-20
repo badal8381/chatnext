@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "doc_type",
+  "label",
   "form_builder",
   "custom_form_data",
   "web_form_fields"
@@ -34,11 +35,16 @@
    "hidden": 1,
    "label": "web Form Fields",
    "options": "Web Form Field"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-01 19:06:51.761637",
+ "modified": "2024-05-20 20:39:28.938270",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Microapp Form Widget",
@@ -60,5 +66,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "label"
 }

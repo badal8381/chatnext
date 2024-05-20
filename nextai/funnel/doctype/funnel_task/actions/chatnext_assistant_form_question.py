@@ -18,7 +18,13 @@ def chatnext_assistant_form_question(action_node, variables):
     session = variables.get("session_id")
     user_id = variables.get("user_id")
 
-    formio_data = action_data.get("formio")
+    is_dynamic_form = action_data.get("is_dynamic_form")
+    selected_form = action_data.get("selected_form")
+    formio_data = (
+        action_data.get("formio")
+        if is_dynamic_form
+        else frappe.get_value("Microapp Form Widget", selected_form, "custom_form_data")
+    )
     prefill_data = action_data.get("prefill_data")
     prefill_data = format_with_variables(prefill_data, variables)
 

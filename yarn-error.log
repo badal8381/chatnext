@@ -1,20 +1,20 @@
 Arguments: 
-  /home/goblin/.nvm/versions/node/v18.16.1/bin/node /home/goblin/.nvm/versions/node/v18.16.1/bin/yarn install
+  /home/frappe/.nvm/versions/node/v18.18.2/bin/node /home/frappe/.nvm/versions/node/v18.18.2/bin/yarn install
 
 PATH: 
-  /home/goblin/.nvm/versions/node/v18.16.1/bin:/home/goblin/.pyenv/shims:/usr/local/bin:/usr/bin:/usr/local/sbin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/home/goblin/Android/Sdk:/home/goblin/Android/Sdk/tools/:/home/goblin/Android/Sdk/platform-tools/:/home/goblin/.local/bin:/home/goblin/.local/share/JetBrains/Toolbox/scripts
+  /home/frappe/.local/bin:/home/frappe/.pyenv/shims:/home/frappe/.nvm/versions/node/v18.18.2/bin:/home/frappe/.local/bin:/home/frappe/.pyenv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 Yarn version: 
   1.22.19
 
 Node version: 
-  18.16.1
+  18.18.2
 
 Platform: 
   linux x64
 
 Trace: 
-  Error: ENOENT: no such file or directory, lstat '/home/goblin/frappe-bench/apps/nextai/node_modules/chatnext-ui/node_modules/@react-spring/web/node_modules'
+  Error: ENOENT: no such file or directory, lstat '/workspace/development/nextai-15/apps/nextai/node_modules/chatnext-ui/node_modules/@nivo/core/node_modules'
 
 npm manifest: 
   {
@@ -40,7 +40,7 @@ npm manifest:
     },
     "homepage": "https://github.com/chromonav/chatnext#readme",
     "dependencies": {
-      "chatnext-ui": "0.15.18"
+      "chatnext-ui": "0.17.15"
     },
     "devDependencies": {
       "prettier": "^3.0.3"
