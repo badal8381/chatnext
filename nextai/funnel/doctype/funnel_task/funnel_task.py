@@ -103,6 +103,7 @@ from .actions.on_email_seen import on_email_seen
 from .actions.reply_to_mail import reply_to_mail
 from .actions.send_bulk_mail import send_bulk_mail
 from .actions.set_chatbot_status import set_chatbot_status
+from .actions.split_array import split_array
 from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
@@ -123,7 +124,10 @@ class FunnelTask(Document):
         try:
             site_hash = blake2b(digest_size=8)
             site_hash.update(bytes(str(self.target_node_id), "utf-8"))
-            site_hash.update(bytes(str(self.parent_task), "utf-8"))
+            if self.parent_task:
+                hash_part = self.parent_task.split("_")[-1]
+                if hash_part:
+                    site_hash.update(bytes(str(hash_part), "utf-8"))
             task_hash = site_hash.hexdigest()
             task_name = str(self.workflow) + "_" + str(task_hash)
             self.name = task_name
@@ -264,6 +268,8 @@ def execute_node(action_node, variables):
             return add_tags_to_doc(action_node, variables)
         case node_names.call_api:
             return call_api(action_node, variables)
+        case node_names.split_array:
+            return split_array(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 

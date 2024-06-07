@@ -40,6 +40,7 @@ const knownFunnelNodes = [
   'manual_trigger',
   'wait_node',
   'var_filter',
+  'split_array',
   'send_mail',
   'send_bulk_mail',
   'example_custom_action',

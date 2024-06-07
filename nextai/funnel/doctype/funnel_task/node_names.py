@@ -47,6 +47,7 @@ chatnext_assistant_question_single_choice = "chatnext_assistant_question_single_
 chatnext_assistant_close_modal = "chatnext_assistant_close_modal"
 add_tags_to_doc = "add_tags_to_doc"
 call_api = "call_api"
+split_array = "split_array"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
