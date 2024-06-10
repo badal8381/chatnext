@@ -34,7 +34,7 @@ def split_array(action_node, variables):
                 "variables": json.dumps(variable_payload, indent=2, default=str),
             }
         )
-        workflow.insert()
+        workflow.insert(ignore_permissions=True)
 
         actions = get_next_action_nodes(current_node_id)
         for action_node in actions:

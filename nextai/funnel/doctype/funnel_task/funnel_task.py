@@ -124,12 +124,16 @@ class FunnelTask(Document):
         try:
             site_hash = blake2b(digest_size=8)
             site_hash.update(bytes(str(self.target_node_id), "utf-8"))
+            print(self.target_node_id)
             if self.parent_task:
                 hash_part = self.parent_task.split("_")[-1]
                 if hash_part:
                     site_hash.update(bytes(str(hash_part), "utf-8"))
+                    print(hash_part)
             task_hash = site_hash.hexdigest()
+            print(task_hash)
             task_name = str(self.workflow) + "_" + str(task_hash)
+            print(task_name)
             self.name = task_name
         except:
             pass
