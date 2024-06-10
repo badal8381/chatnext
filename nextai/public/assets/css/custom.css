@@ -17,3 +17,8 @@
 .form-tabs-sticky-down {
   top: unset !important;
 }
+
+.custom-formio-multiselect-wrap .choices__list.choices__list--multiple {
+  display: flex;
+  flex-wrap: wrap;
+}

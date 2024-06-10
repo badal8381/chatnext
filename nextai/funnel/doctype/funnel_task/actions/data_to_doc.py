@@ -17,17 +17,13 @@ def data_to_doc(action_node, variables):
 
     doctype = node_data.get("doctype")
     option_data = node_data.get("doctype_data")
+    select_doctype_fields = node_data.get("select_doctype_fields")
     data = format_with_variables(option_data, variables)
 
     fields = frappe.get_meta(doctype).fields
     meta = [
         # add mandatory if field is required
-        f"{d.fieldname} {'(mandatory)' if d.reqd is True or d.reqd == 1 else ''}"
-        + (
-            " value one of ({})".format(d.options.replace("\n", ","))
-            if d.fieldtype == "Select"
-            else ""
-        )
+        field_str
         for d in fields
         if (
             d.fieldtype
@@ -40,6 +36,19 @@ def data_to_doc(action_node, variables):
                 "Link",
             ]
         )
+        and (
+            field_str := (
+                f"{d.fieldname} {'(mandatory)' if d.reqd is True or d.reqd == 1 else ''}"
+                + (
+                    " value one of ({})".format(d.options.replace("\n", ","))
+                    if d.fieldtype == "Select"
+                    else ""
+                )
+                if d.fieldname in select_doctype_fields
+                else ""
+            )
+        )
+        and field_str
     ]
 
     host = frappe.get_site_config().get("host_name")
