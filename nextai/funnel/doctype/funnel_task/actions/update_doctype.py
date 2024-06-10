@@ -1,6 +1,8 @@
 import json
 import frappe
-from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
+    format_with_variables,
+)
 from nextai.funnel.doctype.funnel_task import action_return_keys
 
 
@@ -20,8 +22,6 @@ def update_doctype(action_node, variables):
 
     existing_doc.update(doctype_info)
 
-    existing_doc.save()
+    existing_doc.save(ignore_permissions=True)
 
-    return {
-        action_return_keys.result: existing_doc.as_dict()
-    }
+    return {action_return_keys.result: existing_doc.as_dict()}
