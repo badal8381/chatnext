@@ -10,6 +10,30 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 )
 
 
+def parse_tags(tags):
+    try:
+        parsed_tags = json.loads(tags)
+        if isinstance(parsed_tags, list):
+            return parsed_tags
+    except (json.JSONDecodeError, TypeError):
+        pass
+
+    try:
+        parsed_tags = ast.literal_eval(tags)
+        if isinstance(parsed_tags, list):
+            return parsed_tags
+    except (ValueError, SyntaxError):
+        pass
+
+    if isinstance(tags, str):
+        return [tag.strip() for tag in tags.split(",")]
+
+    if isinstance(tags, list):
+        return tags
+
+    return []
+
+
 def add_tags_to_doc(action_node, variables):
     node_data = json.loads(action_node.data)
 
@@ -17,7 +41,7 @@ def add_tags_to_doc(action_node, variables):
     doctype = node_data.get("doctype")
     docname = node_data.get("docname")
 
-    tags = ast.literal_eval(tags)
+    tags = parse_tags(tags)
 
     doctype = format_with_variables(doctype, variables)
     docname = format_with_variables(docname, variables)
