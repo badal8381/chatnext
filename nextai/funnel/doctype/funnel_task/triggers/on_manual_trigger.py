@@ -58,6 +58,7 @@ def trigger(trigger_name, doctype, doctype_name, variables=None):
             "doctype": "Funnel Workflow",
             "funnel": trigger_doc.parent,
             "variables": variable_string,
+            "priority": 2,
         }
     )
     workflow.insert(ignore_permissions=True)

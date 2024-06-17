@@ -464,16 +464,25 @@ def execute_all_pending_tasks():
     try:
         set_funnel_user()
         frappe.db.commit()
-        pending_tasks = get_all_pending_tasks()
-        if len(pending_tasks):
-            for task in pending_tasks:
-                execute_task(task)
-            frappe.db.commit()
-            execute_all_pending_tasks()
-        else:
-            workflows = get_finished_workflows()
-            for workflow in workflows:
-                update_workflow(workflow.name, status="finished")
+        has_executed = False
+        MAX_LOOP_COUNT = 10
+        loop_count = 0
+        for priority in [0, 1, 2]:
+            pending_tasks = get_all_pending_tasks(priority=priority)
+            while len(pending_tasks) and loop_count <= MAX_LOOP_COUNT:
+                loop_count += 1
+                has_executed = True
+                for task in pending_tasks:
+                    execute_task(task)
+                frappe.db.commit()
+                pending_tasks = get_all_pending_tasks(priority=priority)
+        if has_executed:
+            queue_execute_pending_tasks()
+
+        workflows = get_finished_workflows()
+        for workflow in workflows:
+            update_workflow(workflow.name, status="finished")
+            
     except Exception as e:
         error(str(e))
 
