@@ -2,7 +2,7 @@ import json
 
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
-from nextai.utils import send_authed_core_request
+from nextai.utils import send_authorized_core_request
 
 
 def text_intent_detection(action_node, variables):
@@ -14,7 +14,7 @@ def text_intent_detection(action_node, variables):
     selected_intent = "__"
     score = None
 
-    intent_response = send_authed_core_request({
+    intent_response = send_authorized_core_request({
         "message": text_data,
         "intents": intent_list,
         "threshold": node_data.get("threshold") or 0.6

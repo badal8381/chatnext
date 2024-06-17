@@ -1,5 +1,8 @@
 import frappe
 
+from nextai.funnel.doctype.funnel_task.utils.executable_trigger_nodes import (
+    get_executable_trigger_nodes,
+)
 from nextai.funnel.doctype.funnel_task.utils.get_fields import (
     get_all_fields,
     get_fields,
@@ -121,11 +124,6 @@ def get_trigger_field_list_with_contact(trigger_doc, field_type=None):
 
 @frappe.whitelist()
 def get_manual_trigger_funnels(doctype):
-    user_id = frappe.session.user
-    if user_id != "Administrator":
-        roles = frappe.get_roles(user_id)
-        if "Funnel Manager" not in roles and "Funnel Admin" not in roles:
-            raise frappe.PermissionError("Permission error")
     if not isinstance(doctype, (list, tuple)):
         doctype = doctype.split(",")
 
@@ -135,7 +133,7 @@ def get_manual_trigger_funnels(doctype):
 
     nodes = frappe.db.sql(
         """
-        SELECT * 
+        SELECT *, (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
         FROM `tabFunnel Definition`
         WHERE `element_type` = 'Trigger' 
         AND parenttype = 'Funnel Published' 
@@ -150,7 +148,8 @@ def get_manual_trigger_funnels(doctype):
         values=values,
         as_dict=1,
     )
-    return nodes
+
+    return get_executable_trigger_nodes(nodes)
 
 
 # nextai.funnel.doctype.funnel_task.api.get_chatnext_assistant_trigger_list
@@ -171,7 +170,7 @@ def get_chatnext_assistant_trigger_list(
 
     nodes = frappe.db.sql(
         """
-            SELECT * 
+            SELECT *, (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
             FROM `tabFunnel Definition`
             WHERE `element_type` = 'Trigger' 
             AND parenttype = 'Funnel Published' 
@@ -202,4 +201,5 @@ def get_chatnext_assistant_trigger_list(
         values=values,
         as_dict=1,
     )
-    return nodes
+
+    return get_executable_trigger_nodes(nodes)

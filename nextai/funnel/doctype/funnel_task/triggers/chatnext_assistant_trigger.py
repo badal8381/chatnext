@@ -16,6 +16,7 @@ from nextai.funnel.doctype.funnel_task.funnel_task import (
     set_funnel_user,
     queue_execute_pending_tasks,
 )
+from nextai.funnel.doctype.funnel_task.utils.can_execute_funnel import can_execute
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_action_nodes_from_trigger,
@@ -28,11 +29,17 @@ def trigger(definition_name, variables=None):
     if variables is None:
         variables = {}
 
-    user_id = frappe.session.user
-    set_funnel_user()
-
     session_id = str(uuid.uuid4())
     trigger_doc = frappe.get_doc("Funnel Definition", definition_name)
+    published_funnel = frappe.get_doc("Funnel Published", trigger_doc.parent)
+
+    if not can_execute(published_funnel.funnel):
+        raise frappe.PermissionError(
+            frappe._("You do not have permission to access this resource.")
+        )
+
+    user_id = frappe.session.user
+    set_funnel_user()
 
     definition_data = json.loads(trigger_doc.data)
     page_type = definition_data.get("page_type")

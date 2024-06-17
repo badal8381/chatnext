@@ -7,6 +7,7 @@ from nextai.funnel.doctype.funnel_task.funnel_task import (
     queue_execute_pending_tasks,
     set_funnel_user,
 )
+from nextai.funnel.doctype.funnel_task.utils.can_execute_funnel import can_execute
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_action_nodes_from_trigger,
 )
@@ -15,23 +16,21 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 # nextai.funnel.doctype.funnel_task.triggers.on_manual_trigger.trigger
 @frappe.whitelist()
 def trigger(trigger_name, doctype, doctype_name, variables=None):
-    user_id = frappe.session.user
-    if user_id != "Administrator":
-        roles = frappe.get_roles(user_id)
-        if "Funnel Manager" not in roles and "Funnel Admin" not in roles:
-            return Response(
-                json.dumps({"success": False, "data": None, "msg": "Permission error"}),
-                status=400,
-                mimetype="application/json",
-            )
-
     if variables is None:
         variables = {}
-    user_id = frappe.session.user
-    set_funnel_user()
+
     trigger_doc = frappe.get_doc("Funnel Definition", trigger_name)
     actions = get_action_nodes_from_trigger(trigger_doc.id)
     published_funnel = frappe.get_doc("Funnel Published", trigger_doc.parent)
+
+    if not can_execute(published_funnel.funnel):
+        raise frappe.PermissionError(
+            frappe._("You do not have permission to access this resource.")
+        )
+
+    user_id = frappe.session.user
+    set_funnel_user()
+
     doc = frappe.get_doc(doctype, doctype_name)
     variable_string = json.dumps(
         {

@@ -43,7 +43,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-19 13:18:31.879558",
+ "modified": "2024-05-28 15:52:28.519617",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Published",
@@ -70,6 +70,11 @@
    "report": 1,
    "role": "Funnel Manager",
    "share": 1
+  },
+  {
+   "create": 1,
+   "role": "All",
+   "write": 1
   }
  ],
  "sort_field": "modified",

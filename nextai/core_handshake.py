@@ -5,7 +5,7 @@ import requests
 from frappe.utils import add_days, now_datetime
 
 from nextai.config.api import API_URL
-from nextai.utils import send_authed_core_request
+from nextai.utils import send_authorized_core_request
 
 
 # -------------
@@ -137,7 +137,7 @@ def validate():
         "user_id": user_id,
         "scopes": client.scopes,
     })
-    response = send_authed_core_request(
+    response = send_authorized_core_request(
         payload, "GET", 'chatnext_core.chatnext_handshake.validate_chatnext_token')
     if not response.json().get("message"):
         frappe.throw(response.json())

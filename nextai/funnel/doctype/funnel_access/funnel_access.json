@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-05-08 01:12:30.503469",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "role",
+  "can_execute",
+  "can_modify",
+  "can_view"
+ ],
+ "fields": [
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Role"
+  },
+  {
+   "default": "0",
+   "fieldname": "can_execute",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Can Execute"
+  },
+  {
+   "default": "0",
+   "fieldname": "can_modify",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Can Modify"
+  },
+  {
+   "default": "0",
+   "fieldname": "can_view",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Can View"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-05-08 01:15:38.988964",
+ "modified_by": "Administrator",
+ "module": "Funnel",
+ "name": "Funnel Access",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

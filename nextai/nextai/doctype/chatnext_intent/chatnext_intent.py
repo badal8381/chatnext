@@ -5,7 +5,7 @@ import frappe
 from frappe.model.document import Document
 
 from nextai.funnel.doctype.funnel.funnel_user import is_handsake_done, funnel_user_id
-from nextai.utils import send_authed_core_request
+from nextai.utils import send_authorized_core_request
 
 
 class ChatNextIntent(Document):
@@ -32,7 +32,7 @@ class ChatNextIntent(Document):
         current_user = frappe.session.user
         frappe.session.user = funnel_user_id
         method = "chatnext_core.models.intent.delete_utterance?utterance=" + str(utterance)
-        send_authed_core_request({}, 'GET', method, headers={})
+        send_authorized_core_request({}, 'GET', method, headers={})
         frappe.session.user = current_user
 
     def on_update(self):
@@ -47,7 +47,7 @@ class ChatNextIntent(Document):
                 'data': frappe.db.get_all("Utterance Table", filters={'parent': self.name},
                                           fields=['utterance', 'parent', 'name'])
             }
-            send_authed_core_request(payload, 'POST', method, headers={
+            send_authorized_core_request(payload, 'POST', method, headers={
                 "Content-Type": "application/json"
             })
         except Exception as e:

@@ -13,7 +13,8 @@
   "status",
   "funnel_definition",
   "viewport",
-  "variable_list"
+  "variable_list",
+  "funnel_access"
  ],
  "fields": [
   {
@@ -60,10 +61,16 @@
    "label": "Status",
    "options": "draft\nupdated\npublished\narchived",
    "read_only": 1
+  },
+  {
+   "fieldname": "funnel_access",
+   "fieldtype": "Table",
+   "label": "Funnel Access",
+   "options": "Funnel Access"
   }
  ],
  "links": [],
- "modified": "2024-02-19 13:21:53.505776",
+ "modified": "2024-05-28 15:21:16.131477",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",
@@ -72,24 +79,9 @@
  "permissions": [
   {
    "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
    "read": 1,
-   "report": 1,
-   "role": "Funnel Admin",
-   "share": 1,
+   "role": "All",
    "write": 1
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Funnel Manager",
-   "share": 1
   }
  ],
  "sort_field": "modified",

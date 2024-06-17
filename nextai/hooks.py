@@ -38,11 +38,13 @@ fixtures = [
         ],
     },
     {"doctype": "Funnel Node"},
-    {"doctype": "Role", "or_filters": [
-        ["Role", "name", "=", "Chatnext AI User"],
-        ["Role", "name", "=", "Funnel Admin"],
-        ["Role", "name", "=", "Funnel Manager"],
-        ]
+    {
+        "doctype": "Role",
+        "or_filters": [
+            ["Role", "name", "=", "Chatnext AI User"],
+            ["Role", "name", "=", "Funnel Admin"],
+            ["Role", "name", "=", "Funnel Manager"],
+        ],
     },
 ]
 
@@ -50,11 +52,12 @@ override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
 }
 
-doctype_js = {"Web Form": "nextai/client_scripts/web_form.js",
-              "Lead": "nextai/client_scripts/lead.js",
-              "User": "public/js/session_script.js",
-              "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
-              }
+doctype_js = {
+    "Web Form": "nextai/client_scripts/web_form.js",
+    "Lead": "nextai/client_scripts/lead.js",
+    "User": "public/js/session_script.js",
+    "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
+}
 
 doctype_list_js = {
     "Lead": "public/js/list/lead_list.js",
@@ -63,6 +66,11 @@ doctype_list_js = {
 permission_query_conditions = {
     "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
     "WhatsApp Message": "nextai.nextai.doctype.contact_access.contact_access.whatsapp_message_query",
+    "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.funnel_list_query",
+}
+
+has_permission = {
+    "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.funnel_read_write_permission",
 }
 
 # Includes in <head>
@@ -185,7 +193,7 @@ doc_events = {
     },
     "Communication": {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_created",
-        "on_update": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_updated"
+        "on_update": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_updated",
     },
 }
 
@@ -207,18 +215,12 @@ scheduler_events = {
             "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_minute",
             "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages",
             "nextai.nextai.doctype.chatnext_bulk_action.chatnext_bulk_action.every_minute",
-            "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks"
+            "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks",
         ]
     },
-    "hourly": [
-        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"
-    ],
-    "daily": [
-        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day"
-    ],
-    "weekly": [
-        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"
-    ],
+    "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
+    "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day"],
+    "weekly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"],
     "monthly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_month"
     ],

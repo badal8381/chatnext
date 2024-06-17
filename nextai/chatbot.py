@@ -4,7 +4,7 @@ import uuid
 
 import frappe
 
-from nextai.core_handshake import is_chatbot_enabled, send_authed_core_request
+from nextai.core_handshake import is_chatbot_enabled, send_authorized_core_request
 
 
 def core_request():
@@ -79,7 +79,7 @@ def ocr_bot_request(file, doc_name):
     headers = {
         "Content-Type": "application/json",
     }
-    ocr_res = send_authed_core_request(
+    ocr_res = send_authorized_core_request(
         payload_image,
         "POST",
         "chatnext_core.clients.ocr_client.file_to_ocr",
@@ -92,7 +92,7 @@ def ocr_bot_request(file, doc_name):
         "doctype": doc_name,
     }
 
-    return send_authed_core_request(
+    return send_authorized_core_request(
         payload_doc,
         "POST",
         "chatnext_core.clients.ai_client.create_doctype",

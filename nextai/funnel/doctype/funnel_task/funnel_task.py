@@ -19,6 +19,9 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_ui_action impo
     chatnext_assistant_ui_action,
 )
 from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
+from nextai.funnel.doctype.funnel_task.actions.create_google_meet_link import (
+    create_google_meet_link,
+)
 from nextai.funnel.doctype.funnel_task.actions.create_print_file import (
     create_print_file,
 )
@@ -266,6 +269,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_close_modal(action_node, variables)
         case node_names.add_tags_to_doc:
             return add_tags_to_doc(action_node, variables)
+        case node_names.create_google_meet_link:
+            return create_google_meet_link(action_node, variables)
         case node_names.call_api:
             return call_api(action_node, variables)
         case node_names.split_array:

@@ -46,6 +46,7 @@ chatnext_assistant_text_question = "chatnext_assistant_text_question"
 chatnext_assistant_question_single_choice = "chatnext_assistant_question_single_choice"
 chatnext_assistant_close_modal = "chatnext_assistant_close_modal"
 add_tags_to_doc = "add_tags_to_doc"
+create_google_meet_link = "create_google_meet_link"
 call_api = "call_api"
 split_array = "split_array"
 

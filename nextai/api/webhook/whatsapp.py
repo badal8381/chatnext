@@ -13,11 +13,13 @@ def create_or_get_contact(wa_id, contact_name):
     if frappe.db.exists("Contact", {"whatsapp_id": wa_id}):
         contact = frappe.get_last_doc("Contact", filters={"whatsapp_id": wa_id})
     else:
-        contact = frappe.get_doc({
-            "doctype": "Contact",
-            "first_name": contact_name,
-            "whatsapp_id": wa_id,
-        }).insert(ignore_permissions=True)
+        contact = frappe.get_doc(
+            {
+                "doctype": "Contact",
+                "first_name": contact_name,
+                "whatsapp_id": wa_id,
+            }
+        ).insert(ignore_permissions=True)
         frappe.db.commit()
     return contact
 
@@ -46,14 +48,14 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
         contact_name = "Unknown Number:" + whatsapp_no
 
     contact = create_or_get_contact(whatsapp_no, contact_name)
-    ctwa_clid = message.get('referral', {}).get('ctwa_clid')
+    ctwa_clid = message.get("referral", {}).get("ctwa_clid")
     # page_id = frappe.local.form_dict["entry"][0].get("id")
-    referral = message.get('referral', {})    
-    media_type = referral.get('media_type')
-    source_id = referral.get('source_id')
-    source_type = referral.get('source_type')
-    source_url = referral.get('source_url')
-    
+    referral = message.get("referral", {})
+    media_type = referral.get("media_type")
+    source_id = referral.get("source_id")
+    source_type = referral.get("source_type")
+    source_url = referral.get("source_url")
+
     message_data = {
         "doctype": "WhatsApp Message",
         "type": "Outgoing" if outgoing else "Incoming",
@@ -83,7 +85,9 @@ def create_message(message: Dict, contacts: Dict = None, outgoing=False, bot=Fal
         message_data["media_filename"] = message.get(message_type).get("filename")
         message_data["media_caption"] = message.get(message_type).get("caption")
     elif message_type == "interactive":
-        message_data["interactive_message_data"] = json.dumps(message.get("interactive"))
+        message_data["interactive_message_data"] = json.dumps(
+            message.get("interactive")
+        )
     elif message_type == "button":
         message_data["interactive_message_data"] = json.dumps(message.get("button"))
 
@@ -103,7 +107,9 @@ def handle():
     try:
         form_dict = frappe.local.form_dict
         try:
-            phone_id = form_dict["entry"][0]["changes"][0]["value"]["metadata"]["phone_number_id"]
+            phone_id = form_dict["entry"][0]["changes"][0]["value"]["metadata"][
+                "phone_number_id"
+            ]
             if phone_id != phone_number_id:
                 return
         except:
@@ -126,16 +132,21 @@ def handle():
         ).insert(ignore_permissions=True)
 
         # TODO: to be removed after testing on production
-        forward_to_botpress = frappe.db.get_single_value("Whatsapp Settings", "forward_to_botpress")
-        botpress_webhook_url = frappe.db.get_single_value("Whatsapp Settings", "botpress_webhook_url")
+        forward_to_botpress = frappe.db.get_single_value(
+            "Whatsapp Settings", "forward_to_botpress"
+        )
+        botpress_webhook_url = frappe.db.get_single_value(
+            "Whatsapp Settings", "botpress_webhook_url"
+        )
         if forward_to_botpress and botpress_webhook_url and message_contact:
             contact_doc = frappe.get_doc("Contact", message_contact)
             if not contact_doc.chatbot_disabled:
                 # TODO: use enqueue
-                send_request(botpress_webhook_url, {
-                    **form_dict,
-                    "contact": contact_doc.as_dict()
-                }, "POST")
+                send_request(
+                    botpress_webhook_url,
+                    {**form_dict, "contact": contact_doc.as_dict()},
+                    "POST",
+                )
 
     except Exception:
         frappe.log_error("WhatsApp Webhook Log Error", frappe.get_traceback())
@@ -143,10 +154,11 @@ def handle():
 
 def verify_token_and_fulfill_challenge():
     meta_challenge = frappe.form_dict.get("hub.challenge")
-    expected_token = frappe.db.get_single_value("Whatsapp Settings", "webhook_verify_token")
+    expected_token = frappe.db.get_single_value(
+        "Whatsapp Settings", "webhook_verify_token"
+    )
 
     if frappe.form_dict.get("hub.verify_token") != expected_token:
         frappe.throw("Verify token does not match")
 
     return Response(meta_challenge, status=200)
-

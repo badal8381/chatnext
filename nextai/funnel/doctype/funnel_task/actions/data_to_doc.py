@@ -6,7 +6,7 @@ from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
-from nextai.utils import send_authed_core_request
+from nextai.utils import send_authorized_core_request
 
 
 def data_to_doc(action_node, variables):
@@ -64,7 +64,7 @@ def data_to_doc(action_node, variables):
         "origin": host or "http://127.0.0.1:8000",
     }
 
-    response = send_authed_core_request(
+    response = send_authorized_core_request(
         payload,
         "POST",
         "chatnext_core.clients.ai_client.create_doctype",

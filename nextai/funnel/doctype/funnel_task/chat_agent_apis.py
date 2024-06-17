@@ -1,7 +1,7 @@
 import frappe
 
 from nextai.funnel.doctype.funnel_task.utils.set_funnel_user import set_funnel_user
-from nextai.utils import send_authed_core_request
+from nextai.utils import send_authorized_core_request
 
 
 def interact_with_ai(assistant_id, thread_id, user_input):
@@ -11,13 +11,13 @@ def interact_with_ai(assistant_id, thread_id, user_input):
         'thread_id': thread_id,
         'user_input': user_input
     }
-    response = send_authed_core_request(payload, "POST", core_method)
+    response = send_authorized_core_request(payload, "POST", core_method)
     return response.json().get('message')
 
 
 def create_thread():
     core_method = 'chatnext_core.clients.ai_assistant_client.create_thread'
-    response = send_authed_core_request({}, "GET", core_method)
+    response = send_authorized_core_request({}, "GET", core_method)
     return response.json().get('message')
 
 
@@ -120,7 +120,7 @@ User Must Provide: {', '.join(required_params)}
     }]
 
     core_method = 'chatnext_core.clients.ai_assistant_client.create_assistant?all_fields=1'
-    response = send_authed_core_request({
+    response = send_authorized_core_request({
         'name': agent_name,
         'instructions': instructions,
         'tools': tools,
@@ -136,7 +136,7 @@ def get_ai_assistant_list():
     core_method = 'chatnext_core.clients.ai_assistant_client.get_list'
     if api_key:
         core_method += '?api_key=' + api_key
-    response = send_authed_core_request({}, "GET", core_method)
+    response = send_authorized_core_request({}, "GET", core_method)
     return response.json().get('message')
 
 
@@ -148,5 +148,5 @@ def delete_ai_assistant(**kwargs):
     core_method = 'chatnext_core.clients.ai_assistant_client.delete_assistant?assistant_id=' + assistant_id
     if api_key:
         core_method += '&api_key=' + api_key
-    response = send_authed_core_request({}, "DELETE", core_method)
+    response = send_authorized_core_request({}, "DELETE", core_method)
     return response.json().get('message')

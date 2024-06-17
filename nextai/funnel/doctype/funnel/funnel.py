@@ -2,9 +2,6 @@
 # For license information, please see license.txt
 import frappe
 from frappe.model.document import Document
-from werkzeug.wrappers import Response
-from frappe import PermissionError
-import json
 
 
 class Funnel(Document):
@@ -29,7 +26,9 @@ class Funnel(Document):
             as_list=False,
         )
         for previous_funnel in previous_published_funnels:
-            previous_funnel_doc = frappe.get_doc("Funnel Published", previous_funnel.name)
+            previous_funnel_doc = frappe.get_doc(
+                "Funnel Published", previous_funnel.name
+            )
             previous_funnel_doc.published = 0
             previous_funnel_doc.save()
 
@@ -38,6 +37,13 @@ class Funnel(Document):
         self.unpublish()
         self.reload()
         self.archived = 1
+        self.save()
+
+    @frappe.whitelist()
+    def unarchive(self):
+        self.reload()
+        self.archived = 0
+        self.status = "draft"
         self.save()
 
     def update_status(self):
@@ -54,10 +60,38 @@ class Funnel(Document):
                 self.status = "updated"
                 self.save()
 
+    def can_write(self):
+        user = frappe.session.user
+
+        if user == "Administrator" or self.owner == user:
+            return True
+
+        user_roles = [
+            role_dict["role"]
+            for role_dict in frappe.get_all(
+                "Has Role", filters={"parent": user}, fields=["role"]
+            )
+        ]
+
+        if not len(user_roles):
+            return False
+
+        doc_before_save = self.get_doc_before_save()
+
+        funnel_access = doc_before_save.funnel_access
+        if not len(funnel_access):
+            return False
+
+        for access in funnel_access:
+            if access.role in user_roles and access.can_modify:
+                return True
+
+        return False
+
     def on_update(self):
+        if not self.can_write():
+            frappe.throw("You don't have permission to modify this funnel")
         self.update_status()
-
-
 
 
 @frappe.whitelist()
@@ -66,8 +100,13 @@ def check_funnel_permission():
     funnels = frappe.get_all("Funnel", fields=["*"], filters={"owner": user_id})
     if user_id != "Administrator":
         roles = frappe.get_roles(user_id)
-        if "Funnel Admin" not in roles and "Funnel Manager" not in roles and len(funnels) == 0:
+        if (
+            "Funnel Admin" not in roles
+            and "Funnel Manager" not in roles
+            and len(funnels) == 0
+        ):
             return False
-        else: return True 
-        
+        else:
+            return True
+
     return True
