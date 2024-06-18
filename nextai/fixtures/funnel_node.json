@@ -118,11 +118,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Exec Dot Path",
-  "modified": "2023-12-21 17:42:34.518292",
+  "modified": "2024-06-18 11:33:44.123832",
   "name": "frappe_exec_dotted_path",
   "node_name": "frappe_exec_dotted_path",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  },
  {
@@ -202,11 +202,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Update Doc",
-  "modified": "2023-12-09 00:28:23.959269",
+  "modified": "2024-06-18 11:32:01.577105",
   "name": "update_doctype",
   "node_name": "update_doctype",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  },
  {
@@ -223,7 +223,7 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Create Doc",
-  "modified": "2023-12-19 22:59:05.509205",
+  "modified": "2024-06-18 11:32:29.741237",
   "name": "create_doctype",
   "node_name": "create_doctype",
   "python_function_dotted_path": null,
@@ -727,11 +727,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Data to Doc",
-  "modified": "2024-06-10 22:29:13.234677",
+  "modified": "2024-06-18 11:33:55.826918",
   "name": "data_to_doc",
   "node_name": "data_to_doc",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  },
  {
@@ -748,11 +748,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Apply OCR",
-  "modified": "2023-12-09 00:41:43.213465",
+  "modified": "2024-06-18 11:31:40.508224",
   "name": "file_to_ocr",
   "node_name": "file_to_ocr",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  },
  {
@@ -1210,11 +1210,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Call API or Webhook",
-  "modified": "2024-04-30 16:17:01.502666",
+  "modified": "2024-06-18 11:34:24.514487",
   "name": "call_api",
   "node_name": "call_api",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  },
  {
@@ -1231,11 +1231,11 @@
   "is_custom": 0,
   "is_enabled": 1,
   "label": "Loop Array",
-  "modified": "2024-06-07 16:01:18.648328",
+  "modified": "2024-06-18 11:31:26.701221",
   "name": "split_array",
   "node_name": "split_array",
   "python_function_dotted_path": null,
-  "show_error_handle": 0,
+  "show_error_handle": 1,
   "trigger_event_name": null
  }
 ]

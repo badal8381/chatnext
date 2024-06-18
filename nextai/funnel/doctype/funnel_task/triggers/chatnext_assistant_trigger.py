@@ -51,6 +51,17 @@ def trigger(definition_name, variables=None):
     if page_type == "doctype" and not variables.get("docname"):
         raise frappe.ValidationError("Missing docname")
 
+    if (
+        page_type == "doctype"
+        and "docname" in variables
+        and "doctype" in definition_data
+    ):
+        docname = variables.get("docname")
+        doctype = definition_data.get("doctype")
+        doc = frappe.get_doc(doctype, docname)
+        if doc:
+            variables["doc"] = doc.as_dict()
+
     # create workflow
     workflow = frappe.get_doc(
         {
