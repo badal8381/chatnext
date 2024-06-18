@@ -11,6 +11,7 @@ class Funnel(Document):
             raise frappe.ValidationError("Funnel is already published")
         self.reload()
         self.status = "published"
+        self.archived = 0
         self.save()
         new_published_funnel = frappe.new_doc("Funnel Published")
         new_published_funnel.funnel = self.name
