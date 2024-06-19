@@ -95,6 +95,7 @@ const knownFunnelNodes = [
   'add_tags_to_doc',
   'create_google_meet_link',
   'call_api',
+  'on_submit_assistant_trigger',
 ]
 
 const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']

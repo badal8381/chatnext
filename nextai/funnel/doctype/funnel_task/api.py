@@ -201,5 +201,35 @@ def get_chatnext_assistant_trigger_list(
         values=values,
         as_dict=1,
     )
-
     return get_executable_trigger_nodes(nodes)
+
+
+# nextai.funnel.doctype.funnel_task.api.get_on_submit_assistant_trigger_list
+@frappe.whitelist()
+def get_on_submit_assistant_trigger_list(doctype):
+    if not doctype:
+        raise frappe.ValidationError("Missing doctype")
+
+    nodes = frappe.db.sql(
+        """
+            SELECT *
+            FROM `tabFunnel Definition`
+            WHERE
+                element_type = "Trigger"
+                AND parenttype = "Funnel Published"
+                AND parent in (
+                    select name
+                    from `tabFunnel Published`
+                    where
+                        published = 1
+                )
+                AND `type` = "on_submit_assistant_trigger"
+                and JSON_UNQUOTE(
+                    JSON_EXTRACT(`data`, '$.selectDoctype')
+                ) = %(doctype)s
+        """,
+        values={"doctype": doctype},
+        as_dict=1,
+    )
+
+    return nodes

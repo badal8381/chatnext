@@ -8,6 +8,7 @@ after_install = "nextai.install.after_install"
 
 app_include_js = [
     "add_to_funnel.bundle.js",
+    "form_on_submit.bundle.js",
     "chatnext-app.bundle.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
