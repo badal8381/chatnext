@@ -41,6 +41,8 @@ const knownFunnelNodes = [
   'wait_node',
   'var_filter',
   'split_array',
+  'chatgpt_message',
+  'chatgpt_multi_prompt',
   'send_mail',
   'send_bulk_mail',
   'example_custom_action',

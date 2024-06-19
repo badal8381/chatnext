@@ -95,6 +95,8 @@ from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import (
 from . import node_names
 from . import task_states
 from .actions.call_api import call_api
+from .actions.chatgpt_message import chatgpt_message
+from .actions.chatgpt_multi_prompt import chatgpt_multi_prompt
 from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
 from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_question_single_choice import (
@@ -275,6 +277,10 @@ def execute_node(action_node, variables):
             return call_api(action_node, variables)
         case node_names.split_array:
             return split_array(action_node, variables)
+        case node_names.chatgpt_message:
+            return chatgpt_message(action_node, variables)
+        case node_names.chatgpt_multi_prompt:
+            return chatgpt_multi_prompt(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 
@@ -482,7 +488,7 @@ def execute_all_pending_tasks():
         workflows = get_finished_workflows()
         for workflow in workflows:
             update_workflow(workflow.name, status="finished")
-            
+
     except Exception as e:
         error(str(e))
 

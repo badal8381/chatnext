@@ -5,6 +5,7 @@ import uuid
 import frappe
 
 from nextai.core_handshake import is_chatbot_enabled, send_authorized_core_request
+from nextai.utils import send_core_request
 
 
 def core_request():
@@ -40,7 +41,7 @@ def validate():
             "scopes": client.scopes,
         }
     )
-    response = create_core_request(
+    response = send_core_request(
         payload, "GET", "chatnext_core.chatnext_handshake.validate_chatnext_token"
     )
     if not response.json().get("message"):

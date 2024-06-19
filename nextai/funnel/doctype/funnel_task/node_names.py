@@ -49,6 +49,8 @@ add_tags_to_doc = "add_tags_to_doc"
 create_google_meet_link = "create_google_meet_link"
 call_api = "call_api"
 split_array = "split_array"
+chatgpt_message = "chatgpt_message"
+chatgpt_multi_prompt = "chatgpt_multi_prompt"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
