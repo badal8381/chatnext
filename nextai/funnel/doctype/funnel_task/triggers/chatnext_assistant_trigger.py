@@ -6,9 +6,6 @@ import frappe
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_form_question import (
     chatnext_assistant_form_question,
 )
-from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_question_single_choice import (
-    chatnext_assistant_question_single_choice,
-)
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_text_question import (
     chatnext_assistant_text_question,
 )
@@ -204,35 +201,7 @@ def add_user_message(session_id: str, message: str):
     frappe.db.commit()
 
     chatnext_assistant_text_question(session_id, message, user_id)
-    chatnext_assistant_question_single_choice(session_id, message, user_id)
     return True
-
-
-# nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
-@frappe.whitelist()
-def create_new_conversation(message: str):
-    user_id = frappe.session.user
-    set_funnel_user()
-
-    session_id = str(uuid.uuid4())
-    # create conversation
-    conversation = frappe.get_doc(
-        {
-            "doctype": "CNA Conversation",
-            "status": "default",
-            "user": user_id,
-            "session": session_id,
-            "id": str(uuid.uuid4()),
-            "author": "User",
-            "message_type": "Text",
-            "message": message,
-        }
-    )
-    conversation.insert(ignore_permissions=True)
-    frappe.db.commit()
-
-    chatnext_assistant_text_question(session_id, message, user_id)
-    return {"session": session_id}
 
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.on_complete_ui_action

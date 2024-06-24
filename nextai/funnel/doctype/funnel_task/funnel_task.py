@@ -97,6 +97,7 @@ from . import task_states
 from .actions.call_api import call_api
 from .actions.chatgpt_message import chatgpt_message
 from .actions.chatgpt_multi_prompt import chatgpt_multi_prompt
+from .actions.chatnext_assistant_ai_qa_agent import chatnext_assistant_ai_qa_agent
 from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
 from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_question_single_choice import (
@@ -281,6 +282,8 @@ def execute_node(action_node, variables):
             return chatgpt_message(action_node, variables)
         case node_names.chatgpt_multi_prompt:
             return chatgpt_multi_prompt(action_node, variables)
+        case node_names.chatnext_assistant_ai_qa_agent:
+            return chatnext_assistant_ai_qa_agent(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 

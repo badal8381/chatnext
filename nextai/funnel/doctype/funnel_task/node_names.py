@@ -51,6 +51,7 @@ call_api = "call_api"
 split_array = "split_array"
 chatgpt_message = "chatgpt_message"
 chatgpt_multi_prompt = "chatgpt_multi_prompt"
+chatnext_assistant_ai_qa_agent = "chatnext_assistant_ai_qa_agent"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

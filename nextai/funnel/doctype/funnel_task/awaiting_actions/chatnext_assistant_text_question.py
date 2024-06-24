@@ -3,7 +3,8 @@ import traceback
 
 import frappe
 
-from nextai.funnel.doctype.funnel_task import task_states, node_names
+from nextai.funnel.doctype.funnel_task import node_names
+from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.add_chatnext_assistant_message import (
     add_bot_message,
@@ -18,33 +19,31 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 )
 from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 from nextai.funnel.doctype.funnel_task.utils.validate_input import is_valid_input
+from .chatnext_assistant_ai_qa_agent import chatnext_assistant_ai_qa_agent
+from .chatnext_assistant_question_single_choice import (
+    chatnext_assistant_question_single_choice,
+)
 
 
-def get_awaiting_assistant_text_question_tasks(session_id, order_by="creation", desc=1):
+def get_awaiting_assistant_tasks(session_id, node_types, order_by="creation", desc=1):
     values = {
         "session_id": session_id,
         "execution_status": task_states.AWAITING_TRIGGER,
         "order_by": order_by,
         "desc": "desc" if desc else "",
+        "target_node_name": node_types,
     }
     nodes = frappe.db.sql(
         """
-      SELECT
-            *
-        FROM
-            `tabFunnel Task`
+        SELECT * FROM `tabFunnel Task`
         WHERE
             execution_status =  %(execution_status)s and
+            target_node_name in %(target_node_name)s and
             workflow in (
-                SELECT
-                    name
-                FROM
-                    `tabFunnel Workflow`
-                WHERE
-                    JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.session_id')) = %(session_id)s
+                SELECT name FROM `tabFunnel Workflow`
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.session_id')) = %(session_id)s
             )
-        ORDER BY 
-            %(order_by)s %(desc)s
+        ORDER BY %(order_by)s %(desc)s
     """,
         values=values,
         as_dict=1,
@@ -53,17 +52,49 @@ def get_awaiting_assistant_text_question_tasks(session_id, order_by="creation", 
 
 
 def chatnext_assistant_text_question(session_id, message, user_id):
-    awaiting_tasks = get_awaiting_assistant_text_question_tasks(session_id)
-    has_awaiting_task = False
+    assistant_text_answer_node_types = [
+        node_names.chatnext_assistant_text_question,
+        node_names.chatnext_assistant_question_single_choice,
+        node_names.chatnext_assistant_ai_qa_agent,
+    ]
+    awaiting_tasks = get_awaiting_assistant_tasks(
+        session_id, assistant_text_answer_node_types
+    )
+    had_awaiting_task = False
     if len(awaiting_tasks):
         for task in awaiting_tasks:
-            # this would execute only once
-            no_matched_action = False
             try:
+                workflow_name = task.workflow
+                workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
+                variables = frappe.parse_json(workflow_doc.variables)
                 action_node = get_action_node_from_id(task.target_node_id)[0]
+
+                if task.target_node_name == node_names.chatnext_assistant_ai_qa_agent:
+                    had_awaiting_task = True
+                    chatnext_assistant_ai_qa_agent(
+                        action_node, task, message, variables
+                    )
+                    continue
+                if (
+                    task.target_node_name
+                    == node_names.chatnext_assistant_question_single_choice
+                ):
+                    had_awaiting_task = True
+                    chatnext_assistant_question_single_choice(
+                        action_node, task, message, variables
+                    )
+                    continue
+
+                if task.target_node_name != node_names.chatnext_assistant_text_question:
+                    continue
+
+                had_awaiting_task = True
+
+                # this would execute only once
                 node_data = json.loads(action_node.get("data"))
 
                 is_validate_answer = False
+                validation_type = None
                 if "validate_answer" in node_data:
                     is_validate_answer = node_data["validate_answer"]
                 if "validation_type" in node_data:
@@ -88,10 +119,7 @@ def chatnext_assistant_text_question(session_id, message, user_id):
 
                 else:
                     if action_node.type == node_names.chatnext_assistant_text_question:
-                        has_awaiting_task = True
-                        workflow_name = task.workflow
-                        workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
-                        variables = frappe.parse_json(workflow_doc.variables)
+                        had_awaiting_task = True
                         answer_var = node_data["answer_var"]
                         variables[answer_var] = message
 
@@ -119,8 +147,7 @@ def chatnext_assistant_text_question(session_id, message, user_id):
                         "stack_trace": stack_trace,
                     },
                 )
-            if not no_matched_action:
-                break
-    if not has_awaiting_task:
-        # no pending message found can initiate new sub-conversation to a new conversation
+
+    if not had_awaiting_task:
+        # can initiate new conversation / sub-conversation
         pass
