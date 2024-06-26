@@ -93,6 +93,7 @@ const knownFunnelNodes = [
   'chatnext_assistant_question_single_choice',
   'chatnext_assistant_close_modal',
   'add_tags_to_doc',
+  'chatnext_assistant_ai_qa_agent',
   'create_google_meet_link',
   'call_api',
   'on_submit_assistant_trigger',
