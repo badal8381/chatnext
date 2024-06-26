@@ -3,6 +3,7 @@
 import json
 import time
 import traceback
+from datetime import datetime
 from hashlib import blake2b
 
 import frappe
@@ -126,6 +127,9 @@ from .utils.update_workflow import update_workflow
 
 
 class FunnelTask(Document):
+    def execute(self):
+        execute_task(self)
+
     def autoname(self):
         try:
             site_hash = blake2b(digest_size=8)
@@ -295,6 +299,8 @@ def execute_task(task):
     except:
         pass
 
+    exec_start_time = datetime.now()
+    exec_delays = []
     update_task_status(task, task_states.EXECUTING)
 
     target_node_id = task.target_node_id
@@ -330,7 +336,9 @@ def execute_task(task):
             pass
 
         try:
+            exec_delays.append((datetime.now() - exec_start_time).total_seconds())
             return_data = execute_node(action_node, variables)
+            exec_delays.append((datetime.now() - exec_start_time).total_seconds())
             node_data = frappe.parse_json(action_node.data)
             variable_path_for_output = node_data.get("variable_path_for_output")
             if variable_path_for_output:
@@ -351,8 +359,10 @@ def execute_task(task):
                         task.name,
                         task_info={
                             "error": str(e),
+                            "parent_exec_delays": exec_delays,
                         },
                         target_node_name=action_node.type,
+                        target_node=action_node,
                     )
                 has_tasks_to_execute = True
             raise e
@@ -360,10 +370,16 @@ def execute_task(task):
     except Exception as e:
         exec_trace = str(traceback.format_exc()).split("\n")
         stack_trace = traceback.format_stack()
+        exec_delays.append((datetime.now() - exec_start_time).total_seconds())
         return update_task_status(
             task,
             task_states.FAILED,
-            {"error": str(e), "exec_trace": exec_trace, "stack_trace": stack_trace},
+            {
+                "error": str(e),
+                "exec_trace": exec_trace,
+                "stack_trace": stack_trace,
+                "exec_delays": exec_delays,
+            },
         )
 
     result = return_data.get("result") or None
@@ -374,11 +390,14 @@ def execute_task(task):
     skip_task_update = return_data.get("skip_task_update") or False
     mark_as_cancelled = return_data.get("mark_as_cancelled") or False
 
+    exec_delays.append((datetime.now() - exec_start_time).total_seconds())
     if not skip_task_update:
         new_state = (
             task_states.CANCELLED if mark_as_cancelled else task_states.COMPLETED
         )
-        update_task_status(task, new_state, result)
+        update_task_status(
+            task, new_state, {"exec_result": result, "exec_delays": exec_delays}
+        )
 
     if skip_task_creation:
         return False
@@ -392,14 +411,23 @@ def execute_task(task):
     else:
         next_action_nodes = get_next_action_nodes(target_node_id)
     # create new tasks
+    exec_delays.append((datetime.now() - exec_start_time).total_seconds())
     for action_node in next_action_nodes:
+        try:
+            updated_task_info = {**task_info, "parent_exec_delays": exec_delays}
+        except Exception as e:
+            updated_task_info = {
+                "task_info": task_info,
+                "parent_exec_delays": exec_delays,
+            }
         create_new_task(
             task.workflow,
             action_node.id,
             target_node_id,
             task.name,
-            task_info=task_info,
+            task_info=updated_task_info,
             target_node_name=action_node.type,
+            target_node=action_node,
         )
         # , after=execute_after)
 
