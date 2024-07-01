@@ -54,7 +54,7 @@ override_doctype_class = {
 }
 
 doctype_js = {
-    "Web Form": "nextai/client_scripts/web_form.js",
+    # "Web Form": "nextai/client_scripts/web_form.js",
     "Lead": "nextai/client_scripts/lead.js",
     "User": "public/js/session_script.js",
     "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
