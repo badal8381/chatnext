@@ -20,7 +20,8 @@
   {
    "fieldname": "type",
    "fieldtype": "Data",
-   "label": "Type"
+   "label": "Type",
+   "search_index": 1
   },
   {
    "fieldname": "data",
@@ -50,29 +51,37 @@
   },
   {
    "fieldname": "targethandle",
-   "fieldtype": "Small Text",
-   "label": "targetHandle"
+   "fieldtype": "Data",
+   "label": "targetHandle",
+   "length": 1000,
+   "search_index": 1
   },
   {
    "fieldname": "target",
-   "fieldtype": "Small Text",
-   "label": "target"
+   "fieldtype": "Data",
+   "label": "target",
+   "length": 1000,
+   "search_index": 1
   },
   {
    "fieldname": "sourcehandle",
-   "fieldtype": "Small Text",
-   "label": "sourceHandle"
+   "fieldtype": "Data",
+   "label": "sourceHandle",
+   "length": 1000,
+   "search_index": 1
   },
   {
    "fieldname": "source",
-   "fieldtype": "Small Text",
-   "label": "source"
+   "fieldtype": "Data",
+   "label": "source",
+   "length": 1000,
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-06-26 18:39:47.564017",
+ "modified": "2024-06-28 16:25:13.651303",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Definition",

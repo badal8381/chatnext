@@ -31,7 +31,8 @@
    "in_list_view": 1,
    "label": "Funnel Definition",
    "options": "Funnel Definition",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "funnel",
@@ -42,7 +43,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-22 16:25:41.294239",
+ "modified": "2024-06-28 16:21:41.587031",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Manual Execution Logs",

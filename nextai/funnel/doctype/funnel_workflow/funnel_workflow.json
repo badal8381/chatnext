@@ -20,7 +20,8 @@
    "label": "Funnel",
    "options": "Funnel Published",
    "read_only": 1,
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "variables",
@@ -37,17 +38,19 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "running\nfinished\nstopped\nfailed",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "priority",
    "fieldtype": "Int",
-   "label": "Priority"
+   "label": "Priority",
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-29 16:44:55.302533",
+ "modified": "2024-06-28 16:26:01.209119",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Workflow",

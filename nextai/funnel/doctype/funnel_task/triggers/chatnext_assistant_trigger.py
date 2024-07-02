@@ -3,6 +3,7 @@ import uuid
 
 import frappe
 
+from nextai.funnel.doctype.funnel_task.api import get_chatnext_assistant_trigger_list
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_form_question import (
     chatnext_assistant_form_question,
 )
@@ -15,18 +16,23 @@ from nextai.funnel.doctype.funnel_task.funnel_task import (
 )
 from nextai.funnel.doctype.funnel_task.utils.can_execute_funnel import can_execute
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
+from nextai.funnel.doctype.funnel_task.utils.find_best_text_match import (
+    find_best_text_match,
+)
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_action_nodes_from_trigger,
 )
 
+cna_conversation_doctype = "CNA Conversation"
+
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.trigger
 @frappe.whitelist()
-def trigger(definition_name, variables=None):
+def trigger(definition_name, variables=None, skip_first_message=False, session_id=None):
     if variables is None:
         variables = {}
 
-    session_id = str(uuid.uuid4())
+    session_id = session_id or str(uuid.uuid4())
     trigger_doc = frappe.get_doc("Funnel Definition", definition_name)
     published_funnel = frappe.get_doc("Funnel Published", trigger_doc.parent)
 
@@ -80,28 +86,29 @@ def trigger(definition_name, variables=None):
     workflow.reload()
 
     # create conversation
-    conversation = frappe.get_doc(
-        {
-            "doctype": "CNA Conversation",
-            "status": "default",
-            "user": user_id,
-            "session": session_id,
-            "id": str(uuid.uuid4()),
-            "author": "User",
-            "message_type": "Trigger",
-            "message": json.dumps(
-                {
-                    "name_of_action": definition_data.get("name_of_action"),
-                    "page_type": definition_data.get("page_type"),
-                    "definition": trigger_doc.name,
-                    **variables,
-                },
-                default=str,
-                indent=2,
-            ),
-        }
-    )
-    conversation.insert(ignore_permissions=True)
+    if not skip_first_message:
+        conversation = frappe.get_doc(
+            {
+                "doctype": cna_conversation_doctype,
+                "status": "default",
+                "user": user_id,
+                "session": session_id,
+                "id": str(uuid.uuid4()),
+                "author": "User",
+                "message_type": "Trigger",
+                "message": json.dumps(
+                    {
+                        "name_of_action": definition_data.get("name_of_action"),
+                        "page_type": definition_data.get("page_type"),
+                        "definition": trigger_doc.name,
+                        **variables,
+                    },
+                    default=str,
+                    indent=2,
+                ),
+            }
+        )
+        conversation.insert(ignore_permissions=True)
 
     # enqueue next actions
     actions = get_action_nodes_from_trigger(trigger_doc.id)
@@ -126,7 +133,7 @@ def submit_form(message_id, data):
     set_funnel_user()
 
     form_conversation = frappe.get_doc(
-        "CNA Conversation",
+        cna_conversation_doctype,
         {
             "id": message_id,
             "message_type": "Form",
@@ -139,7 +146,7 @@ def submit_form(message_id, data):
     # create conversation
     conversation = frappe.get_doc(
         {
-            "doctype": "CNA Conversation",
+            "doctype": cna_conversation_doctype,
             "status": "submitted",
             "user": user_id,
             "session": session_id,
@@ -180,14 +187,14 @@ def add_user_message(session_id: str, message: str):
     set_funnel_user()
 
     if not frappe.db.exists(
-        "CNA Conversation", {"session": session_id, "user": user_id}
+        cna_conversation_doctype, {"session": session_id, "user": user_id}
     ):
         raise frappe.ValidationError("Conversation not found")
 
     # create conversation
     conversation = frappe.get_doc(
         {
-            "doctype": "CNA Conversation",
+            "doctype": cna_conversation_doctype,
             "status": "default",
             "user": user_id,
             "session": session_id,
@@ -204,13 +211,76 @@ def add_user_message(session_id: str, message: str):
     return True
 
 
+# nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
+@frappe.whitelist()
+def create_new_conversation(
+    message: str, route: str, page_type: str = "", page_name: str = "", variables=None
+):
+    # show error message to user
+    session_id = str(uuid.uuid4())
+    user_id = frappe.session.user
+
+    # create conversation
+    conversation = frappe.get_doc(
+        {
+            "doctype": cna_conversation_doctype,
+            "status": "default",
+            "user": user_id,
+            "session": session_id,
+            "id": str(uuid.uuid4()),
+            "author": "User",
+            "message_type": "Text",
+            "message": message,
+        }
+    )
+    conversation.insert(ignore_permissions=True)
+    frappe.db.commit()
+
+    executable_triggers = get_chatnext_assistant_trigger_list(
+        route, page_type, page_name
+    )
+    trigger_commands = [
+        {"command": json.loads(t.data).get("name_of_action"), "definition": t}
+        for t in executable_triggers
+    ]
+    best_suitable_command = find_best_text_match(
+        [t["command"] for t in trigger_commands], message
+    )
+    if best_suitable_command:
+        best_suitable_trigger_definition = [
+            t["definition"]
+            for t in trigger_commands
+            if best_suitable_command.strip().lower() == t["command"].strip().lower()
+        ]
+        if len(best_suitable_trigger_definition) > 0:
+            return trigger(
+                best_suitable_trigger_definition[0].name, variables, True, session_id
+            )
+
+    conversation = frappe.get_doc(
+        {
+            "doctype": cna_conversation_doctype,
+            "status": "default",
+            "user": user_id,
+            "session": session_id,
+            "id": str(uuid.uuid4()),
+            "author": "Bot",
+            "message_type": "Text",
+            "message": "Could not understand what you want to say, please try again",
+        }
+    )
+    conversation.insert(ignore_permissions=True)
+
+    return {"session": session_id}
+
+
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.on_complete_ui_action
 @frappe.whitelist()
 def on_complete_ui_action(message_id: str):
     user_id = frappe.session.user
     set_funnel_user()
     ui_action_conversation = frappe.get_doc(
-        "CNA Conversation",
+        cna_conversation_doctype,
         {
             "id": message_id,
             "message_type": "UI Action",

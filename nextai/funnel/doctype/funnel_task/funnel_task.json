@@ -19,7 +19,8 @@
    "fieldname": "trigger_after",
    "fieldtype": "Datetime",
    "label": "Trigger After",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "execution_status",
@@ -27,7 +28,8 @@
    "in_list_view": 1,
    "label": "Execution Status",
    "options": "pending\nawaiting_trigger\nexecuting\ncancelled\ncompleted\nfailed",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "result",
@@ -40,7 +42,8 @@
    "in_list_view": 1,
    "label": "Target Node Id",
    "read_only": 1,
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "parent_task",
@@ -66,18 +69,20 @@
    "fieldtype": "Link",
    "label": "Workflow",
    "options": "Funnel Workflow",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "target_node_name",
    "fieldtype": "Data",
    "label": "Target Node Name",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-19 13:21:11.800875",
+ "modified": "2024-06-28 16:22:09.012640",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Task",

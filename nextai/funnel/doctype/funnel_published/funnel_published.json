@@ -20,7 +20,8 @@
    "fieldname": "published",
    "fieldtype": "Check",
    "label": "Published",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "funnel",
@@ -43,7 +44,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-05-28 15:52:28.519617",
+ "modified": "2024-06-28 16:21:31.350415",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Published",

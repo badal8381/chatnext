@@ -168,6 +168,7 @@ def get_chatnext_assistant_trigger_list(
             raise frappe.ValidationError("Missing page name")
     values = {"page_name": page_name, "page_type": page_type, "route": route}
 
+    # TODO: optimize this query
     nodes = frappe.db.sql(
         """
             SELECT *, (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
@@ -201,6 +202,7 @@ def get_chatnext_assistant_trigger_list(
         values=values,
         as_dict=1,
     )
+    # TODO: optimize this
     return get_executable_trigger_nodes(nodes)
 
 
