@@ -113,6 +113,16 @@ def send_mail(action_node, variables):
         extra_email_args["doctype"] = doctype
         extra_email_args["name"] = docname
 
+        if node_data.get("attach_print"):
+            print_format = node_data.get("print_format")
+            attachments.append(
+                frappe.attach_print(
+                    doctype,
+                    docname,
+                    print_format=print_format if print_format else None,
+                )
+            )
+
     create_email(
         recipients=email_recepients,
         subject=subject,
