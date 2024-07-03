@@ -28,7 +28,7 @@ def send_authorized_core_request(payload, request_type, method, headers=None):
 
 
 def send_authed_core_request(payload, request_type, method, headers=None):
-    return send_authorized_core_request(payload, request_type, method, headers=None)
+    return send_authorized_core_request(payload, request_type, method, headers)
 
 
 def send_core_request(payload, request_type, method, headers=None):

@@ -104,6 +104,7 @@ from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_question_single_choice import (
     chatnext_assistant_question_single_choice,
 )
+from .actions.chatnext_assistant_show_file import chatnext_assistant_show_file
 from .actions.chatnext_assistant_text_question import chatnext_assistant_text_question
 from .actions.on_email_reply import on_email_reply
 from .actions.on_email_seen import on_email_seen
@@ -288,6 +289,8 @@ def execute_node(action_node, variables):
             return chatgpt_multi_prompt(action_node, variables)
         case node_names.chatnext_assistant_ai_qa_agent:
             return chatnext_assistant_ai_qa_agent(action_node, variables)
+        case node_names.chatnext_assistant_show_file:
+            return chatnext_assistant_show_file(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 

@@ -51,7 +51,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Message Type",
-   "options": "Trigger\nText\nForm\nSubmission\nUI Action\nSingle Choice\nLoader",
+   "options": "Trigger\nText\nForm\nSubmission\nUI Action\nSingle Choice\nLoader\nPreview",
    "reqd": 1
   },
   {
@@ -75,7 +75,7 @@
   }
  ],
  "links": [],
- "modified": "2024-06-28 16:28:04.469227",
+ "modified": "2024-07-03 21:22:26.293234",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "CNA Conversation",
