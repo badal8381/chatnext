@@ -16,6 +16,9 @@ from nextai.funnel.doctype.funnel_task.funnel_task import (
 )
 from nextai.funnel.doctype.funnel_task.utils.can_execute_funnel import can_execute
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
+from nextai.funnel.doctype.funnel_task.utils.extract_data_from_text import (
+    extract_data_from_text,
+)
 from nextai.funnel.doctype.funnel_task.utils.find_best_text_match import (
     find_best_text_match,
 )
@@ -253,6 +256,22 @@ def create_new_conversation(
             if best_suitable_command.strip().lower() == t["command"].strip().lower()
         ]
         if len(best_suitable_trigger_definition) > 0:
+            published_funnel = frappe.get_doc(
+                "Funnel Published", best_suitable_trigger_definition[0].parent
+            )
+            funnel = frappe.get_doc("Funnel", published_funnel.funnel)
+            extracted_data = extract_data_from_text(
+                message, best_suitable_command, funnel.assistant_form_fields
+            )
+            print(extracted_data)
+            if not variables:
+                variables = {}
+
+            variables = {
+                "common_assistant_prefill_data": json.loads(extracted_data),
+                **variables,
+            }
+
             return trigger(
                 best_suitable_trigger_definition[0].name, variables, True, session_id
             )

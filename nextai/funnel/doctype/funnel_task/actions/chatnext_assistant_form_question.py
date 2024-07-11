@@ -28,6 +28,11 @@ def chatnext_assistant_form_question(action_node, variables):
     prefill_data = action_data.get("prefill_data")
     prefill_data = format_with_variables(prefill_data, variables)
 
+    prefill_data = {
+        **variables.get("common_assistant_prefill_data", {}),
+        **(json.loads(prefill_data) if prefill_data else {}),
+    }
+
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",
@@ -40,7 +45,7 @@ def chatnext_assistant_form_question(action_node, variables):
             "message": json.dumps(
                 {
                     "form": json.loads(formio_data) if formio_data else {},
-                    "prefill_data": json.loads(prefill_data) if prefill_data else {},
+                    "prefill_data": prefill_data,
                 },
                 indent=2,
                 default=str,

@@ -14,7 +14,8 @@
   "funnel_definition",
   "viewport",
   "variable_list",
-  "funnel_access"
+  "funnel_access",
+  "assistant_form_fields"
  ],
  "fields": [
   {
@@ -67,10 +68,16 @@
    "fieldtype": "Table",
    "label": "Funnel Access",
    "options": "Funnel Access"
+  },
+  {
+   "fieldname": "assistant_form_fields",
+   "fieldtype": "Code",
+   "label": "Assistant Form Fields",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2024-06-28 16:35:36.205765",
+ "modified": "2024-07-10 12:52:21.653242",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",
