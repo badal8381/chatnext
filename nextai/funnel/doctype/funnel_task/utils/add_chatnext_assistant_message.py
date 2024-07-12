@@ -1,10 +1,13 @@
-from typing import Any
 import uuid
+
 import frappe
+
 from nextai.funnel.doctype.funnel_task.funnel_task import set_funnel_user
 
 
-def add_bot_message(session_id: str, message: str, user_id):
+def add_bot_message(
+    session_id: str, message: str, user_id: str, status: str = "default"
+):
     set_funnel_user()
 
     if not frappe.db.exists(
@@ -16,7 +19,7 @@ def add_bot_message(session_id: str, message: str, user_id):
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",
-            "status": "default",
+            "status": status,
             "user": user_id,
             "session": session_id,
             "id": str(uuid.uuid4()),

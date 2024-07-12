@@ -25,7 +25,7 @@ def chatnext_assistant_text_question(action_node, variables):
         {
             "doctype": "CNA Conversation",
             # TODO: change to pending add the code to handle it (also frontend)
-            "status": "default",
+            "status": "pending",
             "user": user_id,
             "session": session,
             "id": str(uuid.uuid4()),

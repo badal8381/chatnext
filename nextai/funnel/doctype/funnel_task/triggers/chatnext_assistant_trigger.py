@@ -8,7 +8,7 @@ from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_form_
     chatnext_assistant_form_question,
 )
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_text_question import (
-    chatnext_assistant_text_question,
+    handle_chatnext_assistant_text_response,
 )
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     set_funnel_user,
@@ -210,17 +210,22 @@ def add_user_message(session_id: str, message: str):
     conversation.insert(ignore_permissions=True)
     frappe.db.commit()
 
-    chatnext_assistant_text_question(session_id, message, user_id)
+    handle_chatnext_assistant_text_response(session_id, message, user_id)
     return True
 
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
 @frappe.whitelist()
 def create_new_conversation(
-    message: str, route: str, page_type: str = "", page_name: str = "", variables=None
+    message: str,
+    route: str,
+    page_type: str = "",
+    page_name: str = "",
+    variables=None,
+    previous_session_id: str = None,
 ):
     # show error message to user
-    session_id = str(uuid.uuid4())
+    session_id = previous_session_id
     user_id = frappe.session.user
 
     # create conversation
@@ -260,15 +265,41 @@ def create_new_conversation(
                 "Funnel Published", best_suitable_trigger_definition[0].parent
             )
             funnel = frappe.get_doc("Funnel", published_funnel.funnel)
-            extracted_data = extract_data_from_text(
+            extracted_data_string = extract_data_from_text(
                 message, best_suitable_command, funnel.assistant_form_fields
             )
-            print(extracted_data)
             if not variables:
                 variables = {}
 
+            extracted_session_data = {}
+            if previous_session_id:
+                pwf_data = {"session_id": previous_session_id, "user_id": user_id}
+                previous_workflows = frappe.db.sql(
+                    """
+                        SELECT
+                            name, status, variables
+                        FROM
+                            `tabFunnel Workflow`
+                        WHERE
+                            JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.session_id')) = %(session_id)s and
+                            JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.user_id')) = %(user_id)s
+                        order by creation desc
+                        limit 1
+                    """,
+                    values=pwf_data,
+                    as_dict=1,
+                )
+                for previous_workflow in previous_workflows:
+                    workflow_variables = json.loads(previous_workflow.variables)
+                    if "common_assistant_prefill_data" in workflow_variables:
+                        extracted_session_data = {
+                            **extracted_session_data,
+                            **workflow_variables["common_assistant_prefill_data"],
+                        }
+            extracted_data = json.loads(extracted_data_string)
+            common_assistant_prefill_data = {**extracted_session_data, **extracted_data}
             variables = {
-                "common_assistant_prefill_data": json.loads(extracted_data),
+                "common_assistant_prefill_data": common_assistant_prefill_data,
                 **variables,
             }
 

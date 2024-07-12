@@ -3,9 +3,6 @@ from nextai.utils import send_authorized_core_request
 
 
 def extract_data_from_text(text, trigger_text, data_type):
-    print(text)
-    print(trigger_text)
-    print(data_type)
     messages = [
         {
             "role": "system",

@@ -45,4 +45,4 @@ def chatnext_assistant_ai_qa_agent(action_node, task, assistant_message, variabl
         if message_text:
             user_id = variables.get("user_id")
             session_id = variables.get("session_id")
-            add_bot_message(session_id, message_text, user_id)
+            add_bot_message(session_id, message_text, user_id, "pending")

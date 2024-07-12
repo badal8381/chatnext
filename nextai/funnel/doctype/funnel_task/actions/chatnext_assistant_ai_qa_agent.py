@@ -40,7 +40,7 @@ def chatnext_assistant_ai_qa_agent(action_node, variables):
                 conversation = frappe.get_doc(
                     {
                         "doctype": "CNA Conversation",
-                        "status": "default",
+                        "status": "pending",
                         "user": user_id,
                         "session": session,
                         "id": str(uuid.uuid4()),

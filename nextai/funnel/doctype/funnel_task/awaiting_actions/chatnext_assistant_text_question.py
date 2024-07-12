@@ -51,7 +51,7 @@ def get_awaiting_assistant_tasks(session_id, node_types, order_by="creation", de
     return nodes
 
 
-def chatnext_assistant_text_question(session_id, message, user_id):
+def handle_chatnext_assistant_text_response(session_id, message, user_id):
     assistant_text_answer_node_types = [
         node_names.chatnext_assistant_text_question,
         node_names.chatnext_assistant_question_single_choice,
@@ -75,6 +75,7 @@ def chatnext_assistant_text_question(session_id, message, user_id):
                         action_node, task, message, variables
                     )
                     continue
+
                 if (
                     task.target_node_name
                     == node_names.chatnext_assistant_question_single_choice
@@ -88,6 +89,7 @@ def chatnext_assistant_text_question(session_id, message, user_id):
                 if task.target_node_name != node_names.chatnext_assistant_text_question:
                     continue
 
+                # handle text question answer
                 had_awaiting_task = True
 
                 # this would execute only once
@@ -118,22 +120,18 @@ def chatnext_assistant_text_question(session_id, message, user_id):
                     break
 
                 else:
-                    if action_node.type == node_names.chatnext_assistant_text_question:
-                        had_awaiting_task = True
-                        answer_var = node_data["answer_var"]
-                        variables[answer_var] = message
+                    answer_var = node_data["answer_var"]
+                    variables[answer_var] = message
 
-                        update_workflow(workflow_name, variables)
-                        update_task_status(task, task_states.COMPLETED, message)
+                    update_workflow(workflow_name, variables)
+                    update_task_status(task, task_states.COMPLETED, message)
 
-                        next_action_nodes = get_next_action_nodes(action_node.id)
-                        for next_node in next_action_nodes:
-                            create_new_task(
-                                workflow_name, next_node.id, action_node.id, task.name
-                            )
-                        queue_execute_pending_tasks(True)
-                    else:
-                        no_matched_action = True
+                    next_action_nodes = get_next_action_nodes(action_node.id)
+                    for next_node in next_action_nodes:
+                        create_new_task(
+                            workflow_name, next_node.id, action_node.id, task.name
+                        )
+                    queue_execute_pending_tasks(True)
 
             except Exception as e:
                 exec_trace = traceback.format_exc()
@@ -148,6 +146,4 @@ def chatnext_assistant_text_question(session_id, message, user_id):
                     },
                 )
 
-    if not had_awaiting_task:
-        # can initiate new conversation / sub-conversation
-        pass
+    return had_awaiting_task
