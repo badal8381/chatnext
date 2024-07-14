@@ -116,6 +116,7 @@ from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
+from .utils.format_with_variables import format_with_variables
 from .utils.get_action_nodes import (
     get_action_node_from_id,
     get_next_action_nodes_with_source_handle_id,
@@ -338,9 +339,22 @@ def execute_task(task):
         except:
             pass
 
+        prev_user = frappe.session.user
         try:
             exec_delays.append((datetime.now() - exec_start_time).total_seconds())
+
+            # execute node as user
+            node_data = json.loads(action_node.data)
+            if node_data.get("execute_current_node_as_user"):
+                execute_user = format_with_variables(
+                    node_data["execute_current_node_as_user"], variables
+                )
+                if execute_user:
+                    frappe.session.user = execute_user
             return_data = execute_node(action_node, variables)
+
+            # reset to prev user
+            frappe.session.user = prev_user
             exec_delays.append((datetime.now() - exec_start_time).total_seconds())
             node_data = frappe.parse_json(action_node.data)
             variable_path_for_output = node_data.get("variable_path_for_output")
@@ -348,6 +362,8 @@ def execute_task(task):
                 variables[variable_path_for_output] = return_data.get("result")
             update_workflow(task.workflow, variables)
         except Exception as e:
+            # reset to prev user
+            frappe.session.user = prev_user
             # on exec error - try to run error flow then raise same error for the error handler
             action_nodes = get_next_action_nodes_with_source_handle_id(
                 target_node_id, ON_ERROR_HANDLE_NAME
