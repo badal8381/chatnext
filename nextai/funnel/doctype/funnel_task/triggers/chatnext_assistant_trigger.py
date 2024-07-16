@@ -225,7 +225,7 @@ def create_new_conversation(
     previous_session_id: str = None,
 ):
     # show error message to user
-    session_id = previous_session_id
+    session_id = previous_session_id or str(uuid.uuid4())
     user_id = frappe.session.user
 
     # create conversation
