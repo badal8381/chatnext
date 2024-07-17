@@ -316,7 +316,7 @@ def create_new_conversation(
             "id": str(uuid.uuid4()),
             "author": "Bot",
             "message_type": "Text",
-            "message": "Could not understand what you want to say, please try again",
+            "message": "Could not understand, please try again with different query",
         }
     )
     conversation.insert(ignore_permissions=True)

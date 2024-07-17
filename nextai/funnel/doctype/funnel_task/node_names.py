@@ -53,6 +53,7 @@ chatgpt_message = "chatgpt_message"
 chatgpt_multi_prompt = "chatgpt_multi_prompt"
 chatnext_assistant_ai_qa_agent = "chatnext_assistant_ai_qa_agent"
 chatnext_assistant_show_file = "chatnext_assistant_show_file"
+chatnext_assistant_document_approval = "chatnext_assistant_document_approval"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

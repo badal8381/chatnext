@@ -10,6 +10,7 @@ app_include_js = [
     "add_to_funnel.bundle.js",
     "form_on_submit.bundle.js",
     "chatnext-app.bundle.js",
+    "/assets/nextai/js/approve_reject_button.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
@@ -57,6 +58,7 @@ doctype_js = {
     "Web Form": "nextai/client_scripts/web_form.js",
     "Lead": "nextai/client_scripts/lead.js",
     "User": "public/js/session_script.js",
+    "*": "public/js/approve_reject_button.js",
     "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
 }
 
