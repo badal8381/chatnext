@@ -65,8 +65,6 @@ def approve_reject(docname: str, approved: bool):
             }
         )
         conversation.insert(ignore_permissions=True)
-    else:
-        raise Exception(f"{funnel_task.target_node_id}, {doc.status}")
 
     funnel_workflow.variables = json.dumps(
         {

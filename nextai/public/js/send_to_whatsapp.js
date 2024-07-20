@@ -5,20 +5,6 @@ frappe.ui.form.Toolbar = class Toolbar extends frappe.ui.form.Toolbar {
       docname = this.frm.docname,
       menu_items = super.make_menu_items()
 
-    console.log('-----')
-    window.cur_frm.add_custom_button(__('Generate Session'), function () {
-      frappe.call({
-        method: 'nextai.utils.create_session',
-        type: 'POST',
-        args: { user: frm.docname, host: window.location.origin },
-        callback: function (r) {
-          // +'&host='+encodeURIComponent(window.location.origin)
-          frappe.msgprint('sessionid: \n' + r.message)
-        },
-      })
-    })
-
-    console.log('-----')
     frappe.call({
       method:
         'nextai.whatsapp_business_api_integration.doctype.whatsapp_template.send_to_whatsapp.get_print_formats',
@@ -33,7 +19,6 @@ frappe.ui.form.Toolbar = class Toolbar extends frappe.ui.form.Toolbar {
             })
             ?.filter((item) => Boolean(item)) || []
         printFormats.unshift('Standard')
-        console.log('-----')
         me.page.add_menu_item(
           __('Send to whatsapp'),
           function () {
