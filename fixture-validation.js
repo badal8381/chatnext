@@ -54,6 +54,7 @@ const knownFunnelNodes = [
   'on_whatsapp_reply',
   'send_message_whatsapp',
   'cron_node',
+  'chatnext_assistant_document_approval',
   'create_doctype',
   'update_doctype',
   'send_image_message_whatsapp',
