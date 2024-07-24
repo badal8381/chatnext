@@ -17,17 +17,53 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 )
 
 
+# nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.get_approve_reject_list
+@frappe.whitelist()
+def get_approve_reject_list(doc_type: str, doc_name: str):
+    user_id = frappe.session.user
+    values = {"doctype": doc_type, "docname": doc_name, "userid": user_id}
+    fields = frappe.db.sql(
+        """
+        select
+            name
+        from `tabCN Doc Approval`
+        where
+            doc_type = %(doctype)s and
+            doc_name = %(docname)s and 
+            status = 'pending' and 
+            ((use_role = 0 and user = %(userid)s) or 
+            (use_role = 1 and role in (
+                select role from `tabHas Role`
+                where
+                    parenttype = 'user' and parent = %(userid)s
+            )))
+        """,
+        values=values,
+        as_dict=1,
+    )
+    return fields
+
+
 # nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.approve_reject
 @frappe.whitelist()
 def approve_reject(docname: str, approved: bool):
     user_id = frappe.session.user
     doc = frappe.get_doc("CN Doc Approval", docname)
     if doc.user != user_id:
-        raise frappe.PermissionError(
-            frappe._(f"You cannot approve or reject this {doc.user} {user_id}")
-        )
+        if (
+            len(
+                frappe.get_all(
+                    "Has Role",
+                    filters={"parent": user_id, "parenttype": "user", "role": doc.role},
+                )
+            )
+            == 0
+        ):
+            raise frappe.PermissionError(
+                frappe._(f"You cannot approve or reject this {doc.user} {user_id}")
+            )
     if doc.status != "pending":
-        raise frappe.PermissionError(frappe._(f"This is already {doc.status}"))
+        raise frappe.ValidationError(frappe._(f"This is already {doc.status}"))
 
     doc.status = "approved" if approved else "rejected"
     doc.save(ignore_permissions=True)
@@ -50,7 +86,7 @@ def approve_reject(docname: str, approved: bool):
     funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
     workflow_variables = json.loads(funnel_workflow.variables)
     session_id = None
-    if len(actions) > 0:
+    if len(actions) > 0 and doc.open_chatnext_assistant:
         session_id = workflow_variables.get("session_id") or str(uuid.uuid4())
         conversation = frappe.get_doc(
             {

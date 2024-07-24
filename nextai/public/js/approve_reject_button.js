@@ -1,16 +1,10 @@
 const onDocRefreshLoadRejectApproveButton = function (frm) {
   frappe.call({
-    method: 'frappe.client.get_list',
+    method:
+      'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.get_approve_reject_list',
     args: {
-      doctype: 'CN Doc Approval',
-      fields: ['name'],
-      filters: {
-        doc_type: frm.doctype,
-        doc_name: frm.docname,
-        user: frm.user,
-        status: 'pending',
-      },
-      limit_page_length: 0,
+      doc_type: frm.doctype,
+      doc_name: frm.docname,
     },
     callback: function (r) {
       if (!r?.message?.length) return
@@ -28,7 +22,7 @@ const onDocRefreshLoadRejectApproveButton = function (frm) {
             frm.refresh()
             if (window?.trigger_chatnext_assistant && r.message?.session)
               window.trigger_chatnext_assistant(true, r.message?.session)
-            else frappe.msgprint(__(`Approved ${frm.doctype} ${frm.docname}`))
+            else frappe.msgprint(__(`Approved ${frm.doctype} (${frm.docname})`))
           },
         })
       })
@@ -44,7 +38,7 @@ const onDocRefreshLoadRejectApproveButton = function (frm) {
             frm.refresh()
             if (window?.trigger_chatnext_assistant && r.message?.session)
               window.trigger_chatnext_assistant(true, r.message?.session)
-            else frappe.msgprint(__(`Rejected ${frm.doctype} ${frm.docname}`))
+            else frappe.msgprint(__(`Rejected ${frm.doctype} (${frm.docname})`))
           },
         })
       })
