@@ -317,7 +317,7 @@ def create_conversation_async(function_args):
             extracted_data = json.loads(extracted_data_string)
             common_assistant_prefill_data = {**extracted_session_data, **extracted_data}
             def_data = json.loads(best_suitable_trigger_definition[0].data)
-            doctype = def_data["doctype"]
+            doctype = def_data.get("doctype")
             variables = {
                 "common_assistant_prefill_data": common_assistant_prefill_data,
                 "doctype": doctype,
