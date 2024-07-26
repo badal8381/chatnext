@@ -25,7 +25,7 @@ def get_approve_reject_list(doc_type: str, doc_name: str):
     fields = frappe.db.sql(
         """
         select
-            name
+            name, required_fields
         from `tabCN Doc Approval`
         where
             doc_type = %(doctype)s and

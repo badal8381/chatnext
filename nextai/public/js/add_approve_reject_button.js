@@ -8,15 +8,23 @@ const onDocRefreshLoadRejectApproveButton = function (frm) {
     },
     callback: function (r) {
       if (!r?.message?.length) return
-      console.log(frm.doctype, frm.docname)
-      frm.add_custom_button(__('Approve'), function () {
-        // nextai.nextai.doctype.cn_doc_approval.cn_doc_approval.approve_reject
+      const firstApproveRequest = r.message[0]
+      frm.dirty()
+      const required_fields =
+        firstApproveRequest?.required_fields
+          ?.split?.(',')
+          ?.map?.((rf) => rf.trim()) || []
+
+      for (const field of required_fields) frm.set_df_property(field, 'reqd', 1)
+
+      frm.add_custom_button(__('Approve'), async function () {
+        if (frm.is_dirty()) await frm.save()
         frappe.call({
           method:
             'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.approve_reject',
           args: {
             approved: true,
-            docname: r.message[0].name,
+            docname: firstApproveRequest.name,
           },
           callback: function (r) {
             frm.refresh()
@@ -32,7 +40,7 @@ const onDocRefreshLoadRejectApproveButton = function (frm) {
             'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.approve_reject',
           args: {
             approved: false,
-            docname: r.message[0].name,
+            docname: firstApproveRequest.name,
           },
           callback: function (r) {
             frm.refresh()

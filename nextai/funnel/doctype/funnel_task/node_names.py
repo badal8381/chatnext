@@ -55,6 +55,7 @@ chatnext_assistant_ai_qa_agent = "chatnext_assistant_ai_qa_agent"
 chatnext_assistant_show_file = "chatnext_assistant_show_file"
 chatnext_assistant_document_approval = "chatnext_assistant_document_approval"
 chatnext_assistant_trigger = "chatnext_assistant_trigger"
+wait_for_nodes_to_complete = "wait_for_nodes_to_complete"
 
 # trigger_node_names
 document_event_trigger = "document_event_trigger"

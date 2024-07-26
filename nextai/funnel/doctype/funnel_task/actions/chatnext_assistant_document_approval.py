@@ -17,12 +17,17 @@ def chatnext_assistant_document_approval(action_node, variables):
     target_doc_name = action_data["doc_name"]
     is_role_approval = action_data.get("role_approval")
     open_chatnext_assistant = action_data.get("open_chatnext_assistant")
+    required_fields = action_data.get("required_fields")
+
     target_user = None
     target_role = None
     if is_role_approval:
         target_role = format_with_variables(action_data["role_name"], variables)
     else:
         target_user = format_with_variables(action_data["user_id"], variables)
+
+    if required_fields:
+        required_fields = format_with_variables(required_fields, variables)
 
     target_doc_name = format_with_variables(target_doc_name, variables)
     task_name = variables["task_name"]
@@ -38,6 +43,7 @@ def chatnext_assistant_document_approval(action_node, variables):
             "doc_name": target_doc_name,
             "task": task_name,
             "open_chatnext_assistant": bool(open_chatnext_assistant),
+            "required_fields": required_fields,
         }
     )
     approval_doc.insert(ignore_permissions=True)

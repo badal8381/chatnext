@@ -13,6 +13,7 @@
   "role",
   "task",
   "info",
+  "required_fields",
   "open_chatnext_assistant"
  ],
  "fields": [
@@ -80,10 +81,15 @@
    "fieldname": "open_chatnext_assistant",
    "fieldtype": "Check",
    "label": "Open ChatNext Assistant"
+  },
+  {
+   "fieldname": "required_fields",
+   "fieldtype": "Data",
+   "label": "Required Fields"
   }
  ],
  "links": [],
- "modified": "2024-07-24 14:26:05.183983",
+ "modified": "2024-07-25 23:20:57.021177",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Doc Approval",

@@ -117,6 +117,7 @@ from .actions.set_chatbot_status import set_chatbot_status
 from .actions.split_array import split_array
 from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
+from .actions.wait_for_nodes_to_complete import wait_for_nodes_to_complete
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.format_with_variables import format_with_variables
@@ -297,6 +298,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_show_file(action_node, variables)
         case node_names.chatnext_assistant_document_approval:
             return chatnext_assistant_document_approval(action_node, variables)
+        case node_names.wait_for_nodes_to_complete:
+            return wait_for_nodes_to_complete(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 
