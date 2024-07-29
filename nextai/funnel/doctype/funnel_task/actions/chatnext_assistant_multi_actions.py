@@ -10,28 +10,20 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
 
-def extract_options(data):
-    data 
-    options = []
-
-    if data['reply_options_type'] == 'list':
-        options = [item['option'] for item in data.get('list', [])]
-    elif data['reply_options_type'] == 'button':
-        options = [item['option'] for item in data.get('button', [])]
-    
-    return options
 
 
-def chatnext_assistant_Multi_select(action_node, variables):
+def chatnext_assistant_multi_actions(action_node, variables):
     action_data = json.loads(action_node.data)
-    target_doc_type = action_data["doc_type"]
-    target_doc_name = action_data["doc_name"]
-    target_user_id = action_data["user_id"]
-    options_list = extract_options(action_data)
+
+    target_doc_type = action_data["doctype"]
+    target_doc_name = action_data["doc_variable"]
+    target_user_data = action_data["user_data"]
+    
+    options_list = [item['option'] for item in action_data.get('button', [])]
     options_list_str = json.dumps(options_list)
 
 
-    target_user_id = format_with_variables(target_user_id, variables)
+    target_user_data = format_with_variables(target_user_data, variables)
     target_doc_name = format_with_variables(target_doc_name, variables)
     task_name = variables["task_name"]
 
@@ -39,7 +31,7 @@ def chatnext_assistant_Multi_select(action_node, variables):
         {
             "doctype": "CN Doc Funnel Actions",
             "status": "pending",
-            "user": target_user_id,
+            "user": target_user_data,
             "doc_type": target_doc_type,
             "doc_name": target_doc_name,
             "task": task_name,
@@ -47,16 +39,6 @@ def chatnext_assistant_Multi_select(action_node, variables):
         }
     )
     approval_doc.insert(ignore_permissions=True)
-
-    add_function = frappe.get_attr("frappe.desk.form.assign_to.add")
-    add_function(
-        {
-            "assign_to": [target_user_id],
-            "doctype": target_doc_type,
-            "name": target_doc_name,
-            "description": "You have a new approval request",
-        }
-    )
 
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
 

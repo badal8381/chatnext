@@ -56,7 +56,7 @@ chatnext_assistant_show_file = "chatnext_assistant_show_file"
 chatnext_assistant_document_approval = "chatnext_assistant_document_approval"
 chatnext_assistant_trigger = "chatnext_assistant_trigger"
 wait_for_nodes_to_complete = "wait_for_nodes_to_complete"
-chatnext_assistant_Multi_select = "chatnext_assistant_Multi_select"
+chatnext_assistant_multi_actions = "chatnext_assistant_multi_actions"
 # trigger_node_names
 document_event_trigger = "document_event_trigger"
 whatsapp_trigger = "whatsapp_trigger"

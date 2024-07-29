@@ -40,7 +40,6 @@ def check_user_permissions(user_data, user_id):
             )
 
 
-# nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_document_approval.approve_reject
 @frappe.whitelist()
 def select_event_from_options(selected_option, data):
     data = json.loads(data)
@@ -57,7 +56,7 @@ def select_event_from_options(selected_option, data):
     funnel_task = frappe.get_doc("Funnel Task", doc.task)
     set_funnel_user()
     actions = get_next_action_nodes_with_source_handle_id(funnel_task.target_node_id, selected_option)
-
+    
     update_task_status(
         funnel_task.name,
         task_states.COMPLETED,
