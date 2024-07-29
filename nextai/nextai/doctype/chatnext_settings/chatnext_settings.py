@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from datetime import datetime, timedelta
 
 
 class ChatNextSettings(Document):
@@ -35,3 +36,56 @@ def is_screen_record_enabled():
 @frappe.whitelist()
 def is_audio_record_enabled():
     return frappe.db.get_single_value('Chatnext Settings', 'enable_audio_record')
+
+
+
+from datetime import datetime, timedelta
+from frappe import _
+
+
+@frappe.whitelist()
+def clear_logs():
+    settings = frappe.get_single("Chatnext Settings")
+
+    if not settings.auto_clear_logs:
+        return _("Auto clear logs is disabled. No action taken.")
+
+    number_of_days = settings.number_of_days_to_maintain_log or 30
+    cutoff_date = datetime.today() - timedelta(days=number_of_days)
+    cutoff_date_string = cutoff_date.strftime("%Y-%m-%d %H:%M:%S")
+
+    delete_funnel_tasks(cutoff_date_string)
+    delete_funnel_workflows(cutoff_date_string)
+
+    return _("Logs cleared successfully.")
+
+
+def delete_funnel_tasks(cutoff_date_string):
+    filters = {
+        "creation": ("<", cutoff_date_string),
+        "execution_status": ("=", "completed")
+    }
+    frappe.delete_all("Funnel Task", filters)
+
+
+def delete_funnel_workflows(cutoff_date_string):
+    filters = {
+        "creation": ("<", cutoff_date_string),
+        "status": ("=", "finished")
+    }
+    frappe.delete_all("Funnel Workflow", filters)
+
+
+
+
+def get_datetime_string(days):
+    # Get the current date
+    current_date = datetime.now().date()
+
+    # Calculate the date n days ago
+    date_n_days_ago = current_date - timedelta(days=days)
+
+    # Format the date as a string
+    datetime_string = date_n_days_ago.strftime('%Y-%m-%d 00:00:00')
+
+    return datetime_string

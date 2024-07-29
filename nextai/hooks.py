@@ -221,7 +221,8 @@ scheduler_events = {
         ]
     },
     "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
-    "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day"],
+    "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",
+              "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_logs"],
     "weekly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"],
     "monthly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_month"
