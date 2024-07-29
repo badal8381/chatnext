@@ -102,6 +102,9 @@ from .actions.chatnext_assistant_ai_qa_agent import chatnext_assistant_ai_qa_age
 from .actions.chatnext_assistant_document_approval import (
     chatnext_assistant_document_approval,
 )
+from .actions.chatnext_assistant_Multi_select import (
+    chatnext_assistant_Multi_select,
+)
 from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
 from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_question_single_choice import (
@@ -300,6 +303,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_document_approval(action_node, variables)
         case node_names.wait_for_nodes_to_complete:
             return wait_for_nodes_to_complete(action_node, variables)
+        case node_names.chatnext_assistant_Multi_select:
+            return chatnext_assistant_Multi_select(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 
