@@ -10,11 +10,14 @@
   "enable_chat_assistant",
   "enable_document_chat",
   "enable_screen_record",
+  "openai_api_key",
+  "auto_clear_logs",
+  "column_break_qprv",
   "enable_audio_record",
   "enable_todo_icon",
   "allow_auto_disable_chatbot",
-  "openai_api_key",
-  "deeplink_url"
+  "deeplink_url",
+  "number_of_days_to_maintain_log"
  ],
  "fields": [
   {
@@ -62,12 +65,30 @@
    "fieldname": "allow_auto_disable_chatbot",
    "fieldtype": "Check",
    "label": "Allow Auto Disable ChatBot"
+  },
+  {
+   "default": "0",
+   "fieldname": "auto_clear_logs",
+   "fieldtype": "Check",
+   "label": "Auto Clear Logs"
+  },
+  {
+   "fieldname": "column_break_qprv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "depends_on": "eval:doc.auto_clear_logs==1",
+   "fieldname": "number_of_days_to_maintain_log",
+   "fieldtype": "Int",
+   "label": "Number of days to maintain log",
+   "mandatory_depends_on": "eval:doc.auto_clear_logs==1"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-11-29 23:30:36.842483",
+ "modified": "2024-07-23 09:34:55.985862",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",
