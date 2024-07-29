@@ -34,7 +34,12 @@ const knownCustomFields = [
 ]
 
 const knownFunnelNodes = [
-  'chatnext_assistant_multi_actions',
+  'Update',
+  'send_mail_to_group_admin',
+  'accept_jo',
+  'reject_jo',
+  'update_offer_status',
+  'chatnext_assistant_Multi_select',
   'send_fb_conversion_offline',
   'send_fb_conversion_wa',
   'frappe_exec_dotted_path',
