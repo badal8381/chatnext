@@ -11,7 +11,7 @@ app_include_js = [
     "form_on_submit.bundle.js",
     "chatnext-app.bundle.js",
     "/assets/nextai/js/add_approve_reject_button.js",
-    "/assets/nextai/js/multi_select_options.js",
+    "/assets/nextai/js/multi_action_buttons.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
@@ -29,27 +29,27 @@ app_include_css = [
 ]
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
-fixtures = [
-    {
-        "doctype": "Custom Field",
-        "or_filters": [
-            ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
-            ["Custom Field", "module", "=", "Form Builder"],
-            ["Custom Field", "dt", "=", "User"],
-            ["Custom Field", "dt", "=", "Contact"],
-            ["Custom Field", "dt", "=", "Lead"],
-        ],
-    },
-    {"doctype": "Funnel Node"},
-    {
-        "doctype": "Role",
-        "or_filters": [
-            ["Role", "name", "=", "Chatnext AI User"],
-            ["Role", "name", "=", "Funnel Admin"],
-            ["Role", "name", "=", "Funnel Manager"],
-        ],
-    },
-]
+# fixtures = [
+#     {
+#         "doctype": "Custom Field",
+#         "or_filters": [
+#             ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
+#             ["Custom Field", "module", "=", "Form Builder"],
+#             ["Custom Field", "dt", "=", "User"],
+#             ["Custom Field", "dt", "=", "Contact"],
+#             ["Custom Field", "dt", "=", "Lead"],
+#         ],
+#     },
+#     {"doctype": "Funnel Node"},
+#     {
+#         "doctype": "Role",
+#         "or_filters": [
+#             ["Role", "name", "=", "Chatnext AI User"],
+#             ["Role", "name", "=", "Funnel Admin"],
+#             ["Role", "name", "=", "Funnel Manager"],
+#         ],
+#     },
+# ]
 
 override_doctype_class = {
     "Contact": "nextai.whatsapp_business_api_integration.overides.contact.CustomContact"
