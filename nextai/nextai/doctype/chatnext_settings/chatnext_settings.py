@@ -65,7 +65,7 @@ def delete_funnel_tasks(cutoff_date_string):
         "creation": ("<", cutoff_date_string),
         "execution_status": ("=", "completed")
     }
-    frappe.delete_all("Funnel Task", filters)
+    frappe.db.delete("Funnel Task", filters)
 
 
 def delete_funnel_workflows(cutoff_date_string):
@@ -73,7 +73,7 @@ def delete_funnel_workflows(cutoff_date_string):
         "creation": ("<", cutoff_date_string),
         "status": ("=", "finished")
     }
-    frappe.delete_all("Funnel Workflow", filters)
+    frappe.db.delete("Funnel Workflow", filters)
 
 
 
