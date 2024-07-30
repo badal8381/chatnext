@@ -9,9 +9,10 @@
   "doc_type",
   "doc_name",
   "status",
-  "user",
+  "user_role",
   "task",
-  "options_data"
+  "options_data",
+  "open_chatnext_assistant"
  ],
  "fields": [
   {
@@ -40,12 +41,6 @@
    "reqd": 1
   },
   {
-   "fieldname": "user",
-   "fieldtype": "Data",
-   "label": "User",
-   "reqd": 1
-  },
-  {
    "fieldname": "task",
    "fieldtype": "Link",
    "label": "Trigger Task",
@@ -58,10 +53,22 @@
    "label": "Options Data",
    "read_only": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "user_role",
+   "fieldtype": "Data",
+   "label": "User ID or User Role",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "open_chatnext_assistant",
+   "fieldtype": "Check",
+   "label": "Open Chatnext Assistant"
   }
  ],
  "links": [],
- "modified": "2024-07-27 10:47:04.761282",
+ "modified": "2024-07-30 15:24:51.351016",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Doc Funnel Actions",

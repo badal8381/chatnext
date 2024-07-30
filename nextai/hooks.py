@@ -11,7 +11,7 @@ app_include_js = [
     "form_on_submit.bundle.js",
     "chatnext-app.bundle.js",
     "/assets/nextai/js/add_approve_reject_button.js",
-    "/assets/nextai/js/multi_select_options.js",
+    "/assets/nextai/js/chatnext_assistant_multi_actions.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
