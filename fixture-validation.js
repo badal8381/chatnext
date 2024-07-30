@@ -34,6 +34,7 @@ const knownCustomFields = [
 ]
 
 const knownFunnelNodes = [
+  'wait_for_nodes_to_complete',
   'chatnext_assistant_multi_actions',
   'send_fb_conversion_offline',
   'send_fb_conversion_wa',
