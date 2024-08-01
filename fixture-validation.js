@@ -99,6 +99,7 @@ const knownFunnelNodes = [
   'chatnext_assistant_ai_qa_agent',
   'create_google_meet_link',
   'call_api',
+  'wait_till_date',
   'on_submit_assistant_trigger',
   'chatnext_assistant_show_file',
 ]
