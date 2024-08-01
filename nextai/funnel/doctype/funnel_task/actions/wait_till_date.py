@@ -5,6 +5,9 @@ from nextai.funnel.doctype.funnel_task import action_return_keys, task_states
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
 )
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
+    format_with_variables,
+)
 
 
 def wait_till_date(action_node, variables):
@@ -13,6 +16,7 @@ def wait_till_date(action_node, variables):
     task_name = variables["task_name"]
 
     target_date = node_data["target_date"]
+    target_date = format_with_variables(target_date, variables)
     execute_at = node_data["execute_at"]
     days = node_data.get("days", 0)
     if execute_at == "same_day":
