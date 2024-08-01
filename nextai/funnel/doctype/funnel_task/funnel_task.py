@@ -102,11 +102,11 @@ from .actions.chatnext_assistant_ai_qa_agent import chatnext_assistant_ai_qa_age
 from .actions.chatnext_assistant_document_approval import (
     chatnext_assistant_document_approval,
 )
+from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
+from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_multi_actions import (
     chatnext_assistant_multi_actions,
 )
-from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
-from .actions.chatnext_assistant_message import chatnext_assistant_message
 from .actions.chatnext_assistant_question_single_choice import (
     chatnext_assistant_question_single_choice,
 )
@@ -121,6 +121,7 @@ from .actions.split_array import split_array
 from .actions.stop_current_workflow import stop_current_workflow
 from .actions.trigger_funnel import trigger_funnel
 from .actions.wait_for_nodes_to_complete import wait_for_nodes_to_complete
+from .actions.wait_till_date import wait_till_date
 from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.format_with_variables import format_with_variables
@@ -305,6 +306,8 @@ def execute_node(action_node, variables):
             return wait_for_nodes_to_complete(action_node, variables)
         case node_names.chatnext_assistant_multi_actions:
             return chatnext_assistant_multi_actions(action_node, variables)
+        case node_names.wait_till_date:
+            return wait_till_date(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 

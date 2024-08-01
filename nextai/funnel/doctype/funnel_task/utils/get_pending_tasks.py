@@ -6,17 +6,18 @@ from nextai.funnel.doctype.funnel_task import task_states
 # priority can be 0, 1 or 2
 def get_all_pending_tasks(order_by="creation", desc=0, priority=1):
     values = {
-        'execution_status': task_states.PENDING,
-        'order_by': order_by,
-        'desc': "desc" if desc else "",
-        'priority': priority
+        "execution_status": task_states.PENDING,
+        "order_by": order_by,
+        "desc": "desc" if desc else "",
+        "priority": priority,
     }
-    tasks = frappe.db.sql("""
+    tasks = frappe.db.sql(
+        """
         SELECT *
         FROM `tabFunnel Task` AS ft
         WHERE
             execution_status = %(execution_status)s
-            AND trigger_after <= NOW() + INTERVAL 1 SECOND
+            AND trigger_after < NOW()
             AND EXISTS (
                 SELECT 1
                 FROM `tabFunnel Workflow` AS fw

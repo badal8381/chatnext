@@ -58,12 +58,14 @@ def create_new_task(
         task_doc.execute()
 
 
-def update_task_status(task, status, result=None):
+def update_task_status(task, status, result=None, update_data=None):
     task = frappe.get_doc(
-        "Funnel Task", task if isinstance(task, str) else task["name"]
+        "Funnel Task", task if isinstance(task, str) else task.get("name")
     )
     task.execution_status = status
     if result:
         task.result = json.dumps(result, default=str, indent=4)
+    if update_data:
+        task.update(update_data)
     task.save(ignore_permissions=True)
     frappe.db.commit()
