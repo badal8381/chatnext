@@ -2,7 +2,7 @@ import frappe
 
 
 # nextai.funnel.doctype.funnel_task.assistant_api.get_assistant_messages
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_assistant_messages(session_id):
     user_id = frappe.session.user
     return frappe.get_all(
@@ -42,7 +42,7 @@ def get_assigned_tasks():
 
 
 # nextai.funnel.doctype.funnel_task.assistant_api.get_assistant_session_info
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_assistant_session_info(session_id):
     user_id = frappe.session.user
     values = {

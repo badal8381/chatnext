@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-08-01 14:26:14.559310",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "multiple_usage",
+  "execution_count",
+  "assistant_trigger_id",
+  "funnel_definition",
+  "variables"
+ ],
+ "fields": [
+  {
+   "fieldname": "assistant_trigger_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Assistant Trigger ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "variables",
+   "fieldtype": "JSON",
+   "label": "Variables"
+  },
+  {
+   "fieldname": "funnel_definition",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Funnel Definition",
+   "length": 1000,
+   "options": "Funnel Definition",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "multiple_usage",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Multiple Usage"
+  },
+  {
+   "fieldname": "execution_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Execution Count",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-08-06 20:02:10.796418",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "CN Link Funnel Trigger",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

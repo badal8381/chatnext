@@ -1,0 +1,15 @@
+{% extends "templates/web.html" %}
+
+{%- block title -%}{{_("Chatnext Assistant")}}{%- endblock -%}
+
+{% block page_content %}
+
+<div id="chat-outer-container"/>
+
+<script>
+    const chatElement = document.createElement('chatnext-chat-app')
+    chatElement.trigger = 'public'
+    document.getElementById('chat-outer-container').append(chatElement)
+</script>
+
+<!--{% endblock %}-->

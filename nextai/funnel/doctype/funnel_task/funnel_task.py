@@ -112,6 +112,9 @@ from .actions.chatnext_assistant_question_single_choice import (
 )
 from .actions.chatnext_assistant_show_file import chatnext_assistant_show_file
 from .actions.chatnext_assistant_text_question import chatnext_assistant_text_question
+from .actions.create_funnel_trigger_link import (
+    create_funnel_trigger_link,
+)
 from .actions.on_email_reply import on_email_reply
 from .actions.on_email_seen import on_email_seen
 from .actions.reply_to_mail import reply_to_mail
@@ -308,6 +311,8 @@ def execute_node(action_node, variables):
             return chatnext_assistant_multi_actions(action_node, variables)
         case node_names.wait_till_date:
             return wait_till_date(action_node, variables)
+        case node_names.create_funnel_trigger_link:
+            return create_funnel_trigger_link(action_node, variables)
     raise Exception("Action type not handled:" + action_node.type)
 
 

@@ -1,15 +1,47 @@
 # Copyright (c) 2023, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
+
 import frappe
 from frappe.model.document import Document
 
 
 class Funnel(Document):
+    def verify_nodes(self):
+        trigger_nodes = [
+            node for node in self.funnel_definition if node.element_type == "Trigger"
+        ]
+        public_nodes = [
+            node
+            for node in trigger_nodes
+            for node.type in ["chatnext_assistant_public_trigger"]
+        ]
+        if self.funnel_type == "Public":
+            if len(public_nodes) != 1:
+                raise frappe.ValidationError(
+                    "You can/must have only one public trigger node"
+                )
+            invalid_triggers = [
+                node
+                for node in trigger_nodes
+                if node.type
+                not in ["chatnext_assistant_public_trigger", "on_funnel_trigger"]
+            ]
+            if len(invalid_triggers):
+                raise frappe.ValidationError(
+                    f"You cannot use these triggers in public funnel: {', '.join(invalid_triggers)}"
+                )
+        else:
+            if len(public_nodes) > 0:
+                raise frappe.ValidationError(
+                    "You cannot have public trigger node in private funnel"
+                )
+
     @frappe.whitelist()
     def publish(self):
         if self.status == "published":
             raise frappe.ValidationError("Funnel is already published")
         self.reload()
+        self.verify_nodes()
         self.status = "published"
         self.archived = 0
         self.save()

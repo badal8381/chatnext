@@ -10,6 +10,7 @@
  "field_order": [
   "archived",
   "funnel_name",
+  "funnel_type",
   "status",
   "funnel_definition",
   "viewport",
@@ -74,10 +75,17 @@
    "fieldtype": "Code",
    "label": "Assistant Form Fields",
    "read_only": 1
+  },
+  {
+   "default": "Private",
+   "fieldname": "funnel_type",
+   "fieldtype": "Select",
+   "label": "Funnel Type",
+   "options": "Public\nPrivate"
   }
  ],
  "links": [],
- "modified": "2024-07-10 12:52:21.653242",
+ "modified": "2024-08-02 17:20:43.844747",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",

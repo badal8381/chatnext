@@ -5,4 +5,9 @@ API_URL = (
     or "https://chatnext.hybrowlabs.com"
 )
 EXPO_URL = "https://exp.host/--/api/v2/push/send"
-HOST_NAME = frappe.get_site_config().get("host_name") or "http://127.0.0.1:8000"
+HOST_NAME = (
+    frappe.get_site_config().get("host_name")
+    or frappe.get_site_config().get("localhost_name")
+    or frappe.utils.get_url()
+    or "http://127.0.0.1:8000"
+)

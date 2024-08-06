@@ -87,6 +87,13 @@ has_permission = {
 # web_include_css = "/assets/nextai/css/nextai.css"
 web_include_js = "web-app.bundle.js"
 
+web_include_css = [
+    "https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css",
+    "https://cdn.form.io/formiojs/formio.full.min.css",
+    "/assets/nextai/css/custom.css",
+    "/assets/nextai/node_modules/chatnext-ui/dist/index.css",
+    "/assets/nextai/assets/css/custom.css",
+]
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "nextai/public/scss/website"
 

@@ -145,7 +145,7 @@ def trigger(
 
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.submit_form
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def submit_form(message_id, data):
     user_id = frappe.session.user
     set_funnel_user()
@@ -199,7 +199,7 @@ def submit_form(message_id, data):
 
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.add_user_message
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def add_user_message(session_id: str, message: str):
     user_id = frappe.session.user
     set_funnel_user()

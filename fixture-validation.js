@@ -102,6 +102,8 @@ const knownFunnelNodes = [
   'wait_till_date',
   'on_submit_assistant_trigger',
   'chatnext_assistant_show_file',
+  'create_funnel_trigger_link',
+  'chatnext_assistant_public_trigger',
 ]
 
 const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']

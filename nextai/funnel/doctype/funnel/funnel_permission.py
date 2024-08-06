@@ -14,6 +14,8 @@ def funnel_list_query(user):
             "Has Role", filters={"parent": user}, fields=["role"]
         )
     ]
+    if "System Manager" in user_roles:
+        return ""
 
     if not len(user_roles):
         return "0"
@@ -27,6 +29,7 @@ def funnel_list_query(user):
                  and parenttype = 'Funnel'
                  and role in ({roles_string}))
                  or owner = '{user}'
+                 and funnel_type != 'Public'
     """
     return condition
 
@@ -46,6 +49,12 @@ def funnel_read_write_permission(doc, user=None, permission_type=None):
             "Has Role", filters={"parent": user}, fields=["role"]
         )
     ]
+
+    if "System Manager" in user_roles:
+        return True
+
+    if doc.funnel_type == "Public":
+        return False
 
     if not len(user_roles):
         return False
