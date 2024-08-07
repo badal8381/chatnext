@@ -4,6 +4,8 @@
 import frappe
 from frappe.model.document import Document
 
+from nextai.funnel.doctype.funnel.funnel_permission import has_super_permission
+
 
 class Funnel(Document):
     def verify_nodes(self):
@@ -13,7 +15,7 @@ class Funnel(Document):
         public_nodes = [
             node
             for node in trigger_nodes
-            for node.type in ["chatnext_assistant_public_trigger"]
+            if node.type in ["chatnext_assistant_public_trigger"]
         ]
         if self.funnel_type == "Public":
             if len(public_nodes) != 1:
@@ -21,7 +23,7 @@ class Funnel(Document):
                     "You can/must have only one public trigger node"
                 )
             invalid_triggers = [
-                node
+                node.type
                 for node in trigger_nodes
                 if node.type
                 not in ["chatnext_assistant_public_trigger", "on_funnel_trigger"]
@@ -94,9 +96,15 @@ class Funnel(Document):
                 self.save()
 
     def can_write(self):
-        user = frappe.session.user
+        doc_before_save = self.get_doc_before_save()
+        if not doc_before_save:
+            doc_before_save = self
 
-        if user == "Administrator" or self.owner == user:
+        if doc_before_save.funnel_type != self.funnel_type:
+            frappe.throw("cannot change funnel type")
+
+        user = frappe.session.user
+        if has_super_permission(user):
             return True
 
         user_roles = [
@@ -109,7 +117,8 @@ class Funnel(Document):
         if not len(user_roles):
             return False
 
-        doc_before_save = self.get_doc_before_save()
+        if doc_before_save.funnel_type == "Public":
+            return False
 
         funnel_access = doc_before_save.funnel_access
         if not len(funnel_access):
