@@ -17,7 +17,7 @@ def get_all_pending_tasks(order_by="creation", desc=0, priority=1):
         FROM `tabFunnel Task` AS ft
         WHERE
             execution_status = %(execution_status)s
-            AND trigger_after < NOW()
+            AND trigger_after <= NOW() + INTERVAL 1 SECOND
             AND EXISTS (
                 SELECT 1
                 FROM `tabFunnel Workflow` AS fw
