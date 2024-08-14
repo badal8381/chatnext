@@ -23,7 +23,7 @@ def send_mail(action_node, variables):
     email_content = node_data.get("email_content")
     send_to_assigned_users = node_data.get("send_to_assigned_users")
 
-    email_account = node_data["email_account"]
+    email_account = node_data.get("email_account")
     recepients = node_data.get("recepients")  # older version
 
     recipients = node_data.get("recipients")
@@ -77,8 +77,10 @@ def send_mail(action_node, variables):
                             + " as no email found"
                         )
 
-    email_account = frappe.get_doc("Email Account", email_account)
-    sender_email = email_account.email_id
+    sender_email = None
+    if email_account:
+        email_account = frappe.get_doc("Email Account", email_account)
+        sender_email = email_account.email_id
 
     if select_template:
         email_template_doc = frappe.get_doc("Email Template", email_template)
@@ -99,11 +101,11 @@ def send_mail(action_node, variables):
     subject = format_with_variables(subject, variables)
 
     extra_email_args = variables.get("extra_email_args", {})
-    attachments = extra_email_args.get("attachments", [])
+    email_attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
-        attachments = [
+        email_attachments = [
             frappe.attach_print(**attachment)
-            for attachment in extra_email_args.get("attachments")
+            for attachment in extra_email_args.get("attachments", [])
         ]
 
     if node_data.get("link_doctype"):
@@ -113,9 +115,24 @@ def send_mail(action_node, variables):
         extra_email_args["doctype"] = doctype
         extra_email_args["name"] = docname
 
-        if node_data.get("attach_print"):
+        if node_data.get("attach_print") and not node_data.get("attach_prints"):
             print_format = node_data.get("print_format")
-            attachments.append(
+            email_attachments.append(
+                frappe.attach_print(
+                    doctype,
+                    docname,
+                    print_format=print_format if print_format else None,
+                )
+            )
+
+    if node_data.get("attach_prints"):
+        attachments = node_data.get("attachments", []) or []
+        for attachment in attachments:
+            doctype = attachment["doctype"]
+            docname = attachment["docname"]
+            docname = format_with_variables(docname, variables)
+            print_format = attachment.get("print_format")
+            email_attachments.append(
                 frappe.attach_print(
                     doctype,
                     docname,
@@ -134,7 +151,7 @@ def send_mail(action_node, variables):
         read_receipt=True,
         **{
             **extra_email_args,
-            "attachments": attachments,
+            "attachments": email_attachments,
         }
     )
 

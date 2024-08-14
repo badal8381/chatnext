@@ -24,7 +24,7 @@ def wait_till_date(action_node, variables):
     elif execute_at == "days_before":
         days = -days
 
-    execution_time = datetime.strptime(target_date, "%m/%d/%Y") + timedelta(days)
+    execution_time = datetime.strptime(target_date, "%Y-%m-%d") + timedelta(days)
 
     update_task_status(
         task_name,
