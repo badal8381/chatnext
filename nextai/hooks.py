@@ -8,14 +8,14 @@ after_install = "nextai.install.after_install"
 
 app_include_js = [
     "add_to_funnel.bundle.js",
-    "form_on_submit.bundle.js",
     "chatnext-app.bundle.js",
+    "/assets/nextai/js/custom_frappe_ui_form_override.js",
     "/assets/nextai/js/add_approve_reject_button.js",
     "/assets/nextai/js/chatnext_assistant_multi_actions.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
-    "/assets/nextai/js/audio_record.js",
+    # "/assets/nextai/js/audio_record.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
 ]

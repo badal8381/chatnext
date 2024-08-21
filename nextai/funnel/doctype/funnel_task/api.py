@@ -171,7 +171,8 @@ def get_chatnext_assistant_trigger_list(
     # TODO: optimize this query
     nodes = frappe.db.sql(
         """
-            SELECT *, (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
+            SELECT *, JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.name_of_action')) as name_of_action,
+             (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
             FROM `tabFunnel Definition`
             WHERE `element_type` = 'Trigger' 
             AND parenttype = 'Funnel Published' 
@@ -217,15 +218,15 @@ def get_on_submit_assistant_trigger_list(doctype):
             SELECT *
             FROM `tabFunnel Definition`
             WHERE
-                element_type = "Trigger"
-                AND parenttype = "Funnel Published"
+                element_type = 'Trigger'
+                AND parenttype = 'Funnel Published'
                 AND parent in (
                     select name
                     from `tabFunnel Published`
                     where
                         published = 1
                 )
-                AND `type` = "on_submit_assistant_trigger"
+                AND `type` = 'on_submit_assistant_trigger'
                 and JSON_UNQUOTE(
                     JSON_EXTRACT(`data`, '$.selectDoctype')
                 ) = %(doctype)s

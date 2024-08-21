@@ -44,6 +44,9 @@ def trigger(
     if variables is None:
         variables = {}
 
+    if type(variables) is str:
+        variables = json.loads(variables)
+
     session_id = session_id or str(uuid.uuid4())
     trigger_doc = frappe.get_doc("Funnel Definition", definition_name)
     published_funnel = frappe.get_doc("Funnel Published", trigger_doc.parent)

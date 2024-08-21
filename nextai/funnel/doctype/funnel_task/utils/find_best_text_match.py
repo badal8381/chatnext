@@ -44,6 +44,10 @@ options:
         "chatnext_core.clients.ai_client.json_answer",
         headers,
     ).json()
+
+    if not response.get("message"):
+        raise Exception(json.dumps(response))
+
     reply = response["message"]
     match_data = json.loads(reply)
 

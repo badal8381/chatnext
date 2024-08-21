@@ -1,5 +1,9 @@
 import frappe
 
+from nextai.funnel.doctype.funnel_task.utils.executable_trigger_nodes import (
+    get_executable_trigger_nodes,
+)
+
 
 # nextai.funnel.doctype.funnel_task.assistant_api.get_assistant_messages
 @frappe.whitelist(allow_guest=True)
@@ -87,3 +91,59 @@ def get_assistant_session_info(session_id):
     )
     awaiting_count = awaiting_counts[0].count
     return {"workflow": workflow, "awaiting_task_count": awaiting_count}
+
+
+# nextai.funnel.doctype.funnel_task.assistant_api.get_chatnext_assistant_private_doc_trigger_list
+@frappe.whitelist()
+def get_chatnext_assistant_private_doc_trigger_list(
+    doctype: str,
+):
+    values = {"doctype": doctype}
+
+    nodes = frappe.db.sql(
+        """
+            SELECT *, JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.name_of_action')) as name_of_action,
+            JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.button_label')) as button_label,
+            (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
+            FROM `tabFunnel Definition`
+            WHERE `element_type` = 'Trigger' 
+            AND parenttype = 'Funnel Published' 
+            AND parent IN (
+                SELECT name 
+                FROM `tabFunnel Published`
+                WHERE published = 1
+            )
+            AND type = 'chatnext_assistant_trigger'
+            AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.page_type')) ='doctype' 
+            and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) = %(doctype)s
+            and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.show_as_button')) = 'true'
+        """,
+        values=values,
+        as_dict=1,
+    )
+    return get_executable_trigger_nodes(nodes)
+
+
+# nextai.funnel.doctype.funnel_task.assistant_api.get_chatnext_assistant_private_triggers_doctype_list
+@frappe.whitelist()
+def get_chatnext_assistant_private_triggers_doctype_list():
+    nodes = frappe.db.sql(
+        """
+            SELECT *, JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.doctype')) as doctype_name
+            FROM `tabFunnel Definition`
+            WHERE `element_type` = 'Trigger' 
+            AND parenttype = 'Funnel Published' 
+            AND parent IN (
+                SELECT name 
+                FROM `tabFunnel Published`
+                WHERE published = 1
+            )
+            AND type = 'chatnext_assistant_trigger'
+            AND JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.page_type')) ='doctype'
+        """,
+        values={},
+        as_dict=1,
+    )
+    return list(
+        set([node["doctype_name"] for node in get_executable_trigger_nodes(nodes)])
+    )
