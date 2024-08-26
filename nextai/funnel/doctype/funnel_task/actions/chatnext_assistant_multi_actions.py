@@ -11,7 +11,6 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 )
 
 
-
 def chatnext_assistant_multi_actions(action_node, variables):
     action_data = json.loads(action_node.data)
 
@@ -19,6 +18,7 @@ def chatnext_assistant_multi_actions(action_node, variables):
     target_doc_name = action_data["doc_variable"]
     target_user_data = action_data["user_data"]
     open_chatnext_assistant = action_data.get("open_chatnext_assistant")
+    show_as_buttons = action_data.get("show_as_buttons")
     options_list = [item['option'] for item in action_data.get('buttons', [])]
     options_list_str = json.dumps(options_list)
 
@@ -34,15 +34,16 @@ def chatnext_assistant_multi_actions(action_node, variables):
             "doc_type": target_doc_type,
             "doc_name": target_doc_name,
             "task": task_name,
-            'options_data':options_list_str,
-            'open_chatnext_assistant':bool(open_chatnext_assistant)
+            'options_data': options_list_str,
+            'open_chatnext_assistant': bool(open_chatnext_assistant),
+            'show_as_buttons': bool(show_as_buttons)
         }
     )
     approval_doc.insert(ignore_permissions=True)
 
     target_users = [target_user_data]
     is_user = frappe.db.exists('User', target_user_data)
-    
+
     if not is_user:
         user_roles = frappe.get_all(
             "Has Role",

@@ -8,6 +8,7 @@ function onDocRefreshLoadMultiActions(frm) {
         callback: function (r) {
             if (r.message) {
                 const data = r.message
+                const showAsButtons = data.show_as_buttons;
                
                 let optionsList = JSON.parse(data.options_data);
 
@@ -28,7 +29,7 @@ function onDocRefreshLoadMultiActions(frm) {
                                   else frappe.msgprint(__(`${option} the ${frm.doctype} (${frm.docname}) by you.`))
                             },
                         })
-                    }, __("Actions"));
+                    }, showAsButtons ? null : __("Actions2"));
 
                 });
 
