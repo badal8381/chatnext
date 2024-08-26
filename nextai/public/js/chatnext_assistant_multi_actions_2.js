@@ -1,10 +1,6 @@
-
-
 function onDocRefreshLoadMultiActions(frm) {
-    
     frappe.call({
-        method: "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_permited_multi_actions",
-
+        method: "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_permitted_multi_actions",
         args: {
             doctype: frm.doctype,
             docname: frm.docname,

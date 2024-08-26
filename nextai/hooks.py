@@ -11,7 +11,7 @@ app_include_js = [
     "chatnext-app.bundle.js",
     "/assets/nextai/js/custom_frappe_ui_form_override.js",
     "/assets/nextai/js/add_approve_reject_button.js",
-    "/assets/nextai/js/chatnext_assistant_multi_actions.js",
+    "/assets/nextai/js/chatnext_assistant_multi_actions_2.js",
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
@@ -190,7 +190,10 @@ doc_events = {
     "*": {
         # will run after any DocType record is inserted into database
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
-        "on_update": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "on_update": [
+            "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+            "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.restrict_modification_on_approval_pending"
+        ],
         "after_delete": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "after_cancel": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "on_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",

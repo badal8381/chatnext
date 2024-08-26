@@ -22,7 +22,6 @@ def chatnext_assistant_multi_actions(action_node, variables):
     options_list = [item['option'] for item in action_data.get('buttons', [])]
     options_list_str = json.dumps(options_list)
 
-
     target_user_data = format_with_variables(target_user_data, variables)
     target_doc_name = format_with_variables(target_doc_name, variables)
     task_name = variables["task_name"]
