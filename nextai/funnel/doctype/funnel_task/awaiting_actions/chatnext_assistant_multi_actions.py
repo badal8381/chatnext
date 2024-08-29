@@ -32,7 +32,7 @@ def restrict_modification_on_approval_pending(doc, event):
     if is_executable_by_current_user(first_action.user_role):
         return
 
-    frappe.throw("You cannot update it")
+    frappe.throw("You cannot update this document")
 
 
 def is_executable_by_current_user(user_data):
