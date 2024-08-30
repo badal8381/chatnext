@@ -47,8 +47,6 @@ const knownFunnelNodes = [
   'chatgpt_multi_prompt',
   'send_mail',
   'send_bulk_mail',
-  'example_custom_action',
-  'example_custom_trigger',
   'whatsapp_trigger',
   'send_template_whatsapp',
   'document_event_trigger',
