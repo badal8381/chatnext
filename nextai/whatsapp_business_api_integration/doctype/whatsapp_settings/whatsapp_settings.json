@@ -25,7 +25,9 @@
   "contact_access_tab",
   "contact_permission",
   "doctype_selector_tab",
-  "doctypes"
+  "doctypes",
+  "personal_whatsapp_tab",
+  "waha_origin"
  ],
  "fields": [
   {
@@ -127,13 +129,23 @@
    "fieldname": "page_id",
    "fieldtype": "Data",
    "label": "Page ID"
+  },
+  {
+   "fieldname": "personal_whatsapp_tab",
+   "fieldtype": "Tab Break",
+   "label": "Personal Whatsapp"
+  },
+  {
+   "fieldname": "waha_origin",
+   "fieldtype": "Data",
+   "label": "Waha Origin"
   }
  ],
  "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-03-18 20:03:32.523328",
+ "modified": "2024-08-19 21:29:50.021493",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "Whatsapp Settings",

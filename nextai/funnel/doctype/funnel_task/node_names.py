@@ -59,3 +59,13 @@ wait_for_nodes_to_complete = "wait_for_nodes_to_complete"
 chatnext_assistant_multi_actions = "chatnext_assistant_multi_actions"
 wait_till_date = "wait_till_date"
 create_funnel_trigger_link = "create_funnel_trigger_link"
+personal_whatsapp_send_message = "personal_whatsapp_send_message"
+personal_whatsapp_create_group = "personal_whatsapp_create_group"
+personal_whatsapp_leave_group = "personal_whatsapp_leave_group"
+personal_whatsapp_remove_members_from_group = (
+    "personal_whatsapp_remove_members_from_group"
+)
+personal_whatsapp_add_members_to_group = "personal_whatsapp_add_members_to_group"
+personal_whatsapp_send_poll = "personal_whatsapp_send_poll"
+personal_whatsapp_send_media_file = "personal_whatsapp_send_media_file"
+personal_whatsapp_select_session = "personal_whatsapp_select_session"

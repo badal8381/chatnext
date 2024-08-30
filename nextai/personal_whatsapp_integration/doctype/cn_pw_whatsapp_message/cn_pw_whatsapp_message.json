@@ -1,0 +1,145 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-08-08 19:57:13.943354",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "session",
+  "type",
+  "message_type",
+  "conversation_type",
+  "user_id",
+  "group_id",
+  "message_id",
+  "body",
+  "column_break_qgid",
+  "mime_type",
+  "media_url",
+  "file_name",
+  "caption",
+  "poll_name",
+  "options",
+  "multiple_answers"
+ ],
+ "fields": [
+  {
+   "fieldname": "session",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Session",
+   "reqd": 1
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Incoming\nOutgoing",
+   "reqd": 1
+  },
+  {
+   "fieldname": "user_id",
+   "fieldtype": "Link",
+   "label": "Contact Id",
+   "options": "CN PW Contact",
+   "reqd": 1
+  },
+  {
+   "fieldname": "group_id",
+   "fieldtype": "Link",
+   "label": "Group Id",
+   "options": "CN PW Whatsapp Group"
+  },
+  {
+   "fieldname": "message_id",
+   "fieldtype": "Data",
+   "label": "Message Id"
+  },
+  {
+   "fieldname": "body",
+   "fieldtype": "Text",
+   "in_list_view": 1,
+   "label": "Message Body",
+   "mandatory_depends_on": "eval:doc.media_type==\"Text\""
+  },
+  {
+   "fieldname": "conversation_type",
+   "fieldtype": "Select",
+   "label": "Conversation Type",
+   "options": "Personal\nGroup",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mime_type",
+   "fieldtype": "Data",
+   "label": "Mime Type"
+  },
+  {
+   "fieldname": "media_url",
+   "fieldtype": "Data",
+   "label": "Media url"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "File Name"
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Text",
+   "label": "Caption"
+  },
+  {
+   "fieldname": "column_break_qgid",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "message_type",
+   "fieldtype": "Select",
+   "label": "Message Type",
+   "options": "Text\nPoll\nImage\nVideo\nAudio\nDocument",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poll_name",
+   "fieldtype": "Data",
+   "label": "Poll Name"
+  },
+  {
+   "default": "0",
+   "fieldname": "multiple_answers",
+   "fieldtype": "Check",
+   "label": "Multiple Answers"
+  },
+  {
+   "fieldname": "options",
+   "fieldtype": "Text",
+   "label": "Options"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-08-28 19:28:02.590306",
+ "modified_by": "Administrator",
+ "module": "Personal Whatsapp Integration",
+ "name": "CN PW Whatsapp Message",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "read_only": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

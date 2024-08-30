@@ -117,6 +117,20 @@ from .actions.create_funnel_trigger_link import (
 )
 from .actions.on_email_reply import on_email_reply
 from .actions.on_email_seen import on_email_seen
+from .actions.personal_whatsapp_add_members_to_group import (
+    personal_whatsapp_add_members_to_group,
+)
+from .actions.personal_whatsapp_create_group import personal_whatsapp_create_group
+from .actions.personal_whatsapp_leave_group import personal_whatsapp_leave_group
+from .actions.personal_whatsapp_remove_members_from_group import (
+    personal_whatsapp_remove_members_from_group,
+)
+from .actions.personal_whatsapp_select_session import personal_whatsapp_select_session
+from .actions.personal_whatsapp_send_media_file import (
+    personal_whatsapp_send_media_file,
+)
+from .actions.personal_whatsapp_send_message import personal_whatsapp_send_message
+from .actions.personal_whatsapp_send_poll import personal_whatsapp_send_poll
 from .actions.reply_to_mail import reply_to_mail
 from .actions.send_bulk_mail import send_bulk_mail
 from .actions.set_chatbot_status import set_chatbot_status
@@ -313,6 +327,23 @@ def execute_node(action_node, variables):
             return wait_till_date(action_node, variables)
         case node_names.create_funnel_trigger_link:
             return create_funnel_trigger_link(action_node, variables)
+        case node_names.personal_whatsapp_send_message:
+            return personal_whatsapp_send_message(action_node, variables)
+        case node_names.personal_whatsapp_create_group:
+            return personal_whatsapp_create_group(action_node, variables)
+        case node_names.personal_whatsapp_leave_group:
+            return personal_whatsapp_leave_group(action_node, variables)
+        case node_names.personal_whatsapp_remove_members_from_group:
+            return personal_whatsapp_remove_members_from_group(action_node, variables)
+        case node_names.personal_whatsapp_add_members_to_group:
+            return personal_whatsapp_add_members_to_group(action_node, variables)
+        case node_names.personal_whatsapp_send_poll:
+            return personal_whatsapp_send_poll(action_node, variables)
+        case node_names.personal_whatsapp_send_media_file:
+            return personal_whatsapp_send_media_file(action_node, variables)
+        case node_names.personal_whatsapp_select_session:
+            return personal_whatsapp_select_session(action_node, variables)
+
     raise Exception("Action type not handled:" + action_node.type)
 
 

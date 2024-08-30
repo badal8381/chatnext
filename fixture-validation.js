@@ -104,6 +104,15 @@ const knownFunnelNodes = [
   'chatnext_assistant_show_file',
   'create_funnel_trigger_link',
   'chatnext_assistant_public_trigger',
+   "personal_whatsapp_send_message",
+  "personal_whatsapp_create_group",
+  "personal_whatsapp_leave_group",
+  "personal_whatsapp_remove_members_from_group",
+  "personal_whatsapp_add_members_to_group",
+  "personal_whatsapp_send_poll",
+  "personal_whatsapp_send_media_file",
+   "personal_whatsapp_trigger",
+  "personal_whatsapp_select_session"
 ]
 
 const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']

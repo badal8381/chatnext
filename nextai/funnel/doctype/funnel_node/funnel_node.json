@@ -107,7 +107,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Category",
-   "options": "Triggers\nWhatsApp Messages\nWhatsApp Questions\nFB Conversion\nEmail\nUtilities\nOthers\nExamples\nChatNext Assistant",
+   "options": "Triggers\nWhatsApp Messages\nWhatsApp Questions\nFB Conversion\nEmail\nUtilities\nOthers\nExamples\nChatNext Assistant\nPersonal Whatsapp",
    "reqd": 1
   },
   {
@@ -142,7 +142,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-28 16:23:29.209337",
+ "modified": "2024-08-13 16:20:23.018798",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",

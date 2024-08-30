@@ -4853,10 +4853,10 @@ chartjs-adapter-moment@^1.0.0:
   resolved "https://registry.npmjs.org/chartjs-adapter-moment/-/chartjs-adapter-moment-1.0.1.tgz"
   integrity sha512-Uz+nTX/GxocuqXpGylxK19YG4R3OSVf8326D+HwSTsNw1LgzyIGRo+Qujwro1wy6X+soNSnfj5t2vZ+r6EaDmA==
 
-chatnext-ui@0.19.7:
-  version "0.19.7"
-  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.19.7.tgz#5cb12582c96702e713ebed1d6601a6ea4f817561"
-  integrity sha512-RJjT1YFUsPQQNApJ2vaKETnrW5vp/TwVMt7MiF4qwaydiPKZsL7QAafGI5Cr1j2b3UXeSaBOAmaOrf5kP3lD9A==
+chatnext-ui@0.20.2:
+  version "0.20.2"
+  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.20.2.tgz#ff3d92fa0e1bf6ff77c59a251ad55fcee4444238"
+  integrity sha512-LQ8zaphQ2z0STL0ChsJL4YFGKeVp6dwoNnJzJKTmzVUctbdsQpQXFs4aLoESPOZfjTII1ReldETppRnRKDWTZg==
   dependencies:
     "@calumk/editorjs-codeflask" "^1.0.9"
     "@craco/craco" "^6.2.0"

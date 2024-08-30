@@ -3,3 +3,4 @@ WhatsApp Business API Integration
 Funnel
 Password Manager
 Form Builder
+Personal Whatsapp Integration
