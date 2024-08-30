@@ -25,7 +25,8 @@
   "handles",
   "show_error_handle",
   "created_variables",
-  "has_output"
+  "has_output",
+  "module"
  ],
  "fields": [
   {
@@ -138,11 +139,17 @@
    "fieldname": "show_error_handle",
    "fieldtype": "Check",
    "label": "Show Error Handle"
+  },
+  {
+   "fieldname": "module",
+   "fieldtype": "Link",
+   "label": "Module",
+   "options": "Module Def"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-13 16:20:23.018798",
+ "modified": "2024-08-30 20:15:45.349742",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Node",
