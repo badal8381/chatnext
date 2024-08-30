@@ -40,7 +40,12 @@ fixtures = [
             ["Custom Field", "dt", "=", "Lead"],
         ],
     },
-    {"doctype": "Funnel Node"},
+    {
+        "doctype": "Funnel Node",
+        "filters": {
+            "module": "Nextai"
+        }
+    },
     {
         "doctype": "Role",
         "or_filters": [
@@ -208,8 +213,8 @@ doc_events = {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_created",
         "on_update": "nextai.funnel.doctype.funnel_task.triggers.email_trigger.on_new_email_updated",
     },
-    "CN PW Whatsapp Message":{
-        "after_insert":"nextai.funnel.doctype.funnel_task.triggers.personal_whatsapp_trigger.on_new_whatsapp_message"
+    "CN PW Whatsapp Message": {
+        "after_insert": "nextai.funnel.doctype.funnel_task.triggers.personal_whatsapp_trigger.on_new_whatsapp_message"
     }
 }
 
