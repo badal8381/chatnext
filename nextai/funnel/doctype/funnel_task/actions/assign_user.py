@@ -5,7 +5,7 @@ import frappe
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 
 
-def set_assign_user(action_node, variables):
+def assign_user(action_node, variables):
     node_data = json.loads(action_node.data)
 
     doctype = node_data.get("select_doctype")

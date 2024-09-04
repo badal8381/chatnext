@@ -147,3 +147,27 @@ def get_chatnext_assistant_private_triggers_doctype_list():
     return list(
         set([node["doctype_name"] for node in get_executable_trigger_nodes(nodes)])
     )
+
+
+# nextai.funnel.doctype.funnel_task.assistant_api.get_chatnext_assistant_public_trigger_list
+@frappe.whitelist(allow_guest=True)
+def get_chatnext_assistant_public_trigger_list():
+    # TODO: optimize this query
+    nodes = frappe.db.sql(
+        """
+            SELECT name, id, parent, JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.name_of_action')) as name_of_action,
+             (SELECT funnel FROM `tabFunnel Published` WHERE name = `tabFunnel Definition`.parent) AS funnel_name
+            FROM `tabFunnel Definition`
+            WHERE `element_type` = 'Trigger' 
+            AND parenttype = 'Funnel Published' 
+            AND parent IN (
+                SELECT name 
+                FROM `tabFunnel Published`
+                WHERE published = 1
+            )
+            AND type = 'chatnext_assistant_public_trigger'
+        """,
+        values={},
+        as_dict=1,
+    )
+    return nodes

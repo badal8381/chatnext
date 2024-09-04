@@ -10,136 +10,7 @@ import frappe
 from frappe.model.document import Document
 
 from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
-from nextai.funnel.doctype.funnel_task.actions.add_comment import add_comment
-from nextai.funnel.doctype.funnel_task.actions.add_tags_to_doc import add_tags_to_doc
-from nextai.funnel.doctype.funnel_task.actions.assign_user import set_assign_user
-from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_close_modal import (
-    chatnext_assistant_close_modal,
-)
-from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_ui_action import (
-    chatnext_assistant_ui_action,
-)
-from nextai.funnel.doctype.funnel_task.actions.create_doctype import create_doctype
-from nextai.funnel.doctype.funnel_task.actions.create_google_meet_link import (
-    create_google_meet_link,
-)
-from nextai.funnel.doctype.funnel_task.actions.create_print_file import (
-    create_print_file,
-)
-from nextai.funnel.doctype.funnel_task.actions.data_to_doc import data_to_doc
-from nextai.funnel.doctype.funnel_task.actions.exec_python import exec_python
-from nextai.funnel.doctype.funnel_task.actions.file_to_ocr import file_to_ocr
-from nextai.funnel.doctype.funnel_task.actions.frappe_exec_dotted_path import (
-    frappe_exec_dotted_path,
-)
-from nextai.funnel.doctype.funnel_task.actions.on_whatsapp_reply import (
-    on_whatsapp_reply,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_audio_message_whatsapp import (
-    send_audio_message_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_fb_conversion_offline import (
-    send_fb_conversion_offline,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_fb_conversion_wa import (
-    send_fb_conversion_wa,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_file_message_whatsapp import (
-    send_file_message_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_image_message_whatsapp import (
-    send_image_message_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_mail import send_mail
-from nextai.funnel.doctype.funnel_task.actions.send_message_whatsapp import (
-    send_message_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_notification import (
-    send_notification,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_template_whatsapp import (
-    send_template_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.send_video_message_whatsapp import (
-    send_video_message_whatsapp,
-)
-from nextai.funnel.doctype.funnel_task.actions.text_intent_detection import (
-    text_intent_detection,
-)
-from nextai.funnel.doctype.funnel_task.actions.update_doctype import update_doctype
-from nextai.funnel.doctype.funnel_task.actions.var_filter import var_filter
-from nextai.funnel.doctype.funnel_task.actions.wait_node import wait_node
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_boolean import (
-    whatsapp_question_boolean,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_email import (
-    whatsapp_question_email,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_file import (
-    whatsapp_question_file,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_image import (
-    whatsapp_question_image,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_mobile import (
-    whatsapp_question_mobile,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_raw import (
-    whatsapp_question_raw,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_single_choice import (
-    whatsapp_question_single_choice,
-)
-from nextai.funnel.doctype.funnel_task.actions.whatsapp_question_video import (
-    whatsapp_question_video,
-)
-from . import node_names
 from . import task_states
-from .actions.call_api import call_api
-from .actions.chatgpt_message import chatgpt_message
-from .actions.chatgpt_multi_prompt import chatgpt_multi_prompt
-from .actions.chatnext_assistant_ai_qa_agent import chatnext_assistant_ai_qa_agent
-from .actions.chatnext_assistant_document_approval import (
-    chatnext_assistant_document_approval,
-)
-from .actions.chatnext_assistant_form_question import chatnext_assistant_form_question
-from .actions.chatnext_assistant_message import chatnext_assistant_message
-from .actions.chatnext_assistant_multi_actions import (
-    chatnext_assistant_multi_actions,
-)
-from .actions.chatnext_assistant_question_single_choice import (
-    chatnext_assistant_question_single_choice,
-)
-from .actions.chatnext_assistant_show_file import chatnext_assistant_show_file
-from .actions.chatnext_assistant_text_question import chatnext_assistant_text_question
-from .actions.create_funnel_trigger_link import (
-    create_funnel_trigger_link,
-)
-from .actions.on_email_reply import on_email_reply
-from .actions.on_email_seen import on_email_seen
-from .actions.personal_whatsapp_add_members_to_group import (
-    personal_whatsapp_add_members_to_group,
-)
-from .actions.personal_whatsapp_create_group import personal_whatsapp_create_group
-from .actions.personal_whatsapp_leave_group import personal_whatsapp_leave_group
-from .actions.personal_whatsapp_remove_members_from_group import (
-    personal_whatsapp_remove_members_from_group,
-)
-from .actions.personal_whatsapp_select_session import personal_whatsapp_select_session
-from .actions.personal_whatsapp_send_media_file import (
-    personal_whatsapp_send_media_file,
-)
-from .actions.personal_whatsapp_send_message import personal_whatsapp_send_message
-from .actions.personal_whatsapp_send_poll import personal_whatsapp_send_poll
-from .actions.reply_to_mail import reply_to_mail
-from .actions.send_bulk_mail import send_bulk_mail
-from .actions.set_chatbot_status import set_chatbot_status
-from .actions.split_array import split_array
-from .actions.stop_current_workflow import stop_current_workflow
-from .actions.trigger_funnel import trigger_funnel
-from .actions.wait_for_nodes_to_complete import wait_for_nodes_to_complete
-from .actions.wait_till_date import wait_till_date
-from .actions.whatsapp_question_ai_qa_agent import whatsapp_question_ai_qa_agent
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.format_with_variables import format_with_variables
 from .utils.get_action_nodes import (
@@ -208,143 +79,11 @@ def execute_node(action_node, variables):
 
     if funnel_node.is_custom:
         return execute_custom_action_node(action_node, variables)
-    match action_node.type:
-        case node_names.wait_node:
-            return wait_node(action_node, variables)
-        case node_names.var_filter:
-            return var_filter(action_node, variables)
-        case node_names.send_mail:
-            return send_mail(action_node, variables)
-        case node_names.send_bulk_mail:
-            return send_bulk_mail(action_node, variables)
-        case node_names.send_template_whatsapp:
-            return send_template_whatsapp(action_node, variables)
-        case node_names.send_message_whatsapp:
-            return send_message_whatsapp(action_node, variables)
-        case node_names.send_image_message_whatsapp:
-            return send_image_message_whatsapp(action_node, variables)
-        case node_names.send_audio_message_whatsapp:
-            return send_audio_message_whatsapp(action_node, variables)
-        case node_names.send_file_message_whatsapp:
-            return send_file_message_whatsapp(action_node, variables)
-        case node_names.send_video_message_whatsapp:
-            return send_video_message_whatsapp(action_node, variables)
-        case node_names.exec_python:
-            return exec_python(action_node, variables)
-        case node_names.frappe_exec_dotted_path:
-            return frappe_exec_dotted_path(action_node, variables)
-        case node_names.on_whatsapp_reply:
-            return on_whatsapp_reply(action_node, variables)
-        case node_names.on_email_reply:
-            return on_email_reply(action_node, variables)
-        case node_names.on_email_seen:
-            return on_email_seen(action_node, variables)
-        case node_names.reply_to_mail:
-            return reply_to_mail(action_node, variables)
-        case node_names.create_doctype:
-            return create_doctype(action_node, variables)
-        case node_names.update_doctype:
-            return update_doctype(action_node, variables)
-        case node_names.whatsapp_question_single_choice:
-            return whatsapp_question_single_choice(action_node, variables)
-        case node_names.whatsapp_question_boolean:
-            return whatsapp_question_boolean(action_node, variables)
-        case node_names.whatsapp_question_mobile:
-            return whatsapp_question_mobile(action_node, variables)
-        case node_names.whatsapp_question_raw:
-            return whatsapp_question_raw(action_node, variables)
-        case node_names.whatsapp_question_email:
-            return whatsapp_question_email(action_node, variables)
-        case node_names.text_intent_detection:
-            return text_intent_detection(action_node, variables)
-        case node_names.create_print_file:
-            return create_print_file(action_node, variables)
-        case node_names.file_to_ocr:
-            return file_to_ocr(action_node, variables)
-        case node_names.data_to_doc:
-            return data_to_doc(action_node, variables)
-        case node_names.whatsapp_question_file:
-            return whatsapp_question_file(action_node, variables)
-        case node_names.whatsapp_question_video:
-            return whatsapp_question_video(action_node, variables)
-        case node_names.whatsapp_question_image:
-            return whatsapp_question_image(action_node, variables)
-        case node_names.whatsapp_question_audio:
-            return whatsapp_question_image(action_node, variables)
-        case node_names.set_chatbot_status:
-            return set_chatbot_status(action_node, variables)
-        case node_names.stop_current_workflow:
-            return stop_current_workflow(action_node, variables)
-        case node_names.trigger_funnel:
-            return trigger_funnel(action_node, variables)
-        case node_names.whatsapp_question_ai_qa_agent:
-            return whatsapp_question_ai_qa_agent(action_node, variables)
-        case node_names.set_assign_user:
-            return set_assign_user(action_node, variables)
-        case node_names.add_comment:
-            return add_comment(action_node, variables)
-        case node_names.send_notification:
-            return send_notification(action_node, variables)
-        case node_names.send_fb_conversion_offline:
-            return send_fb_conversion_offline(action_node, variables)
-        case node_names.send_fb_conversion_wa:
-            return send_fb_conversion_wa(action_node, variables)
-        case node_names.chatnext_assistant_form_question:
-            return chatnext_assistant_form_question(action_node, variables)
-        case node_names.chatnext_assistant_message:
-            return chatnext_assistant_message(action_node, variables)
-        case node_names.chatnext_assistant_ui_action:
-            return chatnext_assistant_ui_action(action_node, variables)
-        case node_names.chatnext_assistant_text_question:
-            return chatnext_assistant_text_question(action_node, variables)
-        case node_names.chatnext_assistant_question_single_choice:
-            return chatnext_assistant_question_single_choice(action_node, variables)
-        case node_names.chatnext_assistant_close_modal:
-            return chatnext_assistant_close_modal(action_node, variables)
-        case node_names.add_tags_to_doc:
-            return add_tags_to_doc(action_node, variables)
-        case node_names.create_google_meet_link:
-            return create_google_meet_link(action_node, variables)
-        case node_names.call_api:
-            return call_api(action_node, variables)
-        case node_names.split_array:
-            return split_array(action_node, variables)
-        case node_names.chatgpt_message:
-            return chatgpt_message(action_node, variables)
-        case node_names.chatgpt_multi_prompt:
-            return chatgpt_multi_prompt(action_node, variables)
-        case node_names.chatnext_assistant_ai_qa_agent:
-            return chatnext_assistant_ai_qa_agent(action_node, variables)
-        case node_names.chatnext_assistant_show_file:
-            return chatnext_assistant_show_file(action_node, variables)
-        case node_names.chatnext_assistant_document_approval:
-            return chatnext_assistant_document_approval(action_node, variables)
-        case node_names.wait_for_nodes_to_complete:
-            return wait_for_nodes_to_complete(action_node, variables)
-        case node_names.chatnext_assistant_multi_actions:
-            return chatnext_assistant_multi_actions(action_node, variables)
-        case node_names.wait_till_date:
-            return wait_till_date(action_node, variables)
-        case node_names.create_funnel_trigger_link:
-            return create_funnel_trigger_link(action_node, variables)
-        case node_names.personal_whatsapp_send_message:
-            return personal_whatsapp_send_message(action_node, variables)
-        case node_names.personal_whatsapp_create_group:
-            return personal_whatsapp_create_group(action_node, variables)
-        case node_names.personal_whatsapp_leave_group:
-            return personal_whatsapp_leave_group(action_node, variables)
-        case node_names.personal_whatsapp_remove_members_from_group:
-            return personal_whatsapp_remove_members_from_group(action_node, variables)
-        case node_names.personal_whatsapp_add_members_to_group:
-            return personal_whatsapp_add_members_to_group(action_node, variables)
-        case node_names.personal_whatsapp_send_poll:
-            return personal_whatsapp_send_poll(action_node, variables)
-        case node_names.personal_whatsapp_send_media_file:
-            return personal_whatsapp_send_media_file(action_node, variables)
-        case node_names.personal_whatsapp_select_session:
-            return personal_whatsapp_select_session(action_node, variables)
-
-    raise Exception("Action type not handled:" + action_node.type)
+    action_node_name = action_node.type.lower()
+    return frappe.call(
+        f"nextai.funnel.doctype.funnel_task.actions.{action_node_name}.{action_node_name}",
+        action_node=action_node, variables=variables
+    )
 
 
 def execute_task(task):
@@ -526,9 +265,9 @@ def queue_execute_pending_tasks(at_front=False):
     try:
         if (
             frappe.get_site_config()
-            .get("workers")
-            .get("funnel")
-            .get("background_workers")
+                .get("workers")
+                .get("funnel")
+                .get("background_workers")
         ):
             queue_name = "funnel"
     except:

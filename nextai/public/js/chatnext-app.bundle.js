@@ -1,128 +1,128 @@
-import "chatnext-ui/dist/index";
-import { get_bookmarks } from "./search_bookmark";
-import "./fixes/capture";
-import { addOCRMenuItem } from "./ocr";
-import { get_chatnext_assistant_action_list } from "./chatnext_assistant_action_list";
+import 'chatnext-ui/dist/index'
+import { get_bookmarks } from './search_bookmark'
+import './fixes/capture'
+import { addOCRMenuItem } from './ocr'
+import { get_chatnext_assistant_action_list } from './chatnext_assistant_action_list'
 
-frappe.provide("frappe.search");
+frappe.provide('frappe.search')
 
 if (window.isApp) {
-  window.defaultOpen = window.open;
+  window.defaultOpen = window.open
 
   window.open = (url, target, windowFeatures) => {
-    if (url[0] === "/") {
-      window.defaultOpen(url, target, windowFeatures);
+    if (url[0] === '/') {
+      window.defaultOpen(url, target, windowFeatures)
     } else {
       //   open webBrowser here!
-      window?.nativeInterface?.execute("openWebBrowser", {
+      window?.nativeInterface?.execute('openWebBrowser', {
         url,
         target,
         windowFeatures,
-      });
+      })
     }
-  };
+  }
 }
 
-window.nativeInterface.execute("getPushToken").then((r) => {
+window.nativeInterface.execute('getPushToken').then((r) => {
   frappe.call({
-    method: "nextai.token.register",
+    method: 'nextai.token.register',
     args: {
       token: r,
     },
     callback: (r) => {},
-  });
-});
+  })
+})
 
 new Promise((resolve, reject) => {
   frappe.call({
-    method: "frappe.client.get_list",
+    method: 'frappe.client.get_list',
     args: {
-      doctype: "Chatnext Bookmark",
-      fields: "*",
+      doctype: 'Chatnext Bookmark',
+      fields: '*',
     },
     callback: (r) => {
-      window.frappe.boot.chatnextBookmarks = [...r.message];
-      resolve();
+      window.frappe.boot.chatnextBookmarks = [...r.message]
+      resolve()
     },
     error: (e) => {
-      reject(e);
+      reject(e)
     },
-  });
+  })
 })
   .then(async () => {
     await frappe.call({
       method:
-        "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled",
+        'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled',
       callback: async (r) => {
         if (r.message == 1) {
           // Add csrf token to the window object so that react-frappe-sdk can access it
-          window.csrf_token = window.frappe.csrf_token;
+          window.csrf_token = window.frappe.csrf_token
 
-          let el;
+          let el
 
           if (frappe.boot.desk_settings.search_bar === 1) {
-            el = document.createElement("chatnext-app");
-            el.logo_img = "/assets/nextai/assets/icons/chatnext_logo.png";
+            el = document.createElement('chatnext-app')
+            el.logo_img = '/assets/nextai/assets/icons/chatnext_logo.png'
             el.apiExecutor = function (obj) {
-              console.log("executed", obj);
-            };
+              console.log('executed', obj)
+            }
             el.getChatContextRoute = function () {
-              return frappe.get_route();
-            };
+              return frappe.get_route()
+            }
           }
 
           function deduplicate(options) {
             const out = [],
-              routes = [];
+              routes = []
             options.forEach(function (option) {
               if (option.route) {
                 if (
-                  option.route[0] === "List" &&
-                  option.route[2] !== "Report" &&
-                  option.route[2] !== "Inbox"
+                  option.route[0] === 'List' &&
+                  option.route[2] !== 'Report' &&
+                  option.route[2] !== 'Inbox'
                 ) {
-                  option.route.splice(2);
+                  option.route.splice(2)
                 }
 
                 const str_route =
-                  typeof option.route === "string"
+                  typeof option.route === 'string'
                     ? option.route
-                    : option.route.join("/");
+                    : option.route.join('/')
                 if (routes.indexOf(str_route) === -1) {
-                  out.push(option);
-                  routes.push(str_route);
+                  out.push(option)
+                  routes.push(str_route)
                 } else {
-                  const old = routes.indexOf(str_route);
+                  const old = routes.indexOf(str_route)
                   if (out[old].index < option.index && !option.recent) {
-                    out[old] = option;
+                    out[old] = option
                   }
                 }
               } else {
-                out.push(option);
-                routes.push("");
+                out.push(option)
+                routes.push('')
               }
-            });
-            return out;
+            })
+            return out
           }
 
           // Get search context will be added @getSearchContext
           const handleRouteClick = function (route) {
-            frappe.set_route(route);
-          };
+            frappe.set_route(route)
+          }
 
           const getSearchContext = async function (obj) {
             const assistant_action_list =
-              await get_chatnext_assistant_action_list(obj);
+              await get_chatnext_assistant_action_list(obj)
 
             if (obj.length <= 1) {
               if (assistant_action_list.length) {
                 return {
                   results: assistant_action_list,
-                };
+                }
               }
               return {
                 results: [],
-              };
+              }
             }
 
             const options = frappe.search.utils
@@ -135,48 +135,48 @@ new Promise((resolve, reject) => {
                 frappe.search.utils.get_pages(obj),
                 frappe.search.utils.get_workspaces(obj),
                 frappe.search.utils.get_dashboards(obj),
-                frappe.search.utils.get_recent_pages(obj || ""),
+                frappe.search.utils.get_recent_pages(obj || ''),
                 frappe.search.utils.get_executables(obj)
-              );
+              )
             options.sort(function (a, b) {
-              return b.index - a.index;
-            });
+              return b.index - a.index
+            })
 
             return Promise.resolve({
               results: deduplicate(options).concat(assistant_action_list),
-            });
-          };
+            })
+          }
 
-          el.handleRouteClick = handleRouteClick;
-          el.getSearchContext = getSearchContext;
+          el.handleRouteClick = handleRouteClick
+          el.getSearchContext = getSearchContext
 
           el.handleNewClick = (item) => {
-            item.onclick(item.match);
-          };
+            item.onclick(item.match)
+          }
 
-          document.body.appendChild(el);
-          localStorage.setItem("isChatNextEnabled", true);
+          document.body.appendChild(el)
+          localStorage.setItem('isChatNextEnabled', true)
         } else {
           setTimeout(() => {
             const frappeAwesoneBar =
-              document?.body?.getElementsByClassName("search-bar")?.[0];
-            frappeAwesoneBar && (frappeAwesoneBar.style.display = "flex");
-          }, 50);
-          localStorage.setItem("isChatNextEnabled", false);
+              document?.body?.getElementsByClassName('search-bar')?.[0]
+            frappeAwesoneBar && (frappeAwesoneBar.style.display = 'flex')
+          }, 50)
+          localStorage.setItem('isChatNextEnabled', false)
         }
       },
-    });
+    })
     frappe.call({
       method:
-        "nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_todo_enabled",
+        'nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_todo_enabled',
       callback: (r) => {
         if (r.message == 1) {
-          const taskManagerIcon = document.querySelector(".task-manager-icon");
+          const taskManagerIcon = document.querySelector('.task-manager-icon')
           if (!taskManagerIcon) {
             const navListParent = document.querySelector(
-              ".navbar-collapse .navbar-nav"
-            );
-            const listItem = document.createElement("li");
+              '.navbar-collapse .navbar-nav'
+            )
+            const listItem = document.createElement('li')
             listItem.innerHTML = `
             <a
             aria-haspopup="true"
@@ -199,29 +199,29 @@ new Promise((resolve, reject) => {
             </span>
             
           </a>
-            `;
+            `
 
-            listItem.setAttribute("class", "nav-item task-manager-icon");
-            navListParent.insertBefore(listItem, navListParent.firstChild);
+            listItem.setAttribute('class', 'nav-item task-manager-icon')
+            navListParent.insertBefore(listItem, navListParent.firstChild)
           }
         }
       },
-    });
+    })
   })
   .catch((e) => {
-    console.error(e);
-  });
+    console.error(e)
+  })
 // example of how to call native ui
 // window.nativeInterface.execute("dialCall",{tel:"+918805189711"})
 
 window.nativeInterface.nextAilogout = async function () {
   if (!window.isApp) {
-    return frappe.app.logout();
+    return frappe.app.logout()
   }
-  const t = await window.nativeInterface.execute("getPushToken");
+  const t = await window.nativeInterface.execute('getPushToken')
   //deregister token
   frappe.call({
-    method: "nextai.token.de_register",
+    method: 'nextai.token.de_register',
     args: {
       token: {
         data: t,
@@ -229,161 +229,161 @@ window.nativeInterface.nextAilogout = async function () {
     },
     callback: function (r) {
       if (r.message) {
-        window.nativeInterface.logToNative("Token Deleted");
+        window.nativeInterface.logToNative('Token Deleted')
       } else {
-        console.log(r.message);
+        console.log(r.message)
       }
     },
-  });
-  frappe.app.logout();
+  })
+  frappe.app.logout()
   setTimeout(() => {
-    window.nativeInterface.execute("logout").catch((e) => {
-      console.log(e);
-    });
-  }, 100);
-};
+    window.nativeInterface.execute('logout').catch((e) => {
+      console.log(e)
+    })
+  }, 100)
+}
 
 window.nativeInterface.SyncContacts = async () => {
   window.nativeInterface
-    .execute("getContacts")
+    .execute('getContacts')
     .then((data) => {
       let d = new frappe.ui.Dialog({
-        title: "Enter details",
+        title: 'Enter details',
         fields: data
           .map((contact) => {
             return {
-              label: contact?.name || "No Name",
+              label: contact?.name || 'No Name',
               fieldname: JSON.stringify({ ...contact }),
-              fieldtype: "Check",
-            };
+              fieldtype: 'Check',
+            }
           })
           .sort((a, b) => {
-            const x = a?.label?.toLowerCase();
-            const y = b?.label?.toLowerCase();
-            if (x > y) return 1;
-            if (y > x) return -1;
+            const x = a?.label?.toLowerCase()
+            const y = b?.label?.toLowerCase()
+            if (x > y) return 1
+            if (y > x) return -1
           }),
-        size: "small", // small, large, extra-large
-        primary_action_label: "Submit",
+        size: 'small', // small, large, extra-large
+        primary_action_label: 'Submit',
         primary_action(values) {
           const data = Object.keys(values).reduce((acc, key) => {
             if (values[key] === 1) {
-              return [...acc, JSON.parse(key)];
+              return [...acc, JSON.parse(key)]
             }
-            return acc;
-          }, []);
+            return acc
+          }, [])
           frappe.call({
-            method: "nextai.method.contact.insert_contacts",
+            method: 'nextai.method.contact.insert_contacts',
             args: {
               contacts: data,
             },
             callback: () => {
-              frappe.msgprint("Successfully Added selected Contacts!");
+              frappe.msgprint('Successfully Added selected Contacts!')
             },
-          });
-          d.hide();
+          })
+          d.hide()
         },
-      });
+      })
 
-      d.show();
+      d.show()
     })
     .catch((e) => {
-      alert(e);
-    });
-};
+      alert(e)
+    })
+}
 
-document.addEventListener("click", function () {
+document.addEventListener('click', function () {
   setTimeout(() => {
     const ancherTabs = document.querySelectorAll(
-      ".nav.nav-tabs.card-header-tabs .nav-item a"
-    );
+      '.nav.nav-tabs.card-header-tabs .nav-item a'
+    )
     ancherTabs?.forEach((anchorTag) => {
-      anchorTag.removeAttribute("href");
-    });
-  }, 1000);
-});
+      anchorTag.removeAttribute('href')
+    })
+  }, 1000)
+})
 
-frappe.router.on("change", () => {
+frappe.router.on('change', () => {
   if (
     window.isApp &&
-    frappe.router.current_route?.[0].toLowerCase() === "print"
+    frappe.router.current_route?.[0].toLowerCase() === 'print'
   ) {
-    requestMobilePrintUI();
+    requestMobilePrintUI()
   }
 
-  setTimeout(addOCRMenuItem, 200);
-});
+  setTimeout(addOCRMenuItem, 200)
+})
 
 const requestMobilePrintUI = () => {
-  const paths = frappe.router.current_route;
-  if (paths?.[0].toLowerCase() === "print" && paths.length >= 3) {
-    console.log("Cur Page", cur_page?.page);
-    cur_page?.page?.page?.clear_primary_action();
-    cur_page?.page?.page?.clear_menu();
+  const paths = frappe.router.current_route
+  if (paths?.[0].toLowerCase() === 'print' && paths.length >= 3) {
+    console.log('Cur Page', cur_page?.page)
+    cur_page?.page?.page?.clear_primary_action()
+    cur_page?.page?.page?.clear_menu()
 
-    cur_page?.page?.page?.add_menu_item("Print Settings", () => {
-      frappe.set_route("Form", "Print Settings");
-    });
+    cur_page?.page?.page?.add_menu_item('Print Settings', () => {
+      frappe.set_route('Form', 'Print Settings')
+    })
     cur_page?.page?.page?.add_menu_item(
-      "Refresh",
+      'Refresh',
       () => window.location.reload(),
-      "octicon octicon-sync"
-    );
+      'octicon octicon-sync'
+    )
 
-    cur_page?.page?.page?.set_primary_action("Share", async () => {
-      console.log("Share Clicked", frappe.router.current_route);
-      const paths = frappe.router.current_route;
+    cur_page?.page?.page?.set_primary_action('Share', async () => {
+      console.log('Share Clicked', frappe.router.current_route)
+      const paths = frappe.router.current_route
 
       const format = $(
         "select[data-fieldname='print_format'],input[data-fieldname='print_format'] "
-      )?.[0]?.value;
+      )?.[0]?.value
 
       const language = $(
         "select[data-fieldname='language'],input[data-fieldname='language'] "
-      )?.[0]?.value;
+      )?.[0]?.value
 
       const letterhead = $(
         "select[data-fieldname='letterhead'],input[data-fieldname='letterhead'] "
-      )?.[0]?.value;
+      )?.[0]?.value
 
-      const no_letterhead = letterhead && letterhead !== "" ? "0" : "1";
+      const no_letterhead = letterhead && letterhead !== '' ? '0' : '1'
 
-      const settings = JSON.stringify({});
+      const settings = JSON.stringify({})
 
       // get PDF Doc
 
-      window.nativeInterface.execute("share", {
-        mimeType: "application/pdf",
-        message: "Invoice Report",
+      window.nativeInterface.execute('share', {
+        mimeType: 'application/pdf',
+        message: 'Invoice Report',
         url: `${
           window.location.origin
         }/api/method/frappe.utils.print_format.download_pdf?doctype=${
           paths[1]
         }&name=${paths[2]}&format=${
-          format || "Standard"
+          format || 'Standard'
         }&no_letterhead=${no_letterhead}&letterhead=${
-          letterhead || "No Letterhead"
-        }&settings=${settings}&_lang=${language || "en"}`,
-        type: "download",
-      });
-    });
+          letterhead || 'No Letterhead'
+        }&settings=${settings}&_lang=${language || 'en'}`,
+        type: 'download',
+      })
+    })
   }
-};
+}
 
-window.requestMobilePrintUI = requestMobilePrintUI;
+window.requestMobilePrintUI = requestMobilePrintUI
 
 window.parent?.postMessage(
   {
-    action: "GET_CSRF_TOKEN_RES",
+    action: 'GET_CSRF_TOKEN_RES',
     data: { csrf: frappe.csrf_token },
   },
-  "*"
-);
+  '*'
+)
 
-frappe.ui.form.on("User Password", {
+frappe.ui.form.on('User Password', {
   refresh(frm) {
-    $(".form-assignments").hide();
-    $(".form-attachments").hide();
+    $('.form-assignments').hide()
+    $('.form-attachments').hide()
 
     // frm.add_custom_button(__(''))
     // $(".form-shared").hide();
@@ -391,4 +391,4 @@ frappe.ui.form.on("User Password", {
     // $(".form-sidebar-stats").hide();
     // $(".list-unstyled.sidebar-menu.text-muted").hide();
   },
-});
+})
