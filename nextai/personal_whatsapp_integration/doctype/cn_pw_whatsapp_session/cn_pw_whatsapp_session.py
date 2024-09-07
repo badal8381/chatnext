@@ -10,7 +10,6 @@ from nextai.config.api import HOST_NAME
 
 
 class CNPWWhatsappSession(Document):
-
     def validate(self):
         if self.default:
             frappe.db.set_value("CN PW Whatsapp Session", {"default": 1}, "default", 0)

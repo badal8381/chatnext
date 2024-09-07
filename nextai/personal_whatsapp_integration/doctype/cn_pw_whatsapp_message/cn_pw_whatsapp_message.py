@@ -98,7 +98,7 @@ class CNPWWhatsappMessage(Document):
                 }
             )
             length_body = len(self.body)
-            time_per_letter = random.uniform(0.20, 0.30)
+            time_per_letter = random.uniform(0.15, 0.20)
             wait_time = length_body * time_per_letter
             requests.request(
                 "POST", start_typing_url, headers=headers, data=typing_payload
@@ -154,7 +154,6 @@ class CNPWWhatsappMessage(Document):
         elif self.message_type == "Video":
 
             url = f"{waha_origin}/api/sendVideo"
-
             data = json.dumps(
                 {
                     "chatId": (
@@ -193,7 +192,6 @@ class CNPWWhatsappMessage(Document):
         elif self.message_type == "Document":
 
             url = f"{waha_origin}/api/sendFile"
-
             data = json.dumps(
                 {
                     "chatId": (
@@ -217,3 +215,24 @@ class CNPWWhatsappMessage(Document):
             raise Exception(json.dumps(response))
         self.message_id = response["_data"]["id"]["id"]
         return response["_data"]["id"]["id"]
+
+
+def send_personal_whatsapp_message(chat_id: str, session_id: str, body: str):
+    group_suffix = "@g.us"
+    user_id = frappe.db.get_value(
+        "CN PW Whatsapp Session", {"session_id": session_id}, "user_id"
+    )
+    message_data = {
+        "session": session_id,
+        "body": body,
+        "user_id": (user_id if chat_id.endswith(group_suffix) else chat_id),
+        "type": "Outgoing",
+        "group_id": chat_id if chat_id.endswith(group_suffix) else None,
+        "conversation_type": "Group" if chat_id.endswith(group_suffix) else "Personal",
+        "message_type": "Text",
+    }
+    doc = frappe.new_doc("CN PW Whatsapp Message")
+    doc.update(message_data)
+    doc.insert(ignore_permissions=True)
+    doc.send()
+    return True

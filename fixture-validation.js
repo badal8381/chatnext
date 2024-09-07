@@ -110,7 +110,9 @@ const knownFunnelNodes = [
   "personal_whatsapp_send_poll",
   "personal_whatsapp_send_media_file",
    "personal_whatsapp_trigger",
-  "personal_whatsapp_select_session"
+  "personal_whatsapp_select_session",
+  "personal_whatsapp_text_question",
+  "personal_whatsapp_ai_qa_agent"
 ]
 
 const knownRoles = ['Chatnext AI User', 'Funnel Admin', 'Funnel Manager']

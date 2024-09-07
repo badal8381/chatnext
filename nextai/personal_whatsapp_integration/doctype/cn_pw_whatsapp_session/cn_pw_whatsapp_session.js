@@ -13,7 +13,8 @@ frappe.ui.form.on('CN PW Whatsapp Session', {
           })
           .then((m) => frm.refresh())
       })
-    } else if (frm.doc.status === 'STOPPED') {
+    }
+    if (frm.doc.status === 'STOPPED' || frm.doc.status === 'FAILED') {
       const btn = frm.add_custom_button('Start', () => {
         frm
           .call({
@@ -23,7 +24,8 @@ frappe.ui.form.on('CN PW Whatsapp Session', {
           })
           .then((m) => frm.refresh())
       })
-    } else {
+    }
+    if (frm.doc.status === 'SCAN_QR_CODE' || frm.doc.status === 'WORKING') {
       const btn = frm.add_custom_button('Stop', () => {
         frm
           .call({
@@ -34,6 +36,5 @@ frappe.ui.form.on('CN PW Whatsapp Session', {
           .then((m) => frm.refresh())
       })
     }
-
   },
 })

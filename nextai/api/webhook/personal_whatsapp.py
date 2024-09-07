@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from urllib.parse import urlparse
 
@@ -19,27 +20,23 @@ def session_status_update(data):
     session_id = data["session"]
     if record_name:
         if not data["me"]:
-            frappe.db.set_value(
-                session_doctype,
-                record_name,
-                {
-                    "status": payload["status"],
-                    "qr_image_link": f"{waha_origin}/api/{session_id}/auth/qr?t = {datetime.now()}",
-                },
-            )
+            doc = frappe.get_doc(session_doctype, record_name)
+            doc.update({
+                "status": payload["status"],
+                "qr_image_link": f"{waha_origin}/api/{session_id}/auth/qr?t = {datetime.now()}",
+            })
+            doc.save(ignore_permissions=True)
         else:
             if not contact_is_available(data["me"]["id"]):
                 save_contact(data["me"]["id"], data["me"]["pushName"])
-            frappe.db.set_value(
-                session_doctype,
-                record_name,
-                {
+                doc = frappe.get_doc(session_doctype, record_name)
+                doc.update({
                     "status": payload["status"],
                     "user_id": data["me"]["id"],
                     "user_name": data["me"]["pushName"],
                     "qr_image_link": f"{waha_origin}/api/{session_id}/auth/qr?t = {datetime.now()}",
-                },
-            )
+                })
+                doc.save(ignore_permissions=True)
     else:
         # create new session
         session_data = {
@@ -149,9 +146,9 @@ def receiving_message(data):
             "message_type": "Text",
         }
     elif (
-        _data["type"] == "image"
-        or _data["type"] == "video"
-        or _data["type"] == "document"
+            _data["type"] == "image"
+            or _data["type"] == "video"
+            or _data["type"] == "document"
     ):
         cut_url = payload["media"]["url"].split("3000")[-1]
         url = f"{waha_origin}{cut_url}"

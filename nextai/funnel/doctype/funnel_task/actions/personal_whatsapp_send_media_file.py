@@ -41,6 +41,17 @@ def personal_whatsapp_send_media_file(action_node, variables):
     user_id = frappe.db.get_value(
         "CN PW Whatsapp Session", {"session_id": session_id}, "user_id"
     )
+    doc = frappe.new_doc("CN PW Whatsapp Message")
+    doc.update(
+        {
+            "session": session_id,
+            "user_id": user_id,
+            "type": "Outgoing",
+            "message_type": message_type.capitalize(),
+            "mime_type": mime_type,
+            "media_url": media_url,
+        }
+    )
     if not media_url:
         raise Exception("No file Found in this address")
 
@@ -48,64 +59,81 @@ def personal_whatsapp_send_media_file(action_node, variables):
         if chat_type == "personal":
             user_id = format_with_variables(node_data["user_id"], variables)
             user_id = format_whatsapp_id(user_id)
-            data = {
-                "session": session_id,
-                "user_id": user_id,
-                "type": "Outgoing",
-                "conversation_type": "Personal",
-                "message_type": message_type.capitalize(),
-                "mime_type": mime_type,
-                "media_url": media_url,
-            }
-
-        else:
+            doc.update(
+                {
+                    "conversation_type": "Personal",
+                    "user_id": user_id,
+                }
+            )
+        elif chat_type == "group":
             group_id = format_with_variables(node_data["group_id"], variables)
             group_id = format_whatsapp_group_id(group_id)
-            data = {
-                "session": session_id,
-                "group_id": group_id,
-                "user_id": user_id,
-                "type": "Outgoing",
-                "conversation_type": "Group",
-                "message_type": message_type.capitalize(),
-                "mime_type": mime_type,
-                "media_url": media_url,
-            }
+            doc.update(
+                {
+                    "conversation_type": "Group",
+                    "group_id": group_id,
+                }
+            )
+
+        else:
+            receiver_id = format_with_variables(node_data["receiver_id"], variables)
+
+            if receiver_id.endswith("@g.us"):
+                doc.update({"group_id": receiver_id, "conversation_type": "Group"})
+            else:
+                receiver_id = format_with_variables(node_data["receiver_id"], variables)
+                receiver_id = format_whatsapp_id(receiver_id)
+                doc.update(
+                    {
+                        "user_id": receiver_id,
+                        "conversation_type": "Personal",
+                    }
+                )
     else:
 
         if chat_type == "personal":
             user_id = format_with_variables(node_data["user_id"], variables)
             user_id = format_whatsapp_id(user_id)
-            data = {
-                "session": session_id,
-                "file_name": file_name,
-                "user_id": user_id,
-                "type": "Outgoing",
-                "conversation_type": "Personal",
-                "message_type": message_type.capitalize(),
-                "caption": caption,
-                "mime_type": mime_type,
-                "media_url": media_url,
-            }
+            doc.update(
+                {
+                    "conversation_type": "Personal",
+                    "user_id": user_id,
+                    "caption": caption,
+                    "file_name": file_name,
+                }
+            )
 
-        else:
+        elif chat_type == "group":
             group_id = format_with_variables(node_data["group_id"], variables)
             group_id = format_whatsapp_group_id(group_id)
-            data = {
-                "session": session_id,
-                "file_name": file_name,
-                "group_id": group_id,
-                "user_id": user_id,
-                "type": "Outgoing",
-                "conversation_type": "Group",
-                "message_type": message_type.capitalize(),
-                "caption": caption,
-                "mime_type": mime_type,
-                "media_url": media_url,
-            }
-
-    doc = frappe.new_doc("CN PW Whatsapp Message")
-    doc.update(data)
+            doc.update(
+                {
+                    "conversation_type": "Group",
+                    "group_id": group_id,
+                    "caption": caption,
+                    "file_name": file_name,
+                }
+            )
+        else:
+            receiver_id = format_with_variables(node_data["receiver_id"], variables)
+            if receiver_id.endswith("@g.us"):
+                doc.update(
+                    {
+                        "group_id": receiver_id,
+                        "conversation_type": "Group",
+                        "caption": caption,
+                        "file_name": file_name,
+                    }
+                )
+            else:
+                doc.update(
+                    {
+                        "user_id": receiver_id,
+                        "conversation_type": "Personal",
+                        "caption": caption,
+                        "file_name": file_name,
+                    }
+                )
     doc.before_save()
     doc.send()
     doc.insert(ignore_permissions=True)

@@ -12,7 +12,6 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
 
 
 def personal_whatsapp_send_message(action_node, variables):
-
     node_data = json.loads(action_node.data)
 
     session_id = node_data["session_id"]
@@ -23,34 +22,44 @@ def personal_whatsapp_send_message(action_node, variables):
     user_id = frappe.db.get_value(
         "CN PW Whatsapp Session", {"session_id": session_id}, "user_id"
     )
-    if node_data["conversation_type"] == "personal":
+    doc = frappe.new_doc("CN PW Whatsapp Message")
+    doc.update(
+        {
+            "session": session_id,
+            "body": body,
+            "user_id": user_id,
+            "type": "Outgoing",
+            "message_type": "Text",
+        }
+    )
 
+    if node_data["conversation_type"] == "personal":
         user_id = format_with_variables(node_data["user_id"], variables)
         user_id = format_whatsapp_id(user_id)
-
-        message_data = {
-            "session": session_id,
-            "body": body,
-            "user_id": user_id,
-            "type": "Outgoing",
-            "conversation_type": "Personal",
-            "message_type": "Text",
-        }
+        doc.update(
+            {
+                "user_id": user_id,
+                "conversation_type": "Personal",
+            }
+        )
     elif node_data["conversation_type"] == "group":
-
         group_id = format_with_variables(node_data["group_id"], variables)
         group_id = format_whatsapp_group_id(group_id)
-        message_data = {
-            "session": session_id,
-            "body": body,
-            "group_id": group_id,
-            "user_id": user_id,
-            "type": "Outgoing",
-            "conversation_type": "Group",
-            "message_type": "Text",
-        }
-    doc = frappe.new_doc("CN PW Whatsapp Message")
-    doc.update(message_data)
+        doc.update({"group_id": group_id, "conversation_type": "Group"})
+    else:
+        receiver_id = format_with_variables(node_data["receiver_id"], variables)
+        if receiver_id.endswith("@g.us"):
+            doc.update({"group_id": receiver_id, "conversation_type": "Group"})
+        else:
+            receiver_id = format_with_variables(node_data["receiver_id"], variables)
+            receiver_id = format_whatsapp_id(receiver_id)
+            doc.update(
+                {
+                    "user_id": receiver_id,
+                    "conversation_type": "Personal",
+                }
+            )
+
     doc.before_save()
     message_id = doc.send()
     variables["message_id"] = message_id
