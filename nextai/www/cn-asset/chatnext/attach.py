@@ -18,7 +18,10 @@ def get_context(context):
 
     request_url = frappe.request.url
     url = urlparse(request_url)
-    chatnext_app_origin = url.scheme + '://' + url.hostname + ':' + str(url.port)
+
+    chatnext_app_origin = url.scheme + '://' + url.hostname
+    if url.port:
+        chatnext_app_origin += ':' + str(url.port)
 
     context['chatnext_ui_version'] = chatnext_ui_version
     context['chatnext_app_origin'] = chatnext_app_origin
