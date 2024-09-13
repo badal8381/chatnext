@@ -72,6 +72,24 @@ def get_permitted_multi_actions(doctype, docname):
 
 
 @frappe.whitelist()
+def get_all_permitted_multi_actions():
+    # fetch only the funnel actions this doctype , docname and user or role
+    funnel_actions_list = frappe.get_all(
+        "CN Doc Funnel Actions",
+        filters={'status': 'pending'},
+        fields=["*"],
+        order_by="creation"
+    )
+
+    permitted_multi_actions = []
+    for funnel_actions in funnel_actions_list:
+        if is_executable_by_current_user(funnel_actions.user_role):
+            permitted_multi_actions.append(funnel_actions)
+
+    return permitted_multi_actions
+
+
+@frappe.whitelist()
 def get_doctype_list():
     funnel_actions_list = frappe.get_all("CN Doc Funnel Actions", fields=['doc_type'])
     actions_visible_doctypes = [a.doc_type for a in funnel_actions_list]

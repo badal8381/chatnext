@@ -36,7 +36,7 @@ function onDocRefreshLoadMultiActions(frm) {
                   window.trigger_chatnext_assistant(true, r.message?.session)
                 else
                   frappe.msgprint(
-                    __(`${option} the ${frm.doctype} (${frm.docname}) by you.`)
+                    __(`${option} executed on ${frm.doctype} (${frm.docname})`)
                   )
               },
             })
