@@ -7,6 +7,7 @@ import requests
 from frappe.model.document import Document
 
 from nextai.config.api import HOST_NAME
+from nextai.config.api import WAHA_HOST
 
 
 class CNPWWhatsappSession(Document):
@@ -21,8 +22,7 @@ class CNPWWhatsappSession(Document):
 
     @frappe.whitelist()
     def logout(self):
-        waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
-        url = f"{waha_origin}/api/sessions/logout"
+        url = f"{WAHA_HOST}/api/sessions/logout"
         payload = json.dumps({"name": self.session_id})
         headers = {
             "accept": "*/*",
@@ -48,8 +48,7 @@ class CNPWWhatsappSession(Document):
     # "label.chat.deleted",
     @frappe.whitelist()
     def start(self):
-        waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
-        url = f"{waha_origin}/api/sessions/start"
+        url = f"{WAHA_HOST}/api/sessions/start"
         webhook_url = (
             f"{HOST_NAME}/api/method/nextai.api.webhook.personal_whatsapp.handle"
         )
@@ -63,11 +62,9 @@ class CNPWWhatsappSession(Document):
                         {
                             "url": webhook_url,
                             "events": [
-                                "message.ack",
+                                "message.any",
                                 "message",
                                 "session.status",
-                                "group.join",
-                                "group.leave",
                             ],
                             "hmac": None,
                             "retries": None,
@@ -83,8 +80,7 @@ class CNPWWhatsappSession(Document):
 
     @frappe.whitelist()
     def stop(self):
-        waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
-        url = f"{waha_origin}/api/sessions/stop"
+        url = f"{WAHA_HOST}/api/sessions/stop"
         payload = json.dumps({"name": self.session_id})
         headers = {
             "Content-Type": "application/json",

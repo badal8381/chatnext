@@ -13,11 +13,12 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_group_id,
 )
 
+from nextai.config.api import WAHA_HOST
+
 
 def personal_whatsapp_remove_members_from_group(action_node, variables):
 
     node_data = json.loads(action_node.data)
-    waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
 
     session_id = node_data["session_id"]
     session_id = format_with_variables(session_id, variables)
@@ -28,7 +29,7 @@ def personal_whatsapp_remove_members_from_group(action_node, variables):
     participants = format_with_variables(node_data["participants"], variables)
     participants = create_participants_array(participants)
 
-    url = f"{waha_origin}/api/{session_id}/groups/{group_id}/participants/remove"
+    url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/participants/remove"
 
     payload = json.dumps({"participants": participants})
 

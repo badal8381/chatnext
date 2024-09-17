@@ -16,6 +16,8 @@ from nextai.api.webhook.personal_whatsapp import (
     save_group,
 )
 
+from nextai.config.api import WAHA_HOST
+
 
 def format_options(data):
     ids = data.split(",")
@@ -65,16 +67,14 @@ class CNPWWhatsappMessage(Document):
 
     @frappe.whitelist()
     def send(self):
-
-        waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
         headers = {
             "Content-Type": "application/json",
         }
         url = None
         data = None
         if self.message_type == "Text":
-            start_typing_url = f"{waha_origin}/api/startTyping"
-            stop_typing_url = f"{waha_origin}/api/stopTyping"
+            start_typing_url = f"{WAHA_HOST}/api/startTyping"
+            stop_typing_url = f"{WAHA_HOST}/api/stopTyping"
             typing_payload = json.dumps(
                 {
                     "chatId": (
@@ -85,7 +85,7 @@ class CNPWWhatsappMessage(Document):
                     "session": self.session,
                 }
             )
-            url = f"{waha_origin}/api/sendText"
+            url = f"{WAHA_HOST}/api/sendText"
             data = json.dumps(
                 {
                     "chatId": (
@@ -109,7 +109,7 @@ class CNPWWhatsappMessage(Document):
             )
 
         elif self.message_type == "Poll":
-            url = f"{waha_origin}/api/sendPoll"
+            url = f"{WAHA_HOST}/api/sendPoll"
             data = json.dumps(
                 {
                     "chatId": (
@@ -128,7 +128,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Image":
 
-            url = f"{waha_origin}/api/sendImage"
+            url = f"{WAHA_HOST}/api/sendImage"
             headers = {
                 "accept": "application/json",
                 "Content-Type": "application/json",
@@ -153,7 +153,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Video":
 
-            url = f"{waha_origin}/api/sendVideo"
+            url = f"{WAHA_HOST}/api/sendVideo"
             data = json.dumps(
                 {
                     "chatId": (
@@ -173,7 +173,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Audio":
 
-            url = f"{waha_origin}/api/sendVoice"
+            url = f"{WAHA_HOST}/api/sendVoice"
             data = json.dumps(
                 {
                     "chatId": (
@@ -191,7 +191,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Document":
 
-            url = f"{waha_origin}/api/sendFile"
+            url = f"{WAHA_HOST}/api/sendFile"
             data = json.dumps(
                 {
                     "chatId": (

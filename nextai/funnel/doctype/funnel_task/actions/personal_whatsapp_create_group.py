@@ -12,6 +12,8 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_group_id,
 )
 
+from nextai.config.api import WAHA_HOST
+
 
 def create_participants_array(participants: str):
     ids = participants.split(",")
@@ -25,7 +27,6 @@ def create_participants_array(participants: str):
 
 
 def personal_whatsapp_create_group(action_node, variables):
-    waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
     node_data = json.loads(action_node.data)
     session_id = node_data["session_id"]
     group_name = node_data["group_name"]
@@ -35,7 +36,7 @@ def personal_whatsapp_create_group(action_node, variables):
     group_name = format_with_variables(group_name, variables)
     participants = format_with_variables(participants, variables)
 
-    url = f"{waha_origin}/api/{session_id}/groups"
+    url = f"{WAHA_HOST}/api/{session_id}/groups"
 
     participants = create_participants_array(participants)
 

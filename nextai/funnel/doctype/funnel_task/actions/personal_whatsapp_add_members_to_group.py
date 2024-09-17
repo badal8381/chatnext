@@ -13,9 +13,10 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_group_id,
 )
 
+from nextai.config.api import WAHA_HOST
+
 
 def personal_whatsapp_add_members_to_group(action_node, variables):
-    waha_origin = frappe.db.get_single_value("Whatsapp Settings", "waha_origin")
     headers = {
         "accept": "*/*",
         "Content-Type": "application/json",
@@ -28,7 +29,7 @@ def personal_whatsapp_add_members_to_group(action_node, variables):
     group_id = format_whatsapp_group_id(group_id)
     participants = format_with_variables(node_data["participants"], variables)
     participants = create_participants_array(participants)
-    url = f"{waha_origin}/api/{session_id}/groups/{group_id}/participants/add"
+    url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/participants/add"
 
     payload = json.dumps({"participants": participants})
 
