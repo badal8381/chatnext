@@ -16,8 +16,8 @@ def create_funnel_user():
     funnel_user = frappe.new_doc('User')
     funnel_user.update({
         'email': funnel_user_id,
-        'first_name': "Funnel",
-        'last_name': "Hybrowlabs",
+        'first_name': "ErpNext",
+        'last_name': "Automation",
         'user_type': 'System User',
         "roles": [
             {
