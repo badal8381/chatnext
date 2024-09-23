@@ -104,7 +104,7 @@ def send_mail(action_node, variables):
     email_attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
         email_attachments = [
-            frappe.attach_print(**attachment)
+            attachment if isinstance(attachment, str) else frappe.attach_print(**attachment)
             for attachment in extra_email_args.get("attachments", [])
         ]
 

@@ -64,7 +64,7 @@ def on_trigger_doc_events(doc, event):
         for trigger in triggers:
             node_data = frappe.parse_json(trigger.data)
             updated_field = node_data.get("updated_field")
-            if updated_field and event == "on_update":
+            if updated_field and (event == "on_update" or event == "on_update_after_submit"):
                 doc_before_update = doc.get_doc_before_save()
                 if not doc_before_update:
                     continue
