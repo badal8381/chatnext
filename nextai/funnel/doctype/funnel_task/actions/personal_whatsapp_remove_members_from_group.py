@@ -1,8 +1,8 @@
 import json
 
-import frappe
 import requests
 
+from nextai.config.api import WAHA_HOST
 from nextai.funnel.doctype.funnel_task.actions.personal_whatsapp_create_group import (
     create_participants_array,
 )
@@ -13,28 +13,20 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_group_id,
 )
 
-from nextai.config.api import WAHA_HOST
-
 
 def personal_whatsapp_remove_members_from_group(action_node, variables):
-
     node_data = json.loads(action_node.data)
 
-    session_id = node_data["session_id"]
-    session_id = format_with_variables(session_id, variables)
-
+    session_id = format_with_variables(node_data["session_id"], variables)
     group_id = format_with_variables(node_data["group_id"], variables)
-    group_id = format_whatsapp_group_id(group_id)
-
     participants = format_with_variables(node_data["participants"], variables)
+
+    group_id = format_whatsapp_group_id(group_id)
     participants = create_participants_array(participants)
 
     url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/participants/remove"
-
     payload = json.dumps({"participants": participants})
-
     headers = {"accept": "*/*", "Content-Type": "application/json"}
-
     response = requests.request("POST", url, headers=headers, data=payload)
 
     return {"result": response.json()}

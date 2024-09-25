@@ -8,6 +8,18 @@ import requests
 from nextai.config.api import HOST_NAME
 from nextai.config.api import WAHA_HOST
 
+sent_status_map = {
+    'PENDING': 'Sent',
+    'SERVER': 'Sent',
+    'DEVICE': 'Delivered',
+    'READ': 'Read'
+}
+
+received_status_map = {
+    'SERVER': 'Received',
+    'DEVICE': 'Received',
+    'READ': 'Marked Read'
+}
 
 def handle_session_status_event(data):
     session_doctype = "CN PW Whatsapp Session"
@@ -54,6 +66,22 @@ def handle_session_status_event(data):
 
 
 def save_contact(user_id, user_name):
+    data = {
+        "user_id": user_id,
+        "user_name": user_name,
+    }
+    doc = frappe.new_doc("CN PW Contact")
+    doc.update(data)
+    doc.insert(ignore_permissions=True)
+
+
+def save_contact_by_session(user_id, session):
+    if not user_id:
+        return
+    url = f"{WAHA_HOST}/api/contacts?contactId={user_id}&session={session}"
+    response = requests.get(url)
+    contact_data = response.json()
+    user_name = contact_data["pushname"]
     data = {
         "user_id": user_id,
         "user_name": user_name,
@@ -113,8 +141,8 @@ def download_media(url):
     else:
         return
 
-
-def save_message_contact_group(data, msg_type, user_id):
+def save_message_and_contact_and_group(data, msg_type, user_id):
+    print(msg_type, user_id)
     group_suffix = "@g.us"
     session_id = data["session"]
     payload = data["payload"]
@@ -124,29 +152,33 @@ def save_message_contact_group(data, msg_type, user_id):
     message_data = None
     if user_id == "status@broadcast":
         return
+    author = _data.get("author")
     if group_suffix in user_id:
+        author = frappe.get_doc("CN PW Whatsapp Session", session_id).user_id if msg_type == "Outgoing" else _data.get("author")
         if not group_is_available(user_id):
             save_group(session_id, user_id)
-        if not contact_is_available(_data.get("author")):
-            user_name = _data.get("notifyName")
-            save_contact(_data.get("author"), user_name)
+        if not contact_is_available(author):
+            save_contact_by_session(author, session_id)
     else:
         if not contact_is_available(user_id):
-            user_name = _data.get("notifyName")
-            save_contact(user_id, user_name)
+            save_contact_by_session(user_id, session_id)
 
+    ack_name = payload.get('ackName', '')
+    message_status = sent_status_map.get(ack_name, 'Unknown') if msg_type == 'Outgoing' else received_status_map.get(ack_name, 'Unknown')
+    # TODO: reuse code (message_data object)
     if _data["type"] == "chat":
         message_data = {
             "message_id": message_id,
             "session": session_id,
             "body": payload["body"],
-            "user_id": _data["author"] if user_id.endswith(group_suffix) else user_id,
+            "user_id": author if user_id.endswith(group_suffix) else user_id,
             "type": msg_type,
             "group_id": user_id if user_id.endswith(group_suffix) else None,
             "conversation_type": (
                 "Group" if user_id.endswith(group_suffix) else "Personal"
             ),
             "message_type": "Text",
+            "status": message_status
         }
     elif (
         _data["type"] == "image"
@@ -162,7 +194,7 @@ def save_message_contact_group(data, msg_type, user_id):
             "session": session_id,
             "caption": _data["caption"] if "caption" in _data else None,
             "group_id": user_id if user_id.endswith(group_suffix) else None,
-            "user_id": _data["author"] if user_id.endswith(group_suffix) else user_id,
+            "user_id": author if user_id.endswith(group_suffix) else user_id,
             "type": msg_type,
             "conversation_type": (
                 "Group" if user_id.endswith(group_suffix) else "Personal"
@@ -171,6 +203,7 @@ def save_message_contact_group(data, msg_type, user_id):
             "mime_type": payload["media"]["mimetype"],
             "file_name": payload["media"]["filename"],
             "media_url": f"{HOST_NAME}{file_doc.file_url}",
+            "status": message_status
         }
     elif _data["type"] == "audio":
         cut_url = payload["media"]["url"].split("3000")[-1]
@@ -180,7 +213,7 @@ def save_message_contact_group(data, msg_type, user_id):
             "message_id": message_id,
             "session": session_id,
             "group_id": user_id if user_id.endswith(group_suffix) else None,
-            "user_id": _data["author"] if user_id.endswith(group_suffix) else user_id,
+            "user_id": author if user_id.endswith(group_suffix) else user_id,
             "type": msg_type,
             "conversation_type": (
                 "Group" if user_id.endswith(group_suffix) else "Personal"
@@ -188,6 +221,7 @@ def save_message_contact_group(data, msg_type, user_id):
             "message_type": _data["type"].capitalize(),
             "mime_type": payload["media"]["mimetype"],
             "media_url": f"{HOST_NAME}{file_doc.file_url}",
+            "status": message_status
         }
     elif _data["type"] == "e2e_notification":
         return
@@ -203,7 +237,7 @@ def handle_message_event(data):
     payload = data["payload"]
     msg_type = "Incoming"
     user_id = payload["from"]
-    save_message_contact_group(data, msg_type, user_id)
+    save_message_and_contact_and_group(data, msg_type, user_id)
 
 
 def handle_message_any_event(data):
@@ -212,13 +246,39 @@ def handle_message_any_event(data):
     payload = data["payload"]
     msg_type = "Outgoing"
     user_id = payload["to"]
-    save_message_contact_group(data, msg_type, user_id)
+    save_message_and_contact_and_group(data, msg_type, user_id)
+
+
+def update_message_status(data):
+    payload = data["payload"]
+    ack_name = payload.get('ackName')
+    if not ack_name:
+        return
+    _data = payload["_data"]
+    message_id = _data["id"]["id"]
+    if not frappe.db.exists('CN PW Whatsapp Message', {"message_id": message_id, }):
+        return
+    wa_message = frappe.get_doc('CN PW Whatsapp Message', {"message_id": message_id, })
+    wa_message.status = sent_status_map.get(ack_name, 'Unknown')
+    wa_message.save(ignore_permissions=True)
+
+
+def handle_message_ack_event(data):
+    if not data["payload"]["fromMe"]:
+        return
+    update_message_status(data)
 
 
 # nextai.api.webhook.personal_whatsapp.handle
 @frappe.whitelist(allow_guest=True)
 def handle(**kwargs):
     print(json.dumps(kwargs, indent=2))
+    try:
+        log = frappe.new_doc("CN PW Webhook Log")
+        log.update({"payload": json.dumps(kwargs, indent=2)})
+        log.insert(ignore_permissions=True)
+    except:
+        pass
     event = kwargs["event"]
     if event == "session.status":
         handle_session_status_event(kwargs)
@@ -226,3 +286,5 @@ def handle(**kwargs):
         handle_message_event(kwargs)
     if event == "message.any":
         handle_message_any_event(kwargs)
+    if event == "message.ack":
+        handle_message_ack_event(kwargs)

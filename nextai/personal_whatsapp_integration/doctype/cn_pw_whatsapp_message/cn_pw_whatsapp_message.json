@@ -5,29 +5,37 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "session",
-  "type",
-  "message_type",
   "conversation_type",
+  "message_type",
+  "session",
   "user_id",
   "group_id",
   "message_id",
-  "body",
   "column_break_qgid",
-  "mime_type",
+  "status",
+  "type",
+  "body",
+  "media_details_section",
   "media_url",
   "file_name",
+  "mime_type",
+  "column_break_teje",
   "caption",
-  "poll_name",
+  "section_break_eqmz",
   "options",
-  "multiple_answers"
+  "column_break_iquy",
+  "multiple_answers",
+  "poll_name",
+  "section_break_wkzg",
+  "error"
  ],
  "fields": [
   {
    "fieldname": "session",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Session",
+   "options": "CN PW Whatsapp Session",
    "reqd": 1
   },
   {
@@ -40,6 +48,7 @@
   {
    "fieldname": "user_id",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Contact Id",
    "options": "CN PW Contact",
    "reqd": 1
@@ -65,6 +74,7 @@
   {
    "fieldname": "conversation_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Conversation Type",
    "options": "Personal\nGroup",
    "reqd": 1
@@ -86,7 +96,7 @@
   },
   {
    "fieldname": "caption",
-   "fieldtype": "Text",
+   "fieldtype": "Small Text",
    "label": "Caption"
   },
   {
@@ -96,6 +106,7 @@
   {
    "fieldname": "message_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Message Type",
    "options": "Text\nPoll\nImage\nVideo\nAudio\nDocument",
    "reqd": 1
@@ -113,13 +124,48 @@
   },
   {
    "fieldname": "options",
-   "fieldtype": "Text",
+   "fieldtype": "Small Text",
    "label": "Options"
+  },
+  {
+   "default": "Unknown",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Unknown\nPending\nSent\nDelivered\nRead\nReceived\nSeen\nFailed",
+   "reqd": 1
+  },
+  {
+   "fieldname": "media_details_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_teje",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_eqmz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_iquy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_wkzg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Code",
+   "label": "Error",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-28 19:28:02.590306",
+ "modified": "2024-09-20 17:07:35.247035",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Message",

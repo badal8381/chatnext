@@ -10,13 +10,12 @@ import requests
 from frappe.model.document import Document
 
 from nextai.api.webhook.personal_whatsapp import (
-    save_contact,
+    save_contact_by_session,
     contact_is_available,
     group_is_available,
     save_group,
 )
-
-from nextai.config.api import WAHA_HOST
+from nextai.config.api import WAHA_HOST, HOST_NAME
 
 
 def format_options(data):
@@ -44,6 +43,18 @@ def format_whatsapp_group_id(group_or_id):
 
 
 class CNPWWhatsappMessage(Document):
+    def validate(self):
+        if self.message_id:
+            existing_message_name = frappe.db.exists(
+                "CN PW Whatsapp Message",
+                {
+                    "session": self.session,
+                    "message_id": self.message_id,
+                    "user_id": self.user_id,
+                },
+            )
+            if existing_message_name and existing_message_name != self.name:
+                raise frappe.ValidationError("Message already exists")
 
     def before_save(self):
         if self.group_id:
@@ -51,19 +62,14 @@ class CNPWWhatsappMessage(Document):
                 save_group(self.session, self.group_id)
             self.group_id = format_whatsapp_group_id(self.group_id)
 
+        if self.media_url:
+            if HOST_NAME not in self.media_url:
+                self.media_url = f"{HOST_NAME}{self.media_url}"
+
         if self.user_id:
             if not contact_is_available(self.user_id):
-                save_contact(self.user_id, "")
+                save_contact_by_session(self.user_id, self.session)
             self.user_id = format_whatsapp_id(self.user_id)
-
-    def format_options(data):
-        ids = data.split(",")
-        option_list = []
-        for id_ in ids:
-            trimmed_option = id_.strip()
-            option_list.append(trimmed_option)
-
-        return option_list
 
     @frappe.whitelist()
     def send(self):
@@ -213,7 +219,7 @@ class CNPWWhatsappMessage(Document):
 
         if not response.get("_data", {}).get("id", {}).get("id"):
             raise Exception(json.dumps(response))
-        self.message_id = response["_data"]["id"]["id"]
+        self.delete()
         return response["_data"]["id"]["id"]
 
 
@@ -235,4 +241,25 @@ def send_personal_whatsapp_message(chat_id: str, session_id: str, body: str):
     doc.update(message_data)
     doc.insert(ignore_permissions=True)
     doc.send()
+    return True
+
+
+@frappe.whitelist()
+def mark_as_seen(name: str):
+    message_doc = frappe.get_doc("CN PW Whatsapp Message", name)
+    if message_doc.status != "Received":
+        return False
+    url = f"{WAHA_HOST}/api/sendSeen"
+    data = {
+        "chatId": (
+            message_doc.group_id
+            if message_doc.conversation_type == "Group"
+            else message_doc.user_id
+        ),
+        "session": message_doc.session,
+        "messageId": message_doc.message_id,
+    }
+    requests.request("POST", url, data=data)
+    message_doc.status = "Seen"
+    message_doc.save(ignore_permissions=True)
     return True
