@@ -29,23 +29,10 @@ class CNPWWhatsappSession(Document):
             "Content-Type": "application/json",
         }
 
-        requests.request("POST", url, headers=headers, data=payload)
+        response = requests.request("POST", url, headers=headers, data=payload)
+        if not response.ok:
+            return response.text
 
-    # "message.reaction",
-    # "message.any",
-    # "message.ack",
-    # "message.revoked",
-    # "state.change",
-    # "group.join",
-    # "group.leave",
-    # "presence.update",
-    # "poll.vote",
-    # "poll.vote.failed",
-    # "chat.archive",
-    # "call.accepted",
-    # "label.deleted",
-    # "label.chat.added",
-    # "label.chat.deleted",
     @frappe.whitelist()
     def start(self):
         url = f"{WAHA_HOST}/api/sessions/start"
@@ -90,7 +77,9 @@ class CNPWWhatsappSession(Document):
             }
         )
         headers = {"Content-Type": "application/json"}
-        requests.request("POST", url, headers=headers, data=payload)
+        response = requests.request("POST", url, headers=headers, data=payload)
+        if not response.ok:
+            return response.text
 
     @frappe.whitelist()
     def stop(self):
@@ -100,4 +89,6 @@ class CNPWWhatsappSession(Document):
             "Content-Type": "application/json",
         }
 
-        requests.request("POST", url, headers=headers, data=payload)
+        response = requests.request("POST", url, headers=headers, data=payload)
+        if not response.ok:
+            return response.text
