@@ -18,6 +18,7 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 
 
 def restrict_modification_on_approval_pending(doc, event):
+    funnel_actions_list = []
     try:
         funnel_actions_list = frappe.get_all(
             "CN Doc Funnel Actions",
@@ -26,16 +27,16 @@ def restrict_modification_on_approval_pending(doc, event):
             limit=1,
             order_by="creation"
         )
-        if not len(funnel_actions_list):
-            return
-
-        first_action = funnel_actions_list[0]
-        if is_executable_by_current_user(first_action.user_role):
-            return
-        
-        frappe.throw("You cannot update this document")
-    except frappe.exceptions.DoesNotExistError:
+    except:
         pass
+    if not len(funnel_actions_list):
+        return
+
+    first_action = funnel_actions_list[0]
+    if is_executable_by_current_user(first_action.user_role):
+        return
+
+    frappe.throw("You cannot update this document")
 
 
 def is_executable_by_current_user(user_data):
