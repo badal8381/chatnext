@@ -7,6 +7,7 @@
  "field_order": [
   "title",
   "pinned",
+  "is_home",
   "icon",
   "content_route"
  ],
@@ -31,11 +32,17 @@
    "fieldname": "content_route",
    "fieldtype": "Data",
    "label": "Content Route"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_home",
+   "fieldtype": "Check",
+   "label": "Is Home"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-10 01:50:55.833685",
+ "modified": "2024-10-14 16:33:41.346266",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp",

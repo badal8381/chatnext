@@ -16,7 +16,7 @@ def get_boot_data():
         'fullname', "time_zone", "email", "first_name", "first_name", "language", "user_type", "user_emails",
         "desk_theme", "last_active"
     ]
-    micro_apps = frappe.get_all("CN Microapp", fields=["name", "content_route", "icon", "pinned", "title"])
+    micro_apps = frappe.get_all("CN Microapp", fields=["name", "content_route", "icon", "pinned", "title", "is_home"])
     return {
         "user_info": {
             "user_id": user_id,
