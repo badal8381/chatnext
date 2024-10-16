@@ -15,7 +15,7 @@ from nextai.api.webhook.personal_whatsapp import (
     group_is_available,
     save_group,
 )
-from nextai.config.api import WAHA_HOST, HOST_NAME
+from nextai.config.api import WAHA_HOST, HOST_NAME, WAHA_API_KEY
 
 
 def format_options(data):
@@ -74,6 +74,7 @@ class CNPWWhatsappMessage(Document):
     @frappe.whitelist()
     def send(self):
         headers = {
+            "X-Api-Key": WAHA_API_KEY,
             "Content-Type": "application/json",
         }
         url = None
@@ -136,6 +137,7 @@ class CNPWWhatsappMessage(Document):
 
             url = f"{WAHA_HOST}/api/sendImage"
             headers = {
+                "X-Api-Key": WAHA_API_KEY,
                 "accept": "application/json",
                 "Content-Type": "application/json",
             }
@@ -250,6 +252,10 @@ def mark_as_seen(name: str):
     if message_doc.status != "Received":
         return False
     url = f"{WAHA_HOST}/api/sendSeen"
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "Content-Type": "application/json",
+    }
     data = {
         "chatId": (
             message_doc.group_id
@@ -259,7 +265,7 @@ def mark_as_seen(name: str):
         "session": message_doc.session,
         "messageId": message_doc.message_id,
     }
-    requests.request("POST", url, data=data)
+    requests.request("POST", url, headers=headers, data=data)
     message_doc.status = "Seen"
     message_doc.save(ignore_permissions=True)
     return True

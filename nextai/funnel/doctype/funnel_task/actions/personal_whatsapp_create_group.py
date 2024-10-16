@@ -4,6 +4,7 @@ import frappe
 import requests
 
 from nextai.api.webhook.personal_whatsapp import save_group
+from nextai.config.api import WAHA_HOST, WAHA_API_KEY
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
@@ -11,8 +12,6 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_id,
     format_whatsapp_group_id,
 )
-
-from nextai.config.api import WAHA_HOST
 
 
 def create_participants_array(participants: str):
@@ -42,6 +41,7 @@ def personal_whatsapp_create_group(action_node, variables):
 
     payload = json.dumps({"name": group_name, "participants": participants})
     headers = {
+        "X-Api-Key": WAHA_API_KEY,
         "Content-Type": "application/json",
     }
 

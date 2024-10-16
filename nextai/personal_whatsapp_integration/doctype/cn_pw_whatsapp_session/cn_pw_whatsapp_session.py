@@ -5,8 +5,9 @@ import json
 import frappe
 import requests
 from frappe.model.document import Document
+from werkzeug.wrappers import Response
 
-from nextai.config.api import HOST_NAME
+from nextai.config.api import HOST_NAME, WAHA_API_KEY
 from nextai.config.api import WAHA_HOST
 
 
@@ -25,6 +26,7 @@ class CNPWWhatsappSession(Document):
         url = f"{WAHA_HOST}/api/sessions/logout"
         payload = json.dumps({"name": self.session_id})
         headers = {
+            "X-Api-Key": WAHA_API_KEY,
             "accept": "*/*",
             "Content-Type": "application/json",
         }
@@ -76,7 +78,10 @@ class CNPWWhatsappSession(Document):
                 },
             }
         )
-        headers = {"Content-Type": "application/json"}
+        headers = {
+            "X-Api-Key": WAHA_API_KEY,
+            "Content-Type": "application/json",
+        }
         response = requests.request("POST", url, headers=headers, data=payload)
         if not response.ok:
             return response.text
@@ -87,8 +92,29 @@ class CNPWWhatsappSession(Document):
         payload = json.dumps({"name": self.session_id})
         headers = {
             "Content-Type": "application/json",
+            "X-Api-Key": WAHA_API_KEY,
         }
 
         response = requests.request("POST", url, headers=headers, data=payload)
         if not response.ok:
             return response.text
+
+
+@frappe.whitelist(allow_guest=True)
+def get_qr_code(url: str):
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "Content-Type": "application/json",
+    }
+    try:
+        response = requests.get(url, headers=headers)
+        if response.status_code == 200:
+            return Response(
+                response.content, mimetype=response.headers.get("Content-Type")
+            )
+        else:
+            frappe.throw(
+                f"Failed to fetch image from WAHA. Status code: {response.status_code}"
+            )
+    except Exception as e:
+        frappe.throw(f"Error while fetching image: {str(e)}")

@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 import frappe
 import requests
 
-from nextai.config.api import HOST_NAME
+from nextai.config.api import HOST_NAME, WAHA_API_KEY
 from nextai.config.api import WAHA_HOST
 
 sent_status_map = {
@@ -79,7 +79,11 @@ def save_contact_by_session(user_id, session):
     if not user_id:
         return
     url = f"{WAHA_HOST}/api/contacts?contactId={user_id}&session={session}"
-    response = requests.get(url)
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "Content-Type": "application/json",
+    }
+    response = requests.request("GET", url, headers=headers)
     contact_data = response.json()
     user_name = contact_data["pushname"]
     data = {
@@ -93,7 +97,11 @@ def save_contact_by_session(user_id, session):
 
 def save_group(session, group_id):
     url = f"{WAHA_HOST}/api/{session}/groups/{group_id}"
-    response = requests.get(url)
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "Content-Type": "application/json",
+    }
+    response = requests.request("GET", url, headers=headers)
     group_data = response.json()
     participants = group_data["groupMetadata"]["participants"]
     group_name = (
@@ -127,7 +135,11 @@ def group_is_available(group_id):
 def download_media(url):
     parsed_url = urlparse(url)
     file_name = parsed_url.path.split("/")[-1]
-    response = requests.get(url)
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "Content-Type": "application/json",
+    }
+    response = requests.request("GET", url, headers=headers)
 
     if response.status_code == 200:
         file_doc = frappe.get_doc(

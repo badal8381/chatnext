@@ -44,7 +44,7 @@
    "fieldname": "qr_code",
    "fieldtype": "HTML",
    "label": "Qr Code",
-   "options": "<img src=\"{{doc.qr_image_link}}\" style=\"max-width:100%; height:auto;\">"
+   "options": "<img src=\"/api/method/nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.get_qr_code?url={{ doc.qr_image_link }}\" style=\"max-width:100%; height:auto;\">"
   },
   {
    "fieldname": "qr_image_link",
@@ -61,7 +61,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-27 21:07:27.634507",
+ "modified": "2024-10-07 18:25:05.525224",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Session",

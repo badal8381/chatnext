@@ -2,7 +2,7 @@ import json
 
 import requests
 
-from nextai.config.api import WAHA_HOST
+from nextai.config.api import WAHA_HOST, WAHA_API_KEY
 from nextai.funnel.doctype.funnel_task.actions.personal_whatsapp_create_group import (
     create_participants_array,
 )
@@ -26,7 +26,11 @@ def personal_whatsapp_remove_members_from_group(action_node, variables):
 
     url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/participants/remove"
     payload = json.dumps({"participants": participants})
-    headers = {"accept": "*/*", "Content-Type": "application/json"}
+    headers = {
+        "X-Api-Key": WAHA_API_KEY,
+        "accept": "*/*",
+        "Content-Type": "application/json",
+    }
     response = requests.request("POST", url, headers=headers, data=payload)
 
     return {"result": response.json()}
