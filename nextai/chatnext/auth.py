@@ -26,6 +26,7 @@ def login(userid: str, password: str):
     login_manager = LoginManager()
     user_id = login_manager.check_password(userid, password)
     auth_code = create_oauth_code(user_id)
+    login_manager.login_as(user_id)
     return {
         "success": True,
         "auth_code": auth_code
