@@ -59,9 +59,7 @@ def personal_whatsapp_send_message(action_node, variables):
                     "conversation_type": "Personal",
                 }
             )
-
     doc.before_save()
-    message_id = doc.send()
-    variables["message_id"] = message_id
     doc.insert(ignore_permissions=True)
+    message_id = doc.send()
     return {"result": message_id}

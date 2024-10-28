@@ -3,32 +3,33 @@ from datetime import datetime
 from urllib.parse import urlparse
 
 import frappe
-import requests
 
-from nextai.config.api import HOST_NAME, WAHA_API_KEY
+from nextai.config.api import HOST_NAME
 from nextai.config.api import WAHA_HOST
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 sent_status_map = {
-    'PENDING': 'Sent',
-    'SERVER': 'Sent',
-    'DEVICE': 'Delivered',
-    'READ': 'Read'
+    "PENDING": "Sent",
+    "SERVER": "Sent",
+    "DEVICE": "Delivered",
+    "READ": "Read",
 }
 
 received_status_map = {
-    'SERVER': 'Received',
-    'DEVICE': 'Received',
-    'READ': 'Marked Read'
+    "SERVER": "Received",
+    "DEVICE": "Received",
+    "READ": "Marked Read",
 }
+
 
 def handle_session_status_event(data):
     session_doctype = "CN PW Whatsapp Session"
-    records = frappe.get_all(session_doctype, fields="*")
     payload = data["payload"]
 
-    record_name = next(
-        (obj["name"] for obj in records if obj["session_id"] == data["session"]), None
+    record_name = frappe.db.get_value(
+        session_doctype, {"session_id": data["session"]}, "name"
     )
+
     session_id = data["session"]
     if record_name:
         if not data["me"]:
@@ -40,19 +41,20 @@ def handle_session_status_event(data):
                 }
             )
             doc.save(ignore_permissions=True)
-        else:
+        if data["me"]:
             if not contact_is_available(data["me"]["id"]):
                 save_contact(data["me"]["id"], data["me"]["pushName"])
-                doc = frappe.get_doc(session_doctype, record_name)
-                doc.update(
-                    {
-                        "status": payload["status"],
-                        "user_id": data["me"]["id"],
-                        "user_name": data["me"]["pushName"],
-                        "qr_image_link": f"{WAHA_HOST}/api/{session_id}/auth/qr?t = {datetime.now()}",
-                    }
-                )
-                doc.save(ignore_permissions=True)
+            doc = frappe.get_doc(session_doctype, record_name)
+            doc.update(
+                {
+                    "status": payload["status"],
+                    "user_id": data["me"]["id"],
+                    "user_name": data["me"]["pushName"],
+                    "qr_image_link": f"{WAHA_HOST}/api/{session_id}/auth/qr?t = {datetime.now()}",
+                }
+            )
+            doc.save(ignore_permissions=True)
+
     else:
         # create new session
         session_data = {
@@ -78,14 +80,10 @@ def save_contact(user_id, user_name):
 def save_contact_by_session(user_id, session):
     if not user_id:
         return
-    url = f"{WAHA_HOST}/api/contacts?contactId={user_id}&session={session}"
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-    response = requests.request("GET", url, headers=headers)
+    url = f"/api/contacts?contactId={user_id}&session={session}"
+    response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
-    user_name = contact_data["pushname"]
+    user_name = name = contact_data.get("pushname", contact_data.get("name", ""))
     data = {
         "user_id": user_id,
         "user_name": user_name,
@@ -96,12 +94,8 @@ def save_contact_by_session(user_id, session):
 
 
 def save_group(session, group_id):
-    url = f"{WAHA_HOST}/api/{session}/groups/{group_id}"
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-    response = requests.request("GET", url, headers=headers)
+    url = f"/api/{session}/groups/{group_id}"
+    response = waha_api_dispatcher("GET", url)
     group_data = response.json()
     participants = group_data["groupMetadata"]["participants"]
     group_name = (
@@ -135,11 +129,7 @@ def group_is_available(group_id):
 def download_media(url):
     parsed_url = urlparse(url)
     file_name = parsed_url.path.split("/")[-1]
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-    response = requests.request("GET", url, headers=headers)
+    response = waha_api_dispatcher("GET", url)
 
     if response.status_code == 200:
         file_doc = frappe.get_doc(
@@ -152,6 +142,7 @@ def download_media(url):
         return file_doc
     else:
         return
+
 
 def save_message_and_contact_and_group(data, msg_type, user_id):
     print(msg_type, user_id)
@@ -166,7 +157,11 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
         return
     author = _data.get("author")
     if group_suffix in user_id:
-        author = frappe.get_doc("CN PW Whatsapp Session", session_id).user_id if msg_type == "Outgoing" else _data.get("author")
+        author = (
+            frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
+            if msg_type == "Outgoing"
+            else _data.get("author")
+        )
         if not group_is_available(user_id):
             save_group(session_id, user_id)
         if not contact_is_available(author):
@@ -175,22 +170,32 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
         if not contact_is_available(user_id):
             save_contact_by_session(user_id, session_id)
 
-    ack_name = payload.get('ackName', '')
-    message_status = sent_status_map.get(ack_name, 'Unknown') if msg_type == 'Outgoing' else received_status_map.get(ack_name, 'Unknown')
-    # TODO: reuse code (message_data object)
-    if _data["type"] == "chat":
-        message_data = {
+    ack_name = payload.get("ackName", "")
+    message_status = (
+        sent_status_map.get(ack_name, "Unknown")
+        if msg_type == "Outgoing"
+        else received_status_map.get(ack_name, "Unknown")
+    )
+
+    doc = frappe.new_doc("CN PW Whatsapp Message")
+    doc.update(
+        {
             "message_id": message_id,
             "session": session_id,
-            "body": payload["body"],
+            "group_id": user_id if user_id.endswith(group_suffix) else None,
             "user_id": author if user_id.endswith(group_suffix) else user_id,
             "type": msg_type,
-            "group_id": user_id if user_id.endswith(group_suffix) else None,
             "conversation_type": (
                 "Group" if user_id.endswith(group_suffix) else "Personal"
             ),
+            "status": message_status,
+        }
+    )
+
+    if _data["type"] == "chat":
+        message_data = {
+            "body": payload["body"],
             "message_type": "Text",
-            "status": message_status
         }
     elif (
         _data["type"] == "image"
@@ -198,47 +203,28 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
         or _data["type"] == "document"
     ):
         cut_url = payload["media"]["url"].split("3000")[-1]
-        url = f"{WAHA_HOST}{cut_url}"
+        url = f"{cut_url}"
         file_doc = download_media(url)
 
         message_data = {
-            "message_id": message_id,
-            "session": session_id,
             "caption": _data["caption"] if "caption" in _data else None,
-            "group_id": user_id if user_id.endswith(group_suffix) else None,
-            "user_id": author if user_id.endswith(group_suffix) else user_id,
-            "type": msg_type,
-            "conversation_type": (
-                "Group" if user_id.endswith(group_suffix) else "Personal"
-            ),
             "message_type": _data["type"].capitalize(),
             "mime_type": payload["media"]["mimetype"],
             "file_name": payload["media"]["filename"],
             "media_url": f"{HOST_NAME}{file_doc.file_url}",
-            "status": message_status
         }
     elif _data["type"] == "audio":
         cut_url = payload["media"]["url"].split("3000")[-1]
-        url = f"{WAHA_HOST}{cut_url}"
+        url = f"{cut_url}"
         file_doc = download_media(url)
         message_data = {
-            "message_id": message_id,
-            "session": session_id,
-            "group_id": user_id if user_id.endswith(group_suffix) else None,
-            "user_id": author if user_id.endswith(group_suffix) else user_id,
-            "type": msg_type,
-            "conversation_type": (
-                "Group" if user_id.endswith(group_suffix) else "Personal"
-            ),
             "message_type": _data["type"].capitalize(),
             "mime_type": payload["media"]["mimetype"],
             "media_url": f"{HOST_NAME}{file_doc.file_url}",
-            "status": message_status
         }
     elif _data["type"] == "e2e_notification":
         return
 
-    doc = frappe.new_doc("CN PW Whatsapp Message")
     doc.update(message_data)
     doc.insert(ignore_permissions=True)
 
@@ -263,15 +249,25 @@ def handle_message_any_event(data):
 
 def update_message_status(data):
     payload = data["payload"]
-    ack_name = payload.get('ackName')
+    ack_name = payload.get("ackName")
     if not ack_name:
         return
     _data = payload["_data"]
     message_id = _data["id"]["id"]
-    if not frappe.db.exists('CN PW Whatsapp Message', {"message_id": message_id, }):
+    if not frappe.db.exists(
+        "CN PW Whatsapp Message",
+        {
+            "message_id": message_id,
+        },
+    ):
         return
-    wa_message = frappe.get_doc('CN PW Whatsapp Message', {"message_id": message_id, })
-    wa_message.status = sent_status_map.get(ack_name, 'Unknown')
+    wa_message = frappe.get_doc(
+        "CN PW Whatsapp Message",
+        {
+            "message_id": message_id,
+        },
+    )
+    wa_message.status = sent_status_map.get(ack_name, "Unknown")
     wa_message.save(ignore_permissions=True)
 
 

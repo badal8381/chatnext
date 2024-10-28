@@ -57,8 +57,8 @@ def personal_whatsapp_send_poll(action_node, variables):
     doc = frappe.new_doc("CN PW Whatsapp Message")
     doc.update(poll_data)
     doc.before_save()
-    doc.send()
     doc.insert(ignore_permissions=True)
+    doc.send()
     return {}
 
 

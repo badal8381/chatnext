@@ -135,6 +135,6 @@ def personal_whatsapp_send_media_file(action_node, variables):
                     }
                 )
     doc.before_save()
-    doc.send()
     doc.insert(ignore_permissions=True)
+    doc.send()
     return {"result": message_type}

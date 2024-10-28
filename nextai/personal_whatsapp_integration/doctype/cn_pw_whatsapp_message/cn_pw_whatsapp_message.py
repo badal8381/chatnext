@@ -6,7 +6,6 @@ import random
 import time
 
 import frappe
-import requests
 from frappe.model.document import Document
 
 from nextai.api.webhook.personal_whatsapp import (
@@ -15,7 +14,8 @@ from nextai.api.webhook.personal_whatsapp import (
     group_is_available,
     save_group,
 )
-from nextai.config.api import WAHA_HOST, HOST_NAME, WAHA_API_KEY
+from nextai.config.api import HOST_NAME
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 def format_options(data):
@@ -73,15 +73,11 @@ class CNPWWhatsappMessage(Document):
 
     @frappe.whitelist()
     def send(self):
-        headers = {
-            "X-Api-Key": WAHA_API_KEY,
-            "Content-Type": "application/json",
-        }
         url = None
         data = None
         if self.message_type == "Text":
-            start_typing_url = f"{WAHA_HOST}/api/startTyping"
-            stop_typing_url = f"{WAHA_HOST}/api/stopTyping"
+            start_typing_url = "/api/startTyping"
+            stop_typing_url = "/api/stopTyping"
             typing_payload = json.dumps(
                 {
                     "chatId": (
@@ -92,7 +88,7 @@ class CNPWWhatsappMessage(Document):
                     "session": self.session,
                 }
             )
-            url = f"{WAHA_HOST}/api/sendText"
+            url = "/api/sendText"
             data = json.dumps(
                 {
                     "chatId": (
@@ -107,16 +103,12 @@ class CNPWWhatsappMessage(Document):
             length_body = len(self.body)
             time_per_letter = random.uniform(0.15, 0.20)
             wait_time = length_body * time_per_letter
-            requests.request(
-                "POST", start_typing_url, headers=headers, data=typing_payload
-            )
+            waha_api_dispatcher("POST", start_typing_url, typing_payload)
             time.sleep(wait_time)
-            requests.request(
-                "POST", stop_typing_url, headers=headers, data=typing_payload
-            )
+            waha_api_dispatcher("POST", stop_typing_url, typing_payload)
 
         elif self.message_type == "Poll":
-            url = f"{WAHA_HOST}/api/sendPoll"
+            url = "/api/sendPoll"
             data = json.dumps(
                 {
                     "chatId": (
@@ -135,13 +127,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Image":
 
-            url = f"{WAHA_HOST}/api/sendImage"
-            headers = {
-                "X-Api-Key": WAHA_API_KEY,
-                "accept": "application/json",
-                "Content-Type": "application/json",
-            }
-
+            url = "/api/sendImage"
             data = json.dumps(
                 {
                     "chatId": (
@@ -161,7 +147,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Video":
 
-            url = f"{WAHA_HOST}/api/sendVideo"
+            url = "/api/sendVideo"
             data = json.dumps(
                 {
                     "chatId": (
@@ -181,7 +167,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Audio":
 
-            url = f"{WAHA_HOST}/api/sendVoice"
+            url = "/api/sendVoice"
             data = json.dumps(
                 {
                     "chatId": (
@@ -199,7 +185,7 @@ class CNPWWhatsappMessage(Document):
 
         elif self.message_type == "Document":
 
-            url = f"{WAHA_HOST}/api/sendFile"
+            url = "/api/sendFile"
             data = json.dumps(
                 {
                     "chatId": (
@@ -217,7 +203,7 @@ class CNPWWhatsappMessage(Document):
                 }
             )
 
-        response = requests.request("POST", url, headers=headers, data=data).json()
+        response = waha_api_dispatcher("POST", url, data).json()
 
         if not response.get("_data", {}).get("id", {}).get("id"):
             raise Exception(json.dumps(response))
@@ -251,21 +237,19 @@ def mark_as_seen(name: str):
     message_doc = frappe.get_doc("CN PW Whatsapp Message", name)
     if message_doc.status != "Received":
         return False
-    url = f"{WAHA_HOST}/api/sendSeen"
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-    data = {
-        "chatId": (
-            message_doc.group_id
-            if message_doc.conversation_type == "Group"
-            else message_doc.user_id
-        ),
-        "session": message_doc.session,
-        "messageId": message_doc.message_id,
-    }
-    requests.request("POST", url, headers=headers, data=data)
+    url = "/api/sendSeen"
+    data = json.dumps(
+        {
+            "chatId": (
+                message_doc.group_id
+                if message_doc.conversation_type == "Group"
+                else message_doc.user_id
+            ),
+            "session": message_doc.session,
+            "messageId": message_doc.message_id,
+        }
+    )
+    waha_api_dispatcher("POST", url, data)
     message_doc.status = "Seen"
     message_doc.save(ignore_permissions=True)
     return True

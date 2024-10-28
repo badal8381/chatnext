@@ -1,8 +1,5 @@
 import json
 
-import requests
-
-from nextai.config.api import WAHA_HOST, WAHA_API_KEY
 from nextai.funnel.doctype.funnel_task.actions.personal_whatsapp_create_group import (
     create_participants_array,
 )
@@ -12,6 +9,7 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message import (
     format_whatsapp_group_id,
 )
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 def personal_whatsapp_remove_members_from_group(action_node, variables):
@@ -24,13 +22,8 @@ def personal_whatsapp_remove_members_from_group(action_node, variables):
     group_id = format_whatsapp_group_id(group_id)
     participants = create_participants_array(participants)
 
-    url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/participants/remove"
+    url = f"/api/{session_id}/groups/{group_id}/participants/remove"
     payload = json.dumps({"participants": participants})
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "accept": "*/*",
-        "Content-Type": "application/json",
-    }
-    response = requests.request("POST", url, headers=headers, data=payload)
+    response = waha_api_dispatcher("POST", url, payload).json()
 
-    return {"result": response.json()}
+    return {"result": response}

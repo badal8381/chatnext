@@ -1,14 +1,12 @@
 import json
 
-import requests
-
-from nextai.config.api import WAHA_HOST, WAHA_API_KEY
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
 from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message import (
     format_whatsapp_group_id,
 )
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 def personal_whatsapp_leave_group(action_node, variables):
@@ -18,12 +16,7 @@ def personal_whatsapp_leave_group(action_node, variables):
 
     session_id = format_with_variables(session_id, variables)
     group_id = format_whatsapp_group_id(group_id)
-    url = f"{WAHA_HOST}/api/{session_id}/groups/{group_id}/leave"
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-
-    requests.request("POST", url, headers=headers)
+    url = f"/api/{session_id}/groups/{group_id}/leave"
+    waha_api_dispatcher("POST", url)
 
     return {}

@@ -8,7 +8,7 @@ from frappe.model.document import Document
 from werkzeug.wrappers import Response
 
 from nextai.config.api import HOST_NAME, WAHA_API_KEY
-from nextai.config.api import WAHA_HOST
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 class CNPWWhatsappSession(Document):
@@ -23,21 +23,16 @@ class CNPWWhatsappSession(Document):
 
     @frappe.whitelist()
     def logout(self):
-        url = f"{WAHA_HOST}/api/sessions/logout"
+        url = "/api/sessions/logout"
         payload = json.dumps({"name": self.session_id})
-        headers = {
-            "X-Api-Key": WAHA_API_KEY,
-            "accept": "*/*",
-            "Content-Type": "application/json",
-        }
 
-        response = requests.request("POST", url, headers=headers, data=payload)
+        response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
             return response.text
 
     @frappe.whitelist()
     def start(self):
-        url = f"{WAHA_HOST}/api/sessions/start"
+        url = "/api/sessions/start"
         webhook_url = (
             f"{HOST_NAME}/api/method/nextai.api.webhook.personal_whatsapp.handle"
         )
@@ -78,24 +73,15 @@ class CNPWWhatsappSession(Document):
                 },
             }
         )
-        headers = {
-            "X-Api-Key": WAHA_API_KEY,
-            "Content-Type": "application/json",
-        }
-        response = requests.request("POST", url, headers=headers, data=payload)
+        response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
             return response.text
 
     @frappe.whitelist()
     def stop(self):
-        url = f"{WAHA_HOST}/api/sessions/stop"
+        url = "/api/sessions/stop"
         payload = json.dumps({"name": self.session_id})
-        headers = {
-            "Content-Type": "application/json",
-            "X-Api-Key": WAHA_API_KEY,
-        }
-
-        response = requests.request("POST", url, headers=headers, data=payload)
+        response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
             return response.text
 

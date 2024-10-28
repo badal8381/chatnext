@@ -1,10 +1,5 @@
 import json
 
-import frappe
-import requests
-
-from nextai.api.webhook.personal_whatsapp import save_group
-from nextai.config.api import WAHA_HOST, WAHA_API_KEY
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
 )
@@ -12,6 +7,7 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_id,
     format_whatsapp_group_id,
 )
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 def create_participants_array(participants: str):
@@ -35,21 +31,13 @@ def personal_whatsapp_create_group(action_node, variables):
     group_name = format_with_variables(group_name, variables)
     participants = format_with_variables(participants, variables)
 
-    url = f"{WAHA_HOST}/api/{session_id}/groups"
+    url = f"/api/{session_id}/groups"
 
     participants = create_participants_array(participants)
 
     payload = json.dumps({"name": group_name, "participants": participants})
-    headers = {
-        "X-Api-Key": WAHA_API_KEY,
-        "Content-Type": "application/json",
-    }
-
-    res = requests.request("POST", url, headers=headers, data=payload).json()
+    res = waha_api_dispatcher("POST", url, payload).json()
     group_id = format_whatsapp_group_id(res["gid"]["user"])
-
-    if not frappe.db.exists("CN PW Whatsapp Group", {"group_id": group_id}):
-        save_group(session_id, group_id)
 
     variables["group_id"] = group_id
 
