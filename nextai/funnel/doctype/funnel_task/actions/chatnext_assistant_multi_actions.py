@@ -1,7 +1,6 @@
 import json
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states, action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
@@ -41,27 +40,29 @@ def chatnext_assistant_multi_actions(action_node, variables):
     )
     approval_doc.insert(ignore_permissions=True)
 
-    target_users = [target_user_data]
-    is_user = frappe.db.exists('User', target_user_data)
+    if not action_data.get('do_not_assign'):
+        target_users = [target_user_data]
+        is_user = frappe.db.exists('User', target_user_data)
 
-    if not is_user:
-        user_roles = frappe.get_all(
-            "Has Role",
-            filters={"role": target_user_data, "parenttype": "user"},
-            fields=["parent"],
-        )
-        target_users = [ur.parent for ur in user_roles]
+        if not is_user:
+            user_roles = frappe.get_all(
+                "Has Role",
+                filters={"role": target_user_data, "parenttype": "user"},
+                fields=["parent"],
+            )
+            target_users = [ur.parent for ur in user_roles]
 
-    add_function = frappe.get_attr("frappe.desk.form.assign_to.add")
-    for _target_user in target_users:
-        add_function(
-            {
-                "assign_to": [_target_user],
-                "doctype": target_doc_type,
-                "name": target_doc_name,
-                "description": "You have a new approval request",
-            }
-        )
+        add_function = frappe.get_attr("frappe.desk.form.assign_to.add")
+        for _target_user in target_users:
+            add_function(
+                {
+                    "assign_to": [_target_user],
+                    "doctype": target_doc_type,
+                    "name": target_doc_name,
+                    "description": "You have a new approval request",
+                }
+            )
+
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
 
     return {

@@ -2,7 +2,6 @@ import json
 import traceback
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import node_names, task_states
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_whatsapp_reply import on_whatsapp_reply
 from nextai.funnel.doctype.funnel_task.awaiting_actions.whatsapp_question_ai_qa_agent import \
