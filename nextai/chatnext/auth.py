@@ -31,3 +31,13 @@ def login(userid: str, password: str):
         "success": True,
         "auth_code": auth_code
     }
+
+
+@frappe.whitelist(methods=["GET"])
+def get_cookies():
+    user_id = frappe.session.user
+    login_manager = LoginManager()
+    login_manager.login_as(user_id)
+    return {
+        "success": True,
+    }
