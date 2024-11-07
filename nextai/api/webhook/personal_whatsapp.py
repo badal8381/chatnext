@@ -83,7 +83,7 @@ def save_contact_by_session(user_id, session):
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
-    user_name = name = contact_data.get("pushname", contact_data.get("name", ""))
+    user_name = contact_data.get("pushname", contact_data.get("name", ""))
     data = {
         "user_id": user_id,
         "user_name": user_name,
@@ -147,86 +147,78 @@ def download_media(url):
 def save_message_and_contact_and_group(data, msg_type, user_id):
     print(msg_type, user_id)
     group_suffix = "@g.us"
+    user_suffix = "@c.us"
     session_id = data["session"]
     payload = data["payload"]
-
     _data = payload["_data"]
     message_id = _data["id"]["id"]
-    message_data = None
-    if user_id == "status@broadcast":
-        return
     author = _data.get("author")
-    if group_suffix in user_id:
-        author = (
-            frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
+
+    if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
+
+        if user_id.endswith(group_suffix):
+            author = (
+                frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
+                if msg_type == "Outgoing"
+                else _data.get("author")
+            )
+            if not group_is_available(user_id):
+                save_group(session_id, user_id)
+            if not contact_is_available(author):
+                save_contact_by_session(author, session_id)
+        elif user_id.endswith(user_suffix):
+            if not contact_is_available(user_id):
+                save_contact_by_session(user_id, session_id)
+
+        ack_name = payload.get("ackName", "")
+        message_status = (
+            sent_status_map.get(ack_name, "Unknown")
             if msg_type == "Outgoing"
-            else _data.get("author")
+            else received_status_map.get(ack_name, "Unknown")
         )
-        if not group_is_available(user_id):
-            save_group(session_id, user_id)
-        if not contact_is_available(author):
-            save_contact_by_session(author, session_id)
-    else:
-        if not contact_is_available(user_id):
-            save_contact_by_session(user_id, session_id)
 
-    ack_name = payload.get("ackName", "")
-    message_status = (
-        sent_status_map.get(ack_name, "Unknown")
-        if msg_type == "Outgoing"
-        else received_status_map.get(ack_name, "Unknown")
-    )
+        doc = frappe.new_doc("CN PW Whatsapp Message")
+        doc.update(
+            {
+                "message_id": message_id,
+                "session": session_id,
+                "group_id": user_id if user_id.endswith(group_suffix) else None,
+                "user_id": author if user_id.endswith(group_suffix) else user_id,
+                "type": msg_type,
+                "conversation_type": (
+                    "Group" if user_id.endswith(group_suffix) else "Personal"
+                ),
+                "status": message_status,
+            }
+        )
 
-    doc = frappe.new_doc("CN PW Whatsapp Message")
-    doc.update(
-        {
-            "message_id": message_id,
-            "session": session_id,
-            "group_id": user_id if user_id.endswith(group_suffix) else None,
-            "user_id": author if user_id.endswith(group_suffix) else user_id,
-            "type": msg_type,
-            "conversation_type": (
-                "Group" if user_id.endswith(group_suffix) else "Personal"
-            ),
-            "status": message_status,
-        }
-    )
-
-    if _data["type"] == "chat":
-        message_data = {
-            "body": payload["body"],
-            "message_type": "Text",
-        }
-    elif (
-        _data["type"] == "image"
-        or _data["type"] == "video"
-        or _data["type"] == "document"
-    ):
-        cut_url = payload["media"]["url"].split("3000")[-1]
-        url = f"{cut_url}"
-        file_doc = download_media(url)
-
-        message_data = {
-            "caption": _data["caption"] if "caption" in _data else None,
-            "message_type": _data["type"].capitalize(),
-            "mime_type": payload["media"]["mimetype"],
-            "file_name": payload["media"]["filename"],
-            "media_url": f"{HOST_NAME}{file_doc.file_url}",
-        }
-    elif _data["type"] == "audio":
-        cut_url = payload["media"]["url"].split("3000")[-1]
-        url = f"{cut_url}"
-        file_doc = download_media(url)
-        message_data = {
-            "message_type": _data["type"].capitalize(),
-            "mime_type": payload["media"]["mimetype"],
-            "media_url": f"{HOST_NAME}{file_doc.file_url}",
-        }
-    elif _data["type"] == "e2e_notification":
-        return
-
-    doc.update(message_data)
-    doc.insert(ignore_permissions=True)
+        if _data["type"] == "chat":
+            message_data = {
+                "body": payload["body"],
+                "message_type": "Text",
+            }
+        elif _data["type"] in ["image", "video", "document"]:
+            url = payload["media"]["url"].split("3000")[-1]
+            file_doc = download_media(url)
+            message_data = {
+                "caption": _data.get("caption"),
+                "message_type": _data["type"].capitalize(),
+                "mime_type": payload["media"]["mimetype"],
+                "file_name": payload["media"]["filename"],
+                "media_url": f"{HOST_NAME}{file_doc.file_url}",
+            }
+        elif _data["type"] == "audio":
+            url = payload["media"]["url"].split("3000")[-1]
+            file_doc = download_media(url)
+            message_data = {
+                "message_type": _data["type"].capitalize(),
+                "mime_type": payload["media"]["mimetype"],
+                "media_url": f"{HOST_NAME}{file_doc.file_url}",
+            }
+        elif _data["type"] == "e2e_notification":
+            return
+        doc.update(message_data)
+        doc.insert(ignore_permissions=True)
 
 
 def handle_message_event(data):
