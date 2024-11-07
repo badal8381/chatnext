@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "user_id",
-  "user_name"
+  "user_name",
+  "archived_by"
  ],
  "fields": [
   {
@@ -20,11 +21,17 @@
    "fieldname": "user_name",
    "fieldtype": "Data",
    "label": "User Name"
+  },
+  {
+   "fieldname": "archived_by",
+   "fieldtype": "Table",
+   "label": "Archived By",
+   "options": "CN PW Archived"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-24 18:58:06.645912",
+ "modified": "2024-11-05 17:05:34.721617",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Contact",

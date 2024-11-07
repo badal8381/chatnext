@@ -1,5 +1,7 @@
 import frappe
 
+from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
+
 
 @frappe.whitelist()
 def get_list(session: str):
@@ -12,7 +14,14 @@ def get_list(session: str):
                 and m.user_id = c.user_id
                 and m.status = 'Received'
                 and m.session = m2.session
-        ) as unread_count from `tabCN PW Contact` c
+        ) as unread_count,
+        exists (
+        select 1
+        from `tabCN PW Archived` ac 
+        where ac.session_name = %(session)s
+        and ac.parent = c.user_id
+    ) as is_archived
+        from `tabCN PW Contact` c
         left join  `tabCN PW Whatsapp Message` m2 on m2.user_id = c.user_id
         and session = %(session)s
         and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Personal'
@@ -29,7 +38,14 @@ def get_list(session: str):
                 and m.group_id = g.group_id
                 and m.status = 'Received'
                 and m.session = m2.session
-        ) as unread_count from `tabCN PW Whatsapp Group` g
+        ) as unread_count,
+         exists (
+        select 1
+        from `tabCN PW Archived` ac 
+        where ac.session_name = %(session)s
+        and ac.parent = g.group_id
+    ) as is_archived
+    from `tabCN PW Whatsapp Group` g
         left join  `tabCN PW Whatsapp Message` m2 on m2.group_id = g.group_id
         and session = %(session)s
                 and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Group'
@@ -43,3 +59,45 @@ def get_list(session: str):
     list_with_time = [c for c in complete_list if c["last_message_time"]]
     list_with_time.sort(key=lambda x: x["last_message_time"] or 0, reverse=True)
     return list_with_time + list_without_time
+
+
+@frappe.whitelist()
+def archive_user(chat_id: str, session: str):
+    if chat_id.endswith("@c.us"):
+        doctype_name = "CN PW Contact"
+    elif chat_id.endswith("@g.us"):
+        doctype_name = "CN PW Whatsapp Group"
+    else:
+        return "chat id is not valid"
+    if doctype_name:
+        chat_doc = frappe.get_doc(doctype_name, chat_id)
+        session_exists = any(
+            child.session_name == session for child in chat_doc.archived_by
+        )
+
+        if session_exists:
+            return "Session already exists in archived list"
+        else:
+            url = f"/api/{session}/chats/{chat_id}/archive"
+            waha_api_dispatcher("POST", url)
+
+
+@frappe.whitelist()
+def unarchive_user(chat_id: str, session: str):
+    if chat_id.endswith("@c.us"):
+        doctype_name = "CN PW Contact"
+    elif chat_id.endswith("@g.us"):
+        doctype_name = "CN PW Whatsapp Group"
+    else:
+        return "chat id is not valid"
+    if doctype_name:
+        chat_doc = frappe.get_doc(doctype_name, chat_id)
+        session_exists = any(
+            child.session_name == session for child in chat_doc.archived_by
+        )
+
+        if session_exists:
+            url = f"/api/{session}/chats/{chat_id}/unarchive"
+            waha_api_dispatcher("POST", url)
+        else:
+            return "Session does not exists in archived list"

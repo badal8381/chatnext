@@ -7,7 +7,7 @@ import requests
 from frappe.model.document import Document
 from werkzeug.wrappers import Response
 
-from nextai.config.api import HOST_NAME, WAHA_API_KEY
+from nextai.config.api import HOST_NAME, WAHA_API_KEY, WAHA_HOST
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
@@ -86,14 +86,15 @@ class CNPWWhatsappSession(Document):
             return response.text
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def get_qr_code(url: str):
+    updated_url = f"{WAHA_HOST}{url}"
     headers = {
         "X-Api-Key": WAHA_API_KEY,
         "Content-Type": "application/json",
     }
     try:
-        response = requests.get(url, headers=headers)
+        response = requests.get(updated_url, headers=headers)
         if response.status_code == 200:
             return Response(
                 response.content, mimetype=response.headers.get("Content-Type")

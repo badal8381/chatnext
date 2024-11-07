@@ -5,7 +5,6 @@ from urllib.parse import urlparse
 import frappe
 
 from nextai.config.api import HOST_NAME
-from nextai.config.api import WAHA_HOST
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 sent_status_map = {
@@ -37,7 +36,7 @@ def handle_session_status_event(data):
             doc.update(
                 {
                     "status": payload["status"],
-                    "qr_image_link": f"{WAHA_HOST}/api/{session_id}/auth/qr?t = {datetime.now()}",
+                    "qr_image_link": f"/api/{session_id}/auth/qr?t = {datetime.now()}",
                 }
             )
             doc.save(ignore_permissions=True)
@@ -50,7 +49,7 @@ def handle_session_status_event(data):
                     "status": payload["status"],
                     "user_id": data["me"]["id"],
                     "user_name": data["me"]["pushName"],
-                    "qr_image_link": f"{WAHA_HOST}/api/{session_id}/auth/qr?t = {datetime.now()}",
+                    "qr_image_link": f"/api/{session_id}/auth/qr?t = {datetime.now()}",
                 }
             )
             doc.save(ignore_permissions=True)
@@ -60,7 +59,7 @@ def handle_session_status_event(data):
         session_data = {
             "status": payload["status"],
             "session_id": session_id,
-            "qr_image_link": f"{WAHA_HOST}/api/{session_id}/auth/qr?t = {datetime.now()}",
+            "qr_image_link": f"/api/{session_id}/auth/qr?t = {datetime.now()}",
         }
         doc = frappe.new_doc("CN PW Whatsapp Session")
         doc.update(session_data)
@@ -269,6 +268,40 @@ def handle_message_ack_event(data):
     update_message_status(data)
 
 
+def handle_chat_archive(data):
+    session = data["session"]
+    payload = data["payload"]
+    chat_id = payload["id"]
+    if chat_id.endswith("@c.us"):
+        doctype_name = "CN PW Contact"
+    elif chat_id.endswith("@g.us"):
+        doctype_name = "CN PW Whatsapp Group"
+    else:
+        return "chat id is not valid"
+    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    session_exists = any(
+        child.session_name == session for child in chat_doc.archived_by
+    )
+    if payload["archived"]:
+        if session_exists:
+            return "chat id is already archived"
+        else:
+            chat_doc.append(
+                "archived_by",
+                {
+                    "session_name": session,
+                },
+            )
+    else:
+        if session_exists:
+            chat_doc.archived_by = [
+                child for child in chat_doc.archived_by if child.session_name != session
+            ]
+        else:
+            return "chat id is not archived"
+    chat_doc.save(ignore_permissions=True)
+
+
 # nextai.api.webhook.personal_whatsapp.handle
 @frappe.whitelist(allow_guest=True)
 def handle(**kwargs):
@@ -288,3 +321,5 @@ def handle(**kwargs):
         handle_message_any_event(kwargs)
     if event == "message.ack":
         handle_message_ack_event(kwargs)
+    if event == "chat.archive":
+        handle_chat_archive(kwargs)
