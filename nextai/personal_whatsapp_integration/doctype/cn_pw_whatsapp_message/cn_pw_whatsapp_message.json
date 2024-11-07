@@ -21,6 +21,7 @@
   "mime_type",
   "column_break_teje",
   "caption",
+  "scheduled_at",
   "section_break_eqmz",
   "options",
   "column_break_iquy",
@@ -133,7 +134,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Unknown\nPending\nSent\nDelivered\nRead\nReceived\nSeen\nFailed",
+   "options": "Unknown\nPending\nSent\nDelivered\nRead\nReceived\nSeen\nScheduled\nFailed",
    "reqd": 1
   },
   {
@@ -161,11 +162,16 @@
    "fieldtype": "Code",
    "label": "Error",
    "read_only": 1
+  },
+  {
+   "fieldname": "scheduled_at",
+   "fieldtype": "Datetime",
+   "label": " Scheduled At"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-20 17:07:35.247035",
+ "modified": "2024-10-30 21:31:45.494036",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Message",

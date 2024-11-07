@@ -4,9 +4,11 @@
 import json
 import random
 import time
+from datetime import datetime
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import now
 
 from nextai.api.webhook.personal_whatsapp import (
     save_contact_by_session,
@@ -253,3 +255,19 @@ def mark_as_seen(name: str):
     message_doc.status = "Seen"
     message_doc.save(ignore_permissions=True)
     return True
+
+
+def send_scheduled_message():
+    doc_type = "CN PW Whatsapp Message"
+    print(doc_type)
+    messages = frappe.get_all(
+        doc_type, filters={"status": "Scheduled", "type": "Outgoing"}
+    )
+    current = now()
+    current_datetime = datetime.strptime(current, "%Y-%m-%d %H:%M:%S.%f")
+    for message in messages:
+        message_doc = frappe.get_doc(doc_type, message.name)
+        if message_doc.scheduled_at <= current_datetime:
+            message_doc.status = "Unknown"
+            message_doc.save()
+            message_doc.send()
