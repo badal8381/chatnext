@@ -7,7 +7,7 @@ from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatch
 def get_list(session: str):
     query_data = {"session": session}
     contact_list_sql = """
-        select c.name, c.user_id, c.user_name, body as last_message, m2.creation as last_message_time, 'contact' as type, message_type,
+        select c.name, c.user_id, c.user_name,c.profile_picture, body as last_message, m2.creation as last_message_time, 'contact' as type, message_type,
         (
             select count(*) from `tabCN PW Whatsapp Message` m
                 where conversation_type = 'Personal'
@@ -31,7 +31,7 @@ def get_list(session: str):
     """
     contact_list = frappe.db.sql(contact_list_sql, values=query_data, as_dict=1)
     group_list_sql = """
-        select g.name, g.group_id, g.group_name, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
+        select g.name, g.group_id, g.group_name,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
         (
             select count(*) from `tabCN PW Whatsapp Message` m
                 where conversation_type = 'Group'

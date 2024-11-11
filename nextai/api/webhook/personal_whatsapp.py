@@ -3,6 +3,7 @@ from datetime import datetime
 from urllib.parse import urlparse
 
 import frappe
+import requests
 
 from nextai.config.api import HOST_NAME
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
@@ -42,7 +43,7 @@ def handle_session_status_event(data):
             doc.save(ignore_permissions=True)
         if data["me"]:
             if not contact_is_available(data["me"]["id"]):
-                save_contact(data["me"]["id"], data["me"]["pushName"])
+                save_contact_by_session(data["me"]["id"], session_id)
             doc = frappe.get_doc(session_doctype, record_name)
             doc.update(
                 {
@@ -66,65 +67,6 @@ def handle_session_status_event(data):
         doc.insert(ignore_permissions=True)
 
 
-def save_contact(user_id, user_name):
-    data = {
-        "user_id": user_id,
-        "user_name": user_name,
-    }
-    doc = frappe.new_doc("CN PW Contact")
-    doc.update(data)
-    doc.insert(ignore_permissions=True)
-
-
-def save_contact_by_session(user_id, session):
-    if not user_id:
-        return
-    url = f"/api/contacts?contactId={user_id}&session={session}"
-    response = waha_api_dispatcher("GET", url)
-    contact_data = response.json()
-    user_name = contact_data.get("pushname", contact_data.get("name", ""))
-    data = {
-        "user_id": user_id,
-        "user_name": user_name,
-    }
-    doc = frappe.new_doc("CN PW Contact")
-    doc.update(data)
-    doc.insert(ignore_permissions=True)
-
-
-def save_group(session, group_id):
-    url = f"/api/{session}/groups/{group_id}"
-    response = waha_api_dispatcher("GET", url)
-    group_data = response.json()
-    participants = group_data["groupMetadata"]["participants"]
-    group_name = (
-        group_data.get("name")
-        if group_data.get("name")
-        else group_data["groupMetadata"]["subject"]
-    )
-    members = []
-
-    for participant in participants:
-        tab = {"user": participant["id"]["user"], "is_admin": participant["isAdmin"]}
-        members.append(tab)
-
-    data = {"group_id": group_id, "group_name": group_name, "members": members}
-
-    doc = frappe.new_doc("CN PW Whatsapp Group")
-    doc.update(data)
-    doc.insert(ignore_permissions=True)
-
-
-def contact_is_available(contact):
-    contact_exists = frappe.db.exists("CN PW Contact", {"user_id": contact})
-    return contact_exists
-
-
-def group_is_available(group_id):
-    group_exists = frappe.db.exists("CN PW Whatsapp Group", {"group_id": group_id})
-    return group_exists
-
-
 def download_media(url):
     parsed_url = urlparse(url)
     file_name = parsed_url.path.split("/")[-1]
@@ -143,8 +85,97 @@ def download_media(url):
         return
 
 
+def download_profile_picture(url):
+    parsed_url = urlparse(url)
+    file_name = parsed_url.path.split("/")[-1]
+    response = requests.request("GET", url)
+    if response.status_code == 200:
+        file_doc = frappe.get_doc(
+            {
+                "doctype": "File",
+                "file_name": file_name,
+                "content": response.content,
+            }
+        ).insert(ignore_permissions=True)
+        return file_doc
+    else:
+        return (
+            f"Failed to download profile picture, status code: {response.status_code}"
+        )
+
+
+def get_profile_picture(session: str, chat_id: str):
+    url = f"/api/contacts/profile-picture?session={session}&contactId={chat_id}"
+    data = waha_api_dispatcher("GET", url).json()
+    profile_picture_url = data.get("profilePictureURL")
+    if profile_picture_url:
+        return download_profile_picture(profile_picture_url)
+    else:
+        return None
+
+
+def save_contact_by_session(user_id, session):
+    if not user_id:
+        return
+    url = f"/api/contacts?contactId={user_id}&session={session}"
+    response = waha_api_dispatcher("GET", url)
+    contact_data = response.json()
+    user_name = contact_data.get("pushname", contact_data.get("name", ""))
+    file_doc = get_profile_picture(session, user_id)
+    proper_url = ""
+    if file_doc:
+        file_url = file_doc.file_url
+        proper_url = f"{HOST_NAME}{file_url}"
+    data = {"user_id": user_id, "user_name": user_name, "profile_picture": proper_url}
+    doc = frappe.new_doc("CN PW Contact")
+    doc.update(data)
+    doc.insert(ignore_permissions=True)
+
+
+def save_group(session, group_id):
+    url = f"/api/{session}/groups/{group_id}"
+    response = waha_api_dispatcher("GET", url)
+    group_data = response.json()
+    participants = group_data["groupMetadata"]["participants"]
+    file_doc = get_profile_picture(session, group_id)
+    proper_url = ""
+    if file_doc:
+        file_url = file_doc.file_url
+        proper_url = f"{HOST_NAME}{file_url}"
+    group_name = (
+        group_data.get("name")
+        if group_data.get("name")
+        else group_data["groupMetadata"]["subject"]
+    )
+    members = []
+
+    for participant in participants:
+        tab = {"user": participant["id"]["user"], "is_admin": participant["isAdmin"]}
+        members.append(tab)
+
+    data = {
+        "group_id": group_id,
+        "group_name": group_name,
+        "profile_picture": proper_url,
+        "members": members,
+    }
+
+    doc = frappe.new_doc("CN PW Whatsapp Group")
+    doc.update(data)
+    doc.insert(ignore_permissions=True)
+
+
+def contact_is_available(contact):
+    contact_exists = frappe.db.exists("CN PW Contact", {"user_id": contact})
+    return contact_exists
+
+
+def group_is_available(group_id):
+    group_exists = frappe.db.exists("CN PW Whatsapp Group", {"group_id": group_id})
+    return group_exists
+
+
 def save_message_and_contact_and_group(data, msg_type, user_id):
-    print(msg_type, user_id)
     group_suffix = "@g.us"
     user_suffix = "@c.us"
     session_id = data["session"]

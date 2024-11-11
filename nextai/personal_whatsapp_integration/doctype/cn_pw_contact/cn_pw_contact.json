@@ -8,6 +8,7 @@
  "field_order": [
   "user_id",
   "user_name",
+  "profile_picture",
   "archived_by"
  ],
  "fields": [
@@ -27,11 +28,16 @@
    "fieldtype": "Table",
    "label": "Archived By",
    "options": "CN PW Archived"
+  },
+  {
+   "fieldname": "profile_picture",
+   "fieldtype": "Data",
+   "label": "Profile Picture"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-05 17:05:34.721617",
+ "modified": "2024-11-07 16:00:02.669341",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Contact",
