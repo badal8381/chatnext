@@ -183,6 +183,10 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     author = _data.get("author")
+    quoted_msg = _data.get("quotedMsg")
+    quoted_msg_id = ""
+    if quoted_msg:
+        quoted_msg_id = quoted_msg.get("id").get("id")
 
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
 
@@ -208,19 +212,35 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
         )
 
         doc = frappe.new_doc("CN PW Whatsapp Message")
-        doc.update(
-            {
-                "message_id": message_id,
-                "session": session_id,
-                "group_id": user_id if user_id.endswith(group_suffix) else None,
-                "user_id": author if user_id.endswith(group_suffix) else user_id,
-                "type": msg_type,
-                "conversation_type": (
-                    "Group" if user_id.endswith(group_suffix) else "Personal"
-                ),
-                "status": message_status,
-            }
-        )
+        if quoted_msg_id:
+            doc.update(
+                {
+                    "message_id": message_id,
+                    "session": session_id,
+                    "group_id": user_id if user_id.endswith(group_suffix) else None,
+                    "user_id": author if user_id.endswith(group_suffix) else user_id,
+                    "type": msg_type,
+                    "conversation_type": (
+                        "Group" if user_id.endswith(group_suffix) else "Personal"
+                    ),
+                    "status": message_status,
+                    "quoted_message_id": quoted_msg_id,
+                }
+            )
+        else:
+            doc.update(
+                {
+                    "message_id": message_id,
+                    "session": session_id,
+                    "group_id": user_id if user_id.endswith(group_suffix) else None,
+                    "user_id": author if user_id.endswith(group_suffix) else user_id,
+                    "type": msg_type,
+                    "conversation_type": (
+                        "Group" if user_id.endswith(group_suffix) else "Personal"
+                    ),
+                    "status": message_status,
+                }
+            )
 
         if _data["type"] == "chat":
             message_data = {
