@@ -184,11 +184,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     author = _data.get("author")
-    quoted_msg = _data.get("quotedMsg")
-    quoted_msg_id = ""
-    if quoted_msg:
-        quoted_msg_id = quoted_msg.get("id").get("id")
-
+    quoted_msg_id = _data.get("quotedStanzaID")
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
 
         if user_id.endswith(group_suffix):
