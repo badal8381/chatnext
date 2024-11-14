@@ -24,17 +24,15 @@ def restrict_modification_on_approval_pending(doc, event):
             "CN Doc Funnel Actions",
             filters={'status': 'pending', 'doc_type': doc.doctype, 'doc_name': doc.name},
             fields=["*"],
-            limit=1,
             order_by="creation"
         )
     except:
         pass
     if not len(funnel_actions_list):
         return
-
-    first_action = funnel_actions_list[0]
-    if is_executable_by_current_user(first_action.user_role):
-        return
+    for action in funnel_actions_list:
+        if is_executable_by_current_user(action.user_role):
+            return
 
     frappe.throw("You cannot update this document")
 
