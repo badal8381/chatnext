@@ -120,7 +120,6 @@ def save_contact_by_session(user_id, session):
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
-    print(contact_data)
     user_name = contact_data.get("name", contact_data.get("pushname", ""))
     file_doc = get_profile_picture(session, user_id)
     proper_url = ""
