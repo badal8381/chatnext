@@ -24,7 +24,7 @@ class CNPWWhatsappSession(Document):
     @frappe.whitelist()
     def logout(self):
         url = "/api/sessions/logout"
-        payload = json.dumps({"name": self.session_id})
+        payload = json.dumps({"name": self.name})
 
         response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
@@ -38,7 +38,7 @@ class CNPWWhatsappSession(Document):
         )
         payload = json.dumps(
             {
-                "name": self.session_id,
+                "name": self.name,
                 "config": {
                     "proxy": None,
                     "noweb": {"store": {"enabled": True, "fullSync": True}},
@@ -80,7 +80,7 @@ class CNPWWhatsappSession(Document):
     @frappe.whitelist()
     def stop(self):
         url = "/api/sessions/stop"
-        payload = json.dumps({"name": self.session_id})
+        payload = json.dumps({"name": self.name})
         response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
             return response.text
@@ -111,7 +111,6 @@ def get_qr_code(url: str):
 def stop_session_if_waha_stopped():
     url = "/ping"
     response = waha_api_dispatcher("GET", url)
-
     if response:
         return
     doc_type = "CN PW Whatsapp Session"
@@ -120,4 +119,3 @@ def stop_session_if_waha_stopped():
         session_doc = frappe.get_doc(doc_type, session.name)
         session_doc.status = "STOPPED"
         session_doc.save()
-    pass

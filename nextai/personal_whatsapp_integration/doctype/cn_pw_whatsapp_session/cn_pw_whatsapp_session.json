@@ -26,7 +26,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "STARTING\nSCAN_QR_CODE\nWORKING\nFAILED\nSTOPPED"
+   "options": "STARTING\nSCAN_QR_CODE\nWORKING\nFAILED\nSTOPPED\nDELETED"
   },
   {
    "fieldname": "user_id",
@@ -61,7 +61,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-07 18:25:05.525224",
+ "modified": "2024-11-15 14:02:20.237896",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Session",
