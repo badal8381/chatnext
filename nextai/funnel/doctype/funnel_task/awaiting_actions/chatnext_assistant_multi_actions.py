@@ -61,16 +61,16 @@ def get_permitted_multi_actions(doctype, docname):
         "CN Doc Funnel Actions",
         filters={'status': 'pending', 'doc_type': doctype, 'doc_name': docname},
         fields=["*"],
-        limit=1,
         order_by="creation"
     )
 
     if not len(funnel_actions_list):
         return
+    
+    for action in funnel_actions_list:
+        if is_executable_by_current_user(action.user_role):
+            return action
 
-    first_action = funnel_actions_list[0]
-    if is_executable_by_current_user(first_action.user_role):
-        return first_action
 
 
 @frappe.whitelist()
