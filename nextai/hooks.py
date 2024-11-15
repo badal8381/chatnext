@@ -239,7 +239,11 @@ scheduler_events = {
             "nextai.whatsapp_business_api_integration.doctype.whatsapp_message.whatsapp_message.send_scheduled_messages",
             "nextai.nextai.doctype.chatnext_bulk_action.chatnext_bulk_action.every_minute",
             "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks",
-            "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message.send_scheduled_message"
+            "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message.send_scheduled_message",
+        ],
+        "*/5 * * * *": [
+            # will run every 5 minutes
+            "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.stop_session_if_waha_stopped"
         ]
     },
     "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],

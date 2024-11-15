@@ -259,7 +259,6 @@ def mark_as_seen(name: str):
 
 def send_scheduled_message():
     doc_type = "CN PW Whatsapp Message"
-    print(doc_type)
     messages = frappe.get_all(
         doc_type, filters={"status": "Scheduled", "type": "Outgoing"}
     )

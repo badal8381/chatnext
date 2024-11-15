@@ -105,3 +105,19 @@ def get_qr_code(url: str):
             )
     except Exception as e:
         frappe.throw(f"Error while fetching image: {str(e)}")
+
+
+@frappe.whitelist()
+def stop_session_if_waha_stopped():
+    url = "/ping"
+    response = waha_api_dispatcher("GET", url)
+
+    if response:
+        return
+    doc_type = "CN PW Whatsapp Session"
+    sessions = frappe.get_all(doc_type, filters={"status": "WORKING"})
+    for session in sessions:
+        session_doc = frappe.get_doc(doc_type, session.name)
+        session_doc.status = "STOPPED"
+        session_doc.save()
+    pass

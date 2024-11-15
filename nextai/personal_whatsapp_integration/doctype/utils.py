@@ -14,5 +14,8 @@ def waha_api_dispatcher(method: str, url: str, payload=None):
     }
 
     full_url = f"{WAHA_HOST}{url}"
-    res = requests.request(method, full_url, headers=header, data=payload)
+    try:
+        res = requests.request(method, full_url, headers=header, data=payload)
+    except Exception as e:
+        return None
     return res
