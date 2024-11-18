@@ -1,7 +1,6 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:session_id",
  "creation": "2024-08-08 18:19:29.950403",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -61,11 +60,10 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-15 14:02:20.237896",
+ "modified": "2024-11-18 14:08:12.304968",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Session",
- "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

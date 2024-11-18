@@ -25,7 +25,6 @@ class CNPWWhatsappSession(Document):
     def logout(self):
         url = "/api/sessions/logout"
         payload = json.dumps({"name": self.name})
-
         response = waha_api_dispatcher("POST", url, payload)
         if not response.ok:
             return response.text

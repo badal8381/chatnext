@@ -27,7 +27,7 @@ def handle_session_status_event(data):
     payload = data["payload"]
 
     record_name = frappe.db.get_value(
-        session_doctype, {"session_id": data["session"]}, "name"
+        session_doctype, {"name": data["session"]}, "name"
     )
 
     session_id = data["session"]
