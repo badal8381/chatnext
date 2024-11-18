@@ -7,8 +7,18 @@ import requests
 from frappe.model.document import Document
 from werkzeug.wrappers import Response
 
-from nextai.config.api import HOST_NAME, WAHA_API_KEY, WAHA_HOST
+from nextai.config.api import WAHA_API_KEY, WAHA_HOST, HOST_NAME
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
+
+
+def get_session_present_in_local(local_session, server_session):
+    reference_names = {entry["name"] for entry in local_session}
+    result = []
+    for entry in server_session:
+        if entry["name"] in reference_names:
+            result.append({"name": entry["name"], "status": entry["status"]})
+
+    return result
 
 
 class CNPWWhatsappSession(Document):
@@ -110,11 +120,41 @@ def get_qr_code(url: str):
 def stop_session_if_waha_stopped():
     url = "/ping"
     response = waha_api_dispatcher("GET", url)
-    if response:
+    if not response:
         return
     doc_type = "CN PW Whatsapp Session"
-    sessions = frappe.get_all(doc_type, filters={"status": "WORKING"})
-    for session in sessions:
-        session_doc = frappe.get_doc(doc_type, session.name)
-        session_doc.status = "STOPPED"
+    local_sessions = frappe.get_all(doc_type)
+    get_all_session_url = "/api/sessions"
+    session_in_server = waha_api_dispatcher("GET", get_all_session_url).json()
+    filtered_sessions = get_session_present_in_local(local_sessions, session_in_server)
+    for local_session in local_sessions:
+        session_doc = frappe.get_doc(doc_type, local_session.name)
+        session_status = next(
+            (
+                entry["status"]
+                for entry in filtered_sessions
+                if entry["name"] == local_session.name
+            ),
+            None,
+        )
+        if (
+            session_doc.status == "WORKING"
+            or session_doc.status == "STARTING"
+            or session_doc.status == "SCAN_QR_CODE"
+        ):
+            if (
+                session_status == "WORKING"
+                or session_status == "STARTING"
+                or session_status == "SCAN_QR_CODE"
+            ):
+                session_doc.status = session_status
+            else:
+                session_doc.start()
+        else:
+            if (
+                session_status == "WORKING"
+                or session_status == "STARTING"
+                or session_status == "SCAN_QR_CODE"
+            ):
+                session_doc.status = session_status
         session_doc.save()
