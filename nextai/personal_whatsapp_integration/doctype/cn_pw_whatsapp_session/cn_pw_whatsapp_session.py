@@ -11,16 +11,6 @@ from nextai.config.api import WAHA_API_KEY, WAHA_HOST, HOST_NAME
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
-def get_session_present_in_local(local_session, server_session):
-    reference_names = {entry["name"] for entry in local_session}
-    result = []
-    for entry in server_session:
-        if entry["name"] in reference_names:
-            result.append({"name": entry["name"], "status": entry["status"]})
-
-    return result
-
-
 class CNPWWhatsappSession(Document):
     def validate(self):
         if self.default:
@@ -114,6 +104,16 @@ def get_qr_code(url: str):
             )
     except Exception as e:
         frappe.throw(f"Error while fetching image: {str(e)}")
+
+
+def get_session_present_in_local(local_session, server_session):
+    reference_names = {entry["name"] for entry in local_session}
+    result = []
+    for entry in server_session:
+        if entry["name"] in reference_names:
+            result.append({"name": entry["name"], "status": entry["status"]})
+
+    return result
 
 
 @frappe.whitelist()
