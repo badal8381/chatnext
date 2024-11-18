@@ -137,24 +137,14 @@ def stop_session_if_waha_stopped():
             ),
             None,
         )
-        if (
-            session_doc.status == "WORKING"
-            or session_doc.status == "STARTING"
-            or session_doc.status == "SCAN_QR_CODE"
-        ):
-            if (
-                session_status == "WORKING"
-                or session_status == "STARTING"
-                or session_status == "SCAN_QR_CODE"
-            ):
+        running_state = {"WORKING", "STARTING", "SCAN_QR_CODE"}
+
+        if session_doc.status in running_state:
+            if session_status in running_state:
                 session_doc.status = session_status
             else:
                 session_doc.start()
         else:
-            if (
-                session_status == "WORKING"
-                or session_status == "STARTING"
-                or session_status == "SCAN_QR_CODE"
-            ):
+            if session_status in running_state:
                 session_doc.status = session_status
         session_doc.save()
