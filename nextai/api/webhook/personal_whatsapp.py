@@ -206,35 +206,24 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             if msg_type == "Outgoing"
             else received_status_map.get(ack_name, "Unknown")
         )
-
         doc = frappe.new_doc("CN PW Whatsapp Message")
+        doc.update(
+            {
+                "message_id": message_id,
+                "session": session_id,
+                "group_id": user_id if user_id.endswith(group_suffix) else None,
+                "user_id": author if user_id.endswith(group_suffix) else user_id,
+                "type": msg_type,
+                "conversation_type": (
+                    "Group" if user_id.endswith(group_suffix) else "Personal"
+                ),
+                "status": message_status,
+            }
+        )
         if quoted_msg_id:
             doc.update(
                 {
-                    "message_id": message_id,
-                    "session": session_id,
-                    "group_id": user_id if user_id.endswith(group_suffix) else None,
-                    "user_id": author if user_id.endswith(group_suffix) else user_id,
-                    "type": msg_type,
-                    "conversation_type": (
-                        "Group" if user_id.endswith(group_suffix) else "Personal"
-                    ),
-                    "status": message_status,
                     "quoted_message_id": quoted_msg_id,
-                }
-            )
-        else:
-            doc.update(
-                {
-                    "message_id": message_id,
-                    "session": session_id,
-                    "group_id": user_id if user_id.endswith(group_suffix) else None,
-                    "user_id": author if user_id.endswith(group_suffix) else user_id,
-                    "type": msg_type,
-                    "conversation_type": (
-                        "Group" if user_id.endswith(group_suffix) else "Personal"
-                    ),
-                    "status": message_status,
                 }
             )
 
