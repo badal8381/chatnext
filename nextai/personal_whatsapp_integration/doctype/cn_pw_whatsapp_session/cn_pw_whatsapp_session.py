@@ -106,6 +106,31 @@ def get_qr_code(url: str):
         frappe.throw(f"Error while fetching image: {str(e)}")
 
 
+@frappe.whitelist()
+def get_assigned_session(user, is_system_manager: bool):
+    doctype_name = "CN PW Whatsapp Session"
+    has_access = []
+    all_sessions = frappe.get_all(
+        doctype_name, fields=["name", "session_id", "user_id", "user_name", "status"]
+    )
+    if is_system_manager or user == "Administrator":
+        has_access = all_sessions
+        return has_access
+    for session in all_sessions:
+        session_doc = frappe.get_doc(doctype_name, session.name)
+        if any(child.user_assign == user for child in session_doc.session_assign_to):
+            has_access.append(
+                {
+                    "name": session.name,
+                    "session_id": session.session_id,
+                    "user_id": session.user_id,
+                    "user_name": session.user_name,
+                    "status": session.status,
+                }
+            )
+        return has_access
+
+
 def get_session_present_in_local(local_session, server_session):
     reference_names = {entry["name"] for entry in local_session}
     result = []
