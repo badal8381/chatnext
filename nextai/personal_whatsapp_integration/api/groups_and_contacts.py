@@ -1,18 +1,15 @@
 import frappe
 
+from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
+    check_is_system_manager,
+)
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
 @frappe.whitelist()
 def get_list(session: str):
     user = frappe.session.user
-
-    roles = frappe.get_roles(frappe.session.user)
-    if "System Manager" in roles:
-        is_system_manager = True
-    else:
-        is_system_manager = False
-
+    is_system_manager = check_is_system_manager(user)
     query_data = {"session": session, "user": user}
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
     full_access = any(

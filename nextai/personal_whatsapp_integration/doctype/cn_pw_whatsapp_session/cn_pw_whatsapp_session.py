@@ -106,14 +106,18 @@ def get_qr_code(url: str):
         frappe.throw(f"Error while fetching image: {str(e)}")
 
 
+def check_is_system_manager(user):
+    roles = frappe.get_roles(user)
+    if "System Manager" in roles:
+        return True
+    else:
+        return False
+
+
 @frappe.whitelist()
 def get_assigned_session():
     user = frappe.session.user
-    roles = frappe.get_roles(frappe.session.user)
-    if "System Manager" in roles:
-        is_system_manager = True
-    else:
-        is_system_manager = False
+    is_system_manager = check_is_system_manager(user)
     doctype_name = "CN PW Whatsapp Session"
     has_access = []
     all_sessions = frappe.get_all(
