@@ -10,7 +10,8 @@
   "group_name",
   "profile_picture",
   "members",
-  "archived_by"
+  "archived_by",
+  "group_assign_to"
  ],
  "fields": [
   {
@@ -44,11 +45,17 @@
    "fieldname": "profile_picture",
    "fieldtype": "Data",
    "label": "Profile Picture"
+  },
+  {
+   "fieldname": "group_assign_to",
+   "fieldtype": "Table",
+   "label": "Group Assign To",
+   "options": "CN PW Contact Access"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-08 13:06:58.423591",
+ "modified": "2024-11-19 18:53:40.725354",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Group",
