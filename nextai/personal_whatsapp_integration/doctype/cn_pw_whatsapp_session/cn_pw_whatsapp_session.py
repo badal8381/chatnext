@@ -109,7 +109,11 @@ def get_qr_code(url: str):
 @frappe.whitelist()
 def get_assigned_session():
     user = frappe.session.user
-    is_system_manager = frappe.session.has_role("System Manager")
+    roles = frappe.get_roles(frappe.session.user)
+    if "System Manager" in roles:
+        is_system_manager = True
+    else:
+        is_system_manager = False
     doctype_name = "CN PW Whatsapp Session"
     has_access = []
     all_sessions = frappe.get_all(
@@ -130,7 +134,7 @@ def get_assigned_session():
                     "status": session.status,
                 }
             )
-        return has_access
+    return has_access
 
 
 def get_session_present_in_local(local_session, server_session):
