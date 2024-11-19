@@ -107,7 +107,9 @@ def get_qr_code(url: str):
 
 
 @frappe.whitelist()
-def get_assigned_session(user, is_system_manager: bool):
+def get_assigned_session():
+    user = frappe.session.user
+    is_system_manager = frappe.session.has_role("System Manager")
     doctype_name = "CN PW Whatsapp Session"
     has_access = []
     all_sessions = frappe.get_all(

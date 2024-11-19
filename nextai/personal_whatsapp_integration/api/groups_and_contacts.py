@@ -4,14 +4,22 @@ from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatch
 
 
 @frappe.whitelist()
-def get_list(session: str, user: str, is_system_manager: bool):
+def get_list(session: str):
+    user = frappe.session.user
+
+    roles = frappe.get_roles(frappe.session.user)
+    if "System Manager" in roles:
+        is_system_manager = True
+    else:
+        is_system_manager = False
+
     query_data = {"session": session, "user": user}
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
-    session_has_all_access = any(
+    full_access = any(
         child.user_assign == user and child.all_access == True
         for child in session_doc.session_assign_to
     )
-    if is_system_manager or user == "Administrator" or session_has_all_access:
+    if is_system_manager or user == "Administrator" or full_access:
         contact_list_sql = """
             SELECT 
                 c.name, 
