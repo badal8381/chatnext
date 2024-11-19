@@ -142,7 +142,7 @@ def get_session_present_in_local(local_session, server_session):
 
 
 @frappe.whitelist()
-def stop_session_if_waha_stopped():
+def update_session_status_depends_on_waha():
     url = "/ping"
     response = waha_api_dispatcher("GET", url)
     if not response:
