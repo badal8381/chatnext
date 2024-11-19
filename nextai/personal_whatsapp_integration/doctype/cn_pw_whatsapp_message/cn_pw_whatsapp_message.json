@@ -19,6 +19,7 @@
   "media_url",
   "file_name",
   "mime_type",
+  "quoted_message_id",
   "column_break_teje",
   "caption",
   "scheduled_at",
@@ -167,11 +168,16 @@
    "fieldname": "scheduled_at",
    "fieldtype": "Datetime",
    "label": " Scheduled At"
+  },
+  {
+   "fieldname": "quoted_message_id",
+   "fieldtype": "Data",
+   "label": "Quoted Message Id"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-30 21:31:45.494036",
+ "modified": "2024-11-12 10:20:16.114769",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Message",

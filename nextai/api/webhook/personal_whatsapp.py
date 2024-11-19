@@ -120,7 +120,7 @@ def save_contact_by_session(user_id, session):
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
-    user_name = contact_data.get("pushname", contact_data.get("name", ""))
+    user_name = contact_data.get("name", contact_data.get("pushname", ""))
     file_doc = get_profile_picture(session, user_id)
     proper_url = ""
     if file_doc:
@@ -183,7 +183,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     author = _data.get("author")
-
+    quoted_msg_id = _data.get("quotedStanzaID")
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
 
         if user_id.endswith(group_suffix):
@@ -219,6 +219,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                     "Group" if user_id.endswith(group_suffix) else "Personal"
                 ),
                 "status": message_status,
+                "quoted_message_id": quoted_msg_id if (quoted_msg_id) else None,
             }
         )
 
@@ -277,10 +278,10 @@ def update_message_status(data):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     if not frappe.db.exists(
-        "CN PW Whatsapp Message",
-        {
-            "message_id": message_id,
-        },
+            "CN PW Whatsapp Message",
+            {
+                "message_id": message_id,
+            },
     ):
         return
     wa_message = frappe.get_doc(
