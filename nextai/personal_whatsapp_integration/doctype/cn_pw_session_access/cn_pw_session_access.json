@@ -20,16 +20,16 @@
    "default": "0",
    "fieldname": "all_access",
    "fieldtype": "Check",
-   "label": "All access"
+   "label": "All Access"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-18 20:06:56.247366",
+ "modified": "2024-11-19 16:52:12.433553",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
- "name": "CN PW Session Assign To",
+ "name": "CN PW Session Access",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "creation",

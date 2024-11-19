@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class CNPWSessionAssignTo(Document):
+class CNPWSessionAccess(Document):
 	pass

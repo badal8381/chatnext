@@ -62,12 +62,12 @@
    "fieldname": "session_assign_to",
    "fieldtype": "Table",
    "label": "Session Assign To",
-   "options": "CN PW Session Assign To"
+   "options": "CN PW Session Access"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-18 19:48:13.639998",
+ "modified": "2024-11-19 15:48:06.208005",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Session",
