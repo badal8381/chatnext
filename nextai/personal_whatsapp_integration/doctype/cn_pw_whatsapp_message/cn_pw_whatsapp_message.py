@@ -17,6 +17,9 @@ from nextai.api.webhook.personal_whatsapp import (
     save_group,
 )
 from nextai.config.api import HOST_NAME
+from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
+    check_is_system_manager,
+)
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
@@ -270,3 +273,55 @@ def send_scheduled_message():
             message_doc.status = "Unknown"
             message_doc.save()
             message_doc.send()
+
+
+@frappe.whitelist()
+def get_whatsapp_msg(chat_id, session):
+    conversation_type = "Group" if chat_id.endswith("@g.us") else "Personal"
+    doctype = (
+        "CN PW Whatsapp Group" if conversation_type == "Group" else "CN PW Contact"
+    )
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    try:
+        session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    except frappe.DoesNotExistError:
+        return f"Session {session} does not exist"
+
+    session_has_access = any(
+        child.user_assign == user for child in session_doc.session_assign_to
+    )
+    full_access = any(
+        child.user_assign == user and child.all_access == True
+        for child in session_doc.session_assign_to
+    )
+    try:
+        contact_doc = frappe.get_doc(doctype, chat_id)
+    except frappe.DoesNotExistError:
+        return f"{doctype} with ID {chat_id} does not exist"
+
+    chat_assign_field = (
+        "group_assign_to" if conversation_type == "Group" else "contact_assign_to"
+    )
+
+    chat_access = any(
+        child.user_assign == user for child in getattr(contact_doc, chat_assign_field)
+    )
+    if (
+        is_system_manager
+        or user == "Administrator"
+        or (chat_access and session_has_access)
+        or full_access
+    ):
+        all_chat = frappe.get_all(
+            "CN PW Whatsapp Message",
+            filters={
+                "conversation_type": conversation_type,
+                "session": session,
+                "group_id" if conversation_type == "Group" else "user_id": chat_id,
+            },
+            fields=["*"],
+        )
+        return all_chat
+
+    raise frappe.PermissionError("You are not allowed to see this message")
