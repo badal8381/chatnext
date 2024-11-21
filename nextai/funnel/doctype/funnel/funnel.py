@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 
 from nextai.funnel.doctype.funnel.funnel_permission import has_super_permission
+from nextai.utils import is_admin_user
 
 
 class Funnel(Document):
@@ -26,7 +27,7 @@ class Funnel(Document):
                 node.type
                 for node in trigger_nodes
                 if node.type
-                not in ["chatnext_assistant_public_trigger", "on_funnel_trigger"]
+                   not in ["chatnext_assistant_public_trigger", "on_funnel_trigger"]
             ]
             if len(invalid_triggers):
                 raise frappe.ValidationError(
@@ -139,16 +140,15 @@ class Funnel(Document):
 @frappe.whitelist()
 def check_funnel_permission():
     user_id = frappe.session.user
-    funnels = frappe.get_all("Funnel", fields=["*"], filters={"owner": user_id})
-    if user_id != "Administrator":
-        roles = frappe.get_roles(user_id)
-        if (
-            "Funnel Admin" not in roles
-            and "Funnel Manager" not in roles
-            and len(funnels) == 0
-        ):
-            return False
-        else:
-            return True
+    if is_admin_user():
+        return True
 
-    return True
+    roles = frappe.get_roles(user_id)
+    if "Funnel Admin" in roles:
+        return True
+
+    funnels = frappe.get_all("Funnel", fields=["*"], filters={"owner": user_id})
+    if len(funnels):
+        return True
+
+    return False
