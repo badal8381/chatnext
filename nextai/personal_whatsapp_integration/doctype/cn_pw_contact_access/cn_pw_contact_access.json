@@ -11,14 +11,15 @@
  "fields": [
   {
    "fieldname": "user_assign",
-   "fieldtype": "Data",
-   "label": "User_assign"
+   "fieldtype": "Link",
+   "label": "User Assign",
+   "options": "User"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-19 15:51:56.417415",
+ "modified": "2024-11-21 22:03:42.964895",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Contact Access",
