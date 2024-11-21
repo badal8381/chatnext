@@ -183,3 +183,51 @@ def update_session_status_depends_on_waha():
             if session_status in running_state:
                 session_doc.status = session_status
         session_doc.save()
+
+
+@frappe.whitelist()
+def assign_user_to_session(user, session, full_access=False):
+    session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    user_exists = False
+    for row in session_doc.session_assign_to:
+        if row.user_assign == user:
+            user_exists = True
+            break
+    if not user_exists:
+        session_doc.append(
+            "session_assign_to",
+            {
+                "user_assign": user,
+                "all_access": True if full_access else False,
+            },
+        )
+        session_doc.save()
+        frappe.db.commit()
+        return f"User {user} has been added to the session {session}"
+    else:
+        return f"User {user} has been already assigned to the session {session}"
+
+
+@frappe.whitelist()
+def un_assign_user_to_session(user, session):
+    session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    user_exists = False
+    for row in session_doc.session_assign_to:
+        if row.user_assign == user:
+            user_exists = True
+            break
+    if not user_exists:
+        return f"User {user} does not exist in the session {session}"
+    else:
+        removed = False
+        for row in session_doc.session_assign_to:
+            if row.user_assign == user:
+                session_doc.remove(row)
+                removed = True
+                break
+        if removed:
+            session_doc.save()
+            frappe.db.commit()
+            return f"User {user} has been removed from the session {session}"
+        else:
+            return f"Error while un-assigning user: {user}"
