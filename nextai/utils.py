@@ -1,13 +1,21 @@
 import base64
 import json
 
-import frappe
 import requests
+
+import frappe
 from frappe.core.api.file import create_new_folder
 from frappe.sessions import Session
 from frappe.utils.file_manager import save_file
-
 from nextai.config.api import API_URL
+
+
+def is_admin_user(user_id=None):
+    user_id = user_id or frappe.session.user
+    if user_id == 'Administrator':
+        return True
+    has_role = frappe.get_all("Has Role", filters={"parent": user_id, "role": "System Manager"})
+    return len(has_role) > 0
 
 
 def send_authorized_core_request(payload, request_type, method, headers=None):
@@ -16,9 +24,9 @@ def send_authorized_core_request(payload, request_type, method, headers=None):
     user = frappe.get_doc("User", frappe.session.user)
     headers = {
         "Authorization": "Token "
-        + str(user.chatnext_api_key)
-        + ":"
-        + str(user.chatnext_api_secret),
+                         + str(user.chatnext_api_key)
+                         + ":"
+                         + str(user.chatnext_api_secret),
         **headers,
     }
 
@@ -73,9 +81,9 @@ def create_session(user, host):
         )
         dataString = '{"host":"' + host + '", "login": "' + session.sid + '"}'
         return (
-            settings.deeplink_url
-            + "/login?loginData="
-            + base64.b64encode(dataString.encode("utf-8")).decode()
+                settings.deeplink_url
+                + "/login?loginData="
+                + base64.b64encode(dataString.encode("utf-8")).decode()
         )
     except Exception as e:
         frappe.logger("session").exception(e)

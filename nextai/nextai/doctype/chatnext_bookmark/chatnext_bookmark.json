@@ -37,7 +37,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-19 14:26:19.174104",
+ "modified": "2024-11-21 13:31:07.763943",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Chatnext Bookmark",
@@ -61,10 +61,11 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Chatnext AI User",
+   "role": "All",
    "share": 1,
    "write": 1
   }

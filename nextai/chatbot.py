@@ -3,11 +3,13 @@ import json
 import uuid
 
 import frappe
-
 from nextai.core_handshake import is_chatbot_enabled, send_authorized_core_request
 from nextai.utils import send_core_request
 
 
+# TODO: check and remove or fix this file
+
+# TODO: validate this - invalid function
 def core_request():
     user_id = frappe.session.user
     # get chatnext field from user doctype
@@ -61,15 +63,15 @@ def ocr_bot_request(file, doc_name):
         )
         for d in fields
         if (
-            d.fieldtype
-            not in [
-                "Section Break",
-                "Column Break",
-                "Read Only",
-                "Tab Break",
-                "Button",
-                "Link",
-            ]
+                d.fieldtype
+                not in [
+                    "Section Break",
+                    "Column Break",
+                    "Read Only",
+                    "Tab Break",
+                    "Button",
+                    "Link",
+                ]
         )
     ]
 
@@ -132,6 +134,7 @@ def bot_response(**kwargs):
     )
 
 
+# TODO: check and remove this function
 @frappe.whitelist()
 def bot_reply(**kwargs):
     id = kwargs.get("id")
@@ -150,11 +153,12 @@ def bot_reply(**kwargs):
     host = frappe.get_site_config().get("host_name")
     payload = json.dumps({"site_url": host or "http://127.0.0.1:8000", **common_data})
 
+    # TODO: validate this - invalid function call and usage
     bot_acknowledgement = core_request()
 
     if (
-        "status" in bot_acknowledgement["message"]
-        and bot_acknowledgement["message"]["status"] == "OK"
+            "status" in bot_acknowledgement["message"]
+            and bot_acknowledgement["message"]["status"] == "OK"
     ):
         doc = frappe.get_doc(
             {
