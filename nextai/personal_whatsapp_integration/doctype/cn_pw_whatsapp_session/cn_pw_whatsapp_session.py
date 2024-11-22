@@ -194,15 +194,18 @@ def assign_user_to_session(user, session, full_access=False):
             user_exists = True
             break
     if not user_exists:
-        session_doc.append(
-            "session_assign_to",
-            {
-                "user_assign": user,
-                "all_access": True if full_access else False,
-            },
-        )
-        session_doc.save()
-        frappe.db.commit()
+        try:
+            session_doc.append(
+                "session_assign_to",
+                {
+                    "user_assign": user,
+                    "all_access": True if full_access else False,
+                },
+            )
+            session_doc.save()
+            frappe.db.commit()
+        except Exception as e:
+            return f"Failed to assign user to session: {str(e)}"
         return f"User {user} has been added to the session {session}"
     else:
         return f"User {user} has been already assigned to the session {session}"
@@ -219,15 +222,18 @@ def un_assign_user_to_session(user, session):
     if not user_exists:
         return f"User {user} does not exist in the session {session}"
     else:
-        removed = False
-        for row in session_doc.session_assign_to:
-            if row.user_assign == user:
-                session_doc.remove(row)
-                removed = True
-                break
-        if removed:
-            session_doc.save()
-            frappe.db.commit()
-            return f"User {user} has been removed from the session {session}"
-        else:
-            return f"Error while un-assigning user: {user}"
+        try:
+            removed = False
+            for row in session_doc.session_assign_to:
+                if row.user_assign == user:
+                    session_doc.remove(row)
+                    removed = True
+                    break
+            if removed:
+                session_doc.save()
+                frappe.db.commit()
+                return f"User {user} has been removed from the session {session}"
+            else:
+                return f"Error while un-assigning user: {user}"
+        except Exception as e:
+            return f"Failed to un-assign user: {str(e)}"

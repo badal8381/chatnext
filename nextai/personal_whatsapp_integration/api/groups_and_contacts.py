@@ -251,14 +251,41 @@ def assign_user_to_contact(user: str, chat_id: str):
                 },
             )
             contact_doc.save()
+            frappe.db.commit()
         except Exception as e:
-            return f"error assigning user to contact {e}"
-        frappe.db.commit()
+            return f"error assigning user to contact  {str(e)}"
         return f"User {user} has been assigned to {chat_id}"
     else:
         return f"User {user} has been already assigned to the contact {chat_id}"
 
 
 @frappe.whitelist()
-def un_assign_user_to_contact(user, contact):
-    pass
+def un_assign_user_to_contact(user, chat_id):
+    doctype_name = (
+        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
+    )
+    contact_doc = frappe.get_doc(doctype_name, chat_id)
+    chat_assign_field = (
+        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
+    )
+    user_exists = False
+    for row in getattr(contact_doc, chat_assign_field):
+        if row.user_assign == user:
+            user_exists = True
+            break
+    if not user_exists:
+        return f"User Doesn't exist in contact: {chat_id}"
+    else:
+        try:
+            removed = False
+            for row in getattr(contact_doc, chat_assign_field):
+                if row.user_assign == user:
+                    contact_doc.remove(row)
+                    removed = True
+                    break
+            if removed:
+                contact_doc.save()
+                frappe.db.commit()
+                return f"User {user} has been removed from the chat Id : {chat_id}"
+        except Exception as e:
+            return f"error assigning user to contact  {str(e)}"
