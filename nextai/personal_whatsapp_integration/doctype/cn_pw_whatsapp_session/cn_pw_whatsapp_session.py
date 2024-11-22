@@ -152,40 +152,6 @@ def get_session_present_in_local(local_session, server_session):
 
 
 @frappe.whitelist()
-def update_session_status_depends_on_waha():
-    url = "/ping"
-    response = waha_api_dispatcher("GET", url)
-    if not response:
-        return
-    doc_type = "CN PW Whatsapp Session"
-    local_sessions = frappe.get_all(doc_type)
-    get_all_session_url = "/api/sessions"
-    session_in_server = waha_api_dispatcher("GET", get_all_session_url).json()
-    filtered_sessions = get_session_present_in_local(local_sessions, session_in_server)
-    for local_session in local_sessions:
-        session_doc = frappe.get_doc(doc_type, local_session.name)
-        session_status = next(
-            (
-                entry["status"]
-                for entry in filtered_sessions
-                if entry["name"] == local_session.name
-            ),
-            None,
-        )
-        running_state = {"WORKING", "STARTING", "SCAN_QR_CODE"}
-
-        if session_doc.status in running_state:
-            if session_status in running_state:
-                session_doc.status = session_status
-            else:
-                session_doc.start()
-        else:
-            if session_status in running_state:
-                session_doc.status = session_status
-        session_doc.save()
-
-
-@frappe.whitelist()
 def assign_user_to_session(user, session, full_access=False):
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
     user_exists = False

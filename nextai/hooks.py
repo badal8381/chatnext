@@ -241,10 +241,6 @@ scheduler_events = {
             "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks",
             "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message.send_scheduled_message",
         ],
-        "*/30 * * * *": [
-            # will run every 30 minutes
-            "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.update_session_status_depends_on_waha"
-        ]
     },
     "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
     "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",
