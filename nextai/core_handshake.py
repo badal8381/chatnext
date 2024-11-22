@@ -1,12 +1,12 @@
 import json
 
-import frappe
 import requests
-from frappe.utils import add_days, now_datetime
 
+import frappe
+from frappe.utils import add_days, now_datetime
 from nextai.config.api import API_URL
 from nextai.funnel.doctype.funnel_task.utils.set_funnel_user import has_funnel_user
-from nextai.utils import send_authorized_core_request
+from nextai.utils import send_authorized_core_request, is_admin_user
 
 
 # -------------
@@ -79,17 +79,19 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
 
 
 def is_chatbot_enabled():
+    if is_admin_user():
+        return True
     user = frappe.session.user
     has_role = frappe.get_all(
-        "Has Role", filters={"parent": user, "role": "Chatnext AI User"})
+        "Has Role", filters={"parent": user, "role": "Chatnext AI User"}
+    )
     return len(has_role) > 0
 
 
 @frappe.whitelist()
 def initiate():
     if not is_chatbot_enabled():
-        frappe.throw(
-            "User don't have permission to access chatnext ai chatbot")
+        frappe.throw("User don't have permission to access chatnext ai chatbot")
     try:
         user_id = frappe.session.user
         first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})

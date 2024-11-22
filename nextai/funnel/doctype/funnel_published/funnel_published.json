@@ -44,7 +44,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-28 16:21:31.350415",
+ "modified": "2024-11-21 19:13:00.840665",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel Published",
@@ -64,17 +64,20 @@
    "write": 1
   },
   {
+   "create": 1,
+   "role": "All",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
    "email": 1,
    "export": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Funnel Manager",
-   "share": 1
-  },
-  {
-   "create": 1,
-   "role": "All",
+   "role": "System Manager",
+   "share": 1,
    "write": 1
   }
  ],

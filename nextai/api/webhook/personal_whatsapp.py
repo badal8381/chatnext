@@ -218,6 +218,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                     "Group" if user_id.endswith(group_suffix) else "Personal"
                 ),
                 "status": message_status,
+                "quoted_message_id": quoted_msg_id if (quoted_msg_id) else None,
             }
         )
         if quoted_msg_id:
@@ -282,10 +283,10 @@ def update_message_status(data):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     if not frappe.db.exists(
-        "CN PW Whatsapp Message",
-        {
-            "message_id": message_id,
-        },
+            "CN PW Whatsapp Message",
+            {
+                "message_id": message_id,
+            },
     ):
         return
     wa_message = frappe.get_doc(

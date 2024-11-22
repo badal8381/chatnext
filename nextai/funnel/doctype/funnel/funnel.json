@@ -61,8 +61,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "draft\nupdated\npublished\narchived",
-   "read_only": 1
+   "options": "draft\nupdated\npublished\narchived"
   },
   {
    "fieldname": "funnel_access",
@@ -85,7 +84,7 @@
   }
  ],
  "links": [],
- "modified": "2024-08-02 17:20:43.844747",
+ "modified": "2024-11-22 12:21:04.549447",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",
