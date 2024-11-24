@@ -260,7 +260,7 @@ def assign_user_to_contact(user: str, chat_id: str):
 
 
 @frappe.whitelist()
-def un_assign_user_to_contact(user, chat_id):
+def un_assign_user_to_contact(user: str, chat_id: str):
     doctype_name = (
         "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
     )
@@ -289,3 +289,38 @@ def un_assign_user_to_contact(user, chat_id):
                 return f"User {user} has been removed from the chat Id : {chat_id}"
         except Exception as e:
             return f"error assigning user to contact  {str(e)}"
+
+
+@frappe.whitelist()
+def get_detail(chat_id: str):
+    if not chat_id:
+        return "Chat ID is required."
+    doctype_name = (
+        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
+    )
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    try:
+        contact_doc = frappe.get_doc(doctype_name, chat_id)
+    except frappe.DoesNotExistError:
+        return f"The document with ID '{chat_id}' does not exist in {doctype_name}."
+    except Exception as e:
+        frappe.log_error(message=str(e), title="Error in get_detail")
+        return "An unexpected error occurred while fetching the contact details."
+
+    chat_assign_field = (
+        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
+    )
+
+    if not hasattr(contact_doc, chat_assign_field):
+        return f"The field '{chat_assign_field}' does not exist in the document."
+
+    chat_access = any(
+        child.user_assign == user
+        for child in getattr(contact_doc, chat_assign_field, [])
+    )
+
+    if is_system_manager or user == "Administrator" or chat_access:
+        return contact_doc
+    else:
+        return f"You don't have access {user} to this contact."
