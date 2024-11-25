@@ -322,7 +322,15 @@ def get_detail(chat_id: str, session: str):
         child.user_assign == user
         for child in getattr(contact_doc, chat_assign_field, [])
     )
-    if is_system_manager or user == "Administrator" or chat_access or full_access:
+    session_has_access = any(
+        child.user_assign == user for child in session_doc.session_assign_to
+    )
+    if (
+        is_system_manager
+        or user == "Administrator"
+        or (chat_access and session_has_access)
+        or full_access
+    ):
         return contact_doc
     else:
         return f"You don't have access {user} to this contact."
