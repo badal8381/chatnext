@@ -292,14 +292,17 @@ def un_assign_user_to_contact(user: str, chat_id: str):
 
 
 @frappe.whitelist()
-def get_detail(chat_id: str):
-    if not chat_id:
-        return "Chat ID is required."
+def get_detail(chat_id: str, session: str):
     doctype_name = (
         "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
     )
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
+    session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    full_access = any(
+        child.user_assign == user and child.all_access == True
+        for child in session_doc.session_assign_to
+    )
     try:
         contact_doc = frappe.get_doc(doctype_name, chat_id)
     except frappe.DoesNotExistError:
@@ -319,8 +322,7 @@ def get_detail(chat_id: str):
         child.user_assign == user
         for child in getattr(contact_doc, chat_assign_field, [])
     )
-
-    if is_system_manager or user == "Administrator" or chat_access:
+    if is_system_manager or user == "Administrator" or chat_access or full_access:
         return contact_doc
     else:
         return f"You don't have access {user} to this contact."
