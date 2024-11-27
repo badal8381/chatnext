@@ -9,7 +9,7 @@ after_install = "nextai.install.after_install"
 app_include_js = [
     "add_to_funnel.bundle.js",
     "chatnext-app.bundle.js",
-    "/assets/nextai/js/custom_frappe_ui_form_override.js",
+    "/assets/nextai/js/custom_frappe_ui_form_override-v2.js",
     "/assets/nextai/js/add_approve_reject_button.js",
     "/assets/nextai/js/chatnext_assistant_multi_actions_2.js",
     "/assets/nextai/js/scanner/index.js",

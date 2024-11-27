@@ -1,4 +1,5 @@
 import frappe
+from nextai.utils import is_admin_user
 
 
 def funnel_list_query(user):
@@ -36,23 +37,7 @@ def funnel_list_query(user):
 
 
 def has_super_permission(user):
-    if user == "Administrator":
-        return True
-
-    user_roles = [
-        role_dict["role"]
-        for role_dict in frappe.get_all(
-            "Has Role", filters={"parent": user}, fields=["role"]
-        )
-    ]
-
-    if not len(user_roles):
-        return False
-
-    if "System Manager" in user_roles:
-        return True
-
-    return False
+    return is_admin_user(user)
 
 
 def check_funnel_read_permission(doc, user=None, permission_type=None):
