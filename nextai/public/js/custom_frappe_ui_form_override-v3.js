@@ -9,10 +9,10 @@ const onDocRefreshLoadDocTriggerButtons = function (frm) {
             if (!r?.message?.length) return
             for (const trigger of r.message) {
                 const triggerData = JSON.parse(trigger.data)
-                if (triggerData.show_on_status) {
-                    const expectedStatusesStr = triggerData.statuses || ''
-                    const expectedStatuses = expectedStatusesStr.split(',').map(s => s.trim())
-                    if (expectedStatuses.indexOf(frm.doc.status) === -1)
+                if (triggerData.visiblity_condition) {
+                    const docValue = frm.doc[triggerData.doc_field] ?? ''
+                    const targetValues = triggerData?.field_values?.split(',').map(s => s.trim()) ?? []
+                    if (targetValues.indexOf(String(docValue)) === -1)
                         continue
                 }
                 const button_label = trigger.button_label || triggerData.name_of_action

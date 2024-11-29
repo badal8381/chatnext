@@ -2,7 +2,11 @@ import frappe
 
 
 def get_all_fields(doctype):
-    all_fields = []
+    all_fields = [{
+        "label": "Status",
+        "value": 'status',
+        "type": 'Select'
+    }]
     metadata = frappe.get_meta(doctype)
     fields = metadata.fields
     for field in fields:
@@ -10,6 +14,8 @@ def get_all_fields(doctype):
         if not label:
             continue
         if not fieldname:
+            continue
+        if fieldname == 'status':
             continue
         all_fields.append({
             "label": str(label),
