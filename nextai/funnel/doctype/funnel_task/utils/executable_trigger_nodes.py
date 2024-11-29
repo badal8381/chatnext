@@ -1,11 +1,9 @@
-import frappe
-
 from nextai.funnel.doctype.funnel_task.utils.can_execute_funnel import can_execute
+from nextai.utils import is_admin_user
 
 
 def get_executable_trigger_nodes(nodes):
-    user_id = frappe.session.user
-    if user_id == "Administrator":
+    if is_admin_user():
         return nodes
 
     executable_trigger_nodes = []
