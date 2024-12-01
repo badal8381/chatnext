@@ -116,7 +116,7 @@ def select_event_from_options(selected_option, data):
     )
     funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
     workflow_variables = json.loads(funnel_workflow.variables)
-    session_id = None
+    session_id = workflow_variables.get('session_id')
     if len(actions) > 0 and doc.open_chatnext_assistant:
         session_id = workflow_variables.get("session_id") or str(uuid.uuid4())
         conversation = frappe.get_doc(
