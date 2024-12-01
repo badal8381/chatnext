@@ -2,7 +2,6 @@ import json
 import uuid
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     queue_execute_pending_tasks,
@@ -66,11 +65,10 @@ def get_permitted_multi_actions(doctype, docname):
 
     if not len(funnel_actions_list):
         return
-    
+
     for action in funnel_actions_list:
         if is_executable_by_current_user(action.user_role):
             return action
-
 
 
 @frappe.whitelist()
@@ -146,7 +144,7 @@ def select_event_from_options(selected_option, data):
     funnel_workflow.save(ignore_permissions=True)
     for action_node in actions:
         create_new_task(
-            funnel_task.workflow, action_node.id, funnel_task.target_node_id, ""
+            funnel_task.workflow, action_node.id, funnel_task.target_node_id, funnel_task.name
         )
     queue_execute_pending_tasks()
     return {"session": session_id}
