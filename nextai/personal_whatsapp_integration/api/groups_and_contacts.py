@@ -237,6 +237,7 @@ def assign_user_to_contact(user: str, chat_id: str):
     chat_assign_field = (
         "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
     )
+    user_data = frappe.db.get_value("User", user, ["full_name"], as_dict=True)
     user_exists = False
     for row in getattr(contact_doc, chat_assign_field):
         if row.user_assign == user:
@@ -246,9 +247,7 @@ def assign_user_to_contact(user: str, chat_id: str):
         try:
             contact_doc.append(
                 chat_assign_field,
-                {
-                    "user_assign": user,
-                },
+                {"user_assign": user, "full_name": user_data["full_name"]},
             )
             contact_doc.save()
             frappe.db.commit()
