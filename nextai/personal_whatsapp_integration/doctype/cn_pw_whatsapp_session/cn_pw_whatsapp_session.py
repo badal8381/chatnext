@@ -121,7 +121,15 @@ def get_assigned_session():
     doctype_name = "CN PW Whatsapp Session"
     has_access = []
     all_sessions = frappe.get_all(
-        doctype_name, fields=["name", "session_id", "user_id", "user_name", "status"]
+        doctype_name,
+        fields=[
+            "name",
+            "session_id",
+            "user_id",
+            "user_name",
+            "status",
+            "qr_image_link",
+        ],
     )
     if is_system_manager or user == "Administrator":
         has_access = all_sessions
@@ -136,6 +144,7 @@ def get_assigned_session():
                     "user_id": session.user_id,
                     "user_name": session.user_name,
                     "status": session.status,
+                    "image_link": session.qr_image_link,
                 }
             )
     return has_access
@@ -203,3 +212,10 @@ def un_assign_user_to_session(user, session):
                 return f"Error while un-assigning user: {user}"
         except Exception as e:
             return f"Failed to un-assign user: {str(e)}"
+
+
+@frappe.whitelist()
+def start_session(doc_name):
+    doc = frappe.get_doc("CN PW Whatsapp Session", doc_name)
+    doc.start()
+    return f"Session {doc_name} has been started."
