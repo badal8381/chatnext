@@ -216,6 +216,14 @@ def un_assign_user_to_session(user, session):
 
 @frappe.whitelist()
 def start_session(doc_name):
-    doc = frappe.get_doc("CN PW Whatsapp Session", doc_name)
-    doc.start()
-    return f"Session {doc_name} has been started."
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    session_doc = frappe.get_doc("CN PW Whatsapp Session", doc_name)
+    is_started = False
+    for row in session_doc.session_assign_to:
+        if row.user_assign == user or is_system_manager or user == "Administrator":
+            is_started = True
+            session_doc.start()
+    if is_started:
+        return f"Session {doc_name} has been started."
+    return f"you Dont Have access to this session {doc_name}."
