@@ -231,3 +231,18 @@ def start_session(doc_name):
     if is_started:
         return f"Session {doc_name} has been started."
     return f"you Dont Have access to this session {doc_name}."
+
+
+@frappe.whitelist()
+def create_session(session_name):
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    if is_system_manager or user == "Administrator":
+        data = {"session_id": session_name}
+        doc = frappe.get_doc("CN PW Whatsapp Session")
+        doc.update(data)
+        doc.insert(ignore_permissions=True)
+        doc.start()
+        return f"Session {session_name} has been created."
+
+    return "you Dont Have access to create new session."
