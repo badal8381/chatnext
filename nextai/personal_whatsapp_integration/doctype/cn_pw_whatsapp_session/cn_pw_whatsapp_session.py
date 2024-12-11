@@ -239,7 +239,7 @@ def create_session(session_name):
     is_system_manager = check_is_system_manager(user)
     if is_system_manager or user == "Administrator":
         data = {"session_id": session_name}
-        doc = frappe.get_doc("CN PW Whatsapp Session")
+        doc = frappe.new_doc("CN PW Whatsapp Session")
         doc.update(data)
         doc.insert(ignore_permissions=True)
         doc.start()
