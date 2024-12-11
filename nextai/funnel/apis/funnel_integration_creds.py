@@ -1,12 +1,12 @@
 import frappe
-from nextai.utils import send_authorized_core_request
+from nextai.utils import send_authorized_core_request, is_admin_user
 
 
 # nextai.funnel.apis.funnel_integration_creds.is_funnel_admin
 @frappe.whitelist()
 def is_funnel_admin():
     user_id = frappe.session.user
-    if user_id == "Administrator":
+    if is_admin_user():
         return True
 
     roles = frappe.get_roles(user_id)
@@ -19,20 +19,28 @@ def is_funnel_admin():
 
 # nextai.funnel.apis.funnel_integration_creds.get_service_account_cred_list
 @frappe.whitelist()
-def get_service_account_cred_list():
+def get_service_account_cred_list(integration_type=None):
+    
     response = send_authorized_core_request(
         {},
         "GET",
         "chatnext_core.chatnext_core.doctype.customer_service_account_credential.customer_service_account_credential.get_service_account_credential_list",
     )
 
-    return response.json().get("message")
+    data = response.json().get("message", [])
+
+    if integration_type:
+        filtered_data = [item for item in data if item.get("integration_type") == integration_type]
+        return filtered_data
+
+    return data
+
 
 
 # nextai.funnel.apis.funnel_integration_creds.add_update_service_account_cred
 @frappe.whitelist()
 def add_update_service_account_cred(
-    integration_type, integration_name, credentials, name=None
+        integration_type, integration_name, credentials, name=None
 ):
     if not integration_type:
         raise ValueError("integration_type cannot be empty.")

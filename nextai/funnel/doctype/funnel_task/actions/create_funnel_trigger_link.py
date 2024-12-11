@@ -2,7 +2,6 @@ import json
 import uuid
 
 import frappe
-
 from nextai.config.api import HOST_NAME
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
@@ -10,7 +9,7 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 )
 
 
-def get_funnel_defination_id(funnel_name):
+def get_funnel_definition_id(funnel_name):
     # Fetch the latest record based on creation date
     latest_funnel_published_record = frappe.get_all(
         "Funnel Published",
@@ -26,7 +25,6 @@ def get_funnel_defination_id(funnel_name):
         child_table = doc.get("funnel_definition")
         for child in child_table:
             if child.type == "chatnext_assistant_public_trigger":
-
                 return child.name
     return None
 
@@ -40,9 +38,7 @@ def create_funnel_trigger_link(action_node, variables):
     variable_to_store_url = node_data.get("variable")
     if variables_info:
         variables_info = format_with_variables(variables_info, variables)
-    funnel_definition = get_funnel_defination_id(funnel_name)
-
-    funnel_definition = format_with_variables(funnel_definition, variables)
+    funnel_definition = get_funnel_definition_id(funnel_name)
 
     new_doc = frappe.new_doc("CN Link Funnel Trigger")
     new_doc.assistant_trigger_id = str(uuid.uuid4())
