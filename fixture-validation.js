@@ -96,6 +96,7 @@ const knownFunnelNodes = [
     'add_tags_to_doc',
     'chatnext_assistant_ai_qa_agent',
     'create_google_meet_link',
+    'create_zoom_meet_link',
     'call_api',
     'wait_till_date',
     'on_submit_assistant_trigger',

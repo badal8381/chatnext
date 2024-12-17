@@ -48,7 +48,6 @@ def create_google_meet_link(action_node, variables):
         "user_mails": attendees_list,
         "meeting_datetime": meeting_date_time,
     }
-
     # Send the request to the Google Meet API
     response = send_authorized_core_request(
         payload, "POST", "chatnext_core.clients.google_client.generate_google_meet_link"
