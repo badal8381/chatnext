@@ -57,6 +57,8 @@ const knownFunnelNodes = [
     'chatnext_assistant_document_approval',
     'create_doctype',
     'update_doctype',
+    'text_label',
+    'section_label',
     'send_image_message_whatsapp',
     'send_video_message_whatsapp',
     'send_audio_message_whatsapp',
