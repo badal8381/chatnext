@@ -106,6 +106,50 @@ def get_qr_code(url: str):
         frappe.throw(f"Error while fetching image: {str(e)}")
 
 
+def get_session_present_in_local(local_session, server_session):
+    reference_names = {entry["name"] for entry in local_session}
+    result = []
+    for entry in server_session:
+        if entry["name"] in reference_names:
+            result.append({"name": entry["name"], "status": entry["status"]})
+
+    return result
+
+
+def sync_whatsapp_session_with_waha():
+    url = "/ping"
+    response = waha_api_dispatcher("GET", url)
+    if not response:
+        return
+    doc_type = "CN PW Whatsapp Session"
+    local_sessions = frappe.get_all(doc_type)
+    get_all_session_url = "/api/sessions"
+    session_in_server = waha_api_dispatcher("GET", get_all_session_url).json()
+    filtered_sessions = get_session_present_in_local(local_sessions, session_in_server)
+    for local_session in local_sessions:
+        session_doc = frappe.get_doc(doc_type, local_session.name)
+        local_sessions_status = session_doc.status
+        session_server_status = next(
+            (
+                entry["status"]
+                for entry in filtered_sessions
+                if entry["name"] == local_session.name
+            ),
+            None,
+        )
+        running_state = {"WORKING", "STARTING", "SCAN_QR_CODE"}
+
+        if local_sessions_status in running_state:
+            if session_server_status in running_state:
+                session_doc.status = session_server_status
+            else:
+                session_doc.start()
+        else:
+            if session_server_status in running_state:
+                session_doc.status = session_server_status
+        session_doc.save()
+
+
 def check_is_system_manager(user):
     roles = frappe.get_roles(user)
     if "System Manager" in roles:

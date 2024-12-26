@@ -96,10 +96,11 @@ def get_assistant_session_info(session_id):
 # nextai.funnel.doctype.funnel_task.assistant_api.get_chatnext_assistant_private_doc_trigger_list
 @frappe.whitelist()
 def get_chatnext_assistant_private_doc_trigger_list(
-    doctype: str,
+        doctype: str,
 ):
     values = {"doctype": doctype}
 
+    # TODO reduce un necessary json extract
     nodes = frappe.db.sql(
         """
             SELECT *, JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.name_of_action')) as name_of_action,

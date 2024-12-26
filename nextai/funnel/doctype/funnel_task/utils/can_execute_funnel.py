@@ -1,10 +1,11 @@
 import frappe
+from nextai.utils import is_admin_user
 
 
 @frappe.whitelist()
 def can_execute(funnel):
     user_id = frappe.session.user
-    if user_id == "Administrator":
+    if is_admin_user():
         return True
 
     funnel_access = frappe.get_doc("Funnel", funnel).funnel_access

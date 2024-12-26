@@ -9,7 +9,7 @@ after_install = "nextai.install.after_install"
 app_include_js = [
     "add_to_funnel.bundle.js",
     "chatnext-app.bundle.js",
-    "/assets/nextai/js/custom_frappe_ui_form_override.js",
+    "/assets/nextai/js/custom_frappe_ui_form_override-v3.js",
     "/assets/nextai/js/add_approve_reject_button.js",
     "/assets/nextai/js/chatnext_assistant_multi_actions_2.js",
     "/assets/nextai/js/scanner/index.js",
@@ -241,6 +241,10 @@ scheduler_events = {
             "nextai.funnel.doctype.funnel_task.funnel_task.queue_execute_pending_tasks",
             "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message.send_scheduled_message",
         ],
+        "*/30 * * * *": [
+            # will run every 30 minutes
+            "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.sync_whatsapp_session_with_waha"
+        ]
     },
     "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
     "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",

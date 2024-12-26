@@ -34,7 +34,8 @@
    "fieldtype": "Data",
    "in_standard_filter": 1,
    "label": "Session",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "user",
@@ -43,7 +44,8 @@
    "in_standard_filter": 1,
    "label": "User",
    "options": "User",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "message_type",
@@ -62,7 +64,8 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "default\npending\nsubmitted\nexecuted\nerror",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "author",
@@ -71,11 +74,12 @@
    "in_standard_filter": 1,
    "label": "Author",
    "options": "Bot\nUser",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   }
  ],
  "links": [],
- "modified": "2024-07-03 21:22:26.293234",
+ "modified": "2024-12-02 12:40:23.303262",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "CNA Conversation",

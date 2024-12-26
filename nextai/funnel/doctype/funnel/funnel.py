@@ -4,7 +4,6 @@
 import frappe
 from frappe.model.document import Document
 
-from nextai.funnel.doctype.funnel.funnel_permission import has_super_permission
 from nextai.utils import is_admin_user
 
 
@@ -105,8 +104,12 @@ class Funnel(Document):
             frappe.throw("cannot change funnel type")
 
         user = frappe.session.user
-        if has_super_permission(user):
+        if is_admin_user(user):
             return True
+
+        # only admin can manage public funnel
+        if doc_before_save.funnel_type == "Public":
+            return False
 
         user_roles = [
             role_dict["role"]
@@ -116,9 +119,6 @@ class Funnel(Document):
         ]
 
         if not len(user_roles):
-            return False
-
-        if doc_before_save.funnel_type == "Public":
             return False
 
         funnel_access = doc_before_save.funnel_access
