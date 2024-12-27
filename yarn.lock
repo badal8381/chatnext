@@ -2514,6 +2514,14 @@
   dependencies:
     "@babel/runtime" "^7.12.5"
 
+"@tinymce/tinymce-react@^5.0.1":
+  version "5.1.1"
+  resolved "https://registry.yarnpkg.com/@tinymce/tinymce-react/-/tinymce-react-5.1.1.tgz#3b8555ceaccfa6bb8bb03c3b0c8baaccde138bde"
+  integrity sha512-DQ0wpvnf/9z8RsOEAmrWZ1DN1PKqcQHfU+DpM3llLze7FHmxVtzuN8O+FYh0oAAF4stzAXwiCIVacfqjMwRieQ==
+  dependencies:
+    prop-types "^15.6.2"
+    tinymce "^7.0.0 || ^6.0.0 || ^5.5.1"
+
 "@tiptap/core@^2.2.2":
   version "2.2.2"
   resolved "https://registry.yarnpkg.com/@tiptap/core/-/core-2.2.2.tgz#7664197dafee890a5f42ba03b50c202bdf1da761"
@@ -4853,10 +4861,10 @@ chartjs-adapter-moment@^1.0.0:
   resolved "https://registry.npmjs.org/chartjs-adapter-moment/-/chartjs-adapter-moment-1.0.1.tgz"
   integrity sha512-Uz+nTX/GxocuqXpGylxK19YG4R3OSVf8326D+HwSTsNw1LgzyIGRo+Qujwro1wy6X+soNSnfj5t2vZ+r6EaDmA==
 
-chatnext-ui@0.20.6:
-  version "0.20.6"
-  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.20.6.tgz#547a3fc9c7ee549d380d7b04af9050bc03dfa64c"
-  integrity sha512-YHlhvMfOIfX4xHxHdDlZc5fgpvvC5yLMwTCPUYZv3NeCcGND+6DB5+TZuU60H+4rSwx/Th92FPiCRNf2iKB2Qg==
+chatnext-ui@0.21.7:
+  version "0.21.7"
+  resolved "https://registry.yarnpkg.com/chatnext-ui/-/chatnext-ui-0.21.7.tgz#77f9cdee9d25c412d323b10bd1cae4543e60293b"
+  integrity sha512-7oXg07DSk8s1b5rAnfbq/LJ1aXDcnBH1ISO4x24sEh3Kj9tjf+40PeBORSi6oZ9tRi6muUmNC3wp8+hprVOA8A==
   dependencies:
     "@calumk/editorjs-codeflask" "^1.0.9"
     "@craco/craco" "^6.2.0"
@@ -4884,6 +4892,7 @@ chatnext-ui@0.20.6:
     "@testing-library/jest-dom" "^5.11.4"
     "@testing-library/react" "^11.1.0"
     "@testing-library/user-event" "^12.1.10"
+    "@tinymce/tinymce-react" "^5.0.1"
     "@tiptap/pm" "^2.2.1"
     "@tiptap/react" "^2.2.1"
     "@tiptap/starter-kit" "^2.2.1"
@@ -15099,6 +15108,11 @@ tinycolor2@^1.4.1:
   version "1.6.0"
   resolved "https://registry.yarnpkg.com/tinycolor2/-/tinycolor2-1.6.0.tgz#f98007460169b0263b97072c5ae92484ce02d09e"
   integrity sha512-XPaBkWQJdsf3pLKJV9p4qN/S+fm2Oj8AIPo1BTUhg5oxkvm9+SVEGFdhyOz7tTdUTfvxMiAs4sp6/eZO2Ew+pw==
+
+"tinymce@^7.0.0 || ^6.0.0 || ^5.5.1":
+  version "7.6.0"
+  resolved "https://registry.yarnpkg.com/tinymce/-/tinymce-7.6.0.tgz#476069a3e98f46f3f6e7875ca878313d6b3345b9"
+  integrity sha512-kUrklnD7H8JbpSDEGRh51GKK6Mrf+pR9neSDzUHvXKV+2oRtMB7sqfAtEOnM0/WKdstwaX0qoNCZNo2H1Y0EFA==
 
 tippy.js@^6.3.7:
   version "6.3.7"
