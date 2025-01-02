@@ -9,6 +9,9 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_w
     format_whatsapp_group_id,
     format_whatsapp_id,
 )
+from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
+    check_is_system_manager,
+)
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
@@ -32,3 +35,23 @@ def create_whatsapp_group(group_name: str, group_members: str, session_id: str):
     group_id = format_whatsapp_group_id(response["gid"]["user"])
 
     return {"result": group_id}
+
+
+@frappe.whitelist()
+def leave_whatsapp_group(group_id: str, session_id: str):
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    doctype_name = "CN PW Whatsapp Group"
+    group_doc = frappe.get_doc(doctype_name, group_id)
+    if (
+        is_system_manager
+        or user == "Administrator"
+        or any(child.user_assign == user for child in group_doc.session_assign_to)
+    ):
+        response = waha_api_dispatcher(
+            "POST", f"/api/{session_id}/groups/{group_id}/leave"
+        )
+        if response.ok:
+            return {"result": response}
+    else:
+        return "you dont have permission to do this"
