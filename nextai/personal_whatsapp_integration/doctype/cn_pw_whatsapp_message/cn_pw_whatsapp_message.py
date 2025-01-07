@@ -238,26 +238,30 @@ def send_personal_whatsapp_message(chat_id: str, session_id: str, body: str):
 
 
 @frappe.whitelist()
-def mark_as_seen(name: str):
+def mark_as_seen(name: str, session_id: str):
     message_doc = frappe.get_doc("CN PW Whatsapp Message", name)
-    if message_doc.status != "Received":
-        return False
-    url = "/api/sendSeen"
-    data = json.dumps(
-        {
-            "chatId": (
-                message_doc.group_id
-                if message_doc.conversation_type == "Group"
-                else message_doc.user_id
-            ),
-            "session": message_doc.session,
-            "messageId": message_doc.message_id,
-        }
+    conversation_type = message_doc.conversation_type
+    chat_id = (
+        message_doc.group_id if conversation_type == "Group" else message_doc.user_id
     )
-    waha_api_dispatcher("POST", url, data)
-    message_doc.status = "Seen"
-    message_doc.save(ignore_permissions=True)
-    return True
+    if is_group_contact_access_available(chat_id, session_id):
+        if message_doc.status != "Received":
+            return False
+        url = "/api/sendSeen"
+        data = json.dumps(
+            {
+                "chatId": chat_id,
+                "session": message_doc.session,
+                "messageId": message_doc.message_id,
+            }
+        )
+        waha_api_dispatcher("POST", url, data)
+        message_doc.status = "Seen"
+        message_doc.save(ignore_permissions=True)
+        return True
+    raise frappe.PermissionError(
+        "You are not allowed to marked as seen this user message"
+    )
 
 
 def send_scheduled_message():

@@ -247,7 +247,7 @@ def archive_user(chat_id: str, session: str):
                 url = f"/api/{session}/chats/{chat_id}/archive"
                 return waha_api_dispatcher("POST", url)
 
-    raise frappe.PermissionError("You are not allowed to see this message")
+    raise frappe.PermissionError("You are not allowed to archive this user")
 
 
 @frappe.whitelist()
@@ -271,7 +271,7 @@ def unarchive_user(chat_id: str, session: str):
             else:
                 return "Session does not exists in archived list"
 
-    raise frappe.PermissionError("You are not allowed to see this message")
+    raise frappe.PermissionError("You are not allowed to un archive this user")
 
 
 @frappe.whitelist()
