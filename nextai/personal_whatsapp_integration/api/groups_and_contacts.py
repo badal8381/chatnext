@@ -186,46 +186,92 @@ def get_list(session: str):
     return list_with_time + list_without_time
 
 
+def is_group_contact_access_available(chat_id: str, session: str):
+    conversation_type = "Group" if chat_id.endswith("@g.us") else "Personal"
+    doctype = (
+        "CN PW Whatsapp Group" if conversation_type == "Group" else "CN PW Contact"
+    )
+    user = frappe.session.user
+    is_system_manager = check_is_system_manager(user)
+    try:
+        contact_doc = frappe.get_doc(doctype, chat_id)
+    except frappe.DoesNotExistError:
+        return f"{doctype} with ID {chat_id} does not exist"
+
+    chat_assign_field = (
+        "group_assign_to" if conversation_type == "Group" else "contact_assign_to"
+    )
+    chat_access = any(
+        child.user_assign == user for child in getattr(contact_doc, chat_assign_field)
+    )
+    try:
+        session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    except frappe.DoesNotExistError:
+        return f"Session {session} does not exist"
+
+    session_has_access = any(
+        child.user_assign == user for child in session_doc.session_assign_to
+    )
+    full_access = any(
+        child.user_assign == user and child.all_access == True
+        for child in session_doc.session_assign_to
+    )
+    if (
+        is_system_manager
+        or user == "Administrator"
+        or (chat_access and session_has_access)
+        or full_access
+    ):
+        return True
+    return False
+
+
 @frappe.whitelist()
 def archive_user(chat_id: str, session: str):
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
-    else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-
-        if session_exists:
-            return "Session already exists in archived list"
+    if is_group_contact_access_available(chat_id, session):
+        if chat_id.endswith("@c.us"):
+            doctype_name = "CN PW Contact"
+        elif chat_id.endswith("@g.us"):
+            doctype_name = "CN PW Whatsapp Group"
         else:
-            url = f"/api/{session}/chats/{chat_id}/archive"
-            waha_api_dispatcher("POST", url)
+            return "chat id is not valid"
+        if doctype_name:
+            chat_doc = frappe.get_doc(doctype_name, chat_id)
+            session_exists = any(
+                child.session_name == session for child in chat_doc.archived_by
+            )
+
+            if session_exists:
+                return "Session already exists in archived list"
+            else:
+                url = f"/api/{session}/chats/{chat_id}/archive"
+                return waha_api_dispatcher("POST", url)
+
+    raise frappe.PermissionError("You are not allowed to see this message")
 
 
 @frappe.whitelist()
 def unarchive_user(chat_id: str, session: str):
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
-    else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-
-        if session_exists:
-            url = f"/api/{session}/chats/{chat_id}/unarchive"
-            waha_api_dispatcher("POST", url)
+    if is_group_contact_access_available(chat_id, session):
+        if chat_id.endswith("@c.us"):
+            doctype_name = "CN PW Contact"
+        elif chat_id.endswith("@g.us"):
+            doctype_name = "CN PW Whatsapp Group"
         else:
-            return "Session does not exists in archived list"
+            return "chat id is not valid"
+        if doctype_name:
+            chat_doc = frappe.get_doc(doctype_name, chat_id)
+            session_exists = any(
+                child.session_name == session for child in chat_doc.archived_by
+            )
+            if session_exists:
+                url = f"/api/{session}/chats/{chat_id}/unarchive"
+                response = waha_api_dispatcher("POST", url)
+                return response
+            else:
+                return "Session does not exists in archived list"
+
+    raise frappe.PermissionError("You are not allowed to see this message")
 
 
 @frappe.whitelist()
