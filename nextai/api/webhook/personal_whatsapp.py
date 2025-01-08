@@ -136,7 +136,7 @@ def save_group(session, group_id):
     url = f"/api/{session}/groups/{group_id}"
     response = waha_api_dispatcher("GET", url)
     group_data = response.json()
-    participants = group_data["groupMetadata"]["participants"]
+    participants = []  # participants list as array
     file_doc = get_profile_picture(session, group_id)
     proper_url = ""
     if file_doc:
@@ -185,7 +185,6 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     author = _data.get("author")
     quoted_msg_id = _data.get("quotedStanzaID")
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
-
         if user_id.endswith(group_suffix):
             author = (
                 frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
@@ -283,10 +282,10 @@ def update_message_status(data):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     if not frappe.db.exists(
-            "CN PW Whatsapp Message",
-            {
-                "message_id": message_id,
-            },
+        "CN PW Whatsapp Message",
+        {
+            "message_id": message_id,
+        },
     ):
         return
     wa_message = frappe.get_doc(
