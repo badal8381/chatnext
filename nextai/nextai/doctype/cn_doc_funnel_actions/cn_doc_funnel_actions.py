@@ -1,9 +1,11 @@
 # Copyright (c) 2024, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
-
-# import frappe
+import frappe
 from frappe.model.document import Document
 
 
 class CNDocFunnelActions(Document):
-	pass
+    def on_update(self):
+        target_doc = frappe.get_doc(self.doc_type, self.doc_name)
+        target_doc.save()
+        target_doc.notify_update()

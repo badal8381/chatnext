@@ -2,7 +2,9 @@ import json
 import uuid
 
 import frappe
+from nextai.funnel.doctype.funnel.funnel_user import funnel_user_id
 from nextai.funnel.doctype.funnel_task import task_states
+from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     queue_execute_pending_tasks,
     set_funnel_user,
@@ -12,11 +14,16 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
 )
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
-    get_next_action_nodes_with_source_handle_id,
+    get_next_action_nodes_with_source_handle_id, get_node_from_id,
 )
 
 
 def restrict_modification_on_approval_pending(doc, event):
+    user_id = frappe.session.user
+    # allow administrator and funnel user only to update always
+    if user_id == 'Administrator' or user_id == funnel_user_id:
+        return
+
     funnel_actions_list = []
     try:
         funnel_actions_list = frappe.get_all(
@@ -51,6 +58,7 @@ def is_executable_by_current_user(user_data):
         user_roles = frappe.get_roles(user_id)
         if required_role in user_roles:
             return True
+    return False
 
 
 @frappe.whitelist()
@@ -96,49 +104,27 @@ def get_doctype_list():
     return list(set(actions_visible_doctypes))
 
 
-@frappe.whitelist()
-def select_event_from_options(selected_option, data):
-    data = json.loads(data)
-    user_id = frappe.session.user
-    doc = frappe.get_doc("CN Doc Funnel Actions", data["name"])
-
-    doc.status = "completed"
-    doc.save(ignore_permissions=True)
-
+def complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id):
+    doc = frappe.get_doc("CN Doc Funnel Actions", doc_action_name)
     funnel_task = frappe.get_doc("Funnel Task", doc.task)
-    set_funnel_user()
-    actions = get_next_action_nodes_with_source_handle_id(funnel_task.target_node_id, selected_option)
+
+    funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
+    workflow_variables = json.loads(funnel_workflow.variables)
 
     update_task_status(
         funnel_task.name,
         task_states.COMPLETED,
         f"{doc.doc_type}({doc.doc_name}) {doc.status} by {user_id}",
     )
-    funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
-    workflow_variables = json.loads(funnel_workflow.variables)
-    session_id = workflow_variables.get('session_id')
-    if len(actions) > 0 and doc.open_chatnext_assistant:
-        session_id = workflow_variables.get("session_id") or str(uuid.uuid4())
-        conversation = frappe.get_doc(
-            {
-                "doctype": "CNA Conversation",
-                "status": "default",
-                "user": user_id,
-                "session": session_id,
-                "id": str(uuid.uuid4()),
-                "author": "Bot",
-                "message_type": "Loader",
-                "message": "Fetching data...",
-            }
-        )
-        conversation.insert(ignore_permissions=True)
+    actions = get_next_action_nodes_with_source_handle_id(funnel_task.target_node_id, selected_option)
     funnel_workflow.variables = json.dumps(
         {
-            **workflow_variables,
+            "trigger_user_id": user_id,  # it can be replaced by the actual used who triggered the funnel
             "event": "chatnext_trigger",
+            **workflow_variables,
+            **variables,
             "session_id": session_id,
-            "user_id": user_id,
-            "trigger_user_id": user_id,
+            "user_id": user_id,  # last user who performed any action
         }
     )
     funnel_workflow.save(ignore_permissions=True)
@@ -147,4 +133,83 @@ def select_event_from_options(selected_option, data):
             funnel_task.workflow, action_node.id, funnel_task.target_node_id, funnel_task.name
         )
     queue_execute_pending_tasks()
-    return {"session": session_id}
+
+    doc.status = "completed"
+    doc.completed_by = user_id
+    doc.save(ignore_permissions=True)
+
+
+def on_doc_action_form_submitted(submission, doc_action_name, selected_option, session_id, user_id,
+                                 submission_variable):
+    complete_doc_action(doc_action_name, selected_option, user_id, {
+        submission_variable: submission
+    }, session_id)
+
+
+@frappe.whitelist()
+def select_event_from_options(selected_option, data, variables=None):
+    if variables is None:
+        variables = {}
+
+    user_id = frappe.session.user
+    set_funnel_user()
+
+    data = json.loads(data)
+    doc_action_name = data["name"]
+    doc = frappe.get_doc("CN Doc Funnel Actions", doc_action_name)
+    funnel_task = frappe.get_doc("Funnel Task", doc.task)
+
+    funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
+    workflow_variables = json.loads(funnel_workflow.variables)
+    session_id = workflow_variables.get("session_id")
+
+    if doc.open_chatnext_assistant:
+        session_id = session_id or str(uuid.uuid4())
+        target_node_id = funnel_task.target_node_id
+        target_node = get_node_from_id(target_node_id)[0]
+        target_node_data = json.loads(target_node.data)
+        buttons = target_node_data['buttons']
+        selected_button = None
+        for button in buttons:
+            if button['option'] == selected_option:
+                selected_button = button
+                break
+
+        if not selected_button:
+            raise Exception('select a valid option')
+
+        form_question = selected_button.get('formQuestion', {})
+        is_info_required = form_question.get('info_required')
+        if is_info_required:
+            container_data = form_question.get('container', {})
+            submission_variable = container_data.get('answer_var')
+            create_form_conversation(container_data, variables, user_id, session_id, {
+                "method": 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.on_doc_action_form_submitted',
+                "payload": {
+                    'doc_action_name': doc_action_name,
+                    'selected_option': selected_option,
+                    'submission_variable': submission_variable
+                }
+            })
+        else:
+            # show loading
+            conversation = frappe.get_doc(
+                {
+                    "doctype": "CNA Conversation",
+                    "status": "default",
+                    "user": user_id,
+                    "session": session_id,
+                    "id": str(uuid.uuid4()),
+                    "author": "Bot",
+                    "message_type": "Loader",
+                    "message": "Fetching data...",
+                }
+            )
+            conversation.insert(ignore_permissions=True)
+            complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id)
+
+        if doc.open_chatnext_assistant:
+            return {"session": session_id}
+
+    complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id)
+    return {}

@@ -2,7 +2,6 @@ import json
 import traceback
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states, node_names
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_text_question import (
     get_awaiting_assistant_tasks,
@@ -19,7 +18,7 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 
 
-def chatnext_assistant_form_question(session_id, data):
+def chatnext_assistant_form_question(session_id, submission):
     awaiting_tasks = get_awaiting_assistant_tasks(
         session_id,
         [
@@ -39,18 +38,18 @@ def chatnext_assistant_form_question(session_id, data):
                     variables = frappe.parse_json(workflow_doc.variables)
                     node_data = json.loads(action_node.get("data"))
                     answer_var = node_data["answer_var"]
-                    variables[answer_var] = data
+                    variables[answer_var] = submission
                     update_workflow(workflow_name, variables)
-                    update_task_status(task, task_states.COMPLETED, data)
+                    update_task_status(task, task_states.COMPLETED, submission)
                 elif action_node.type == node_names.chatnext_assistant_trigger:
                     workflow_name = task.workflow
                     workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
                     variables = frappe.parse_json(workflow_doc.variables)
-                    variables["docname"] = data["docname"]
-                    doc = frappe.get_doc(variables["doctype"], data["docname"])
+                    variables["docname"] = submission["docname"]
+                    doc = frappe.get_doc(variables["doctype"], submission["docname"])
                     variables["doc"] = doc.as_dict()
                     update_workflow(workflow_name, variables)
-                    update_task_status(task, task_states.COMPLETED, data)
+                    update_task_status(task, task_states.COMPLETED, submission)
                 else:
                     no_matched_action = True
 

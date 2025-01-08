@@ -2,7 +2,6 @@ import json
 import uuid
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import action_return_keys, task_states
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
@@ -12,12 +11,7 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 )
 
 
-def chatnext_assistant_form_question(action_node, variables):
-    action_data = json.loads(action_node.data)
-
-    session = variables.get("session_id")
-    user_id = variables.get("user_id")
-
+def create_form_conversation(action_data, variables, user_id, session, on_submit=None):
     is_dynamic_form = action_data.get("is_dynamic_form")
     selected_form = action_data.get("selected_form")
     formio_data = (
@@ -46,6 +40,7 @@ def chatnext_assistant_form_question(action_node, variables):
                 {
                     "form": json.loads(formio_data) if formio_data else {},
                     "prefill_data": prefill_data,
+                    'on_submit': on_submit
                 },
                 indent=2,
                 default=str,
@@ -53,6 +48,15 @@ def chatnext_assistant_form_question(action_node, variables):
         }
     )
     conversation.insert()
+
+
+def chatnext_assistant_form_question(action_node, variables):
+    action_data = json.loads(action_node.data)
+
+    session = variables.get("session_id")
+    user_id = variables.get("user_id")
+
+    create_form_conversation(action_data, variables, user_id, session)
 
     task_name = variables["task_name"]
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
