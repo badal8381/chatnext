@@ -3,7 +3,6 @@
 
 import frappe
 from frappe.model.document import Document
-from datetime import datetime, timedelta
 
 
 class ChatNextSettings(Document):
@@ -27,16 +26,17 @@ def is_document_search_enabled():
 def is_todo_enabled():
     return frappe.db.get_single_value('ChatNext Settings', 'enable_todo_icon') == 1
 
+
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_screen_record_enabled
 @frappe.whitelist()
 def is_screen_record_enabled():
     return frappe.db.get_single_value('ChatNext Settings', 'enable_screen_record')
 
+
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_audio_record_enabled
 @frappe.whitelist()
 def is_audio_record_enabled():
     return frappe.db.get_single_value('ChatNext Settings', 'enable_audio_record')
-
 
 
 from datetime import datetime, timedelta
@@ -74,8 +74,6 @@ def delete_funnel_workflows(cutoff_date_string):
         "status": ("=", "finished")
     }
     frappe.db.delete("Funnel Workflow", filters)
-
-
 
 
 def get_datetime_string(days):

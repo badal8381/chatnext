@@ -40,6 +40,8 @@ def chatnext_assistant_multi_actions(action_node, variables):
     )
     approval_doc.insert(ignore_permissions=True)
 
+    assign_error_messages = []
+
     if not action_data.get('do_not_assign'):
         target_users = [target_user_data]
         is_user = frappe.db.exists('User', target_user_data)
@@ -54,18 +56,24 @@ def chatnext_assistant_multi_actions(action_node, variables):
 
         add_function = frappe.get_attr("frappe.desk.form.assign_to.add")
         for _target_user in target_users:
-            add_function(
-                {
-                    "assign_to": [_target_user],
-                    "doctype": target_doc_type,
-                    "name": target_doc_name,
-                    "description": "You have a new approval request",
-                }
-            )
+            try:
+                add_function(
+                    {
+                        "assign_to": [_target_user],
+                        "doctype": target_doc_type,
+                        "name": target_doc_name,
+                        "description": "You have a new approval request",
+                    }
+                )
+            except Exception as e:
+                assign_error_messages.append([target_doc_type, target_doc_name, _target_user, str(e)])
 
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
 
     return {
         action_return_keys.skip_task_creation: True,
         action_return_keys.skip_task_update: True,
+        action_return_keys.result: {
+            "assignment_error_messages": assign_error_messages
+        }
     }
