@@ -88,7 +88,7 @@ def create_after_email_insert_tasks(workflows_ids, triggers_ids, doc_name, doc_t
                         }, default=str)
                     })
                     workflow.save(ignore_permissions=True)
-                    
+
                 for action_node in actions:
                     create_new_task(workflows_id, action_node.id, triggers_id, "")
     except Exception as e:
@@ -134,8 +134,4 @@ def on_trigger_doc_events(doc, event):
             # create_after_email_insert_tasks(**payload)
     except Exception as e:
         error(str(e))
-
-
-@frappe.whitelist()
-def t10():
-    on_trigger_doc_events(frappe.get_doc('Lead', 'CRM-LEAD-2025-01081'), 'after_insert')
+        error(traceback.format_exc().split('\n'))
