@@ -16,7 +16,8 @@
   "viewport",
   "variable_list",
   "funnel_access",
-  "assistant_form_fields"
+  "assistant_form_fields",
+  "module"
  ],
  "fields": [
   {
@@ -81,10 +82,15 @@
    "fieldtype": "Select",
    "label": "Funnel Type",
    "options": "Public\nPrivate"
+  },
+  {
+   "fieldname": "module",
+   "fieldtype": "Data",
+   "label": "Module"
   }
  ],
  "links": [],
- "modified": "2024-11-22 12:21:04.549447",
+ "modified": "2025-01-15 20:55:26.080801",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "Funnel",
