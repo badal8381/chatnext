@@ -86,7 +86,7 @@ const knownFunnelNodes = [
     'on_email_seen',
     'stop_current_workflow',
     'add_comment',
-    'set_assign_user',
+    'assign_user',
     'send_notification',
     'chatnext_assistant_form_question',
     'chatnext_assistant_message',
