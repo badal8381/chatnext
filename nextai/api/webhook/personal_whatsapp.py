@@ -27,7 +27,7 @@ def handle_session_status_event(data):
     payload = data["payload"]
 
     record_name = frappe.db.get_value(
-        session_doctype, {"session_id": data["session"]}, "name"
+        session_doctype, {"name": data["session"]}, "name"
     )
 
     session_id = data["session"]
@@ -136,7 +136,7 @@ def save_group(session, group_id):
     url = f"/api/{session}/groups/{group_id}"
     response = waha_api_dispatcher("GET", url)
     group_data = response.json()
-    participants = group_data["groupMetadata"]["participants"]
+    participants = []
     file_doc = get_profile_picture(session, group_id)
     proper_url = ""
     if file_doc:
@@ -206,7 +206,6 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             if msg_type == "Outgoing"
             else received_status_map.get(ack_name, "Unknown")
         )
-
         doc = frappe.new_doc("CN PW Whatsapp Message")
         doc.update(
             {
@@ -222,6 +221,12 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                 "quoted_message_id": quoted_msg_id if (quoted_msg_id) else None,
             }
         )
+        if quoted_msg_id:
+            doc.update(
+                {
+                    "quoted_message_id": quoted_msg_id,
+                }
+            )
 
         if _data["type"] == "chat":
             message_data = {
@@ -278,10 +283,10 @@ def update_message_status(data):
     _data = payload["_data"]
     message_id = _data["id"]["id"]
     if not frappe.db.exists(
-            "CN PW Whatsapp Message",
-            {
-                "message_id": message_id,
-            },
+        "CN PW Whatsapp Message",
+        {
+            "message_id": message_id,
+        },
     ):
         return
     wa_message = frappe.get_doc(

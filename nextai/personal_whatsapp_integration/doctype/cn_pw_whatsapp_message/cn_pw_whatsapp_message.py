@@ -17,6 +17,9 @@ from nextai.api.webhook.personal_whatsapp import (
     save_group,
 )
 from nextai.config.api import HOST_NAME
+from nextai.personal_whatsapp_integration.api.groups_and_contacts import (
+    is_group_contact_access_available,
+)
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
@@ -235,18 +238,22 @@ def send_personal_whatsapp_message(chat_id: str, session_id: str, body: str):
 
 
 @frappe.whitelist()
-def mark_as_seen(name: str):
+def mark_as_seen(name: str, session_id: str):
     message_doc = frappe.get_doc("CN PW Whatsapp Message", name)
+    conversation_type = message_doc.conversation_type
+    chat_id = (
+        message_doc.group_id if conversation_type == "Group" else message_doc.user_id
+    )
+    if not is_group_contact_access_available(chat_id, session_id):
+        raise frappe.PermissionError(
+            "You are not allowed to marked as seen this user message"
+        )
     if message_doc.status != "Received":
         return False
     url = "/api/sendSeen"
     data = json.dumps(
         {
-            "chatId": (
-                message_doc.group_id
-                if message_doc.conversation_type == "Group"
-                else message_doc.user_id
-            ),
+            "chatId": chat_id,
             "session": message_doc.session,
             "messageId": message_doc.message_id,
         }
@@ -259,7 +266,6 @@ def mark_as_seen(name: str):
 
 def send_scheduled_message():
     doc_type = "CN PW Whatsapp Message"
-    print(doc_type)
     messages = frappe.get_all(
         doc_type, filters={"status": "Scheduled", "type": "Outgoing"}
     )
@@ -271,3 +277,20 @@ def send_scheduled_message():
             message_doc.status = "Unknown"
             message_doc.save()
             message_doc.send()
+
+
+@frappe.whitelist()
+def get_whatsapp_msg(chat_id, session):
+    conversation_type = "Group" if chat_id.endswith("@g.us") else "Personal"
+    if is_group_contact_access_available(chat_id, session):
+        all_chat = frappe.get_all(
+            "CN PW Whatsapp Message",
+            filters={
+                "conversation_type": conversation_type,
+                "session": session,
+                "group_id" if conversation_type == "Group" else "user_id": chat_id,
+            },
+            fields=["*"],
+        )
+        return all_chat
+    raise frappe.PermissionError("You are not allowed to see this message")

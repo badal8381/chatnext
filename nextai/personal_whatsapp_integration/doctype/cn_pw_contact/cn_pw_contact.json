@@ -9,7 +9,8 @@
   "user_id",
   "user_name",
   "profile_picture",
-  "archived_by"
+  "archived_by",
+  "contact_assign_to"
  ],
  "fields": [
   {
@@ -33,11 +34,17 @@
    "fieldname": "profile_picture",
    "fieldtype": "Data",
    "label": "Profile Picture"
+  },
+  {
+   "fieldname": "contact_assign_to",
+   "fieldtype": "Table",
+   "label": "Contact Assign To",
+   "options": "CN PW Contact Access"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-07 16:00:02.669341",
+ "modified": "2024-11-19 15:54:38.529737",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Contact",
