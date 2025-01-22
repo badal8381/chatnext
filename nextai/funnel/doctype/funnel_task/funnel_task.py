@@ -8,7 +8,6 @@ from hashlib import blake2b
 
 import frappe
 from frappe.model.document import Document
-
 from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
 from . import task_states
 from .utils.create_update_task import update_task_status, create_new_task
@@ -160,6 +159,8 @@ def execute_task(task):
                 target_node_id, ON_ERROR_HANDLE_NAME
             )
             if len(action_nodes):
+                variables['error'] = str(e)
+                update_workflow(task.workflow, variables)
                 # create new tasks
                 for action_node in action_nodes:
                     create_new_task(
@@ -264,10 +265,10 @@ def queue_execute_pending_tasks(at_front=False):
     queue_name = "long"
     try:
         if (
-            frappe.get_site_config()
-                .get("workers")
-                .get("funnel")
-                .get("background_workers")
+                frappe.get_site_config()
+                        .get("workers")
+                        .get("funnel")
+                        .get("background_workers")
         ):
             queue_name = "funnel"
     except:

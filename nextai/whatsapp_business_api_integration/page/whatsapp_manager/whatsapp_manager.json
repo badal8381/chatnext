@@ -4,7 +4,7 @@
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2024-11-19 18:10:06.597497",
+ "modified": "2023-07-17 15:55:01.088637",
  "modified_by": "Administrator",
  "module": "WhatsApp Business API Integration",
  "name": "whatsapp_manager",
@@ -13,9 +13,6 @@
  "roles": [
   {
    "role": "System Manager"
-  },
-  {
-   "role": "Chatnext AI User"
   }
  ],
  "script": null,

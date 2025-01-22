@@ -13,7 +13,8 @@
   "task",
   "options_data",
   "open_chatnext_assistant",
-  "show_as_buttons"
+  "show_as_buttons",
+  "completed_by"
  ],
  "fields": [
   {
@@ -72,10 +73,16 @@
    "fieldname": "show_as_buttons",
    "fieldtype": "Check",
    "label": "Show as butttons"
+  },
+  {
+   "fieldname": "completed_by",
+   "fieldtype": "Link",
+   "label": "Completed By",
+   "options": "User"
   }
  ],
  "links": [],
- "modified": "2024-08-26 20:25:31.803037",
+ "modified": "2025-01-08 15:24:39.552492",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Doc Funnel Actions",

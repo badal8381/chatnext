@@ -15,6 +15,7 @@ def get_next_action_nodes(action_node_id):
             from `tabFunnel Definition`
             WHERE `element_type` = 'edge'
             and parenttype = 'Funnel Published' 
+            and sourcehandle = 'output'
             and sourcehandle != %(error_handle_id)s
             and source in (
                 SELECT id
@@ -36,6 +37,7 @@ def get_next_action_nodes_with_source_handle_id(action_node_id, handle_id):
         """
         select * from `tabFunnel Definition` 
         where element_type = 'Action' 
+        and parenttype = 'Funnel Published' 
         and id in (
             select target
             from `tabFunnel Definition`
@@ -64,15 +66,42 @@ def get_action_nodes_from_trigger(trigger_id):
     # TODO: update for multiple triggers targeting one action
     nodes = frappe.db.sql(
         """
-        select * from `tabFunnel Definition` 
-        where element_type = 'Action' 
+        select * from `tabFunnel Definition`
+        where element_type = 'Action'
         and parenttype = 'Funnel Published'
         and id in (
             select target
             from `tabFunnel Definition`
             WHERE `element_type` = 'edge'
+            and sourcehandle = 'output'
             and source = %(trigger_id)s
             and parenttype = 'Funnel Published'
+        );
+    """,
+        values=values,
+        as_dict=1,
+    )
+    return nodes
+
+
+def get_action_nodes_from_trigger_with_source_handle_id(trigger_id, handle_id):
+    values = {
+        "trigger_id": trigger_id,
+        "handle_id": handle_id
+    }
+    # TODO: update for multiple triggers targeting one action
+    nodes = frappe.db.sql(
+        """
+        select * from `tabFunnel Definition`
+        where element_type = 'Action'
+        and parenttype = 'Funnel Published'
+        and id in (
+            select target
+            from `tabFunnel Definition`
+            WHERE `element_type` = 'edge'
+            and sourcehandle = %(handle_id)s
+            and parenttype = 'Funnel Published'
+            and source = %(trigger_id)s
         );
     """,
         values=values,

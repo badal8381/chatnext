@@ -9,6 +9,7 @@ from werkzeug.wrappers import Response
 
 from nextai.config.api import WAHA_API_KEY, WAHA_HOST, HOST_NAME
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
+from nextai.utils import is_admin_user
 
 
 class CNPWWhatsappSession(Document):
@@ -284,32 +285,25 @@ def un_assign_user_to_session(user, session):
 @frappe.whitelist()
 def start_session(doc_name):
     user = frappe.session.user
-    is_system_manager = check_is_system_manager(user)
     session_doc = frappe.get_doc("CN PW Whatsapp Session", doc_name)
-    is_started = False
-    user_exists = False
+    if is_admin_user(user):
+        session_doc.start()
+        return f"Session {doc_name} has been started."
     for row in session_doc.session_assign_to:
         if row.user_assign == user:
-            user_exists = True
-            break
-    if user_exists or is_system_manager or user == "Administrator":
-        is_started = True
-        session_doc.start()
-    if is_started:
-        return f"Session {doc_name} has been started."
+            session_doc.start()
+            return f"Session {doc_name} has been started."
     return f"you Dont Have access to this session {doc_name}."
 
 
 @frappe.whitelist()
 def create_session(session_name):
     user = frappe.session.user
-    is_system_manager = check_is_system_manager(user)
-    if is_system_manager or user == "Administrator":
-        data = {"session_id": session_name}
-        doc = frappe.new_doc("CN PW Whatsapp Session")
-        doc.update(data)
-        doc.insert(ignore_permissions=True)
-        doc.start()
-        return f"Session {session_name} has been created."
-
-    return "you Dont Have access to create new session."
+    if not is_admin_user(user):
+        return "you Dont Have access to create new session."
+    data = {"session_id": session_name}
+    doc = frappe.new_doc("CN PW Whatsapp Session")
+    doc.update(data)
+    doc.insert(ignore_permissions=True)
+    doc.start()
+    return f"Session {session_name} has been created."

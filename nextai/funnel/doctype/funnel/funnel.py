@@ -152,3 +152,33 @@ def check_funnel_permission():
         return True
 
     return False
+
+
+@frappe.whitelist()
+def get_list(limit=0, fields=None):
+    if fields is None:
+        fields = ["*"]
+    funnels = frappe.get_list(
+        "Funnel",
+        fields=fields,
+        limit=limit if limit else None
+    )
+    # fetch the funnel labels
+    funnel_names = [funnel.name for funnel in funnels]
+    funnel_labels = frappe.db.sql("""
+            SELECT JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.node_label')) as node_label,
+             (SELECT name FROM `tabFunnel` WHERE name = fd.parent) AS funnel_name
+            FROM `tabFunnel Definition` fd
+            where parent IN (
+                SELECT name
+                FROM `tabFunnel`
+                where name in %(funnel_names)s
+            )
+            and JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.node_label')) is not null
+            and type in ('text_label','section_label')
+        """, values={
+        "funnel_names": funnel_names
+    }, as_dict=1)
+    for funnel in funnels:
+        funnel['funnel_labels'] = [label.node_label for label in funnel_labels if label['funnel_name'] == funnel.name]
+    return funnels

@@ -1,6 +1,6 @@
 {
   "name": "nextai",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "AI chatbot for Frappe Apps",
   "repository": {
     "type": "git",
@@ -21,7 +21,7 @@
   },
   "homepage": "https://github.com/chromonav/chatnext#readme",
   "dependencies": {
-    "chatnext-ui": "0.21.6"
+    "chatnext-ui": "0.22.9"
   },
   "devDependencies": {
     "prettier": "^3.0.3"

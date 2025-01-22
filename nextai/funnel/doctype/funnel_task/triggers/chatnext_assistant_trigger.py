@@ -2,7 +2,6 @@ import json
 import uuid
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_trigger import (
     chatnext_assistant_trigger,
 )
@@ -35,11 +34,11 @@ cna_conversation_doctype = "CNA Conversation"
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.trigger
 @frappe.whitelist()
 def trigger(
-    definition_name,
-    variables=None,
-    skip_first_message=False,
-    session_id=None,
-    need_docname=False,
+        definition_name,
+        variables=None,
+        skip_first_message=False,
+        session_id=None,
+        need_docname=False,
 ):
     if variables is None:
         variables = {}
@@ -70,9 +69,9 @@ def trigger(
         raise frappe.ValidationError("Missing docname")
 
     if (
-        page_type == "doctype"
-        and "docname" in variables
-        and "doctype" in definition_data
+            page_type == "doctype"
+            and "docname" in variables
+            and "doctype" in definition_data
     ):
         docname = variables.get("docname")
         doctype = definition_data.get("doctype")
@@ -184,9 +183,10 @@ def submit_form(message_id, data):
     conversation.insert(ignore_permissions=True)
 
     form_conversation.status = "submitted"
+    prev_message = json.loads(form_conversation.message)
     form_conversation.message = json.dumps(
         {
-            **json.loads(form_conversation.message),
+            **prev_message,
             "submission_data": data,
             "submission_message_id": conversation.id,
         },
@@ -197,7 +197,18 @@ def submit_form(message_id, data):
 
     frappe.db.commit()
 
-    chatnext_assistant_form_question(session_id, data)
+    on_submit_data = prev_message['on_submit']
+    if on_submit_data:
+        submission_method = on_submit_data['method']
+        submission_payload = on_submit_data.get('payload', {})
+        frappe.call(submission_method, **{
+            **submission_payload,
+            'submission': data,
+            'session_id': session_id,
+            'user_id': user_id
+        })
+    else:
+        chatnext_assistant_form_question(session_id, data)
     return True
 
 
@@ -208,7 +219,7 @@ def add_user_message(session_id: str, message: str):
     set_funnel_user()
 
     if not frappe.db.exists(
-        cna_conversation_doctype, {"session": session_id, "user": user_id}
+            cna_conversation_doctype, {"session": session_id, "user": user_id}
     ):
         raise frappe.ValidationError("Conversation not found")
 
@@ -353,12 +364,12 @@ def create_conversation_async(function_args):
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
 @frappe.whitelist()
 def create_new_conversation(
-    message: str,
-    route: str,
-    page_type: str = "",
-    page_name: str = "",
-    variables=None,
-    previous_session_id: str = None,
+        message: str,
+        route: str,
+        page_type: str = "",
+        page_name: str = "",
+        variables=None,
+        previous_session_id: str = None,
 ):
     # show error message to user
     session_id = previous_session_id or str(uuid.uuid4())
