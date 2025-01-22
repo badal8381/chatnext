@@ -1,15 +1,14 @@
-from soupsieve.util import lower
-
 import frappe
 
 
-def get_searched_doc_list(doctype: str, q: str = '', limit=20, fields=None):
+@frappe.whitelist()
+def get_searched_doc_list(doctype: str, q: str = '', limit=20, fields=None, sort='name'):
     if fields is None:
-        fields = ['*']
+        fields = ['name']
     if q:
         filter_query = [
-            ["LOWER(name)", "like", f"%{lower(q)}%"]
+            ["name", "like", f"%{q}%"]
         ]
     else:
         filter_query = []
-    return frappe.get_list(doctype, fields=fields, filter=filter_query, limit=limit)
+    return frappe.get_list(doctype, fields=fields, filters=filter_query, limit=limit, order_by=sort)
