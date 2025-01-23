@@ -87,6 +87,7 @@ const knownFunnelNodes = [
     'stop_current_workflow',
     'add_comment',
     'assign_user',
+    'personal_whatsapp_message_action_trigger',
     'send_notification',
     'chatnext_assistant_form_question',
     'chatnext_assistant_message',
