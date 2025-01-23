@@ -1156,11 +1156,11 @@
   "is_chatbot_node": 0,
   "is_custom": 0,
   "is_enabled": 1,
-  "label": "Assign User",
+  "label": "Set Assign User",
   "modified": "2024-08-30 20:32:51.677750",
   "module": "Nextai",
-  "name": "assign_user",
-  "node_name": "assign_user",
+  "name": "set_assign_user",
+  "node_name": "set_assign_user",
   "python_function_dotted_path": null,
   "show_error_handle": 0,
   "trigger_event_name": null
@@ -1824,5 +1824,27 @@
   "python_function_dotted_path": null,
   "show_error_handle": 0,
   "trigger_event_name": null
+ },
+ {
+  "category": "Personal Whatsapp",
+  "created_variables": null,
+  "default_doctype": null,
+  "docstatus": 0,
+  "doctype": "Funnel Node",
+  "element_type": "Trigger",
+  "form_data": "{\n  \"components\": [\n    {\n      \"label\": \"Name Of  Action\",\n      \"labelPosition\": \"top\",\n      \"placeholder\": \"\",\n      \"description\": \"\",\n      \"tooltip\": \"\",\n      \"prefix\": \"\",\n      \"suffix\": \"\",\n      \"widget\": {\n        \"type\": \"input\"\n      },\n      \"inputMask\": \"\",\n      \"allowMultipleMasks\": false,\n      \"customClass\": \"\",\n      \"tabindex\": \"\",\n      \"autocomplete\": \"\",\n      \"hidden\": false,\n      \"hideLabel\": false,\n      \"showWordCount\": false,\n      \"showCharCount\": false,\n      \"mask\": false,\n      \"autofocus\": false,\n      \"spellcheck\": true,\n      \"disabled\": false,\n      \"tableView\": true,\n      \"modalEdit\": false,\n      \"multiple\": false,\n      \"persistent\": true,\n      \"inputFormat\": \"plain\",\n      \"protected\": false,\n      \"dbIndex\": false,\n      \"case\": \"\",\n      \"encrypted\": false,\n      \"redrawOn\": \"\",\n      \"clearOnHide\": true,\n      \"customDefaultValue\": \"\",\n      \"calculateValue\": \"\",\n      \"calculateServer\": false,\n      \"allowCalculateOverride\": false,\n      \"validateOn\": \"change\",\n      \"validate\": {\n        \"required\": false,\n        \"pattern\": \"\",\n        \"customMessage\": \"\",\n        \"custom\": \"\",\n        \"customPrivate\": false,\n        \"json\": \"\",\n        \"minLength\": \"\",\n        \"maxLength\": \"\",\n        \"strictDateValidation\": false,\n        \"multiple\": false,\n        \"unique\": false\n      },\n      \"unique\": false,\n      \"errorLabel\": \"\",\n      \"key\": \"nameOfAction\",\n      \"tags\": [],\n      \"properties\": {},\n      \"conditional\": {\n        \"show\": null,\n        \"when\": null,\n        \"eq\": \"\",\n        \"json\": \"\"\n      },\n      \"customConditional\": \"\",\n      \"logic\": [],\n      \"attributes\": {},\n      \"overlay\": {\n        \"style\": \"\",\n        \"page\": \"\",\n        \"left\": \"\",\n        \"top\": \"\",\n        \"width\": \"\",\n        \"height\": \"\"\n      },\n      \"type\": \"textfield\",\n      \"input\": true,\n      \"refreshOn\": \"\",\n      \"dataGridLabel\": false,\n      \"inputType\": \"text\",\n      \"id\": \"elsw16i\",\n      \"defaultValue\": \"\"\n    },\n    {\n      \"label\": \"Open ChatNext Assistant\",\n      \"description\": \"\",\n      \"tooltip\": \"\",\n      \"shortcut\": \"\",\n      \"inputType\": \"checkbox\",\n      \"customClass\": \"\",\n      \"tabindex\": \"\",\n      \"hidden\": false,\n      \"hideLabel\": false,\n      \"autofocus\": false,\n      \"disabled\": false,\n      \"tableView\": false,\n      \"modalEdit\": false,\n      \"defaultValue\": false,\n      \"persistent\": true,\n      \"protected\": false,\n      \"dbIndex\": false,\n      \"encrypted\": false,\n      \"redrawOn\": \"\",\n      \"clearOnHide\": true,\n      \"customDefaultValue\": \"\",\n      \"calculateValue\": \"\",\n      \"calculateServer\": false,\n      \"allowCalculateOverride\": false,\n      \"validate\": {\n        \"required\": false,\n        \"customMessage\": \"\",\n        \"custom\": \"\",\n        \"customPrivate\": false,\n        \"json\": \"\",\n        \"strictDateValidation\": false,\n        \"multiple\": false,\n        \"unique\": false\n      },\n      \"errorLabel\": \"\",\n      \"key\": \"open_chatnext_assistant\",\n      \"tags\": [],\n      \"properties\": {},\n      \"conditional\": {\n        \"show\": null,\n        \"when\": null,\n        \"eq\": \"\",\n        \"json\": \"\"\n      },\n      \"customConditional\": \"\",\n      \"logic\": [],\n      \"attributes\": {},\n      \"overlay\": {\n        \"style\": \"\",\n        \"page\": \"\",\n        \"left\": \"\",\n        \"top\": \"\",\n        \"width\": \"\",\n        \"height\": \"\"\n      },\n      \"type\": \"checkbox\",\n      \"name\": \"\",\n      \"value\": \"\",\n      \"input\": true,\n      \"placeholder\": \"\",\n      \"prefix\": \"\",\n      \"suffix\": \"\",\n      \"multiple\": false,\n      \"unique\": false,\n      \"refreshOn\": \"\",\n      \"dataGridLabel\": true,\n      \"labelPosition\": \"right\",\n      \"widget\": null,\n      \"validateOn\": \"change\",\n      \"showCharCount\": false,\n      \"showWordCount\": false,\n      \"allowMultipleMasks\": false,\n      \"id\": \"emruhor\"\n    },\n    {\n      \"label\": \"Submit\",\n      \"action\": \"submit\",\n      \"showValidations\": false,\n      \"theme\": \"primary\",\n      \"size\": \"md\",\n      \"block\": false,\n      \"leftIcon\": \"\",\n      \"rightIcon\": \"\",\n      \"shortcut\": \"\",\n      \"description\": \"\",\n      \"tooltip\": \"\",\n      \"customClass\": \"\",\n      \"tabindex\": \"\",\n      \"disableOnInvalid\": false,\n      \"hidden\": false,\n      \"autofocus\": false,\n      \"disabled\": false,\n      \"tableView\": false,\n      \"modalEdit\": false,\n      \"key\": \"submit\",\n      \"tags\": [],\n      \"properties\": {},\n      \"conditional\": {\n        \"show\": null,\n        \"when\": null,\n        \"eq\": \"\",\n        \"json\": \"\"\n      },\n      \"customConditional\": \"\",\n      \"logic\": [],\n      \"attributes\": {},\n      \"overlay\": {\n        \"style\": \"\",\n        \"page\": \"\",\n        \"left\": \"\",\n        \"top\": \"\",\n        \"width\": \"\",\n        \"height\": \"\"\n      },\n      \"type\": \"button\",\n      \"input\": true,\n      \"placeholder\": \"\",\n      \"prefix\": \"\",\n      \"suffix\": \"\",\n      \"multiple\": false,\n      \"defaultValue\": null,\n      \"protected\": false,\n      \"unique\": false,\n      \"persistent\": false,\n      \"clearOnHide\": true,\n      \"refreshOn\": \"\",\n      \"redrawOn\": \"\",\n      \"dataGridLabel\": true,\n      \"labelPosition\": \"top\",\n      \"errorLabel\": \"\",\n      \"hideLabel\": false,\n      \"dbIndex\": false,\n      \"customDefaultValue\": \"\",\n      \"calculateValue\": \"\",\n      \"calculateServer\": false,\n      \"widget\": {\n        \"type\": \"input\"\n      },\n      \"validateOn\": \"change\",\n      \"validate\": {\n        \"required\": false,\n        \"custom\": \"\",\n        \"customPrivate\": false,\n        \"strictDateValidation\": false,\n        \"multiple\": false,\n        \"unique\": false\n      },\n      \"allowCalculateOverride\": false,\n      \"encrypted\": false,\n      \"showCharCount\": false,\n      \"showWordCount\": false,\n      \"allowMultipleMasks\": false,\n      \"id\": \"ekugff\"\n    }\n  ]\n}",
+  "handles": "[\n  {\n    \"id\": \"output\",\n    \"position\": \"bottom\",\n    \"type\": \"source\",\n    \"label\": \"\",\n    \"style\": {\n      \"backgroundColor\": \"black\",\n      \"height\": \"0.75rem\",\n      \"width\": \"0.75rem\",\n      \"bottom\": \"-0.375rem\",\n      \"fontSize\": \"0.5rem\",\n      \"color\": \"white\"\n    }\n  }\n]",
+  "has_output": 0,
+  "is_chatbot_node": 0,
+  "is_custom": 0,
+  "is_enabled": 1,
+  "label": "Message Action Trigger",
+  "modified": "2025-01-23 17:14:27.258749",
+  "module": "Nextai",
+  "name": "personal_whatsapp_message_action_trigger",
+  "node_name": "personal_whatsapp_message_action_trigger",
+  "python_function_dotted_path": null,
+  "show_error_handle": 0,
+  "trigger_event_name": "personal_whatsapp_message_action_trigger"
  }
 ]
