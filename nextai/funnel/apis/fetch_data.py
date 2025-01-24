@@ -18,7 +18,7 @@ def get_searched_doc_list(doctype: str, q: str = '', limit=20, fields=None, sort
         limit = int(limit)
         return frappe.db.sql(f"""
             SELECT name
-            FROM `tabDoctype`
+            FROM `tabDocType`
             WHERE `name` like %(q)s
             order by name
             limit {limit}
