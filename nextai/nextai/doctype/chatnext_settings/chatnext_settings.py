@@ -127,9 +127,31 @@ def delete_finished_funnel_workflows(days_interval):
     frappe.db.commit()
 
 
+def get_funnel_task_count():
+    return frappe.db.sql('''
+           select count(*) as task_count from `tabFunnel Task`
+       ''', values={}, as_dict=True)
+
+
+def delete_records_when_exceed_limit(limit):
+    funnel_task_count = get_funnel_task_count()[0].task_count
+
+    delete_count = 1000
+    remaining = funnel_task_count - delete_count
+    while remaining > limit:
+        frappe.db.sql(f'''
+           DELETE FROM `tabFunnel Task` order by modified limit {delete_count};
+       ''', values={}, as_dict=True)
+        frappe.db.commit()
+        remaining -= delete_count
+
+
 @frappe.whitelist()
 def clear_funnel_tasks():
     settings = frappe.get_single("ChatNext Settings")
+
+    maximum_funnel_task_count = settings.maximum_funnel_task_count or 100000
+    delete_records_when_exceed_limit(maximum_funnel_task_count)
 
     auto_clear_funnel_tasks = settings.auto_clear_funnel_tasks
     number_of_days_to_keep_completed_tasks = settings.number_of_days_to_keep_completed_tasks or 30

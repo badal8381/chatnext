@@ -20,7 +20,6 @@ def is_funnel_admin():
 # nextai.funnel.apis.funnel_integration_creds.get_service_account_cred_list
 @frappe.whitelist()
 def get_service_account_cred_list(integration_type=None):
-    
     response = send_authorized_core_request(
         {},
         "GET",
@@ -34,7 +33,6 @@ def get_service_account_cred_list(integration_type=None):
         return filtered_data
 
     return data
-
 
 
 # nextai.funnel.apis.funnel_integration_creds.add_update_service_account_cred
@@ -61,4 +59,6 @@ def add_update_service_account_cred(
         "POST",
         "chatnext_core.chatnext_core.doctype.customer_service_account_credential.customer_service_account_credential.add_update_service_account_credential",
     )
+    if response.status_code // 100 != 2:
+        raise Exception(response.json())
     return response.json().get("message")
