@@ -2,7 +2,6 @@ import json
 import traceback
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states, node_names
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_email_reply import on_email_reply
 from nextai.funnel.doctype.funnel_task.awaiting_actions.on_email_seen import on_email_seen
@@ -71,6 +70,14 @@ def email_trigger(email_doc):
     triggers = get_all_email_triggers()
 
     for trigger in triggers:
+        # emailIds
+        trigger_data = json.loads(trigger.data)
+        target_emails_str: str = trigger_data.get("emailIds", '')
+        if target_emails_str:
+            target_emails = [e.strip() for e in target_emails_str.split(',')]
+            if sender not in target_emails:
+                continue
+
         data = {
             "trigger_doc_name": email_doc.name,
             "event": "after_insert",
