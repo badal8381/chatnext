@@ -7,11 +7,10 @@ from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatch
 
 
 @frappe.whitelist()
-def get_list(session: str, limit: str):
-    limit = int(limit)
+def get_list(session: str):
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
-    query_data = {"session": session, "user": user, "limit": limit}
+    query_data = {"session": session, "user": user}
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
     full_access = any(
         child.user_assign == user and child.all_access == True
@@ -58,8 +57,7 @@ def get_list(session: str, limit: str):
                     and m3.session = m2.session
                 )
             order by 
-                m2.creation desc
-                limit %(limit)s;
+                m2.creation desc;
         """
         group_list_sql = """
                 select g.name, g.group_id, g.group_name,g.custom_mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
@@ -82,8 +80,7 @@ def get_list(session: str, limit: str):
                         and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Group'
                         and m3.group_id = g.group_id
                         and m3.session = m2.session)
-                order by m2.creation desc
-                limit %(limit)s;
+                order by m2.creation desc;
             """
     else:
         contact_list_sql = """
@@ -131,9 +128,9 @@ def get_list(session: str, limit: str):
                    where 
                        ca.user_assign = %(user)s
                    order by 
-                       m2.creation desc
-                       limit %(limit)s;
+                       m2.creation desc;
                """
+
         group_list_sql = """
                select 
                     g.name, 
@@ -182,8 +179,7 @@ def get_list(session: str, limit: str):
                     where 
                     ca.user_assign = %(user)s 
                     order by 
-                    m2.creation desc
-                    limit %(limit)s;
+                    m2.creation desc;
             """
     contact_list = frappe.db.sql(contact_list_sql, values=query_data, as_dict=True)
     group_list = frappe.db.sql(group_list_sql, values=query_data, as_dict=1)
