@@ -22,7 +22,8 @@ def get_list(session: str):
             select 
                 c.name, 
                 c.user_id, 
-                c.user_name, 
+                c.user_name,
+                c.custom_mark_as_read, 
                 c.profile_picture, 
                 body as last_message, 
                 m2.creation as last_message_time, 
@@ -59,7 +60,7 @@ def get_list(session: str):
                 m2.creation desc;
         """
         group_list_sql = """
-                select g.name, g.group_id, g.group_name,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
+                select g.name, g.group_id, g.group_name,g.custom_mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
                 (
                     select count(*) from `tabCN PW Whatsapp Message` m
                         where conversation_type = 'Group'
@@ -79,7 +80,7 @@ def get_list(session: str):
                         and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Group'
                         and m3.group_id = g.group_id
                         and m3.session = m2.session)
-                order by m2.creation desc
+                order by m2.creation desc;
             """
     else:
         contact_list_sql = """
@@ -87,7 +88,8 @@ def get_list(session: str):
                        c.name, 
                        c.user_id, 
                        c.user_name, 
-                       c.profile_picture, 
+                       c.profile_picture,
+                       c.custom_mark_as_read, 
                        body as last_message, 
                        m2.creation as last_message_time, 
                        'contact' as type, 
@@ -128,12 +130,14 @@ def get_list(session: str):
                    order by 
                        m2.creation desc;
                """
+
         group_list_sql = """
                select 
                     g.name, 
                     g.group_id, 
                     g.group_name, 
-                    g.profile_picture, 
+                    g.profile_picture,
+                    g.custom_mark_as_read,
                     m2.body as last_message, 
                     m2.creation as last_message_time, 
                     'group' as type, 
@@ -377,3 +381,16 @@ def get_detail(chat_id: str, session: str):
         return contact_doc
     else:
         return f"You don't have access {user} to this contact."
+
+
+@frappe.whitelist()
+def Mark_as_read_conditional(chat_id: str, mark_as_read: bool):
+    doctype_name = (
+        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
+    )
+    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    chat_doc.custom_mark_as_read = mark_as_read
+    chat_doc.save()
+    frappe.db.commit()
+
+    return chat_doc

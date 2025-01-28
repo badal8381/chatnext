@@ -5,7 +5,6 @@ from urllib.parse import urlparse
 import frappe
 import requests
 
-from nextai.config.api import HOST_NAME
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 sent_status_map = {
@@ -122,11 +121,9 @@ def save_contact_by_session(user_id, session):
     contact_data = response.json()
     user_name = contact_data.get("name", contact_data.get("pushname", ""))
     file_doc = get_profile_picture(session, user_id)
-    proper_url = ""
     if file_doc:
         file_url = file_doc.file_url
-        proper_url = f"{HOST_NAME}{file_url}"
-    data = {"user_id": user_id, "user_name": user_name, "profile_picture": proper_url}
+    data = {"user_id": user_id, "user_name": user_name, "profile_picture": file_url}
     doc = frappe.new_doc("CN PW Contact")
     doc.update(data)
     doc.insert(ignore_permissions=True)
@@ -138,10 +135,8 @@ def save_group(session, group_id):
     group_data = response.json()
     participants = []
     file_doc = get_profile_picture(session, group_id)
-    proper_url = ""
     if file_doc:
         file_url = file_doc.file_url
-        proper_url = f"{HOST_NAME}{file_url}"
     group_name = (
         group_data.get("name")
         if group_data.get("name")
@@ -156,7 +151,7 @@ def save_group(session, group_id):
     data = {
         "group_id": group_id,
         "group_name": group_name,
-        "profile_picture": proper_url,
+        "profile_picture": file_url,
         "members": members,
     }
 
@@ -206,6 +201,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             if msg_type == "Outgoing"
             else received_status_map.get(ack_name, "Unknown")
         )
+
         doc = frappe.new_doc("CN PW Whatsapp Message")
         doc.update(
             {
@@ -241,7 +237,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                 "message_type": _data["type"].capitalize(),
                 "mime_type": payload["media"]["mimetype"],
                 "file_name": payload["media"]["filename"],
-                "media_url": f"{HOST_NAME}{file_doc.file_url}",
+                "media_url": {file_doc.file_url},
             }
         elif _data["type"] == "audio":
             url = payload["media"]["url"].split("3000")[-1]
@@ -249,7 +245,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             message_data = {
                 "message_type": _data["type"].capitalize(),
                 "mime_type": payload["media"]["mimetype"],
-                "media_url": f"{HOST_NAME}{file_doc.file_url}",
+                "media_url": {file_doc.file_url},
             }
         elif _data["type"] == "e2e_notification":
             return
