@@ -2,7 +2,6 @@ import json
 import uuid
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states, action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
@@ -21,16 +20,16 @@ def chatnext_assistant_text_question(action_node, variables):
     question = action_data.get("question")
     question = format_with_variables(question, variables)
 
+    message_type = "Html" if action_data.get("renderAsHtml") else "Text"
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",
-            # TODO: change to pending add the code to handle it (also frontend)
             "status": "pending",
             "user": user_id,
             "session": session,
             "id": str(uuid.uuid4()),
             "author": "Bot",
-            "message_type": "Text",
+            "message_type": message_type,
             "message": question,
         }
     )

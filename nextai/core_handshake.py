@@ -5,7 +5,6 @@ import requests
 import frappe
 from frappe.utils import add_days, now_datetime
 from nextai.config.api import API_URL
-from nextai.funnel.doctype.funnel_task.utils.set_funnel_user import has_funnel_user
 from nextai.utils import send_authorized_core_request, is_admin_user
 
 
@@ -110,15 +109,15 @@ def initiate():
 # check if chatnext have api data to access chatnext core
 @frappe.whitelist()
 def check():
-    return has_funnel_user()
-    # user_id = frappe.session.user
+    # return has_funnel_user()
+    user_id = frappe.session.user
     # get chatnext field from user doctype
-    # user = frappe.get_doc('User', user_id)
-    # if not is_chatbot_enabled():
-    #     return False
-    # if user.chatnext_api_key and user.chatnext_api_secret:
-    #     return True
-    # return False
+    user = frappe.get_doc('User', user_id)
+    if not is_chatbot_enabled():
+        return False
+    if user.chatnext_api_key and user.chatnext_api_secret:
+        return True
+    return False
 
 
 # check if chatnext core has access to chatnext

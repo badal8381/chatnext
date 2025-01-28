@@ -23,7 +23,8 @@
   "number_of_days_to_keep_failed_tasks",
   "column_break_uzxu",
   "auto_clear_incomplete_funnel_task",
-  "number_of_days_to_keep_pending__awaiting_task"
+  "number_of_days_to_keep_pending__awaiting_task",
+  "maximum_funnel_task_count"
  ],
  "fields": [
   {
@@ -126,12 +127,19 @@
    "fieldname": "auto_clear_incomplete_funnel_task",
    "fieldtype": "Check",
    "label": "Auto Clear Incomplete Funnel Task"
+  },
+  {
+   "default": "100000",
+   "description": "1,00,000 when not set or 0",
+   "fieldname": "maximum_funnel_task_count",
+   "fieldtype": "Int",
+   "label": "Maximum Funnel Task Count"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-01-09 18:07:29.146225",
+ "modified": "2025-01-24 17:21:28.118465",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",

@@ -46,6 +46,7 @@ def check():
 def handshake():
     if not has_funnel_user():
         create_funnel_user()
+    frappe.db.commit()
     first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})
     client = frappe.get_doc('OAuth Client', first_record[0].name)
     if not client:
