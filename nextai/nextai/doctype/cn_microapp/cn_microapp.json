@@ -8,8 +8,12 @@
   "title",
   "pinned",
   "is_home",
+  "hide_native_header",
+  "column_break_gykm",
+  "content_route",
   "icon",
-  "content_route"
+  "section_break_ijhj",
+  "web_injection_script"
  ],
  "fields": [
   {
@@ -38,11 +42,31 @@
    "fieldname": "is_home",
    "fieldtype": "Check",
    "label": "Is Home"
+  },
+  {
+   "description": "JS for injection",
+   "fieldname": "web_injection_script",
+   "fieldtype": "Code",
+   "label": "Web Injection Script"
+  },
+  {
+   "fieldname": "column_break_gykm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_ijhj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_native_header",
+   "fieldtype": "Check",
+   "label": "Hide Native Header"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-14 16:33:41.346266",
+ "modified": "2025-01-31 19:47:37.751206",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp",
