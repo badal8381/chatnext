@@ -1,0 +1,20 @@
+<html>
+{% extends "templates/cn_web.html" %}
+{%- block title -%}{{ _("Whatsapp") }}{%- endblock -%}
+{% block page_content %}
+    <head>
+        <link rel="stylesheet" href="/assets/nextai/node_modules/chatnext-ui/dist/index.css"/>
+        <link rel="stylesheet" href="/whatsapp/frappe-desk.css"/>
+    </head>
+    <body>
+    <div id="chat-outer-container"></div>
+    </body>
+    <script>
+        const chatElement = document.createElement('whatsapp-web')
+        chatElement.trigger = 'public'
+        document.getElementById('chat-outer-container').append(chatElement)
+    </script>
+
+{% endblock %}
+
+</html>
