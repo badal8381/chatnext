@@ -79,3 +79,6 @@ add_fetch
 
 ## Tabs, Not Spaces
 ERPNext and Frappe projects use tabs, not spaces. No exceptions.
+
+## General Rules
+no print statements where unnecessary, no console.log in JS where unnecessary
