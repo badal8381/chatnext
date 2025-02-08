@@ -82,3 +82,4 @@ ERPNext and Frappe projects use tabs, not spaces. No exceptions.
 
 ## General Rules
 no print statements where unnecessary, no console.log in JS where unnecessary
+make sure there are no spelling errors in the variable and doctype names
