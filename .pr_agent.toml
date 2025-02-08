@@ -1,8 +1,6 @@
 [pr_description]
-generate_ai_title=true
 max_ai_calls=8
 [pr_code_suggestions]
-demand_code_suggestions_self_review = true
 [pr_update_changelog] # /update_changelog #
 push_changelog_changes=true
 add_pr_link=true
