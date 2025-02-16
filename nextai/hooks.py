@@ -38,6 +38,7 @@ fixtures = [
             ["Custom Field", "dt", "=", "User"],
             ["Custom Field", "dt", "=", "Contact"],
             ["Custom Field", "dt", "=", "Lead"],
+            ["Custom Field", "module", "=", "Nextai"]
         ],
     },
     {
@@ -217,6 +218,10 @@ doc_events = {
     },
     "CN PW Whatsapp Message": {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.personal_whatsapp_trigger.on_new_whatsapp_message"
+    },
+    "ToDo":{
+        "before_save":"nextai.todo.set_task_list",
+        "after_insert":"nextai.todo.create_repeat_event"
     }
 }
 
