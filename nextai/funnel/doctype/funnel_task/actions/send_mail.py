@@ -29,6 +29,7 @@ def send_mail(action_node, variables):
     recipients = node_data.get("recipients")
     cc = node_data.get("cc")
     bcc = node_data.get("bcc")
+    sender_user_id = node_data.get("sender_user_id")
 
     email_recepients = []
     email_recepients_cc = []
@@ -38,6 +39,7 @@ def send_mail(action_node, variables):
         recipients = format_with_variables(recipients, variables)
         cc = format_with_variables(cc, variables)
         bcc = format_with_variables(bcc, variables)
+        sender_user_id = format_with_variables(sender_user_id, variables)
         email_recepients = [r.strip() for r in recipients.split(",") if r]
         email_recepients_cc = [r.strip() for r in cc.split(",") if r]
         email_recepients_bcc = [r.strip() for r in bcc.split(",") if r]
@@ -104,7 +106,11 @@ def send_mail(action_node, variables):
     email_attachments = extra_email_args.get("attachments", [])
     if extra_email_args.get("attachments"):
         email_attachments = [
-            attachment if isinstance(attachment, str) else frappe.attach_print(**attachment)
+            (
+                attachment
+                if isinstance(attachment, str)
+                else frappe.attach_print(**attachment)
+            )
             for attachment in extra_email_args.get("attachments", [])
         ]
 
@@ -139,7 +145,9 @@ def send_mail(action_node, variables):
                     print_format=print_format if print_format else None,
                 )
             )
-
+    prev_user_id = frappe.session.user
+    if sender_user_id:
+        frappe.session.user = sender_user_id
     create_email(
         recipients=email_recepients,
         subject=subject,
@@ -157,6 +165,7 @@ def send_mail(action_node, variables):
 
     variables["funnel_email_id"] = email_recepients[0]
 
+    frappe.session.user = prev_user_id
     return {
         action_return_keys.result: {
             "cc": email_recepients_cc,
