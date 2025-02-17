@@ -9,6 +9,7 @@
   "user_id",
   "user_name",
   "profile_picture",
+  "mark_as_read",
   "archived_by",
   "contact_assign_to"
  ],
@@ -40,11 +41,17 @@
    "fieldtype": "Table",
    "label": "Contact Assign To",
    "options": "CN PW Contact Access"
+  },
+  {
+   "default": "1",
+   "fieldname": "mark_as_read",
+   "fieldtype": "Check",
+   "label": "Mark As Read"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-19 15:54:38.529737",
+ "modified": "2025-02-17 17:34:02.932294",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Contact",
