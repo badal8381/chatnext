@@ -9,6 +9,7 @@
   "group_id",
   "group_name",
   "profile_picture",
+  "mark_as_read",
   "members",
   "archived_by",
   "group_assign_to"
@@ -51,11 +52,17 @@
    "fieldtype": "Table",
    "label": "Group Assign To",
    "options": "CN PW Contact Access"
+  },
+  {
+   "default": "1",
+   "fieldname": "mark_as_read",
+   "fieldtype": "Check",
+   "label": "Mark As Read"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-19 18:53:40.725354",
+ "modified": "2025-02-17 17:42:54.298794",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Whatsapp Group",
