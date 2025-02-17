@@ -30,16 +30,23 @@ app_include_css = [
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
 fixtures = [
+    # {
+    #     "doctype": "Custom Field",
+    #     "or_filters": [
+    #         ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
+    #         ["Custom Field", "module", "=", "Form Builder"],
+    #         ["Custom Field", "dt", "=", "User"],
+    #         ["Custom Field", "dt", "=", "Contact"],
+    #         ["Custom Field", "dt", "=", "Lead"],
+    #         ["Custom Field", "module", "=", "Nextai"]
+    #     ],
+    # },
     {
         "doctype": "Custom Field",
-        "or_filters": [
-            ["Custom Field", "module", "=", "WhatsApp Business API Integration"],
-            ["Custom Field", "module", "=", "Form Builder"],
-            ["Custom Field", "dt", "=", "User"],
-            ["Custom Field", "dt", "=", "Contact"],
-            ["Custom Field", "dt", "=", "Lead"],
-            ["Custom Field", "module", "=", "Nextai"]
-        ],
+        "filters": {
+            "module": "Nextai",
+            "dt":"ToDo"
+        }
     },
     {
         "doctype": "Funnel Node",
@@ -221,7 +228,8 @@ doc_events = {
     },
     "ToDo":{
         "before_save":"nextai.todo.set_task_list",
-        "after_insert":"nextai.todo.create_repeat_event"
+        "after_insert":["nextai.todo.create_repeat_event",
+     "nextai.todo.calculate_unit"]
     }
 }
 

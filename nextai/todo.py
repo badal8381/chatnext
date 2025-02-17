@@ -1,5 +1,6 @@
 
 
+import calendar
 import frappe
 from frappe.auth import today
 from frappe.database.database import getdate
@@ -63,6 +64,8 @@ def create_repeat_event(self,method):
                         "custom_todo_type":self.custom_todo_type,
                         "custom_allocated_name":self.custom_allocated_name,
                         "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     todo.insert()
@@ -78,9 +81,7 @@ def create_repeat_event(self,method):
 
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
-                days=getdate(self.custom_end_date)-getdate(today())
-                print("$$$$$$$$$$$$$$$$",days)
-                end_date = datetime.today() + timedelta(days=days.days)
+                end_date = self.custom_end_date
 
                 # Loop to create a ToDo every 2 days until the end date
                 while start_date <= end_date:
@@ -93,6 +94,8 @@ def create_repeat_event(self,method):
                         "custom_todo_type":self.custom_todo_type,
                         "custom_allocated_name":self.custom_allocated_name,
                          "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     todo.insert()
@@ -122,7 +125,9 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type":self.custom_todo_type,
                         "custom_allocated_name":self.custom_allocated_name,
-                         "custom_subject":self.custom_subject,
+                        "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     
@@ -133,86 +138,6 @@ def create_repeat_event(self,method):
 
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
-
-        if self.custom_frequency=="Week":
-            if self.custom_ends=="Never":
-                """Creates ToDo tasks every 2 weeks on Sat and Sun for 1 year"""
-                start_date = datetime.today()
-                end_date = start_date + timedelta(weeks=52)  # 1 year
-
-                current_date = start_date
-
-                while current_date <= end_date:
-                    if current_date.weekday() in [5, 6]:  # 5 = Saturday, 6 = Sunday
-                        frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    }).insert(ignore_permissions=True)
-
-                    current_date += timedelta(days=1)  # Move to the next day
-
-                frappe.db.commit() 
-            elif self.custom_ends=="After":
-                import frappe
-                from datetime import datetime, timedelta
-
-                # Set the start date (2 days from today) and end date (1 year from today)
-                start_date = datetime.today() + timedelta(days=self.custom_interval)
-                end_date = datetime.today() + timedelta(days=365)
-
-                # Loop to create a ToDo every 2 days until the end date
-                while start_date <= end_date:
-                    todo = frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    })
-                    
-                    
-                    todo.insert()
-                    frappe.db.commit()
-                    
-                    print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
-
-                    # Increment the date by 2 days
-                    start_date += timedelta(days=2)
-            elif self.custom_ends=="On":
-                import frappe
-                from datetime import datetime, timedelta
-
-                # Set the start date (2 days from today) and end date (1 year from today)
-                start_date = datetime.today() + timedelta(days=self.custom_interval)
-                end_date = datetime.today() + timedelta(days=365)
-
-                # Loop to create a ToDo every 2 days until the end date
-                while start_date <= end_date:
-                    todo = frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    })
-                    
-                    
-                    todo.insert()
-                    frappe.db.commit()
-                    
-                    print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
-
-                    # Increment the date by 2 days
-                    start_date += timedelta(days=2)
 
         if self.custom_frequency=="Year":
             if self.custom_ends=="Never":
@@ -232,7 +157,10 @@ def create_repeat_event(self,method):
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
+                        "custom_allocated_name":self.custom_allocated_name,
+                        "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     todo.insert()
@@ -257,7 +185,10 @@ def create_repeat_event(self,method):
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
+                        "custom_allocated_name":self.custom_allocated_name,
+                        "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     
@@ -273,8 +204,7 @@ def create_repeat_event(self,method):
                 
 
                 start_date = datetime.today() + relativedelta(years=self.custom_interval)
-                days=getdate(self.custom_end_date)-getdate(today())
-                end_date = datetime.today() + timedelta(days=days.day)
+                end_date = getdate(self.custom_end_date)
 
                 while start_date <= end_date:
                     todo = frappe.get_doc({
@@ -284,7 +214,10 @@ def create_repeat_event(self,method):
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
+                        "custom_allocated_name":self.custom_allocated_name,
+                        "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
                     })
                     
                     todo.insert()
@@ -293,82 +226,283 @@ def create_repeat_event(self,method):
 
                     start_date += relativedelta(years=self.custom_interval)
 
-        if self.custom_frequency=="Month":
-            if self.custom_ends=="Never":
+
+        if self.custom_frequency=="Week":
+            if self.custom_ends == "Never":
                 """Creates ToDo tasks every 2 weeks on Sat and Sun for 1 year"""
-                start_date = datetime.today()+relativedelta(months=self.custom_interval)
-                end_date = start_date + timedelta(weeks=52)  # 1 year
+                start_date = self.date + timedelta(weeks=self.custom_interval)
+                end_date = self.date + timedelta(weeks=52)  # 1 year
+
+                days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
                 current_date = start_date
+               
+                while current_date <= end_date:
+                    todo_dates = []
+
+                    if str(current_date.strftime("%a")) not in self.days:
+                        for day in self.days: 
+                            target_day = days[day]
+                            delta_days = (target_day - current_date.weekday()) % 7
+                            next_date = current_date + timedelta(days=delta_days)
+                            todo_dates.append(next_date)
+                    else:
+                        for day in self.days:
+                            target_day = days[day]
+                            delta_days = (target_day - current_date.weekday()) % 7
+                            next_date = current_date + timedelta(days=delta_days)
+                            todo_dates.append(next_date)
+
+
+                    for todo_date in todo_dates:
+                        frappe.get_doc({
+                            "doctype": "ToDo",
+                            "description": self.description,
+                            "date": todo_date,
+                            "status": "Open",
+                            "priority": self.priority,
+                            "custom_todo_type": self.custom_todo_type,
+                            "custom_allocated_name": self.custom_allocated_name,
+                            "custom_subject":self.custom_subject,
+                        "allocated_to":self.allocated_to,
+                        "custom_due_datetime":self.custom_due_datetime
+                        }).insert(ignore_permissions=True)
+
+                    current_date += timedelta(weeks=self.custom_interval)
+
+                frappe.db.commit()
+
+            elif self.custom_ends=="After":
+                start_date = self.date + timedelta(weeks=self.custom_interval)
+
+                days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
+
+                current_date = start_date
+               # Define the number of repetitions
+                repeat_count = self.custom_occurences
+
+                # Loop to create a ToDo every 2 days for 30 times
+                for i in range(repeat_count):
+                    todo_dates = []
+                    if str(current_date.strftime("%a")) not in self.days:
+                        for day in self.days:  
+                            target_day = days[day]  
+                            delta_days = (target_day - current_date.weekday()) % 7
+                            next_date = current_date + timedelta(days=delta_days)
+                            todo_dates.append(next_date)
+                    else:
+                        for day in self.days:
+                            target_day = days[day]
+                            delta_days = (target_day - current_date.weekday()) % 7
+                            next_date = current_date + timedelta(days=delta_days)
+                            todo_dates.append(next_date)
+
+
+                    for todo_date in todo_dates:
+                        frappe.get_doc({
+                            "doctype": "ToDo",
+                            "description": self.description,
+                            "date": todo_date,
+                            "status": "Open",
+                            "priority": self.priority,
+                            "custom_todo_type": self.custom_todo_type,
+                            "custom_allocated_name": self.custom_allocated_name,
+                            "custom_subject":self.custom_subject,
+                            "allocated_to":self.allocated_to,
+                            "custom_due_datetime":self.custom_due_datetime
+                        }).insert(ignore_permissions=True)
+
+                    current_date += timedelta(weeks=self.custom_interval)
+
+                frappe.db.commit()
+            elif self.custom_ends=="On":
+                start_date = self.date + timedelta(weeks=self.custom_interval)
+                end_date = getdate(self.custom_end_date)
+
+
+                days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
+
+                current_date = start_date
+              
 
                 while current_date <= end_date:
-                    if current_date.weekday() in [5, 6]:  # 5 = Saturday, 6 = Sunday
+                    todo_dates = []
+                    
+                    for day in self.days:
+                        target_day = days[day]
+                        delta_days = (target_day - current_date.weekday()) % 7
+                        next_date = current_date + timedelta(days=delta_days)
+                        todo_dates.append(next_date)
+
+
+                    for todo_date in todo_dates:
                         frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    }).insert(ignore_permissions=True)
+                            "doctype": "ToDo",
+                            "description": self.description,
+                            "date": todo_date,
+                            "status": "Open",
+                            "priority": self.priority,
+                            "custom_todo_type": self.custom_todo_type,
+                            "custom_allocated_name": self.custom_allocated_name,
+                           "custom_subject":self.custom_subject,
+                            "allocated_to":self.allocated_to,
+                            "custom_due_datetime":self.custom_due_datetime
+                        }).insert(ignore_permissions=True)
 
-                    current_date += timedelta(days=1)  # Move to the next day
+                    current_date += timedelta(weeks=self.custom_interval)
 
-                frappe.db.commit() 
+                frappe.db.commit()
+
+        if self.custom_frequency=="Month":
+            if self.custom_ends=="Never":
+                start_date = self.date + relativedelta(months=self.custom_interval)
+                end_date = self.date + timedelta(days=365)  # 1 year
+
+                weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+
+                current_date = start_date
+               
+                while current_date <= end_date:
+                    todo_dates = []
+
+                    target_days = {weekday_map[day.lower()] for day in self.days}
+
+                    # Generate dates
+                    result_dates = [
+                        f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
+                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
+                    ]
+
+
+
+                    for todo_date in result_dates:
+                        frappe.get_doc({
+                            "doctype": "ToDo",
+                            "description": self.description,
+                            "date": todo_date,
+                            "status": "Open",
+                            "priority": self.priority,
+                            "custom_todo_type": self.custom_todo_type,
+                            "custom_allocated_name": self.custom_allocated_name,
+                            "custom_subject":self.custom_subject,
+                            "allocated_to":self.allocated_to,
+                            "custom_due_datetime":self.custom_due_datetime
+                        }).insert(ignore_permissions=True)
+
+                    current_date += timedelta(months=self.custom_interval)
+
+                frappe.db.commit()
             elif self.custom_ends=="After":
-                start_date = datetime.today()
+                start_date = self.date
     
-                # Generate ToDos for the next 2 years (12 occurrences)
                 for i in range(self.custom_occurences):
-                    next_todo_date = get_next_saturday_or_sunday(start_date + relativedelta(months=2 * i))
+                    
 
-                    frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    }).insert(ignore_permissions=True)
-                    todo.insert()
-                
+                    target_days = {weekday_map[day.lower()] for day in self.days}
+
+                    # Generate dates
+                    result_dates = [
+                        f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
+                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
+                    ]
+
+
+
+                    for todo_date in result_dates:
+                        frappe.get_doc({
+                            "doctype": "ToDo",
+                            "description": self.description,
+                            "date": todo_date,
+                            "status": "Open",
+                            "priority": self.priority,
+                            "custom_todo_type": self.custom_todo_type,
+                            "custom_allocated_name": self.custom_allocated_name,
+                            "custom_subject":self.custom_subject,
+                            "allocated_to":self.allocated_to,
+                            "custom_due_datetime":self.custom_due_datetime
+                        }).insert(ignore_permissions=True)
+
+                    current_date += relativedelta(months=self.custom_interval)
+
                 frappe.db.commit()
             elif self.custom_ends=="On":
                 import frappe
                 from datetime import datetime, timedelta
 
-                # Set the start date (2 days from today) and end date (1 year from today)
-                start_date = datetime.today() + timedelta(days=self.custom_interval)
-                end_date = datetime.today() + timedelta(days=365)
+                start_date = datetime.today() + relativedelta(months=self.custom_interval)
+                end_date = getdate(self.custom_end_date)
 
-                # Loop to create a ToDo every 2 days until the end date
-                while start_date <= end_date:
-                    todo = frappe.get_doc({
-                        "doctype": "ToDo",
-                        "description": self.description,
-                        "date": start_date,
-                        "status": "Open",
-                        "priority": self.priority,
-                        "custom_todo_type":self.custom_todo_type,
-                        "custom_allocated_name":self.custom_allocated_name
-                    })
-                    
-                    
-                    todo.insert()
-                    frappe.db.commit()
-                    
-                    print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
+                weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
-                    # Increment the date by 2 days
-                    start_date += timedelta(days=2)
+                current_date = start_date
+               
+                while current_date <= end_date:
+                    todo_dates = []
+
+                    target_days = {weekday_map[day.lower()] for day in self.days}
+
+                    # Generate dates
+                    result_dates = [
+                        f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
+                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
+                    ]
 
 
 
-def get_next_saturday_or_sunday(date):
-    """Finds the next available Saturday or Sunday from a given date."""
-    while date.weekday() not in [5, 6]:  # 5 = Saturday, 6 = Sunday
-        date += timedelta(days=1)
-    return date.date()
+                    for todo_date in result_dates:
+                        if getdate(todo_date)< getdate(end_date):
+                            frappe.get_doc({
+                                "doctype": "ToDo",
+                                "description": self.description,
+                                "date": todo_date,
+                                "status": "Open",
+                                "priority": self.priority,
+                                "custom_todo_type": self.custom_todo_type,
+                                "custom_allocated_name": self.custom_allocated_name,
+                                "custom_subject":self.custom_subject,
+                                "allocated_to":self.allocated_to,
+                                "custom_due_datetime":self.custom_due_datetime
+                            }).insert(ignore_permissions=True)
+
+                    current_date += relativedelta(months=self.custom_interval)
+
+                frappe.db.commit()
+
    
+
+
+
+
+
+
+
+
+
+
+
+def calculate_unit(self,method):
+    if self.custom_remainders:
+
+        for i in self.custom_reminders:
+            doc=frappe.new_doc("ToDo Remainders")
+            date_obj = datetime.strptime(self.custom_due_datetime, "%Y-%m-%d %H:%M:%S")
+
+            doc.todo=self.name
+            if i.unit=="hours":
+                i.unit_conversion=i.time *60
+                doc.remainder=i.unit_conversion
+                
+                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
+            if i.unit=="days":
+                i.unit_conversion=i.time*24*60
+                doc.remainder=i.unit_conversion
+                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
+            if i.unit=="minutes":
+                i.unit_conversion=i.time
+                doc.remainder=i.unit_conversion
+                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
+            doc.save(ignore_permissions=True)
+

@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "time",
-  "unit"
+  "unit",
+  "unit_conversion"
  ],
  "fields": [
   {
@@ -22,12 +23,18 @@
    "in_list_view": 1,
    "label": "Unit",
    "options": "\nminutes\nhours\ndays"
+  },
+  {
+   "fieldname": "unit_conversion",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Unit Conversion"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-02-12 13:06:01.745456",
+ "modified": "2025-02-17 11:36:08.666880",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Reminders",
