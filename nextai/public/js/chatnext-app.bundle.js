@@ -125,6 +125,8 @@ new Promise((resolve, reject) => {
               }
             }
 
+            if(!frappe.search.utils.recent) frappe.search.utils.setup_recent()
+
             const options = frappe.search.utils
               .get_creatables(obj)
               .concat(
