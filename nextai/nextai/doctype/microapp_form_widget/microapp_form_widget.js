@@ -2,14 +2,14 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Microapp Form Widget", {
-	refresh(frm) {
+    // refresh(frm) {
 
-	},
+    // },
     onload: function (frm) {
-        console.log("onload called");
         const formBuilder = document.createElement('form-builder');
         formBuilder.id = 'form-builder';
         formBuilder.frm = frm;
+        frm.fields_dict.form_builder.$wrapper.html('');
         frm.fields_dict.form_builder.wrapper.appendChild(formBuilder);
     },
     doc_type: function (frm) {
