@@ -46,9 +46,6 @@ def create_repeat_event(self,method):
     if self.custom_event_set:
         if self.custom_frequency=="Day":
             if self.custom_ends=="Never":
-                import frappe
-                from datetime import datetime, timedelta
-
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
                 end_date = datetime.today() + timedelta(days=365)
@@ -61,7 +58,7 @@ def create_repeat_event(self,method):
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -80,22 +77,19 @@ def create_repeat_event(self,method):
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
             elif self.custom_ends=="On":
-                import frappe
-                from datetime import datetime, timedelta
-
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
                 end_date = self.custom_end_date
 
                 # Loop to create a ToDo every 2 days until the end date
-                while start_date <= end_date:
+                while getdate(start_date) <= getdate(end_date):
                     remainders=[]
                     for i in self.custom_reminders:
                         remainders.append({"unit":i.unit,"time":i.time})
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -114,9 +108,6 @@ def create_repeat_event(self,method):
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
             elif self.custom_ends=="After":
-                import frappe
-                from datetime import datetime, timedelta
-
                 # Set the start date (2 days from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
 
@@ -131,7 +122,7 @@ def create_repeat_event(self,method):
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -152,9 +143,6 @@ def create_repeat_event(self,method):
 
         if self.custom_frequency=="Year":
             if self.custom_ends=="Never":
-                import frappe
-                from datetime import datetime, timedelta
-
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + relativedelta(years=self.custom_interval)
                 end_date = datetime.today() + timedelta(days=3650)
@@ -167,7 +155,7 @@ def create_repeat_event(self,method):
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -199,7 +187,7 @@ def create_repeat_event(self,method):
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -231,7 +219,7 @@ def create_repeat_event(self,method):
                     doc=frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
-                        "date": todo_date,
+                        "date": start_date,
                         "status": "Open",
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
@@ -479,9 +467,6 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
             elif self.custom_ends=="On":
-                import frappe
-                from datetime import datetime, timedelta
-
                 start_date = datetime.today() + relativedelta(months=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
