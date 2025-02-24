@@ -1,61 +1,51 @@
-
-
 import calendar
 import frappe
+from frappe import _
 from frappe.auth import today
 from frappe.database.database import getdate
 from frappe.utils import relativedelta
 from datetime import datetime, timedelta
 
 
-
-
-
-
-
-def set_task_list(self,method):
+def set_task_list(self, method):
     if self.custom_day_list:
         for i in eval(self.custom_day_list):
-            self.append("custom_days",{
-                "day":i
+            self.append("custom_days", {
+                "day": i
             })
     if self.custom_reminders_list:
         for i in eval(self.custom_reminders_list):
-            self.append("custom_reminders",{
-                "time":i.get("time"),
-                "unit":i.get("unit")
+            self.append("custom_reminders", {
+                "time": i.get("time"),
+                "unit": i.get("unit")
             })
 
     if not self.custom_day_list:
-        day=[]
+        day = []
         for i in self.custom_days:
             day.append(i.day)
-        self.custom_day_list=str(day)
+        self.custom_day_list = str(day)
     if not self.custom_reminders_list:
-        remind=[]
+        remind = []
         for i in self.custom_reminders:
-            remind.append({"time":i.time,"unit":i.unit})
-        self.custom_reminders_list=str(remind)
-
-    
-        
+            remind.append({"time": i.time, "unit": i.unit})
+        self.custom_reminders_list = str(remind)
 
 
-
-def create_repeat_event(self,method):
+def create_repeat_event(self, method):
     if self.custom_event_set:
-        if self.custom_frequency=="Day":
-            if self.custom_ends=="Never":
+        if self.custom_frequency == "Day":
+            if self.custom_ends == "Never":
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
                 end_date = datetime.today() + timedelta(days=365)
 
                 # Loop to create a ToDo every 2 days until the end date
                 while start_date <= end_date:
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -63,30 +53,30 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
+
                     print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
-            elif self.custom_ends=="On":
+            elif self.custom_ends == "On":
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
                 end_date = self.custom_end_date
 
                 # Loop to create a ToDo every 2 days until the end date
                 while getdate(start_date) <= getdate(end_date):
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -94,20 +84,20 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
+
                     print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
-            elif self.custom_ends=="After":
+            elif self.custom_ends == "After":
                 # Set the start date (2 days from today)
                 start_date = datetime.today() + timedelta(days=self.custom_interval)
 
@@ -116,10 +106,10 @@ def create_repeat_event(self,method):
 
                 # Loop to create a ToDo every 2 days for 30 times
                 for i in range(repeat_count):
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -127,32 +117,32 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
-                    print(f"ToDo {i+1} created for {start_date.strftime('%Y-%m-%d')}")
+
+                    print(f"ToDo {i + 1} created for {start_date.strftime('%Y-%m-%d')}")
 
                     # Increment the date by 2 days
                     start_date += timedelta(days=self.custom_interval)
 
-        if self.custom_frequency=="Year":
-            if self.custom_ends=="Never":
+        if self.custom_frequency == "Year":
+            if self.custom_ends == "Never":
                 # Set the start date (2 days from today) and end date (1 year from today)
                 start_date = getdate(self.date) + relativedelta(years=self.custom_interval)
                 end_date = getdate(self.date) + timedelta(days=3650)
 
                 # Loop to create a ToDo every 2 days until the end date
                 while start_date <= end_date:
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -160,31 +150,31 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
+
                     print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                     # Increment the date by 2 days
-                    start_date += relativedelta(years=self.custom_interval) 
-            elif self.custom_ends=="After":
-                start_date = getdate(self.date) + relativedelta(years=self.custom_interval) 
+                    start_date += relativedelta(years=self.custom_interval)
+            elif self.custom_ends == "After":
+                start_date = getdate(self.date) + relativedelta(years=self.custom_interval)
 
                 # Define the number of repetitions
                 repeat_count = self.custom_occurences
 
                 # Loop to create a ToDo every 2 days for 30 times
                 for i in range(repeat_count):
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -192,31 +182,30 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
-                    print(f"ToDo {i+1} created for {start_date.strftime('%Y-%m-%d')}")
 
-                    start_date += relativedelta(years=self.custom_interval) 
+                    print(f"ToDo {i + 1} created for {start_date.strftime('%Y-%m-%d')}")
 
-                   
-            elif self.custom_ends=="On":
-                
+                    start_date += relativedelta(years=self.custom_interval)
+
+
+            elif self.custom_ends == "On":
 
                 start_date = getdate(self.date) + relativedelta(years=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
                 while getdate(start_date) <= end_date:
-                    remainders=[]
+                    remainders = []
                     for i in self.custom_reminders:
-                        remainders.append({"unit":i.unit,"time":i.time})
-                    doc=frappe.get_doc({
+                        remainders.append({"unit": i.unit, "time": i.time})
+                    doc = frappe.get_doc({
                         "doctype": "ToDo",
                         "description": self.description,
                         "date": start_date,
@@ -224,20 +213,18 @@ def create_repeat_event(self,method):
                         "priority": self.priority,
                         "custom_todo_type": self.custom_todo_type,
                         "custom_allocated_name": self.custom_allocated_name,
-                        "custom_subject":self.custom_subject,
-                        "allocated_to":self.allocated_to,
-                        "custom_due_datetime":self.custom_due_datetime,
-                        "custom_reminders":remainders
+                        "custom_subject": self.custom_subject,
+                        "allocated_to": self.allocated_to,
+                        "custom_due_datetime": self.custom_due_datetime,
+                        "custom_reminders": remainders
 
                     })
                     doc.insert(ignore_permissions=True)
                     frappe.db.commit()
-                    
 
                     start_date += relativedelta(years=self.custom_interval)
 
-
-        if self.custom_frequency=="Week":
+        if self.custom_frequency == "Week":
             if self.custom_ends == "Never":
                 """Creates ToDo tasks every 2 weeks on Sat and Sun for 1 year"""
                 start_date = getdate(self.date) + timedelta(weeks=int(self.custom_interval))
@@ -246,12 +233,12 @@ def create_repeat_event(self,method):
                 days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
                 current_date = start_date
-               
+
                 while current_date <= end_date:
                     todo_dates = []
 
                     if str(current_date.strftime("%a")) not in self.custom_days:
-                        for day in self.custom_days: 
+                        for day in self.custom_days:
                             target_day = days[day]
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
@@ -263,12 +250,11 @@ def create_repeat_event(self,method):
                             next_date = current_date + timedelta(days=delta_days)
                             todo_dates.append(next_date)
 
-
                     for todo_date in todo_dates:
-                        remainders=[]
+                        remainders = []
                         for i in self.custom_reminders:
-                            remainders.append({"unit":i.unit,"time":i.time})
-                        doc=frappe.get_doc({
+                            remainders.append({"unit": i.unit, "time": i.time})
+                        doc = frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
                             "date": todo_date,
@@ -276,10 +262,10 @@ def create_repeat_event(self,method):
                             "priority": self.priority,
                             "custom_todo_type": self.custom_todo_type,
                             "custom_allocated_name": self.custom_allocated_name,
-                            "custom_subject":self.custom_subject,
-                            "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
-                            "custom_reminders":remainders
+                            "custom_subject": self.custom_subject,
+                            "allocated_to": self.allocated_to,
+                            "custom_due_datetime": self.custom_due_datetime,
+                            "custom_reminders": remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -288,21 +274,21 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
 
-            elif self.custom_ends=="After":
+            elif self.custom_ends == "After":
                 start_date = getdate(self.date) + timedelta(weeks=self.custom_interval)
 
                 days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
                 current_date = start_date
-               # Define the number of repetitions
+                # Define the number of repetitions
                 repeat_count = self.custom_occurences
 
                 # Loop to create a ToDo every 2 days for 30 times
                 for i in range(repeat_count):
                     todo_dates = []
                     if str(current_date.strftime("%a")) not in self.custom_days:
-                        for day in self.custom_days:  
-                            target_day = days[day]  
+                        for day in self.custom_days:
+                            target_day = days[day]
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
                             todo_dates.append(next_date)
@@ -313,12 +299,11 @@ def create_repeat_event(self,method):
                             next_date = current_date + timedelta(days=delta_days)
                             todo_dates.append(next_date)
 
-
                     for todo_date in todo_dates:
-                        remainders=[]
+                        remainders = []
                         for i in self.custom_reminders:
-                            remainders.append({"unit":i.unit,"time":i.time})
-                        doc=frappe.get_doc({
+                            remainders.append({"unit": i.unit, "time": i.time})
+                        doc = frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
                             "date": todo_date,
@@ -326,10 +311,10 @@ def create_repeat_event(self,method):
                             "priority": self.priority,
                             "custom_todo_type": self.custom_todo_type,
                             "custom_allocated_name": self.custom_allocated_name,
-                            "custom_subject":self.custom_subject,
-                            "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
-                            "custom_reminders":remainders
+                            "custom_subject": self.custom_subject,
+                            "allocated_to": self.allocated_to,
+                            "custom_due_datetime": self.custom_due_datetime,
+                            "custom_reminders": remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -337,31 +322,28 @@ def create_repeat_event(self,method):
                     current_date += timedelta(weeks=self.custom_interval)
 
                 frappe.db.commit()
-            elif self.custom_ends=="On":
+            elif self.custom_ends == "On":
                 start_date = getdate(self.date) + timedelta(weeks=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
-
 
                 days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
                 current_date = start_date
-              
 
                 while current_date <= end_date:
                     todo_dates = []
-                    
+
                     for day in self.custom_days:
                         target_day = days[day]
                         delta_days = (target_day - current_date.weekday()) % 7
                         next_date = current_date + timedelta(days=delta_days)
                         todo_dates.append(next_date)
 
-
                     for todo_date in todo_dates:
-                        remainders=[]
+                        remainders = []
                         for i in self.custom_reminders:
-                            remainders.append({"unit":i.unit,"time":i.time})
-                        doc=frappe.get_doc({
+                            remainders.append({"unit": i.unit, "time": i.time})
+                        doc = frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
                             "date": todo_date,
@@ -369,10 +351,10 @@ def create_repeat_event(self,method):
                             "priority": self.priority,
                             "custom_todo_type": self.custom_todo_type,
                             "custom_allocated_name": self.custom_allocated_name,
-                            "custom_subject":self.custom_subject,
-                            "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
-                            "custom_reminders":remainders
+                            "custom_subject": self.custom_subject,
+                            "allocated_to": self.allocated_to,
+                            "custom_due_datetime": self.custom_due_datetime,
+                            "custom_reminders": remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -380,15 +362,15 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
 
-        if self.custom_frequency=="Month":
-            if self.custom_ends=="Never":
-                start_date = getdate(self.date)+ relativedelta(months=int(self.custom_interval))
+        if self.custom_frequency == "Month":
+            if self.custom_ends == "Never":
+                start_date = getdate(self.date) + relativedelta(months=int(self.custom_interval))
                 end_date = self.date + timedelta(days=365)  # 1 year
 
                 weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
                 current_date = start_date
-               
+
                 while current_date <= end_date:
                     todo_dates = []
 
@@ -397,17 +379,16 @@ def create_repeat_event(self,method):
                     # Generate dates
                     result_dates = [
                         f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
-                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        for day in
+                        range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
                         if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
                     ]
 
-
-
                     for todo_date in result_dates:
-                        remainders=[]
+                        remainders = []
                         for i in self.custom_reminders:
-                            remainders.append({"unit":i.unit,"time":i.time})
-                        doc=frappe.get_doc({
+                            remainders.append({"unit": i.unit, "time": i.time})
+                        doc = frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
                             "date": todo_date,
@@ -415,10 +396,10 @@ def create_repeat_event(self,method):
                             "priority": self.priority,
                             "custom_todo_type": self.custom_todo_type,
                             "custom_allocated_name": self.custom_allocated_name,
-                            "custom_subject":self.custom_subject,
-                            "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
-                            "custom_reminders":remainders
+                            "custom_subject": self.custom_subject,
+                            "allocated_to": self.allocated_to,
+                            "custom_due_datetime": self.custom_due_datetime,
+                            "custom_reminders": remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -426,28 +407,26 @@ def create_repeat_event(self,method):
                     current_date += timedelta(months=self.custom_interval)
 
                 frappe.db.commit()
-            elif self.custom_ends=="After":
+            elif self.custom_ends == "After":
                 start_date = self.date
-    
+
                 for i in range(self.custom_occurences):
-                    
 
                     target_days = {weekday_map[day.lower()] for day in self.custom_days}
 
                     # Generate dates
                     result_dates = [
                         f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
-                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        for day in
+                        range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
                         if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
                     ]
 
-
-
                     for todo_date in result_dates:
-                        remainders=[]
+                        remainders = []
                         for i in self.custom_reminders:
-                            remainders.append({"unit":i.unit,"time":i.time})
-                        doc=frappe.get_doc({
+                            remainders.append({"unit": i.unit, "time": i.time})
+                        doc = frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
                             "date": todo_date,
@@ -455,10 +434,10 @@ def create_repeat_event(self,method):
                             "priority": self.priority,
                             "custom_todo_type": self.custom_todo_type,
                             "custom_allocated_name": self.custom_allocated_name,
-                            "custom_subject":self.custom_subject,
-                            "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
-                            "custom_reminders":remainders
+                            "custom_subject": self.custom_subject,
+                            "allocated_to": self.allocated_to,
+                            "custom_due_datetime": self.custom_due_datetime,
+                            "custom_reminders": remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -466,14 +445,14 @@ def create_repeat_event(self,method):
                     current_date += relativedelta(months=self.custom_interval)
 
                 frappe.db.commit()
-            elif self.custom_ends=="On":
+            elif self.custom_ends == "On":
                 start_date = getdate(self.date) + relativedelta(months=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
                 weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 
                 current_date = start_date
-               
+
                 while current_date <= end_date:
                     todo_dates = []
 
@@ -482,18 +461,17 @@ def create_repeat_event(self,method):
                     # Generate dates
                     result_dates = [
                         f"{getdate(current_date).year}-{getdate(current_date).month:02d}-{day:02d}"
-                        for day in range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
+                        for day in
+                        range(1, calendar.monthrange(getdate(current_date).year, getdate(current_date).month)[1] + 1)
                         if calendar.weekday(getdate(current_date).year, getdate(current_date).month, day) in target_days
                     ]
 
-
-
                     for todo_date in result_dates:
-                        if getdate(todo_date)< getdate(end_date):
-                            remainders=[]
+                        if getdate(todo_date) < getdate(end_date):
+                            remainders = []
                             for i in self.custom_reminders:
-                                remainders.append({"unit":i.unit,"time":i.time})
-                            doc=frappe.get_doc({
+                                remainders.append({"unit": i.unit, "time": i.time})
+                            doc = frappe.get_doc({
                                 "doctype": "ToDo",
                                 "description": self.description,
                                 "date": todo_date,
@@ -501,14 +479,12 @@ def create_repeat_event(self,method):
                                 "priority": self.priority,
                                 "custom_todo_type": self.custom_todo_type,
                                 "custom_allocated_name": self.custom_allocated_name,
-                                "custom_subject":self.custom_subject,
-                                "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
-                                "custom_reminders":remainders
+                                "custom_subject": self.custom_subject,
+                                "allocated_to": self.allocated_to,
+                                "custom_due_datetime": self.custom_due_datetime,
+                                "custom_reminders": remainders
 
                             })
-                           
-
 
                             doc.insert(ignore_permissions=True)
 
@@ -516,38 +492,53 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
 
-   
 
-
-
-
-
-
-
-
-
-
-
-def calculate_unit(self,method):
+def calculate_unit(self, method):
     if self.custom_remainders:
 
         for i in self.custom_reminders:
-            doc=frappe.new_doc("ToDo Remainders")
+            doc = frappe.new_doc("ToDo Remainders")
             date_obj = datetime.strptime(self.custom_due_datetime, "%Y-%m-%d %H:%M:%S")
 
-            doc.todo=self.name
-            if i.unit=="hours":
-                i.unit_conversion=i.time *60
-                doc.remainder=i.unit_conversion
-                
-                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
-            if i.unit=="days":
-                i.unit_conversion=i.time*24*60
-                doc.remainder=i.unit_conversion
-                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
-            if i.unit=="minutes":
-                i.unit_conversion=i.time
-                doc.remainder=i.unit_conversion
-                doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
+            doc.todo = self.name
+            if i.unit == "hours":
+                i.unit_conversion = i.time * 60
+                doc.remainder = i.unit_conversion
+
+                doc.remainder_time = date_obj - timedelta(minutes=i.unit_conversion)
+            if i.unit == "days":
+                i.unit_conversion = i.time * 24 * 60
+                doc.remainder = i.unit_conversion
+                doc.remainder_time = date_obj - timedelta(minutes=i.unit_conversion)
+            if i.unit == "minutes":
+                i.unit_conversion = i.time
+                doc.remainder = i.unit_conversion
+                doc.remainder_time = date_obj - timedelta(minutes=i.unit_conversion)
             doc.save(ignore_permissions=True)
+
+
+@frappe.whitelist()
+def getTodoList():
+    try:
+        todo_docs = frappe.get_all("ToDo", fields=["name"])
+
+        result = []
+        for doc in todo_docs:
+            todo_doc = frappe.get_doc("ToDo", doc.name)
+
+            child_records = []
+            if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
+                for child in todo_doc.custom_reminders:
+                    if child:
+                        child_records.append(child.as_dict())
+
+            todo_data = todo_doc.as_dict()
+            todo_data["custom_reminders"] = child_records
+
+            result.append(todo_data)
+
+        return result
+    except Exception as e:
+        frappe.log_error(f"Error fetching ToDo records: {str(e)}", "get_all_todo_with_all_fields")
+        frappe.throw(_("Failed to fetch ToDo records. Check logs for details."))
 
