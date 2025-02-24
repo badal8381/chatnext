@@ -144,8 +144,8 @@ def create_repeat_event(self,method):
         if self.custom_frequency=="Year":
             if self.custom_ends=="Never":
                 # Set the start date (2 days from today) and end date (1 year from today)
-                start_date = datetime.today() + relativedelta(years=self.custom_interval)
-                end_date = datetime.today() + timedelta(days=3650)
+                start_date = getdate(self.date) + relativedelta(years=self.custom_interval)
+                end_date = getdate(self.date) + timedelta(days=3650)
 
                 # Loop to create a ToDo every 2 days until the end date
                 while start_date <= end_date:
@@ -174,7 +174,7 @@ def create_repeat_event(self,method):
                     # Increment the date by 2 days
                     start_date += relativedelta(years=self.custom_interval) 
             elif self.custom_ends=="After":
-                start_date = datetime.today() + relativedelta(years=self.custom_interval) 
+                start_date = getdate(self.date) + relativedelta(years=self.custom_interval) 
 
                 # Define the number of repetitions
                 repeat_count = self.custom_occurences
@@ -209,10 +209,10 @@ def create_repeat_event(self,method):
             elif self.custom_ends=="On":
                 
 
-                start_date = datetime.today() + relativedelta(years=self.custom_interval)
+                start_date = getdate(self.date) + relativedelta(years=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
-                while start_date <= end_date:
+                while getdate(start_date) <= end_date:
                     remainders=[]
                     for i in self.custom_reminders:
                         remainders.append({"unit":i.unit,"time":i.time})
@@ -240,8 +240,8 @@ def create_repeat_event(self,method):
         if self.custom_frequency=="Week":
             if self.custom_ends == "Never":
                 """Creates ToDo tasks every 2 weeks on Sat and Sun for 1 year"""
-                start_date = self.date + timedelta(weeks=self.custom_interval)
-                end_date = self.date + timedelta(weeks=52)  # 1 year
+                start_date = getdate(self.date) + timedelta(weeks=int(self.custom_interval))
+                end_date = getdate(self.date) + timedelta(weeks=52)  # 1 year
 
                 days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
@@ -250,14 +250,14 @@ def create_repeat_event(self,method):
                 while current_date <= end_date:
                     todo_dates = []
 
-                    if str(current_date.strftime("%a")) not in self.days:
-                        for day in self.days: 
+                    if str(current_date.strftime("%a")) not in self.custom_days:
+                        for day in self.custom_days: 
                             target_day = days[day]
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
                             todo_dates.append(next_date)
                     else:
-                        for day in self.days:
+                        for day in self.custom_days:
                             target_day = days[day]
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
@@ -289,7 +289,7 @@ def create_repeat_event(self,method):
                 frappe.db.commit()
 
             elif self.custom_ends=="After":
-                start_date = self.date + timedelta(weeks=self.custom_interval)
+                start_date = getdate(self.date) + timedelta(weeks=self.custom_interval)
 
                 days = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 
@@ -300,14 +300,14 @@ def create_repeat_event(self,method):
                 # Loop to create a ToDo every 2 days for 30 times
                 for i in range(repeat_count):
                     todo_dates = []
-                    if str(current_date.strftime("%a")) not in self.days:
-                        for day in self.days:  
+                    if str(current_date.strftime("%a")) not in self.custom_days:
+                        for day in self.custom_days:  
                             target_day = days[day]  
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
                             todo_dates.append(next_date)
                     else:
-                        for day in self.days:
+                        for day in self.custom_days:
                             target_day = days[day]
                             delta_days = (target_day - current_date.weekday()) % 7
                             next_date = current_date + timedelta(days=delta_days)
@@ -338,7 +338,7 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
             elif self.custom_ends=="On":
-                start_date = self.date + timedelta(weeks=self.custom_interval)
+                start_date = getdate(self.date) + timedelta(weeks=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
 
@@ -350,7 +350,7 @@ def create_repeat_event(self,method):
                 while current_date <= end_date:
                     todo_dates = []
                     
-                    for day in self.days:
+                    for day in self.custom_days:
                         target_day = days[day]
                         delta_days = (target_day - current_date.weekday()) % 7
                         next_date = current_date + timedelta(days=delta_days)
@@ -382,7 +382,7 @@ def create_repeat_event(self,method):
 
         if self.custom_frequency=="Month":
             if self.custom_ends=="Never":
-                start_date = self.date + relativedelta(months=self.custom_interval)
+                start_date = getdate(self.date)+ relativedelta(months=int(self.custom_interval))
                 end_date = self.date + timedelta(days=365)  # 1 year
 
                 weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
@@ -392,7 +392,7 @@ def create_repeat_event(self,method):
                 while current_date <= end_date:
                     todo_dates = []
 
-                    target_days = {weekday_map[day.lower()] for day in self.days}
+                    target_days = {weekday_map[day.lower()] for day in self.custom_days}
 
                     # Generate dates
                     result_dates = [
@@ -432,7 +432,7 @@ def create_repeat_event(self,method):
                 for i in range(self.custom_occurences):
                     
 
-                    target_days = {weekday_map[day.lower()] for day in self.days}
+                    target_days = {weekday_map[day.lower()] for day in self.custom_days}
 
                     # Generate dates
                     result_dates = [
@@ -467,7 +467,7 @@ def create_repeat_event(self,method):
 
                 frappe.db.commit()
             elif self.custom_ends=="On":
-                start_date = datetime.today() + relativedelta(months=self.custom_interval)
+                start_date = getdate(self.date) + relativedelta(months=self.custom_interval)
                 end_date = getdate(self.custom_end_date)
 
                 weekday_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
@@ -477,7 +477,7 @@ def create_repeat_event(self,method):
                 while current_date <= end_date:
                     todo_dates = []
 
-                    target_days = {weekday_map[day.lower()] for day in self.days}
+                    target_days = {weekday_map[day.lower()] for day in self.custom_days}
 
                     # Generate dates
                     result_dates = [
