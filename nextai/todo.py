@@ -2,6 +2,7 @@
 
 import calendar
 import frappe
+from frappe import _
 from frappe.auth import today
 from frappe.database.database import getdate
 from frappe.utils import relativedelta
@@ -529,17 +530,6 @@ def create_repeat_event(self,method):
 
                     frappe.db.commit()
 
-   
-
-
-
-
-
-
-
-
-
-
 
 def calculate_unit(self,method):
     if self.custom_remainders:
@@ -563,4 +553,29 @@ def calculate_unit(self,method):
                 doc.remainder=i.unit_conversion
                 doc.remainder_time=date_obj-timedelta(minutes=i.unit_conversion)
             doc.save(ignore_permissions=True)
+
+
+@frappe.whitelist()
+def get_todo_list():
+    try:
+        todo_docs = frappe.get_all("ToDo", fields=["name"])
+
+        result = []
+        for doc in todo_docs:
+            todo_doc = frappe.get_doc("ToDo", doc.name)
+            child_records = []
+            if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
+                for child in todo_doc.custom_reminders:
+                    if child:
+                        child_records.append(child.as_dict())
+            todo_data = todo_doc.as_dict()
+            todo_data["custom_reminders"] = child_records
+
+            result.append(todo_data)
+
+        return result
+
+    except Exception as e:
+        frappe.log_error(f"Error fetching ToDo records: {str(e)}", "get_all_todo_with_all_fields")
+        frappe.throw(_("Failed to fetch ToDo records. Check logs for details."))
 
