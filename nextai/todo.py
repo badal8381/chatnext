@@ -15,28 +15,29 @@ from datetime import datetime, timedelta
 
 
 def set_task_list(self,method):
-    if self.custom_day_list:
-        for i in eval(self.custom_day_list):
-            self.append("custom_days",{
-                "day":i
-            })
-    if self.custom_reminders_list:
-        for i in eval(self.custom_reminders_list):
-            self.append("custom_reminders",{
-                "time":i.get("time"),
-                "unit":i.get("unit")
-            })
+    pass
+    # if self.custom_day_list:
+    #     for i in eval(self.custom_day_list):
+    #         self.append("custom_days",{
+    #             "day":i
+    #         })
+    # if self.custom_reminders_list:
+    #     for i in eval(self.custom_reminders_list):
+    #         self.append("custom_reminders",{
+    #             "time":i.get("time"),
+    #             "unit":i.get("unit")
+    #         })
 
-    if not self.custom_day_list:
-        day=[]
-        for i in self.custom_days:
-            day.append(i.day)
-        self.custom_day_list=str(day)
-    if not self.custom_reminders_list:
-        remind=[]
-        for i in self.custom_reminders:
-            remind.append({"time":i.time,"unit":i.unit})
-        self.custom_reminders_list=str(remind)
+    # if not self.custom_day_list:
+    #     day=[]
+    #     for i in self.custom_days:
+    #         day.append(i.day)
+    #     self.custom_day_list=str(day)
+    # if not self.custom_reminders_list:
+    #     remind=[]
+    #     for i in self.custom_reminders:
+    #         remind.append({"time":i.time,"unit":i.unit})
+    #     self.custom_reminders_list=str(remind)
 
     
         
