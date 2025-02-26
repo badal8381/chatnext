@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.auth import today
 from frappe.database.database import getdate
-from frappe.utils import relativedelta
+from frappe.utils import get_time, relativedelta
 from datetime import datetime, timedelta
 
 
@@ -50,14 +50,14 @@ def create_repeat_event(self,method):
             if self.custom_frequency=="Day":
                 if self.custom_ends=="Never":
                     # Set the start date (2 days from today) and end date (1 year from today)
-                    start_date = datetime.today() + timedelta(days=self.custom_interval)
-                    end_date = datetime.today() + timedelta(days=365)
-
+                    start_date = getdate(self.date) + timedelta(days=self.custom_interval)
+                    end_date =getdate(self.date) + timedelta(days=365)
                     # Loop to create a ToDo every 2 days until the end date
                     while start_date <= end_date:
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
                         doc=frappe.get_doc({
                             "doctype": "ToDo",
                             "description": self.description,
@@ -68,7 +68,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -82,11 +82,12 @@ def create_repeat_event(self,method):
                         start_date += timedelta(days=self.custom_interval)
                 elif self.custom_ends=="On":
                     # Set the start date (2 days from today) and end date (1 year from today)
-                    start_date = datetime.today() + timedelta(days=self.custom_interval)
+                    start_date = getdate(self.date) + timedelta(days=self.custom_interval)
                     end_date = self.custom_end_date
-
                     # Loop to create a ToDo every 2 days until the end date
                     while getdate(start_date) <= getdate(end_date):
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
+
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
@@ -100,7 +101,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -114,13 +115,15 @@ def create_repeat_event(self,method):
                         start_date += timedelta(days=self.custom_interval)
                 elif self.custom_ends=="After":
                     # Set the start date (2 days from today)
-                    start_date = datetime.today() + timedelta(days=self.custom_interval)
+                    start_date = getdate(self.date) + timedelta(days=self.custom_interval)
 
                     # Define the number of repetitions
                     repeat_count = self.custom_occurences
 
                     # Loop to create a ToDo every 2 days for 30 times
                     for i in range(repeat_count):
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
+
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
@@ -134,7 +137,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -155,6 +158,7 @@ def create_repeat_event(self,method):
 
                     # Loop to create a ToDo every 2 days until the end date
                     while start_date <= end_date:
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
@@ -168,7 +172,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -188,6 +192,7 @@ def create_repeat_event(self,method):
 
                     # Loop to create a ToDo every 2 days for 30 times
                     for i in range(repeat_count):
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
@@ -201,7 +206,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -221,6 +226,7 @@ def create_repeat_event(self,method):
                     end_date = getdate(self.custom_end_date)
 
                     while getdate(start_date) <= end_date:
+                        due_date = datetime.combine(start_date, get_time(self.custom_due_datetime))
                         remainders=[]
                         for i in self.custom_reminders:
                             remainders.append({"unit":i.unit,"time":i.time})
@@ -234,7 +240,7 @@ def create_repeat_event(self,method):
                             "custom_allocated_name": self.custom_allocated_name,
                             "custom_subject":self.custom_subject,
                             "allocated_to":self.allocated_to,
-                            "custom_due_datetime":self.custom_due_datetime,
+                            "custom_due_datetime":due_date,
                             "custom_reminders":remainders,
                             "custom_parent_todo":self.name,
                             "custom_remainders":self.custom_remainders
@@ -275,6 +281,7 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in todo_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
                             remainders=[]
                             for i in self.custom_reminders:
                                 remainders.append({"unit":i.unit,"time":i.time})
@@ -288,7 +295,7 @@ def create_repeat_event(self,method):
                                 "custom_allocated_name": self.custom_allocated_name,
                                 "custom_subject":self.custom_subject,
                                 "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
+                                "custom_due_datetime":due_date,
                                 "custom_reminders":remainders,
                                 "custom_parent_todo":self.name,
                                 "custom_remainders":self.custom_remainders
@@ -327,6 +334,7 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in todo_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
                             remainders=[]
                             for i in self.custom_reminders:
                                 remainders.append({"unit":i.unit,"time":i.time})
@@ -340,7 +348,7 @@ def create_repeat_event(self,method):
                                 "custom_allocated_name": self.custom_allocated_name,
                                 "custom_subject":self.custom_subject,
                                 "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
+                                "custom_due_datetime":due_date,
                                 "custom_reminders":remainders,
                                 "custom_parent_todo":self.name,
                                 "custom_remainders":self.custom_remainders
@@ -372,6 +380,8 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in todo_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
+
                             remainders=[]
                             for i in self.custom_reminders:
                                 remainders.append({"unit":i.unit,"time":i.time})
@@ -385,7 +395,7 @@ def create_repeat_event(self,method):
                                 "custom_allocated_name": self.custom_allocated_name,
                                 "custom_subject":self.custom_subject,
                                 "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
+                                "custom_due_datetime":due_date,
                                 "custom_reminders":remainders,
                                 "custom_parent_todo":self.name,
                                 "custom_remainders":self.custom_remainders
@@ -420,6 +430,7 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in result_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
                             remainders=[]
                             for i in self.custom_reminders:
                                 remainders.append({"unit":i.unit,"time":i.time})
@@ -433,7 +444,7 @@ def create_repeat_event(self,method):
                                 "custom_allocated_name": self.custom_allocated_name,
                                 "custom_subject":self.custom_subject,
                                 "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
+                                "custom_due_datetime":due_date,
                                 "custom_reminders":remainders,
                                 "custom_parent_todo":self.name,
                                 "custom_remainders":self.custom_remainders
@@ -462,6 +473,7 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in result_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
                             remainders=[]
                             for i in self.custom_reminders:
                                 remainders.append({"unit":i.unit,"time":i.time})
@@ -475,7 +487,7 @@ def create_repeat_event(self,method):
                                 "custom_allocated_name": self.custom_allocated_name,
                                 "custom_subject":self.custom_subject,
                                 "allocated_to":self.allocated_to,
-                                "custom_due_datetime":self.custom_due_datetime,
+                                "custom_due_datetime":due_date,
                                 "custom_reminders":remainders,
                                 "custom_parent_todo":self.name,
                                 "custom_remainders":self.custom_remainders
@@ -509,6 +521,7 @@ def create_repeat_event(self,method):
 
 
                         for todo_date in result_dates:
+                            due_date = datetime.combine(todo_date, get_time(self.custom_due_datetime))
                             if getdate(todo_date)< getdate(end_date):
                                 remainders=[]
                                 for i in self.custom_reminders:
@@ -523,7 +536,7 @@ def create_repeat_event(self,method):
                                     "custom_allocated_name": self.custom_allocated_name,
                                     "custom_subject":self.custom_subject,
                                     "allocated_to":self.allocated_to,
-                                    "custom_due_datetime":self.custom_due_datetime,
+                                    "custom_due_datetime":due_date,
                                     "custom_reminders":remainders,
                                     "custom_parent_todo":self.name,
                                     "custom_remainders":self.custom_remainders
