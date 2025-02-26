@@ -70,7 +70,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -102,7 +103,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -136,7 +138,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -170,7 +173,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -203,7 +207,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -236,7 +241,8 @@ def create_repeat_event(self,method):
                             "allocated_to":self.allocated_to,
                             "custom_due_datetime":self.custom_due_datetime,
                             "custom_reminders":remainders,
-                            "custom_parent_todo":self.name
+                            "custom_parent_todo":self.name,
+                            "custom_remainders":self.custom_remainders
 
                         })
                         doc.insert(ignore_permissions=True)
@@ -289,7 +295,8 @@ def create_repeat_event(self,method):
                                 "allocated_to":self.allocated_to,
                                 "custom_due_datetime":self.custom_due_datetime,
                                 "custom_reminders":remainders,
-                                "custom_parent_todo":self.name
+                                "custom_parent_todo":self.name,
+                                "custom_remainders":self.custom_remainders
 
                             })
                             doc.insert(ignore_permissions=True)
@@ -340,7 +347,8 @@ def create_repeat_event(self,method):
                                 "allocated_to":self.allocated_to,
                                 "custom_due_datetime":self.custom_due_datetime,
                                 "custom_reminders":remainders,
-                                "custom_parent_todo":self.name
+                                "custom_parent_todo":self.name,
+                                "custom_remainders":self.custom_remainders
 
                             })
                             doc.insert(ignore_permissions=True)
@@ -384,7 +392,8 @@ def create_repeat_event(self,method):
                                 "allocated_to":self.allocated_to,
                                 "custom_due_datetime":self.custom_due_datetime,
                                 "custom_reminders":remainders,
-                                "custom_parent_todo":self.name
+                                "custom_parent_todo":self.name,
+                                "custom_remainders":self.custom_remainders
 
                             })
                             doc.insert(ignore_permissions=True)
@@ -431,7 +440,8 @@ def create_repeat_event(self,method):
                                 "allocated_to":self.allocated_to,
                                 "custom_due_datetime":self.custom_due_datetime,
                                 "custom_reminders":remainders,
-                                "custom_parent_todo":self.name
+                                "custom_parent_todo":self.name,
+                                "custom_remainders":self.custom_remainders
 
                             })
                             doc.insert(ignore_permissions=True)
@@ -472,7 +482,8 @@ def create_repeat_event(self,method):
                                 "allocated_to":self.allocated_to,
                                 "custom_due_datetime":self.custom_due_datetime,
                                 "custom_reminders":remainders,
-                                "custom_parent_todo":self.name
+                                "custom_parent_todo":self.name,
+                                "custom_remainders":self.custom_remainders
 
                             })
                             doc.insert(ignore_permissions=True)
@@ -519,7 +530,8 @@ def create_repeat_event(self,method):
                                     "allocated_to":self.allocated_to,
                                     "custom_due_datetime":self.custom_due_datetime,
                                     "custom_reminders":remainders,
-                                    "custom_parent_todo":self.name
+                                    "custom_parent_todo":self.name,
+                                    "custom_remainders":self.custom_remainders
 
                                 })
                             
