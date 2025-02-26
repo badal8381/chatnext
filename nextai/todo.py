@@ -77,7 +77,6 @@ def create_repeat_event(self,method):
                         doc.insert(ignore_permissions=True)
                         frappe.db.commit()
                         
-                        print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                         # Increment the date by 2 days
                         start_date += timedelta(days=self.custom_interval)
@@ -110,7 +109,6 @@ def create_repeat_event(self,method):
                         doc.insert(ignore_permissions=True)
                         frappe.db.commit()
                         
-                        print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                         # Increment the date by 2 days
                         start_date += timedelta(days=self.custom_interval)
@@ -145,7 +143,6 @@ def create_repeat_event(self,method):
                         doc.insert(ignore_permissions=True)
                         frappe.db.commit()
                         
-                        print(f"ToDo {i+1} created for {start_date.strftime('%Y-%m-%d')}")
 
                         # Increment the date by 2 days
                         start_date += timedelta(days=self.custom_interval)
@@ -180,7 +177,6 @@ def create_repeat_event(self,method):
                         doc.insert(ignore_permissions=True)
                         frappe.db.commit()
                         
-                        print(f"ToDo created for {start_date.strftime('%Y-%m-%d')}")
 
                         # Increment the date by 2 days
                         start_date += relativedelta(years=self.custom_interval) 
@@ -214,7 +210,6 @@ def create_repeat_event(self,method):
                         doc.insert(ignore_permissions=True)
                         frappe.db.commit()
                         
-                        print(f"ToDo {i+1} created for {start_date.strftime('%Y-%m-%d')}")
 
                         start_date += relativedelta(years=self.custom_interval) 
 
