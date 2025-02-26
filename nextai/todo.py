@@ -557,7 +557,7 @@ def calculate_unit(self,method):
 
         for i in self.custom_reminders:
             doc=frappe.new_doc("ToDo Remainders")
-            date_obj = datetime.strptime(str(self.custom_due_datetime), "%Y-%m-%d %H:%M:%S")
+            date_obj = datetime.strptime(self.custom_due_datetime, "%Y-%m-%d %H:%M:%S")
 
             doc.todo=self.name
             if i.unit=="hours":
