@@ -183,7 +183,7 @@ def select_event_from_options(selected_option, data, variables=None):
         if is_info_required:
             container_data = form_question.get('container', {})
             submission_variable = container_data.get('answer_var')
-            create_form_conversation(container_data, variables, user_id, session_id, {
+            create_form_conversation(container_data, workflow_variables, user_id, session_id, {
                 "method": 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.on_doc_action_form_submitted',
                 "payload": {
                     'doc_action_name': doc_action_name,
