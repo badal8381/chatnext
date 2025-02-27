@@ -7,6 +7,9 @@ from frappe.auth import today
 from frappe.database.database import getdate
 from frappe.utils import get_time, relativedelta
 from datetime import datetime, timedelta
+from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
+    check_is_system_manager,
+)
 
 
 
@@ -576,19 +579,70 @@ def calculate_unit(self,method):
             doc.save(ignore_permissions=True)
 
 
-@frappe.whitelist()
-def get_todo_list():
-    try:
-        todo_docs = frappe.get_all("ToDo", fields=["name"])
+def get_team_members(user):
+    employee_doc = frappe.get_all(
+        "Employee",
+        filters={"user_id": user},
+        fields=["name", "reports_to"]
+    )
 
+    if not employee_doc:
+        return []
+
+    first_employee = employee_doc[0]
+    manager_name = first_employee["name"]
+    reports_to = first_employee.get("reports_to")
+
+    user_list = []
+
+    if reports_to:
+        manager_doc = frappe.get_all(
+            "Employee",
+            filters={"name": reports_to},
+            fields=["user_id"]
+        )
+        if manager_doc and manager_doc[0].get("user_id"):
+            user_list.append(manager_doc[0]["user_id"])
+
+    team_members = frappe.get_all(
+        "Employee",
+        filters={"reports_to": manager_name},
+        fields=["user_id"]
+    )
+    user_list.extend([member["user_id"] for member in team_members if member.get("user_id")])
+    return user_list
+
+
+@frappe.whitelist()
+def get_todo_list(type: str):
+    try:
+        user = frappe.session.user
+        user_email = frappe.db.get_value("User", frappe.session.user, "email")
+        is_system_manager = check_is_system_manager(user)
+        team_members = get_team_members(user) or []
+        filters = []
+
+        if not is_system_manager and type == "All Todo":
+            filters.append(["allocated_to", "in", team_members + [user_email]])
+
+        elif type == "Team Todo":
+            filters.append(["allocated_to", "in", team_members])
+
+        elif type == "My Todo":
+            filters.append(["allocated_to", "=", user_email])
+
+        todo_docs = frappe.get_all("ToDo", fields=["name"], filters=filters, order_by="creation DESC")
         result = []
+
         for doc in todo_docs:
             todo_doc = frappe.get_doc("ToDo", doc.name)
             child_records = []
+
             if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
                 for child in todo_doc.custom_reminders:
                     if child:
                         child_records.append(child.as_dict())
+
             todo_data = todo_doc.as_dict()
             todo_data["custom_reminders"] = child_records
 
@@ -599,4 +653,3 @@ def get_todo_list():
     except Exception as e:
         frappe.log_error(f"Error fetching ToDo records: {str(e)}", "get_all_todo_with_all_fields")
         frappe.throw(_("Failed to fetch ToDo records. Check logs for details."))
-
