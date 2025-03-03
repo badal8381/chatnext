@@ -14,6 +14,8 @@ from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
 def create_form_conversation(action_data, variables, user_id, session, on_submit=None):
     is_dynamic_form = action_data.get("is_dynamic_form")
     selected_form = action_data.get("selected_form")
+    is_variable_form = action_data.get("is_variable_form")
+    formio_variable = action_data.get("formio_variable")
     formio_data = (
         action_data.get("formio")
         if is_dynamic_form
@@ -21,6 +23,8 @@ def create_form_conversation(action_data, variables, user_id, session, on_submit
     )
     prefill_data = action_data.get("prefill_data")
     prefill_data = format_with_variables(prefill_data, variables)
+    if is_variable_form and formio_variable:
+        formio_data = variables[formio_variable] 
 
     prefill_data = {
         **variables.get("common_assistant_prefill_data", {}),
