@@ -48,6 +48,12 @@ fixtures = [
         }
     },
     {
+        "doctype": "Notification",
+        "filters": {
+            "document_type": "ToDo"
+        }
+    },
+    {
         "doctype": "Role",
         "or_filters": [
             ["Role", "name", "=", "Chatnext AI User"],
@@ -221,8 +227,8 @@ doc_events = {
     },
     "ToDo":{
         "before_save":"nextai.todo.set_task_list",
-        "after_insert":["nextai.todo.create_repeat_event",
-     "nextai.todo.calculate_unit"]
+        "after_insert":["nextai.todo.calculate_unit"],
+        "on_update":"nextai.todo.create_repeat_event"
     }
 }
 
