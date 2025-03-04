@@ -617,22 +617,29 @@ def get_team_members(user):
 def get_todo_list(type: str):
     try:
         user = frappe.session.user
-        user_email = frappe.db.get_value("User", frappe.session.user, "email")
+        user_email = frappe.db.get_value("User", user, "email")
         is_system_manager = check_is_system_manager(user)
         team_members = get_team_members(user) or []
         filters = []
         result = []
-        if not is_system_manager and type == "All Todo":
-            filters.append(["allocated_to", "in", team_members + [user_email]])
+        todo_names = set()
+
+        if type == "All Todo":
+            if not is_system_manager:
+                filters.append(["allocated_to", "in", team_members + [user_email]])
 
         elif type == "Team Todo":
             filters.append(["allocated_to", "in", team_members])
 
         elif type == "My Todo":
             filters.append(["allocated_to", "=", user_email])
-            owner_created_todo = frappe.get_all("ToDo", fields=["name"], filters={"owner":user}, order_by="creation DESC")
-            for todo in owner_created_todo:
-                todo_doc = frappe.get_doc("ToDo", todo.name)
+
+        todo_docs = frappe.get_all("ToDo", fields=["name"], filters=filters, order_by="creation DESC")
+
+        for doc in todo_docs:
+            if doc.name not in todo_names:
+                todo_names.add(doc.name)
+                todo_doc = frappe.get_doc("ToDo", doc.name)
                 child_records = []
 
                 if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
@@ -642,24 +649,24 @@ def get_todo_list(type: str):
 
                 todo_data = todo_doc.as_dict()
                 todo_data["custom_reminders"] = child_records
-
                 result.append(todo_data)
 
-        todo_docs = frappe.get_all("ToDo", fields=["name"], filters=filters, order_by="creation DESC")
+        if type == "My Todo":
+            owner_created_todo = frappe.get_all("ToDo", fields=["name"], filters={"owner": user}, order_by="creation DESC")
+            for todo in owner_created_todo:
+                if todo.name not in todo_names:
+                    todo_names.add(todo.name)
+                    todo_doc = frappe.get_doc("ToDo", todo.name)
+                    child_records = []
 
-        for doc in todo_docs:
-            todo_doc = frappe.get_doc("ToDo", doc.name)
-            child_records = []
+                    if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
+                        for child in todo_doc.custom_reminders:
+                            if child:
+                                child_records.append(child.as_dict())
 
-            if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
-                for child in todo_doc.custom_reminders:
-                    if child:
-                        child_records.append(child.as_dict())
-
-            todo_data = todo_doc.as_dict()
-            todo_data["custom_reminders"] = child_records
-
-            result.append(todo_data)
+                    todo_data = todo_doc.as_dict()
+                    todo_data["custom_reminders"] = child_records
+                    result.append(todo_data)
 
         return result
 
