@@ -124,3 +124,20 @@ def create_print_file_url(doctype, docname, file_name, format):
         file_name, pdf_data, doctype, docname, folder=doctype_folder, is_private=0
     )
     return pdf_url.file_url
+
+def get_translated_doc_name(doctype):
+    """Retrieve the translated name of a doctype if available"""
+    if not doctype:
+        return doctype
+
+    # Get the user's preferred language
+    lang = frappe.local.lang or frappe.get_system_settings("language") or "en"
+
+    # Fetch translation from the database without caching
+    translated_text = frappe.get_value(
+        "Translation",
+        {"source_text": doctype, "language": lang},
+        "translated_text"
+    ) or doctype
+
+    return translated_text

@@ -2,6 +2,7 @@ import json
 import uuid
 
 import frappe
+from nextai.utils import get_translated_doc_name
 from nextai.funnel.doctype.funnel.funnel_user import funnel_user_id
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation
@@ -147,7 +148,7 @@ def on_doc_action_form_submitted(submission, doc_action_name, selected_option, s
 
 
 @frappe.whitelist()
-def select_event_from_options(selected_option, data, variables=None):
+def select_event_from_options(selected_option, data, variables=None, doctype=None):
     if variables is None:
         variables = {}
 
@@ -212,4 +213,6 @@ def select_event_from_options(selected_option, data, variables=None):
             return {"session": session_id}
 
     complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id)
-    return {}
+    return {
+        "docname": get_translated_doc_name(doctype) if doctype else None,
+    }
