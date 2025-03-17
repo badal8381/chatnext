@@ -163,23 +163,16 @@ def check_is_system_manager(user):
 def get_selected_session(session):
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
-    doctype_name = "CN PW Whatsapp Session"
-    get_session = frappe.get_doc(
-        doctype_name,
-        session,
-        fields=[
-            "name",
-            "session_id",
-            "user_id",
-            "user_name",
-            "status",
-            "qr_image_link",
-        ],
-    )
+
+    selected_session = frappe.get_doc("CN PW Whatsapp Session", session)
+
     if is_system_manager or user == "Administrator":
-        return get_session
-    if any(child.user_assign == user for child in get_session.session_assign_to):
-        return get_session
+        return selected_session
+
+    if any(child.user_assign == user for child in selected_session.session_assign_to):
+        return selected_session
+
+    return None
 
 
 @frappe.whitelist()
@@ -197,6 +190,7 @@ def get_assigned_session():
             "user_name",
             "status",
             "qr_image_link",
+            "default",
         ],
     )
     if is_system_manager or user == "Administrator":

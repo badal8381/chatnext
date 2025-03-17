@@ -612,44 +612,87 @@ def get_team_members(user):
     user_list.extend([member["user_id"] for member in team_members if member.get("user_id")])
     return user_list
 
-
 @frappe.whitelist()
-def get_todo_list(type: str):
+def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = None, due_filter: str = None,priority:str = None):
     try:
         user = frappe.session.user
-        user_email = frappe.db.get_value("User", frappe.session.user, "email")
-        is_system_manager = check_is_system_manager(user)
+        user_email = frappe.db.get_value("User", user, "email")
         team_members = get_team_members(user) or []
-        filters = []
+        filters, or_filters = [], []
 
-        if not is_system_manager and type == "All Todo":
-            filters.append(["allocated_to", "in", team_members + [user_email]])
-
-        elif type == "Team Todo":
+        if type == "Team Todo":
+            if not team_members:
+                return {"message": [], "total_pages": 0}
             filters.append(["allocated_to", "in", team_members])
 
         elif type == "My Todo":
-            filters.append(["allocated_to", "=", user_email])
+            or_filters.append(["allocated_to", "=", user_email])
+            or_filters.append(["owner", "=", user])
 
-        todo_docs = frappe.get_all("ToDo", fields=["name"], filters=filters, order_by="creation DESC")
+        todo_meta = frappe.get_meta("ToDo")
+        field_names = [df.fieldname for df in todo_meta.get("fields")]
+
+
+        if "custom_due_datetime" in field_names and due_filter:
+            today = frappe.utils.today()
+            next_7_days = frappe.utils.add_days(today, 7)
+            next_30_days = frappe.utils.add_days(today, 30)
+
+            due_filters = {
+                "Today": ["custom_due_datetime", "=", today],
+                "Next 7 Days": ["custom_due_datetime", "between", [today, next_7_days]],
+                "Next 30 Days": ["custom_due_datetime", "between", [today, next_30_days]],
+                "Older": ["custom_due_datetime", "<", today],
+                "Over 30 Days": ["custom_due_datetime", ">", next_30_days]
+            }
+
+            if due_filter in due_filters:
+                filters.append(due_filters[due_filter])
+            if(priority):
+                filters.append(["priority", "=", priority])
+
+        limit_start = 0
+        limit_page_length = int(page) * int(page_size)
+
+        todo_docs = frappe.get_all(
+            "ToDo",
+            fields=["name"],
+            filters=filters,
+            or_filters=or_filters,
+            limit_start=limit_start,
+            limit_page_length=limit_page_length,
+            order_by="creation DESC"
+        )
+
+        total_count = frappe.db.count("ToDo", filters=filters, cache=False)
+
         result = []
-
         for doc in todo_docs:
             todo_doc = frappe.get_doc("ToDo", doc.name)
-            child_records = []
-
-            if hasattr(todo_doc, "custom_reminders") and todo_doc.custom_reminders:
-                for child in todo_doc.custom_reminders:
-                    if child:
-                        child_records.append(child.as_dict())
-
             todo_data = todo_doc.as_dict()
-            todo_data["custom_reminders"] = child_records
-
+            todo_data["custom_reminders"] = [
+                c.as_dict() for c in getattr(todo_doc, "custom_reminders", []) or []
+            ]
             result.append(todo_data)
 
-        return result
+        if search:
+            search = search.lower()
+            result = [
+                todo for todo in result if
+                search in (todo.get("custom_subject", "") or "").lower() or
+                search in (todo.get("description", "") or "").lower() or
+                search in (todo.get("allocated_to","") or "").lower()
+            ]
+        if type == "My Todo":
+            result = [
+                todo for todo in result if todo.get("allocated_to") == user_email or todo.get("allocated_to") == ""
+            ]
+        return {
+            "message": result,
+            "total_pages": (total_count // page_size) + (1 if total_count % page_size > 0 else 0)
+        }
 
     except Exception as e:
         frappe.log_error(f"Error fetching ToDo records: {str(e)}", "get_all_todo_with_all_fields")
         frappe.throw(_("Failed to fetch ToDo records. Check logs for details."))
+

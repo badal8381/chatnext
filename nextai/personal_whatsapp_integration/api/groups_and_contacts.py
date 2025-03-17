@@ -1,3 +1,5 @@
+from enum import Enum
+
 import frappe
 
 from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
@@ -6,69 +8,112 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_w
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
+class OrderBy(Enum):
+    ALL = "All"
+    CONTACTS = "Contacts"
+    GROUPS = "Groups"
+    UNANSWERED = "Un Answered"
+
+
 @frappe.whitelist()
-def get_list(session: str):
+def get_list(
+    session: str,
+    limit: int = 10,
+    search: str = None,
+    order_by: OrderBy = OrderBy.ALL.value,
+):
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
-    query_data = {"session": session, "user": user}
+    query_data = {
+        "session": session,
+        "user": user,
+        "limit": limit,
+        "search": f"%{search}%" if search else None,
+    }
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
     full_access = any(
         child.user_assign == user and child.all_access == True
         for child in session_doc.session_assign_to
     )
 
-    if is_system_manager or user == "Administrator" or full_access:
-        contact_list_sql = """
-            select 
-                c.name, 
-                c.user_id, 
-                c.user_name,
-                c.mark_as_read, 
-                c.profile_picture, 
-                body as last_message, 
-                m2.creation as last_message_time, 
-                'contact' as type, 
-                message_type,
-                (
-                    select count(*) 
-                    from `tabCN PW Whatsapp Message` m
-                    where conversation_type = 'Personal'
-                    and m.user_id = c.user_id
+    access_conditions = {
+        "contact": (
+            "left join `tabCN PW Contact Access` ca on ca.parent = c.name and ca.user_assign = %(user)s where ca.user_assign = %(user)s"
+            if not (is_system_manager or user == "Administrator" or full_access)
+            else ""
+        ),
+        "group": (
+            " left join `tabCN PW Contact Access` ca on ca.parent = g.group_id and ca.user_assign = %(user)s where ca.user_assign = %(user)s "
+            if not (is_system_manager or user == "Administrator" or full_access)
+            else ""
+        ),
+    }
+    unread_condition = (
+        "HAVING unread_count > 0" if order_by == OrderBy.UNANSWERED.value else ""
+    )
+
+    search_conditions = {
+        "contact": (
+            "AND (c.user_id LIKE %(search)s OR c.user_name LIKE %(search)s)"
+            if search
+            else ""
+        ),
+        "group": "AND (g.group_name LIKE %(search)s)" if search else "",
+    }
+    contact_list_sql = f"""
+        select 
+            c.name, 
+            c.user_id, 
+            c.user_name,
+            c.mark_as_read, 
+            c.profile_picture, 
+            body as last_message, 
+            m2.creation as last_message_time, 
+            'contact' as type, 
+            message_type,
+            (
+                select count(*) 
+                from `tabCN PW Whatsapp Message` m
+                where conversation_type = 'Personal'
+                and m.user_id = c.user_id
+                and m.status = 'Received'
+                and m.session = m2.session
+            ) as unread_count,
+            exists (
+                select 1
+                from `tabCN PW Archived` ac 
+                where ac.session_name = %(session)s
+                and ac.parent = c.user_id
+            ) as is_archived
+        from 
+            `tabCN PW Contact` c
+        left join  
+            `tabCN PW Whatsapp Message` m2 
+            on m2.user_id = c.user_id
+            and m2.session = %(session)s
+            and m2.creation = (
+                select max(m3.creation) 
+                from `tabCN PW Whatsapp Message` m3 
+                where conversation_type = 'Personal'
+                and m3.user_id = c.user_id
+                and m3.session = m2.session
+            )
+            {access_conditions["contact"]}
+            {search_conditions["contact"]}
+            {unread_condition}
+            ORDER BY last_message_time DESC
+        LIMIT %(limit)s;
+        """
+    group_list_sql = f"""
+            select g.name, g.group_id, g.group_name,g.mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
+            (
+                select count(*) from `tabCN PW Whatsapp Message` m
+                    where conversation_type = 'Group'
+                    and m.group_id = g.group_id
                     and m.status = 'Received'
                     and m.session = m2.session
-                ) as unread_count,
-                exists (
-                    select 1
-                    from `tabCN PW Archived` ac 
-                    where ac.session_name = %(session)s
-                    and ac.parent = c.user_id
-                ) as is_archived
-            from 
-                `tabCN PW Contact` c
-            left join  
-                `tabCN PW Whatsapp Message` m2 
-                on m2.user_id = c.user_id
-                and m2.session = %(session)s
-                and m2.creation = (
-                    select max(m3.creation) 
-                    from `tabCN PW Whatsapp Message` m3 
-                    where conversation_type = 'Personal'
-                    and m3.user_id = c.user_id
-                    and m3.session = m2.session
-                )
-            order by 
-                m2.creation desc;
-        """
-        group_list_sql = """
-                select g.name, g.group_id, g.group_name,g.mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
-                (
-                    select count(*) from `tabCN PW Whatsapp Message` m
-                        where conversation_type = 'Group'
-                        and m.group_id = g.group_id
-                        and m.status = 'Received'
-                        and m.session = m2.session
-                ) as unread_count,
-                 exists (
+            ) as unread_count,
+            exists (
                 select 1
                 from `tabCN PW Archived` ac 
                 where ac.session_name = %(session)s
@@ -80,114 +125,30 @@ def get_list(session: str):
                         and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Group'
                         and m3.group_id = g.group_id
                         and m3.session = m2.session)
-                order by m2.creation desc;
+                        {access_conditions["group"]}
+                        {search_conditions["group"]}
+                        {unread_condition}
+                 ORDER BY last_message_time DESC
+            LIMIT %(limit)s;
             """
-    else:
-        contact_list_sql = """
-                   select 
-                       c.name, 
-                       c.user_id, 
-                       c.user_name, 
-                       c.profile_picture,
-                       c.mark_as_read, 
-                       body as last_message, 
-                       m2.creation as last_message_time, 
-                       'contact' as type, 
-                       message_type,
-                       (
-                           select count(*) 
-                           from `tabCN PW Whatsapp Message` m
-                           where conversation_type = 'Personal'
-                           and m.user_id = c.user_id
-                           and m.status = 'Received'
-                           and m.session = m2.session
-                       ) as unread_count,
-                       exists (
-                           select 1
-                           from `tabCN PW Archived` ac 
-                           where ac.session_name = %(session)s
-                           and ac.parent = c.user_id
-                       ) as is_archived
-                   from 
-                       `tabCN PW Contact` c
-                   left join  
-                       `tabCN PW Whatsapp Message` m2 
-                       on m2.user_id = c.user_id
-                       and m2.session = %(session)s
-                       and m2.creation = (
-                           select max(m3.creation) 
-                           from `tabCN PW Whatsapp Message` m3 
-                           where conversation_type = 'Personal'
-                           and m3.user_id = c.user_id
-                           and m3.session = m2.session
-                       )
-                   left join 
-                       `tabCN PW Contact Access` ca 
-                       on ca.parent = c.name
-                       and ca.user_assign = %(user)s
-                   where 
-                       ca.user_assign = %(user)s
-                   order by 
-                       m2.creation desc;
-               """
-
-        group_list_sql = """
-               select 
-                    g.name, 
-                    g.group_id, 
-                    g.group_name, 
-                    g.profile_picture,
-                    g.mark_as_read,
-                    m2.body as last_message, 
-                    m2.creation as last_message_time, 
-                    'group' as type, 
-                    m2.message_type,
-                    (
-                    select count(*) 
-                        from `tabCN PW Whatsapp Message` m
-                        where 
-                        m.conversation_type = 'Group'
-                        and m.group_id = g.group_id
-                        and m.status = 'Received'
-                        and m.session = m2.session
-                        ) as unread_count,
-                    exists (
-                    select 1
-                    from `tabCN PW Archived` ac
-                    where 
-                    ac.session_name = %(session)s
-                    and ac.parent = g.group_id
-                    ) as is_archived
-                    from 
-                    `tabCN PW Whatsapp Group` g
-                    left join 
-                    `tabCN PW Whatsapp Message` m2 
-                    on m2.group_id = g.group_id
-                    and m2.session = %(session)s
-                    and m2.creation = (
-                    select max(m3.creation) 
-                    from `tabCN PW Whatsapp Message` m3
-                    where 
-                    m3.conversation_type = 'Group'
-                    and m3.group_id = g.group_id
-                    and m3.session = m2.session
-                    )
-                    left join 
-                    `tabCN PW Contact Access` ca 
-                    on ca.parent = g.group_id
-                    and ca.user_assign = %(user)s
-                    where 
-                    ca.user_assign = %(user)s 
-                    order by 
-                    m2.creation desc;
-            """
-    contact_list = frappe.db.sql(contact_list_sql, values=query_data, as_dict=True)
-    group_list = frappe.db.sql(group_list_sql, values=query_data, as_dict=1)
+    contact_list = (
+        frappe.db.sql(contact_list_sql, values=query_data, as_dict=True)
+        if order_by
+        in {OrderBy.CONTACTS.value, OrderBy.ALL.value, OrderBy.UNANSWERED.value}
+        else []
+    )
+    group_list = (
+        frappe.db.sql(group_list_sql, values=query_data, as_dict=1)
+        if order_by
+        in {OrderBy.GROUPS.value, OrderBy.ALL.value, OrderBy.UNANSWERED.value}
+        else []
+    )
     complete_list = contact_list + group_list
     list_without_time = [c for c in complete_list if not c["last_message_time"]]
     list_with_time = [c for c in complete_list if c["last_message_time"]]
     list_with_time.sort(key=lambda x: x["last_message_time"] or 0, reverse=True)
-    return list_with_time + list_without_time
+    combined_list = list_with_time + list_without_time
+    return combined_list[:limit]
 
 
 def is_group_contact_access_available(chat_id: str, session: str):

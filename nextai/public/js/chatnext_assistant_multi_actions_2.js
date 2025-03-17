@@ -28,6 +28,7 @@ function onDocRefreshLoadMultiActions(frm) {
                             args: {
                                 selected_option: option,
                                 data: data,
+                                doctype: frm.doctype,
                             },
                             callback: function (r) {
                                 frm.refresh()
@@ -35,7 +36,7 @@ function onDocRefreshLoadMultiActions(frm) {
                                     window.trigger_chatnext_assistant(true, r.message?.session)
                                 else
                                     frappe.msgprint(
-                                        __(`${option} executed on ${frm.doctype} (${frm.docname})`)
+                                        __(`${option} executed on ${r?.message?.docname || frm.doctype} (${frm.docname})`)
                                     )
                             },
                         })
