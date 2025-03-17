@@ -13,7 +13,12 @@ def create_print_file(action_node, variables):
     doctype = node_data["doctype"]
     docname = format_with_variables(node_data["docname"], variables)
     variable_path = node_data["variable_path"]
-    print_format = node_data.get("print_format", "standard") or "standard"
+    if node_data.get("is_variable"):
+        variable_print_format = node_data.get("variable_print_format")
+        variable_print_format = format_with_variables(variable_print_format, variables)
+        print_format = variable_print_format
+    else:
+        print_format = node_data.get("print_format", "standard") or "standard"
     path = create_print_file_url(
         doctype, docname, f"{doctype}-{docname}.pdf", print_format
     )

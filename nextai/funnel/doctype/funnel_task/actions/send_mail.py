@@ -137,7 +137,11 @@ def send_mail(action_node, variables):
             doctype = attachment["doctype"]
             docname = attachment["docname"]
             docname = format_with_variables(docname, variables)
-            print_format = attachment.get("print_format")
+            if attachment.get("is_variable"):
+                variable_print_format =attachment.get("variable_print_format")
+                print_format = format_with_variables(variable_print_format, variables)
+            else:
+                print_format = attachment.get("print_format")
             email_attachments.append(
                 frappe.attach_print(
                     doctype,
