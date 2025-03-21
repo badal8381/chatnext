@@ -97,10 +97,6 @@ def download_profile_picture(url):
             }
         ).insert(ignore_permissions=True)
         return file_doc
-    else:
-        return (
-            f"Failed to download profile picture, status code: {response.status_code}"
-        )
 
 
 def get_profile_picture(session: str, chat_id: str):
@@ -116,14 +112,21 @@ def get_profile_picture(session: str, chat_id: str):
 def save_contact_by_session(user_id, session):
     if not user_id:
         return
+
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
+
     user_name = contact_data.get("name", contact_data.get("pushname", ""))
+
     file_doc = get_profile_picture(session, user_id)
-    if file_doc:
-        file_url = file_doc.file_url
-    data = {"user_id": user_id, "user_name": user_name, "profile_picture": file_url}
+
+    data = {
+        "user_id": user_id,
+        "user_name": user_name,
+        "profile_picture": file_doc.get("file_url") if file_doc else None,
+    }
+
     doc = frappe.new_doc("CN PW Contact")
     doc.update(data)
     doc.insert(ignore_permissions=True)
