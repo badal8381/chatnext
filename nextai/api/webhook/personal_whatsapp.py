@@ -137,6 +137,7 @@ def save_group(session, group_id):
     response = waha_api_dispatcher("GET", url)
     group_data = response.json()
     participants = []
+    file_url = None
     file_doc = get_profile_picture(session, group_id)
     if file_doc:
         file_url = file_doc.file_url

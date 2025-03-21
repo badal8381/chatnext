@@ -48,9 +48,9 @@ def get_list(
             else ""
         ),
     }
-    unread_condition = (
-        "HAVING unread_count > 0" if order_by == OrderBy.UNANSWERED.value else ""
-    )
+    # unread_condition = (
+    #     "HAVING unread_count > 0" if order_by == OrderBy.UNANSWERED.value else ""
+    # )
 
     search_conditions = {
         "contact": (
@@ -71,14 +71,6 @@ def get_list(
             m2.creation as last_message_time, 
             'contact' as type, 
             message_type,
-            (
-                select count(*) 
-                from `tabCN PW Whatsapp Message` m
-                where conversation_type = 'Personal'
-                and m.user_id = c.user_id
-                and m.status = 'Received'
-                and m.session = m2.session
-            ) as unread_count,
             exists (
                 select 1
                 from `tabCN PW Archived` ac 
@@ -100,19 +92,11 @@ def get_list(
             )
             {access_conditions["contact"]}
             {search_conditions["contact"]}
-            {unread_condition}
             ORDER BY last_message_time DESC
         LIMIT %(limit)s;
         """
     group_list_sql = f"""
             select g.name, g.group_id, g.group_name,g.mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
-            (
-                select count(*) from `tabCN PW Whatsapp Message` m
-                    where conversation_type = 'Group'
-                    and m.group_id = g.group_id
-                    and m.status = 'Received'
-                    and m.session = m2.session
-            ) as unread_count,
             exists (
                 select 1
                 from `tabCN PW Archived` ac 
@@ -127,7 +111,6 @@ def get_list(
                         and m3.session = m2.session)
                         {access_conditions["group"]}
                         {search_conditions["group"]}
-                        {unread_condition}
                  ORDER BY last_message_time DESC
             LIMIT %(limit)s;
             """
@@ -148,6 +131,8 @@ def get_list(
     list_with_time = [c for c in complete_list if c["last_message_time"]]
     list_with_time.sort(key=lambda x: x["last_message_time"] or 0, reverse=True)
     combined_list = list_with_time + list_without_time
+    for item in combined_list[:limit]:
+        item.setdefault("unread_count", 0)
     return combined_list[:limit]
 
 
@@ -314,17 +299,17 @@ def get_detail(chat_id: str, session: str):
     try:
         contact_doc = frappe.get_doc(doctype_name, chat_id)
     except frappe.DoesNotExistError:
-        return f"The document with ID '{chat_id}' does not exist in {doctype_name}."
+        return
     except Exception as e:
         frappe.log_error(message=str(e), title="Error in get_detail")
-        return "An unexpected error occurred while fetching the contact details."
+        return
 
     chat_assign_field = (
         "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
     )
 
     if not hasattr(contact_doc, chat_assign_field):
-        return f"The field '{chat_assign_field}' does not exist in the document."
+        return
 
     chat_access = any(
         child.user_assign == user
