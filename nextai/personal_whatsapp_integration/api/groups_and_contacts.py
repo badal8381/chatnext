@@ -180,57 +180,40 @@ def is_group_contact_access_available(chat_id: str, session: str):
 def archive_user(chat_id: str, session: str):
     if not is_group_contact_access_available(chat_id, session):
         raise frappe.PermissionError("You are not allowed to archive this user")
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
+    doctype_name = "CN PW Chat"
+    chat_doc = frappe.get_doc(doctype_name, {"chat_id": chat_id})
+    session_exists = any(
+        child.session_name == session for child in chat_doc.archived_by
+    )
+    if session_exists:
+        return "Session already exists in archived list"
     else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-
-        if session_exists:
-            return "Session already exists in archived list"
-        else:
-            url = f"/api/{session}/chats/{chat_id}/archive"
-            return waha_api_dispatcher("POST", url)
+        url = f"/api/{session}/chats/{chat_id}/archive"
+        return waha_api_dispatcher("POST", url)
 
 
 @frappe.whitelist()
 def unarchive_user(chat_id: str, session: str):
     if not is_group_contact_access_available(chat_id, session):
         raise frappe.PermissionError("You are not allowed to un archive this user")
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
+    doctype_name = "CN PW Chat"
+    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    session_exists = any(
+        child.session_name == session for child in chat_doc.archived_by
+    )
+    if session_exists:
+        url = f"/api/{session}/chats/{chat_id}/unarchive"
+        response = waha_api_dispatcher("POST", url)
+        return response
     else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-        if session_exists:
-            url = f"/api/{session}/chats/{chat_id}/unarchive"
-            response = waha_api_dispatcher("POST", url)
-            return response
-        else:
-            return "Session does not exists in archived list"
+        return "Session does not exists in archived list"
 
 
 @frappe.whitelist()
 def assign_user_to_contact(user: str, chat_id: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     contact_doc = frappe.get_doc(doctype_name, chat_id)
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     user_data = frappe.db.get_value("User", user, ["full_name"], as_dict=True)
     user_exists = False
     for row in getattr(contact_doc, chat_assign_field):
@@ -254,13 +237,9 @@ def assign_user_to_contact(user: str, chat_id: str):
 
 @frappe.whitelist()
 def un_assign_user_to_contact(user: str, chat_id: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     contact_doc = frappe.get_doc(doctype_name, chat_id)
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     user_exists = False
     for row in getattr(contact_doc, chat_assign_field):
         if row.user_assign == user:
@@ -286,9 +265,7 @@ def un_assign_user_to_contact(user: str, chat_id: str):
 
 @frappe.whitelist()
 def get_detail(chat_id: str, session: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
@@ -304,9 +281,7 @@ def get_detail(chat_id: str, session: str):
         frappe.log_error(message=str(e), title="Error in get_detail")
         return
 
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
 
     if not hasattr(contact_doc, chat_assign_field):
         return
@@ -331,10 +306,8 @@ def get_detail(chat_id: str, session: str):
 
 @frappe.whitelist()
 def Mark_as_read_conditional(chat_id: str, mark_as_read: bool):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
-    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    doctype_name = "CN PW Contact"
+    chat_doc = frappe.get_doc(doctype_name, {"chat_id": chat_id})
     chat_doc.mark_as_read = mark_as_read
     chat_doc.save()
     frappe.db.commit()
