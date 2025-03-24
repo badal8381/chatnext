@@ -1,4 +1,4 @@
-# Copyright (c) 2024, Hybrowlabs Technologies and Contributors
+# Copyright (c) 2025, Hybrowlabs Technologies and Contributors
 # See license.txt
 
 # import frappe

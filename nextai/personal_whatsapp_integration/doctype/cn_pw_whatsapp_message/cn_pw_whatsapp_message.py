@@ -12,9 +12,8 @@ from frappe.utils import now
 
 from nextai.api.webhook.personal_whatsapp import (
     save_contact_by_session,
-    contact_is_available,
-    group_is_available,
     save_group,
+    is_chat_available,
 )
 from nextai.personal_whatsapp_integration.api.groups_and_contacts import (
     is_group_contact_access_available,
@@ -62,11 +61,11 @@ class CNPWWhatsappMessage(Document):
 
     def before_save(self):
         if self.group_id:
-            if not group_is_available(self.group_id):
+            if not is_chat_available(self.group_id):
                 save_group(self.session, self.group_id)
             self.group_id = format_whatsapp_group_id(self.group_id)
         if self.user_id:
-            if not contact_is_available(self.user_id):
+            if not is_chat_available(self.user_id):
                 save_contact_by_session(self.user_id, self.session)
             self.user_id = format_whatsapp_id(self.user_id)
 

@@ -1,16 +1,18 @@
-# Copyright (c) 2024, Hybrowlabs Technologies and contributors
+# Copyright (c) 2025, Hybrowlabs Technologies and contributors
 # For license information, please see license.txt
+
 import json
 
 import frappe
 from frappe.model.document import Document
 
+from nextai.api.webhook.personal_whatsapp import save_contact_by_session
 from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_message.cn_pw_whatsapp_message import (
-    format_whatsapp_group_id,
-    format_whatsapp_id,
+	format_whatsapp_group_id,
+	format_whatsapp_id,
 )
 from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session import (
-    check_is_system_manager,
+	check_is_system_manager,
 )
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
@@ -29,7 +31,7 @@ def create_whatsapp_group(group_name: str, group_members: str, session_id: str):
     for participant in participants:
         new_participants.append({"id": format_whatsapp_id(participant)})
 
-    payload = json.dumps({"name": group_name, "participants": new_participants})
+    payload = json.dumps({"chat_name": group_name, "participants": new_participants})
 
     response = waha_api_dispatcher("POST", url, payload).json()
     group_id = format_whatsapp_group_id(response["gid"]["user"])
@@ -41,8 +43,8 @@ def create_whatsapp_group(group_name: str, group_members: str, session_id: str):
 def leave_whatsapp_group(group_id: str, session_id: str):
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
-    doctype_name = "CN PW Whatsapp Group"
-    group_doc = frappe.get_doc(doctype_name, group_id)
+    doctype_name = "CN PW Chat"
+    group_doc = frappe.get_doc(doctype_name, {"chat_id": group_id})
     if (
         is_system_manager
         or user == "Administrator"
@@ -55,3 +57,26 @@ def leave_whatsapp_group(group_id: str, session_id: str):
             return {"result": response}
     else:
         return "you dont have permission to do this"
+
+
+@frappe.whitelist()
+def create_whatsapp_contact(user_id: str, session: str):
+    if not frappe.db.exists("CN PW Chat", {"chat_id": user_id}):
+        save_contact_by_session(user_id, session)
+        return 1
+    return "Contact Already Exists"
+
+
+@frappe.whitelist()
+def get_whatsapp_contact(user_id: str, session: str):
+    url = f"/api/contacts/check-exists?phone={user_id}&session={session}"
+    response = waha_api_dispatcher("GET", url)
+    contact_data = response.json()
+    if contact_data["numberExists"]:
+        user_id = contact_data["chatId"]
+        url = f"/api/contacts?contactId={user_id}&session={session}"
+        response = waha_api_dispatcher("GET", url)
+        user_data = response.json()
+        return user_data
+    else:
+        return contact_data

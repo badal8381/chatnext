@@ -41,7 +41,7 @@ def handle_session_status_event(data):
             )
             doc.save(ignore_permissions=True)
         if data["me"]:
-            if not contact_is_available(data["me"]["id"]):
+            if not is_chat_available(data["me"]["id"]):
                 save_contact_by_session(data["me"]["id"], session_id)
             doc = frappe.get_doc(session_doctype, record_name)
             doc.update(
@@ -122,12 +122,13 @@ def save_contact_by_session(user_id, session):
     file_doc = get_profile_picture(session, user_id)
 
     data = {
-        "user_id": user_id,
-        "user_name": user_name,
+        "chat_id": user_id,
+        "chat_name": user_name,
         "profile_picture": file_doc.get("file_url") if file_doc else None,
+        "type": "Contact",
     }
 
-    doc = frappe.new_doc("CN PW Contact")
+    doc = frappe.new_doc("CN PW Chat")
     doc.update(data)
     doc.insert(ignore_permissions=True)
 
@@ -153,25 +154,21 @@ def save_group(session, group_id):
         members.append(tab)
 
     data = {
-        "group_id": group_id,
-        "group_name": group_name,
+        "chat_id": group_id,
+        "chat_name": group_name,
         "profile_picture": file_url,
         "members": members,
+        "type": "Group",
     }
 
-    doc = frappe.new_doc("CN PW Whatsapp Group")
+    doc = frappe.new_doc("CN PW Chat")
     doc.update(data)
     doc.insert(ignore_permissions=True)
 
 
-def contact_is_available(contact):
-    contact_exists = frappe.db.exists("CN PW Contact", {"user_id": contact})
+def is_chat_available(contact):
+    contact_exists = frappe.db.exists("CN PW Chat", {"chat_id": contact})
     return contact_exists
-
-
-def group_is_available(group_id):
-    group_exists = frappe.db.exists("CN PW Whatsapp Group", {"group_id": group_id})
-    return group_exists
 
 
 def save_message_and_contact_and_group(data, msg_type, user_id):
@@ -191,12 +188,12 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                 if msg_type == "Outgoing"
                 else _data.get("author")
             )
-            if not group_is_available(user_id):
+            if not is_chat_available(user_id):
                 save_group(session_id, user_id)
-            if not contact_is_available(author):
+            if not is_chat_available(author):
                 save_contact_by_session(author, session_id)
         elif user_id.endswith(user_suffix):
-            if not contact_is_available(user_id):
+            if not is_chat_available(user_id):
                 save_contact_by_session(user_id, session_id)
 
         ack_name = payload.get("ackName", "")
@@ -309,12 +306,7 @@ def handle_chat_archive(data):
     session = data["session"]
     payload = data["payload"]
     chat_id = payload["id"]
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
-    else:
-        return "chat id is not valid"
+    doctype_name = "CN PW Chat"
     chat_doc = frappe.get_doc(doctype_name, chat_id)
     session_exists = any(
         child.session_name == session for child in chat_doc.archived_by
