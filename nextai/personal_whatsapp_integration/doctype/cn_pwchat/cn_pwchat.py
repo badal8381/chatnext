@@ -15,7 +15,7 @@ from nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_w
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
 
-class CNPWWhatsappGroup(Document):
+class CNPWChat(Document):
     pass
 
 

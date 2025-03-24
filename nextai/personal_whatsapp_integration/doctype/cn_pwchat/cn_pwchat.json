@@ -1,35 +1,20 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:group_id",
+ "autoname": "field:chat_id",
  "creation": "2024-08-12 10:42:22.041793",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "group_id",
-  "group_name",
+  "chat_id",
+  "chat_name",
   "profile_picture",
   "mark_as_read",
   "members",
   "archived_by",
-  "group_assign_to"
+  "chat_assign_to"
  ],
  "fields": [
-  {
-   "fieldname": "group_id",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Group Id",
-   "reqd": 1,
-   "unique": 1
-  },
-  {
-   "fieldname": "group_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Group Name",
-   "reqd": 1
-  },
   {
    "fieldname": "members",
    "fieldtype": "Table",
@@ -48,24 +33,39 @@
    "label": "Profile Picture"
   },
   {
-   "fieldname": "group_assign_to",
-   "fieldtype": "Table",
-   "label": "Group Assign To",
-   "options": "CN PW Contact Access"
-  },
-  {
    "default": "1",
    "fieldname": "mark_as_read",
    "fieldtype": "Check",
    "label": "Mark As Read"
+  },
+  {
+   "fieldname": "chat_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Chat Id",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "chat_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Chat Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "chat_assign_to",
+   "fieldtype": "Table",
+   "label": "Chat Assign To",
+   "options": "CN PW Contact Access"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-17 17:42:54.298794",
+ "modified": "2025-03-24 19:19:20.480088",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
- "name": "CN PW Whatsapp Group",
+ "name": "CN PWChat",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
