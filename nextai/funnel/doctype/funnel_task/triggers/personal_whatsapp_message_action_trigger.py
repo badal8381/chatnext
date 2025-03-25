@@ -60,9 +60,9 @@ def trigger(
     doctype = "CN PW Whatsapp Message"
     doc = frappe.get_doc(doctype, docname)
     contact = doc.user_id
-    contact_deatils = frappe.get_doc("CN PW Contact", contact)
+    contact_deatils = frappe.get_doc("CN PW Chat", contact)
     group = doc.group_id
-    group_details = frappe.get_doc("CN PW Whatsapp Group", group)
+    group_details = frappe.get_doc("CN PW Chat", group)
     variables["doc"] = doc.as_dict()
     variables["contact"] = contact_deatils.as_dict()
     variables["group"] = group_details.as_dict()

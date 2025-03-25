@@ -179,7 +179,6 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     author = _data.get("author")
     quoted_msg_id = _data.get("quotedStanzaID")
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
-
         if user_id.endswith(group_suffix):
             author = (
                 frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
@@ -200,6 +199,26 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             if msg_type == "Outgoing"
             else received_status_map.get(ack_name, "Unknown")
         )
+        chat_doc = frappe.get_doc("CN PW Chat", user_id)
+        entry_found = False
+        filters = {"status": "Received"}
+
+        if user_id.endswith(user_suffix):
+            filters["user_id"] = user_id
+        elif user_id.endswith(group_suffix):
+            filters["group_id"] = user_id
+        unread_message_count = frappe.db.count("CN PW Whatsapp Message", filters)
+        for entry in chat_doc.unread_count:
+            if entry.session == session_id:
+                entry.unread_count = unread_message_count
+                entry_found = True
+                break
+        if not entry_found:
+            new_entry = {
+                "unread_count": unread_message_count,
+                "session": session_id,
+            }
+            chat_doc.append("unread_count", new_entry)
 
         doc = frappe.new_doc("CN PW Whatsapp Message")
         doc.update(
@@ -248,6 +267,8 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             }
         elif _data["type"] == "e2e_notification":
             return
+        chat_doc.save(ignore_permissions=True)
+        frappe.db.commit()
         doc.update(message_data)
         doc.insert(ignore_permissions=True)
 
