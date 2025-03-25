@@ -40,5 +40,4 @@ def personal_whatsapp_create_group(action_node, variables):
     group_id = format_whatsapp_group_id(res["gid"]["user"])
 
     variables["group_id"] = group_id
-
     return {"result": group_id}

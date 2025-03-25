@@ -142,6 +142,8 @@ def save_group(session, group_id):
     file_doc = get_profile_picture(session, group_id)
     if file_doc:
         file_url = file_doc.file_url
+        print("...............................................................")
+        print(group_data)
     group_name = (
         group_data.get("name")
         if group_data.get("name")
@@ -160,7 +162,6 @@ def save_group(session, group_id):
         "members": members,
         "type": "Group",
     }
-
     doc = frappe.new_doc("CN PW Chat")
     doc.update(data)
     doc.insert(ignore_permissions=True)
@@ -334,7 +335,6 @@ def handle_chat_archive(data):
 # nextai.api.webhook.personal_whatsapp.handle
 @frappe.whitelist(allow_guest=True)
 def handle(**kwargs):
-    print(json.dumps(kwargs, indent=2))
     try:
         log = frappe.new_doc("CN PW Webhook Log")
         log.update({"payload": json.dumps(kwargs, indent=2)})

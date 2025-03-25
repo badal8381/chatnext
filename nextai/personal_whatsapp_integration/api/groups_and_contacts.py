@@ -137,20 +137,15 @@ def get_list(
 
 
 def is_group_contact_access_available(chat_id: str, session: str):
-    conversation_type = "Group" if chat_id.endswith("@g.us") else "Personal"
-    doctype = (
-        "CN PW Whatsapp Group" if conversation_type == "Group" else "CN PW Contact"
-    )
+    doctype = "CN PW Chat"
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
     try:
-        contact_doc = frappe.get_doc(doctype, chat_id)
+        contact_doc = frappe.get_doc(doctype, {"chat_id": chat_id})
     except frappe.DoesNotExistError:
         return f"{doctype} with ID {chat_id} does not exist"
 
-    chat_assign_field = (
-        "group_assign_to" if conversation_type == "Group" else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     chat_access = any(
         child.user_assign == user for child in getattr(contact_doc, chat_assign_field)
     )
@@ -306,7 +301,7 @@ def get_detail(chat_id: str, session: str):
 
 @frappe.whitelist()
 def Mark_as_read_conditional(chat_id: str, mark_as_read: bool):
-    doctype_name = "CN PW Contact"
+    doctype_name = "CN PW Chat"
     chat_doc = frappe.get_doc(doctype_name, {"chat_id": chat_id})
     chat_doc.mark_as_read = mark_as_read
     chat_doc.save()
