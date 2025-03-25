@@ -13,7 +13,9 @@
   "mark_as_read",
   "members",
   "archived_by",
-  "chat_assign_to"
+  "chat_assign_to",
+  "unread_count",
+  "last_message"
  ],
  "fields": [
   {
@@ -66,11 +68,23 @@
    "label": "Type",
    "options": "Group\nContact",
    "reqd": 1
+  },
+  {
+   "fieldname": "unread_count",
+   "fieldtype": "Table",
+   "label": "Unread Count",
+   "options": "CN PW Unread Count"
+  },
+  {
+   "fieldname": "last_message",
+   "fieldtype": "Table",
+   "label": "Last Message",
+   "options": "CN PW Last Message"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-24 21:12:07.021743",
+ "modified": "2025-03-25 23:01:55.062943",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
  "name": "CN PW Chat",

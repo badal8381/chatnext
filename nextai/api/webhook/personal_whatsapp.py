@@ -112,7 +112,6 @@ def get_profile_picture(session: str, chat_id: str):
 def save_contact_by_session(user_id, session):
     if not user_id:
         return
-
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
@@ -134,21 +133,19 @@ def save_contact_by_session(user_id, session):
 
 
 def save_group(session, group_id):
+    if not group_id:
+        return
     url = f"/api/{session}/groups/{group_id}"
     response = waha_api_dispatcher("GET", url)
     group_data = response.json()
     participants = []
     file_url = None
     file_doc = get_profile_picture(session, group_id)
+    group_name = group_data.get("name")
     if file_doc:
         file_url = file_doc.file_url
-        print("...............................................................")
-        print(group_data)
-    group_name = (
-        group_data.get("name")
-        if group_data.get("name")
-        else group_data["groupMetadata"]["subject"]
-    )
+    if not group_name:
+        group_name = group_name = group_data.get("groupMetadata", {}).get("subject")
     members = []
 
     for participant in participants:
@@ -225,7 +222,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                     "quoted_message_id": quoted_msg_id,
                 }
             )
-
+        message_data = None
         if _data["type"] == "chat":
             message_data = {
                 "body": payload["body"],
@@ -335,6 +332,7 @@ def handle_chat_archive(data):
 # nextai.api.webhook.personal_whatsapp.handle
 @frappe.whitelist(allow_guest=True)
 def handle(**kwargs):
+    print(kwargs)
     try:
         log = frappe.new_doc("CN PW Webhook Log")
         log.update({"payload": json.dumps(kwargs, indent=2)})
