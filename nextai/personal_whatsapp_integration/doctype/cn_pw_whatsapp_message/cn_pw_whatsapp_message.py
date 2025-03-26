@@ -15,6 +15,7 @@ from nextai.api.webhook.personal_whatsapp import (
     save_group,
     is_chat_available,
     update_unread_count,
+    update_last_message,
 )
 from nextai.personal_whatsapp_integration.api.groups_and_contacts import (
     is_group_contact_access_available,
@@ -228,6 +229,7 @@ def send_personal_whatsapp_message(chat_id: str, session_id: str, body: str):
     doc.update(message_data)
     doc.insert(ignore_permissions=True)
     doc.send()
+    update_last_message(chat_id, session_id, "Text", "Outgoing", body)
     return True
 
 

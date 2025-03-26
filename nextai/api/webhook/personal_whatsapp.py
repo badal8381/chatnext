@@ -199,14 +199,9 @@ def update_last_message(
     chat_id,
     session_id,
     message_type,
+    send_type,
     message_body=None,
 ):
-    print(
-        chat_id,
-        session_id,
-        message_type,
-        message_body,
-    )
     chat_doc = frappe.get_doc("CN PW Chat", chat_id)
     message_time = now()
     entry_found = False
@@ -215,6 +210,7 @@ def update_last_message(
             entry.message_type = message_type
             entry.message_body = message_body
             entry.message_time = message_time
+            entry.type = send_type
             entry_found = True
             break
     if not entry_found:
@@ -223,6 +219,7 @@ def update_last_message(
             "message_type": message_type,
             "message_body": message_body,
             "message_time": message_time,
+            "type": send_type,
         }
         chat_doc.append("last_message", new_entry)
     chat_doc.save(ignore_permissions=True)
@@ -315,6 +312,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             user_id,
             session_id,
             "Text" if _data["type"] == "chat" else _data["type"].capitalize(),
+            msg_type,
             payload["body"] if _data["type"] == "chat" else None,
         )
 
