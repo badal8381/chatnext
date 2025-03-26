@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 
 import frappe
 import requests
+from frappe.utils import now
 
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
@@ -169,15 +170,15 @@ def is_chat_available(contact):
     return contact_exists
 
 
-def update_unread_count(user_id, session_id):
-    chat_doc = frappe.get_doc("CN PW Chat", user_id)
+def update_unread_count(chat_id, session_id):
+    chat_doc = frappe.get_doc("CN PW Chat", chat_id)
     entry_found = False
     filters = {"status": "Received"}
 
-    if user_id.endswith("@c.us"):
-        filters["user_id"] = user_id
-    elif user_id.endswith("@g.us"):
-        filters["group_id"] = user_id
+    if chat_id.endswith("@c.us"):
+        filters["user_id"] = chat_id
+    elif chat_id.endswith("@g.us"):
+        filters["group_id"] = chat_id
     unread_message_count = frappe.db.count("CN PW Whatsapp Message", filters)
     for entry in chat_doc.unread_count:
         if entry.session == session_id:
@@ -190,6 +191,40 @@ def update_unread_count(user_id, session_id):
             "session": session_id,
         }
         chat_doc.append("unread_count", new_entry)
+    chat_doc.save(ignore_permissions=True)
+    frappe.db.commit()
+
+
+def update_last_message(
+    chat_id,
+    session_id,
+    message_type,
+    message_body=None,
+):
+    print(
+        chat_id,
+        session_id,
+        message_type,
+        message_body,
+    )
+    chat_doc = frappe.get_doc("CN PW Chat", chat_id)
+    message_time = now()
+    entry_found = False
+    for entry in chat_doc.last_message:
+        if entry.session == session_id:
+            entry.message_type = message_type
+            entry.message_body = message_body
+            entry.message_time = message_time
+            entry_found = True
+            break
+    if not entry_found:
+        new_entry = {
+            "session": session_id,
+            "message_type": message_type,
+            "message_body": message_body,
+            "message_time": message_time,
+        }
+        chat_doc.append("last_message", new_entry)
     chat_doc.save(ignore_permissions=True)
     frappe.db.commit()
 
@@ -272,9 +307,16 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             }
         elif _data["type"] == "e2e_notification":
             return
+
         doc.update(message_data)
         doc.insert(ignore_permissions=True)
         update_unread_count(user_id, session_id)
+        update_last_message(
+            user_id,
+            session_id,
+            "Text" if _data["type"] == "chat" else _data["type"].capitalize(),
+            payload["body"] if _data["type"] == "chat" else None,
+        )
 
 
 def handle_message_event(data):
