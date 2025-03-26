@@ -14,6 +14,7 @@ from nextai.api.webhook.personal_whatsapp import (
     save_contact_by_session,
     save_group,
     is_chat_available,
+    update_unread_count,
 )
 from nextai.personal_whatsapp_integration.api.groups_and_contacts import (
     is_group_contact_access_available,
@@ -254,6 +255,7 @@ def mark_as_seen(name: str, session_id: str):
     waha_api_dispatcher("POST", url, data)
     message_doc.status = "Seen"
     message_doc.save(ignore_permissions=True)
+    update_unread_count(chat_id, message_doc.session)
     return True
 
 
