@@ -4,6 +4,7 @@ import './fixes/capture'
 import { addOCRMenuItem } from './ocr'
 import { get_chatnext_assistant_action_list } from './chatnext_assistant_action_list'
 import "./frappe/ui/form/controls/form_builder"
+import "./frappe/model/model"
 
 frappe.provide('frappe.search')
 

@@ -5,6 +5,7 @@ model.data_fieldtypes = (
     "Currency",
     "Int",
     "Form Builder",
+    # "Dynamic Form"
     "Long Int",
     "Float",
     "Percent",
