@@ -2,7 +2,7 @@ frappe.ui.form.ControlFormBuilder = class ControlFormBuilder extends frappe.ui.f
   make_input() {
     if (this.editor) return;
     this.load_lib().then(() => this.make_ace_editor());
-    this.$wrapper.prepend(`<div class=\"form-builder\"></div>
+    this.$wrapper.find(`.clearfix`).after(`<div class=\"form-builder\"></div>
      <div class="w-100 d-flex justify-content-end">
 <button id="collpse-btn" class="btn btn-default btn-xs btn-edit my-5 px-5">
   ${__("Edit")} ${frappe.utils.icon("edit")}

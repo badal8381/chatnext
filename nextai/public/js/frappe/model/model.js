@@ -13,7 +13,7 @@ $.extend(frappe.model, {
 		"Date",
 		"Datetime",
 		"Duration",
-    // "Dynamic Form",
+    "Dynamic Form",
 		"Dynamic Link",
 		"Float",
     "Form Builder",

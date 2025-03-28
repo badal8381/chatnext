@@ -24,6 +24,7 @@ Data
 Date
 Datetime
 Duration
+Dynamic Form
 Dynamic Link
 Float
 Fold

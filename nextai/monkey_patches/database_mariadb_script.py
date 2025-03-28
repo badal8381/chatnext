@@ -39,7 +39,7 @@ def setup_type_map(self):
 			"Autocomplete": ("varchar", self.VARCHAR_LEN),
 			"JSON": ("json", ""),
 			"Form Builder": ("json", ""),
-			# "Dynamic Form": ("json", ""),
+			"Dynamic Form": ("json", ""),
 		}
 
 MariaDBDatabase.setup_type_map = setup_type_map
