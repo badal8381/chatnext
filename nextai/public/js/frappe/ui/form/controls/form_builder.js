@@ -12,14 +12,12 @@ frappe.ui.form.ControlFormBuilder = class ControlFormBuilder extends frappe.ui.f
 `);
     this.$wrapper.find(".control-input-wrapper").addClass("d-none");
 
-
     this.$wrapper.find("#collpse-btn").click(() => {
       this.$wrapper.find(".control-input-wrapper").toggleClass("d-none");
     })
     const form_builder = this.$wrapper.find(".form-builder");
     window.Formio.builder(form_builder.get(0), JSON.parse(this.value || '{}')).then((builder_instance) => {
       builder_instance.on("change", (f) => {
-        console.log("changed", f);
         this.set_value(JSON.stringify(f, null, 2));
       })
     });
