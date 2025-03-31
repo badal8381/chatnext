@@ -20,35 +20,55 @@ def get_list(
     session: str,
     limit: int = 10,
     search: str = None,
-    order_by: OrderBy = OrderBy.ALL.value,
+    order_by: str = OrderBy.ALL.value,
+    is_archived: bool = False,
 ):
-    filters = {"session": session}
+    user = frappe.session.user
+    query_data = {
+        "session": session,
+        "user": user,
+        "limit": limit,
+        "search": f"%{search}%" if search else None,
+    }
 
+    is_system_manager = check_is_system_manager(user)
+    session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
+    full_access = any(
+        child.user_assign == user and child.all_access
+        for child in session_doc.session_assign_to
+    )
+
+    type_filter = ""
+    if order_by == OrderBy.CONTACTS.value:
+        type_filter = "AND c.type = 'Contact'"
+    elif order_by == OrderBy.GROUPS.value:
+        type_filter = "AND c.type = 'Group'"
+    elif order_by == OrderBy.UNANSWERED.value:
+        type_filter = "AND uc.unread_count > 0"
+
+    access_conditions = ""
+    if not (is_system_manager or user == "Administrator" or full_access):
+        access_conditions = "LEFT JOIN `tabCN PW Contact Access` ca ON ca.parent = c.name AND ca.user_assign = %(user)s WHERE ca.user_assign = %(user)s"
+
+    search_conditions = ""
     if search:
-        filters.update(
-            {
-                "chat_id": ["like", f"%{search}%"],
-                "chat_name": ["like", f"%{search}%"],
-            }
+        search_conditions = (
+            "AND (c.chat_id LIKE %(search)s OR c.chat_name LIKE %(search)s)"
         )
+    archived_filter = ""
+    if is_archived:
+        archived_filter = "AND ar.session_name IS NOT NULL"
+    else:
+        archived_filter = "AND ar.session_name IS NULL"
 
-    if order_by == "Contacts":
-        filters["type"] = "Contact"
-    elif order_by == "Groups":
-        filters["type"] = "Groups"
-    elif order_by == "Un Answered":
-        return frappe.get_all(
-            "CN PW Unread Count",
-            filters={"unread_count": (">", 0)},
-        )
-
-    query = """
+    query = f"""
         SELECT 
             c.name, 
             c.chat_id, 
             c.chat_name,
             c.mark_as_read, 
             c.profile_picture,
+            c.type as type,
             COALESCE(uc.unread_count, 0) AS unread_count,
             lm.message_type AS last_message_type,
             lm.message_body AS last_message_body,
@@ -62,13 +82,14 @@ def get_list(
             ON lm.parent = c.name AND lm.session = %(session)s
         LEFT JOIN `tabCN PW Archived` ar
             ON ar.parent = c.name AND ar.session_name = %(session)s
-        GROUP BY c.name
+        {access_conditions}
+        WHERE 1=1 {search_conditions} {archived_filter} {type_filter}
+        GROUP BY c.name 
         ORDER BY lm.message_time DESC, c.modified DESC
         LIMIT %(limit)s;
     """
 
-    data = frappe.db.sql(query, {"limit": limit, "session": session}, as_dict=True)
-
+    data = frappe.db.sql(query, query_data, as_dict=True)
     return data
 
 
