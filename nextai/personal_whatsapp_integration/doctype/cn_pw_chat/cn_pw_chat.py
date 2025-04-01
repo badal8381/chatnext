@@ -26,14 +26,16 @@ def create_whatsapp_group(group_name: str, group_members: str, session_id: str):
     url = f"/api/{session_id}/groups"
 
     participants = json.loads(group_members)
-
+    print(group_members, group_name, session_id)
     new_participants = []
     for participant in participants:
         new_participants.append({"id": format_whatsapp_id(participant)})
 
-    payload = json.dumps({"chat_name": group_name, "participants": new_participants})
+    payload = json.dumps({"name": group_name, "participants": new_participants})
 
-    response = waha_api_dispatcher("POST", url, payload).json()
+    response = waha_api_dispatcher("POST", url, payload)
+    if response is not None:
+        response = response.json()
     group_id = format_whatsapp_group_id(response["gid"]["user"])
 
     return {"result": group_id}
