@@ -18,16 +18,19 @@ class OrderBy(Enum):
 @frappe.whitelist()
 def get_list(
     session: str,
+    offset: int = 0,
     limit: int = 10,
     search: str = None,
     order_by: str = OrderBy.ALL.value,
     is_archived: bool = False,
+    create_new_groups: bool = False,
 ):
     user = frappe.session.user
     query_data = {
         "session": session,
         "user": user,
         "limit": limit,
+        "offset": offset,
         "search": f"%{search}%" if search else None,
     }
 
@@ -39,7 +42,7 @@ def get_list(
     )
 
     type_filter = ""
-    if order_by == OrderBy.CONTACTS.value:
+    if order_by == OrderBy.CONTACTS.value or create_new_groups:
         type_filter = "AND c.type = 'Contact'"
     elif order_by == OrderBy.GROUPS.value:
         type_filter = "AND c.type = 'Group'"
@@ -59,7 +62,7 @@ def get_list(
     if is_archived:
         archived_filter = "AND ar.session_name IS NOT NULL"
     else:
-        archived_filter = "AND ar.session_name IS NULL"
+        archived_filter = ""
 
     query = f"""
         SELECT 
@@ -83,10 +86,10 @@ def get_list(
         LEFT JOIN `tabCN PW Archived` ar
             ON ar.parent = c.name AND ar.session_name = %(session)s
         {access_conditions}
-        WHERE 1=1 {search_conditions} {archived_filter} {type_filter}
+        WHERE 1=1 {search_conditions} {type_filter} {archived_filter}
         GROUP BY c.name 
         ORDER BY lm.message_time DESC, c.modified DESC
-        LIMIT %(limit)s;
+        LIMIT %(limit)s OFFSET %(offset)s;
     """
 
     data = frappe.db.sql(query, query_data, as_dict=True)
