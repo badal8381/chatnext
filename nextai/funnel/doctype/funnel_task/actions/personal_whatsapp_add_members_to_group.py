@@ -29,7 +29,7 @@ def personal_whatsapp_add_members_to_group(action_node, variables):
     payload = json.dumps({"participants": participants})
 
     waha_api_dispatcher("POST", url, payload).json()
-    group_doc = frappe.get_doc("CN PW Whatsapp Group", group_id)
+    group_doc = frappe.get_doc("CN PW Chat", {"chat_id": group_id})
     for user in member_list:
         new_member = group_doc.append("members", {})
         new_member.user = user

@@ -19,8 +19,8 @@ def personal_whatsapp_send_message(action_node, variables):
 
     session_id = format_with_variables(session_id, variables)
     body = format_with_variables(body, variables)
-    user_id = frappe.db.get_value(
-        "CN PW Whatsapp Session", {"session_id": session_id}, "user_id"
+    user_id = frappe.get_value(
+        "CN PW Whatsapp Session", {"name": session_id}, "user_id"
     )
     doc = frappe.new_doc("CN PW Whatsapp Message")
     doc.update(
@@ -32,7 +32,7 @@ def personal_whatsapp_send_message(action_node, variables):
             "message_type": "Text",
         }
     )
-
+    group_id = None
     if node_data["conversation_type"] == "personal":
         user_id = format_with_variables(node_data["user_id"], variables)
         user_id = format_whatsapp_id(user_id)

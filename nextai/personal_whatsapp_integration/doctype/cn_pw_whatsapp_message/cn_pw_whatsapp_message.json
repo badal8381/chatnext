@@ -52,14 +52,14 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Contact Id",
-   "options": "CN PW Contact",
+   "options": "CN PW Chat",
    "reqd": 1
   },
   {
    "fieldname": "group_id",
    "fieldtype": "Link",
    "label": "Group Id",
-   "options": "CN PW Whatsapp Group"
+   "options": "CN PW Chat"
   },
   {
    "fieldname": "message_id",

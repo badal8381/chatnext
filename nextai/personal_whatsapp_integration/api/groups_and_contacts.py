@@ -18,139 +18,94 @@ class OrderBy(Enum):
 @frappe.whitelist()
 def get_list(
     session: str,
+    offset: int = 0,
     limit: int = 10,
     search: str = None,
-    order_by: OrderBy = OrderBy.ALL.value,
+    order_by: str = OrderBy.ALL.value,
+    is_archived: bool = False,
+    create_new_groups: bool = False,
 ):
     user = frappe.session.user
-    is_system_manager = check_is_system_manager(user)
     query_data = {
         "session": session,
         "user": user,
         "limit": limit,
+        "offset": offset,
         "search": f"%{search}%" if search else None,
     }
+
+    is_system_manager = check_is_system_manager(user)
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
     full_access = any(
-        child.user_assign == user and child.all_access == True
+        child.user_assign == user and child.all_access
         for child in session_doc.session_assign_to
     )
 
-    access_conditions = {
-        "contact": (
-            "left join `tabCN PW Contact Access` ca on ca.parent = c.name and ca.user_assign = %(user)s where ca.user_assign = %(user)s"
-            if not (is_system_manager or user == "Administrator" or full_access)
-            else ""
-        ),
-        "group": (
-            " left join `tabCN PW Contact Access` ca on ca.parent = g.group_id and ca.user_assign = %(user)s where ca.user_assign = %(user)s "
-            if not (is_system_manager or user == "Administrator" or full_access)
-            else ""
-        ),
-    }
-    # unread_condition = (
-    #     "HAVING unread_count > 0" if order_by == OrderBy.UNANSWERED.value else ""
-    # )
+    type_filter = ""
+    if order_by == OrderBy.CONTACTS.value or create_new_groups:
+        type_filter = "AND c.type = 'Contact'"
+    elif order_by == OrderBy.GROUPS.value:
+        type_filter = "AND c.type = 'Group'"
+    elif order_by == OrderBy.UNANSWERED.value:
+        type_filter = "AND uc.unread_count > 0"
 
-    search_conditions = {
-        "contact": (
-            "AND (c.user_id LIKE %(search)s OR c.user_name LIKE %(search)s)"
-            if search
-            else ""
-        ),
-        "group": "AND (g.group_name LIKE %(search)s)" if search else "",
-    }
-    contact_list_sql = f"""
-        select 
+    access_conditions = ""
+    if not (is_system_manager or user == "Administrator" or full_access):
+        access_conditions = "LEFT JOIN `tabCN PW Contact Access` ca ON ca.parent = c.name AND ca.user_assign = %(user)s WHERE ca.user_assign = %(user)s"
+
+    search_conditions = ""
+    if search:
+        search_conditions = (
+            "AND (c.chat_id LIKE %(search)s OR c.chat_name LIKE %(search)s)"
+        )
+    archived_filter = ""
+    if is_archived:
+        archived_filter = "AND ar.session_name IS NOT NULL"
+    else:
+        archived_filter = ""
+
+    query = f"""
+        SELECT 
             c.name, 
-            c.user_id, 
-            c.user_name,
+            c.chat_id, 
+            c.chat_name,
             c.mark_as_read, 
-            c.profile_picture, 
-            body as last_message, 
-            m2.creation as last_message_time, 
-            'contact' as type, 
-            message_type,
-            exists (
-                select 1
-                from `tabCN PW Archived` ac 
-                where ac.session_name = %(session)s
-                and ac.parent = c.user_id
-            ) as is_archived
-        from 
-            `tabCN PW Contact` c
-        left join  
-            `tabCN PW Whatsapp Message` m2 
-            on m2.user_id = c.user_id
-            and m2.session = %(session)s
-            and m2.creation = (
-                select max(m3.creation) 
-                from `tabCN PW Whatsapp Message` m3 
-                where conversation_type = 'Personal'
-                and m3.user_id = c.user_id
-                and m3.session = m2.session
-            )
-            {access_conditions["contact"]}
-            {search_conditions["contact"]}
-            ORDER BY last_message_time DESC
-        LIMIT %(limit)s;
-        """
-    group_list_sql = f"""
-            select g.name, g.group_id, g.group_name,g.mark_as_read,g.profile_picture, body as last_message, m2.creation as last_message_time, 'group' as type,message_type,
-            exists (
-                select 1
-                from `tabCN PW Archived` ac 
-                where ac.session_name = %(session)s
-                and ac.parent = g.group_id
-            ) as is_archived
-            from `tabCN PW Whatsapp Group` g
-                left join  `tabCN PW Whatsapp Message` m2 on m2.group_id = g.group_id
-                and session = %(session)s
-                        and m2.creation = (select max(m3.creation) from `tabCN PW Whatsapp Message` m3 where conversation_type = 'Group'
-                        and m3.group_id = g.group_id
-                        and m3.session = m2.session)
-                        {access_conditions["group"]}
-                        {search_conditions["group"]}
-                 ORDER BY last_message_time DESC
-            LIMIT %(limit)s;
-            """
-    contact_list = (
-        frappe.db.sql(contact_list_sql, values=query_data, as_dict=True)
-        if order_by
-        in {OrderBy.CONTACTS.value, OrderBy.ALL.value, OrderBy.UNANSWERED.value}
-        else []
-    )
-    group_list = (
-        frappe.db.sql(group_list_sql, values=query_data, as_dict=1)
-        if order_by
-        in {OrderBy.GROUPS.value, OrderBy.ALL.value, OrderBy.UNANSWERED.value}
-        else []
-    )
-    complete_list = contact_list + group_list
-    list_without_time = [c for c in complete_list if not c["last_message_time"]]
-    list_with_time = [c for c in complete_list if c["last_message_time"]]
-    list_with_time.sort(key=lambda x: x["last_message_time"] or 0, reverse=True)
-    combined_list = list_with_time + list_without_time
-    for item in combined_list[:limit]:
-        item.setdefault("unread_count", 0)
-    return combined_list[:limit]
+            c.profile_picture,
+            c.type as type,
+            COALESCE(uc.unread_count, 0) AS unread_count,
+            lm.message_type AS last_message_type,
+            lm.message_body AS last_message_body,
+            lm.message_time AS last_message_time,
+            lm.type AS last_message_category,
+            IF(ar.session_name IS NOT NULL, TRUE, FALSE) AS is_archived
+        FROM `tabCN PW Chat` c
+        LEFT JOIN `tabCN PW Unread Count` uc 
+            ON uc.parent = c.name AND uc.session = %(session)s
+        LEFT JOIN `tabCN PW Last Message` lm 
+            ON lm.parent = c.name AND lm.session = %(session)s
+        LEFT JOIN `tabCN PW Archived` ar
+            ON ar.parent = c.name AND ar.session_name = %(session)s
+        {access_conditions}
+        WHERE 1=1 {search_conditions} {type_filter} {archived_filter}
+        GROUP BY c.name 
+        ORDER BY lm.message_time DESC, c.modified DESC
+        LIMIT %(limit)s OFFSET %(offset)s;
+    """
+
+    data = frappe.db.sql(query, query_data, as_dict=True)
+    return data
 
 
 def is_group_contact_access_available(chat_id: str, session: str):
-    conversation_type = "Group" if chat_id.endswith("@g.us") else "Personal"
-    doctype = (
-        "CN PW Whatsapp Group" if conversation_type == "Group" else "CN PW Contact"
-    )
+    doctype = "CN PW Chat"
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
     try:
-        contact_doc = frappe.get_doc(doctype, chat_id)
+        contact_doc = frappe.get_doc(doctype, {"chat_id": chat_id})
     except frappe.DoesNotExistError:
         return f"{doctype} with ID {chat_id} does not exist"
 
-    chat_assign_field = (
-        "group_assign_to" if conversation_type == "Group" else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     chat_access = any(
         child.user_assign == user for child in getattr(contact_doc, chat_assign_field)
     )
@@ -180,57 +135,40 @@ def is_group_contact_access_available(chat_id: str, session: str):
 def archive_user(chat_id: str, session: str):
     if not is_group_contact_access_available(chat_id, session):
         raise frappe.PermissionError("You are not allowed to archive this user")
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
+    doctype_name = "CN PW Chat"
+    chat_doc = frappe.get_doc(doctype_name, {"chat_id": chat_id})
+    session_exists = any(
+        child.session_name == session for child in chat_doc.archived_by
+    )
+    if session_exists:
+        return "Session already exists in archived list"
     else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-
-        if session_exists:
-            return "Session already exists in archived list"
-        else:
-            url = f"/api/{session}/chats/{chat_id}/archive"
-            return waha_api_dispatcher("POST", url)
+        url = f"/api/{session}/chats/{chat_id}/archive"
+        return waha_api_dispatcher("POST", url)
 
 
 @frappe.whitelist()
 def unarchive_user(chat_id: str, session: str):
     if not is_group_contact_access_available(chat_id, session):
         raise frappe.PermissionError("You are not allowed to un archive this user")
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
+    doctype_name = "CN PW Chat"
+    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    session_exists = any(
+        child.session_name == session for child in chat_doc.archived_by
+    )
+    if session_exists:
+        url = f"/api/{session}/chats/{chat_id}/unarchive"
+        response = waha_api_dispatcher("POST", url)
+        return response
     else:
-        return "chat id is not valid"
-    if doctype_name:
-        chat_doc = frappe.get_doc(doctype_name, chat_id)
-        session_exists = any(
-            child.session_name == session for child in chat_doc.archived_by
-        )
-        if session_exists:
-            url = f"/api/{session}/chats/{chat_id}/unarchive"
-            response = waha_api_dispatcher("POST", url)
-            return response
-        else:
-            return "Session does not exists in archived list"
+        return "Session does not exists in archived list"
 
 
 @frappe.whitelist()
 def assign_user_to_contact(user: str, chat_id: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     contact_doc = frappe.get_doc(doctype_name, chat_id)
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     user_data = frappe.db.get_value("User", user, ["full_name"], as_dict=True)
     user_exists = False
     for row in getattr(contact_doc, chat_assign_field):
@@ -254,13 +192,9 @@ def assign_user_to_contact(user: str, chat_id: str):
 
 @frappe.whitelist()
 def un_assign_user_to_contact(user: str, chat_id: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     contact_doc = frappe.get_doc(doctype_name, chat_id)
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
     user_exists = False
     for row in getattr(contact_doc, chat_assign_field):
         if row.user_assign == user:
@@ -286,9 +220,7 @@ def un_assign_user_to_contact(user: str, chat_id: str):
 
 @frappe.whitelist()
 def get_detail(chat_id: str, session: str):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
+    doctype_name = "CN PW Chat"
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
     session_doc = frappe.get_doc("CN PW Whatsapp Session", session)
@@ -304,9 +236,7 @@ def get_detail(chat_id: str, session: str):
         frappe.log_error(message=str(e), title="Error in get_detail")
         return
 
-    chat_assign_field = (
-        "group_assign_to" if chat_id.endswith("@g.us") else "contact_assign_to"
-    )
+    chat_assign_field = "chat_assign_to"
 
     if not hasattr(contact_doc, chat_assign_field):
         return
@@ -331,10 +261,8 @@ def get_detail(chat_id: str, session: str):
 
 @frappe.whitelist()
 def Mark_as_read_conditional(chat_id: str, mark_as_read: bool):
-    doctype_name = (
-        "CN PW Whatsapp Group" if chat_id.endswith("@g.us") else "CN PW Contact"
-    )
-    chat_doc = frappe.get_doc(doctype_name, chat_id)
+    doctype_name = "CN PW Chat"
+    chat_doc = frappe.get_doc(doctype_name, {"chat_id": chat_id})
     chat_doc.mark_as_read = mark_as_read
     chat_doc.save()
     frappe.db.commit()

@@ -1,34 +1,48 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:group_id",
+ "autoname": "field:chat_id",
  "creation": "2024-08-12 10:42:22.041793",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "group_id",
-  "group_name",
+  "chat_id",
+  "chat_name",
+  "type",
   "profile_picture",
   "mark_as_read",
   "members",
   "archived_by",
-  "group_assign_to"
+  "chat_assign_to",
+  "unread_count",
+  "last_message"
  ],
  "fields": [
   {
-   "fieldname": "group_id",
+   "fieldname": "chat_id",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Group Id",
+   "label": "Chat Id",
    "reqd": 1,
    "unique": 1
   },
   {
-   "fieldname": "group_name",
+   "fieldname": "chat_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Group Name",
+   "label": "Chat Name",
    "reqd": 1
+  },
+  {
+   "fieldname": "profile_picture",
+   "fieldtype": "Data",
+   "label": "Profile Picture"
+  },
+  {
+   "default": "1",
+   "fieldname": "mark_as_read",
+   "fieldtype": "Check",
+   "label": "Mark As Read"
   },
   {
    "fieldname": "members",
@@ -43,29 +57,37 @@
    "options": "CN PW Archived"
   },
   {
-   "fieldname": "profile_picture",
-   "fieldtype": "Data",
-   "label": "Profile Picture"
-  },
-  {
-   "fieldname": "group_assign_to",
+   "fieldname": "chat_assign_to",
    "fieldtype": "Table",
-   "label": "Group Assign To",
+   "label": "Chat Assign To",
    "options": "CN PW Contact Access"
   },
   {
-   "default": "1",
-   "fieldname": "mark_as_read",
-   "fieldtype": "Check",
-   "label": "Mark As Read"
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Group\nContact",
+   "reqd": 1
+  },
+  {
+   "fieldname": "unread_count",
+   "fieldtype": "Table",
+   "label": "Unread Count",
+   "options": "CN PW Unread Count"
+  },
+  {
+   "fieldname": "last_message",
+   "fieldtype": "Table",
+   "label": "Last Message",
+   "options": "CN PW Last Message"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-17 17:42:54.298794",
+ "modified": "2025-03-25 23:01:55.062943",
  "modified_by": "Administrator",
  "module": "Personal Whatsapp Integration",
- "name": "CN PW Whatsapp Group",
+ "name": "CN PW Chat",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

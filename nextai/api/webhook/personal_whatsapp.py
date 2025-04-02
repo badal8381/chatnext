@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 
 import frappe
 import requests
+from frappe.utils import now
 
 from nextai.personal_whatsapp_integration.doctype.utils import waha_api_dispatcher
 
@@ -41,7 +42,7 @@ def handle_session_status_event(data):
             )
             doc.save(ignore_permissions=True)
         if data["me"]:
-            if not contact_is_available(data["me"]["id"]):
+            if not is_chat_available(data["me"]["id"]):
                 save_contact_by_session(data["me"]["id"], session_id)
             doc = frappe.get_doc(session_doctype, record_name)
             doc.update(
@@ -112,7 +113,6 @@ def get_profile_picture(session: str, chat_id: str):
 def save_contact_by_session(user_id, session):
     if not user_id:
         return
-
     url = f"/api/contacts?contactId={user_id}&session={session}"
     response = waha_api_dispatcher("GET", url)
     contact_data = response.json()
@@ -122,30 +122,31 @@ def save_contact_by_session(user_id, session):
     file_doc = get_profile_picture(session, user_id)
 
     data = {
-        "user_id": user_id,
-        "user_name": user_name,
+        "chat_id": user_id,
+        "chat_name": user_name,
         "profile_picture": file_doc.get("file_url") if file_doc else None,
+        "type": "Contact",
     }
 
-    doc = frappe.new_doc("CN PW Contact")
+    doc = frappe.new_doc("CN PW Chat")
     doc.update(data)
     doc.insert(ignore_permissions=True)
 
 
 def save_group(session, group_id):
+    if not group_id:
+        return
     url = f"/api/{session}/groups/{group_id}"
     response = waha_api_dispatcher("GET", url)
     group_data = response.json()
     participants = []
     file_url = None
     file_doc = get_profile_picture(session, group_id)
+    group_name = group_data.get("name")
     if file_doc:
         file_url = file_doc.file_url
-    group_name = (
-        group_data.get("name")
-        if group_data.get("name")
-        else group_data["groupMetadata"]["subject"]
-    )
+    if not group_name:
+        group_name = group_name = group_data.get("groupMetadata", {}).get("subject")
     members = []
 
     for participant in participants:
@@ -153,25 +154,76 @@ def save_group(session, group_id):
         members.append(tab)
 
     data = {
-        "group_id": group_id,
-        "group_name": group_name,
+        "chat_id": group_id,
+        "chat_name": group_name,
         "profile_picture": file_url,
         "members": members,
+        "type": "Group",
     }
-
-    doc = frappe.new_doc("CN PW Whatsapp Group")
+    doc = frappe.new_doc("CN PW Chat")
     doc.update(data)
     doc.insert(ignore_permissions=True)
 
 
-def contact_is_available(contact):
-    contact_exists = frappe.db.exists("CN PW Contact", {"user_id": contact})
+def is_chat_available(contact):
+    contact_exists = frappe.db.exists("CN PW Chat", {"chat_id": contact})
     return contact_exists
 
 
-def group_is_available(group_id):
-    group_exists = frappe.db.exists("CN PW Whatsapp Group", {"group_id": group_id})
-    return group_exists
+def update_unread_count(chat_id, session_id):
+    chat_doc = frappe.get_doc("CN PW Chat", chat_id)
+    entry_found = False
+    filters = {"status": "Received"}
+
+    if chat_id.endswith("@c.us"):
+        filters["user_id"] = chat_id
+    elif chat_id.endswith("@g.us"):
+        filters["group_id"] = chat_id
+    unread_message_count = frappe.db.count("CN PW Whatsapp Message", filters)
+    for entry in chat_doc.unread_count:
+        if entry.session == session_id:
+            entry.unread_count = unread_message_count
+            entry_found = True
+            break
+    if not entry_found:
+        new_entry = {
+            "unread_count": unread_message_count,
+            "session": session_id,
+        }
+        chat_doc.append("unread_count", new_entry)
+    chat_doc.save(ignore_permissions=True)
+    frappe.db.commit()
+
+
+def update_last_message(
+    chat_id,
+    session_id,
+    message_type,
+    send_type,
+    message_body=None,
+):
+    chat_doc = frappe.get_doc("CN PW Chat", chat_id)
+    message_time = now()
+    entry_found = False
+    for entry in chat_doc.last_message:
+        if entry.session == session_id:
+            entry.message_type = message_type
+            entry.message_body = message_body
+            entry.message_time = message_time
+            entry.type = send_type
+            entry_found = True
+            break
+    if not entry_found:
+        new_entry = {
+            "session": session_id,
+            "message_type": message_type,
+            "message_body": message_body,
+            "message_time": message_time,
+            "type": send_type,
+        }
+        chat_doc.append("last_message", new_entry)
+    chat_doc.save(ignore_permissions=True)
+    frappe.db.commit()
 
 
 def save_message_and_contact_and_group(data, msg_type, user_id):
@@ -184,19 +236,18 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
     author = _data.get("author")
     quoted_msg_id = _data.get("quotedStanzaID")
     if user_id.endswith(group_suffix) or user_id.endswith(user_suffix):
-
         if user_id.endswith(group_suffix):
             author = (
                 frappe.get_doc("CN PW Whatsapp Session", session_id).user_id
                 if msg_type == "Outgoing"
                 else _data.get("author")
             )
-            if not group_is_available(user_id):
+            if not is_chat_available(user_id):
                 save_group(session_id, user_id)
-            if not contact_is_available(author):
+            if not is_chat_available(author):
                 save_contact_by_session(author, session_id)
         elif user_id.endswith(user_suffix):
-            if not contact_is_available(user_id):
+            if not is_chat_available(user_id):
                 save_contact_by_session(user_id, session_id)
 
         ack_name = payload.get("ackName", "")
@@ -227,7 +278,7 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
                     "quoted_message_id": quoted_msg_id,
                 }
             )
-
+        message_data = None
         if _data["type"] == "chat":
             message_data = {
                 "body": payload["body"],
@@ -253,8 +304,17 @@ def save_message_and_contact_and_group(data, msg_type, user_id):
             }
         elif _data["type"] == "e2e_notification":
             return
+
         doc.update(message_data)
         doc.insert(ignore_permissions=True)
+        update_unread_count(user_id, session_id)
+        update_last_message(
+            user_id,
+            session_id,
+            "Text" if _data["type"] == "chat" else _data["type"].capitalize(),
+            msg_type,
+            payload["body"] if _data["type"] == "chat" else None,
+        )
 
 
 def handle_message_event(data):
@@ -309,12 +369,7 @@ def handle_chat_archive(data):
     session = data["session"]
     payload = data["payload"]
     chat_id = payload["id"]
-    if chat_id.endswith("@c.us"):
-        doctype_name = "CN PW Contact"
-    elif chat_id.endswith("@g.us"):
-        doctype_name = "CN PW Whatsapp Group"
-    else:
-        return "chat id is not valid"
+    doctype_name = "CN PW Chat"
     chat_doc = frappe.get_doc(doctype_name, chat_id)
     session_exists = any(
         child.session_name == session for child in chat_doc.archived_by
@@ -342,7 +397,7 @@ def handle_chat_archive(data):
 # nextai.api.webhook.personal_whatsapp.handle
 @frappe.whitelist(allow_guest=True)
 def handle(**kwargs):
-    print(json.dumps(kwargs, indent=2))
+    print(kwargs)
     try:
         log = frappe.new_doc("CN PW Webhook Log")
         log.update({"payload": json.dumps(kwargs, indent=2)})

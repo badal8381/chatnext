@@ -12,9 +12,10 @@ from frappe.utils import now
 
 from nextai.api.webhook.personal_whatsapp import (
     save_contact_by_session,
-    contact_is_available,
-    group_is_available,
     save_group,
+    is_chat_available,
+    update_unread_count,
+    update_last_message,
 )
 from nextai.personal_whatsapp_integration.api.groups_and_contacts import (
     is_group_contact_access_available,
@@ -62,11 +63,11 @@ class CNPWWhatsappMessage(Document):
 
     def before_save(self):
         if self.group_id:
-            if not group_is_available(self.group_id):
+            if not is_chat_available(self.group_id):
                 save_group(self.session, self.group_id)
             self.group_id = format_whatsapp_group_id(self.group_id)
         if self.user_id:
-            if not contact_is_available(self.user_id):
+            if not is_chat_available(self.user_id):
                 save_contact_by_session(self.user_id, self.session)
             self.user_id = format_whatsapp_id(self.user_id)
 
@@ -74,27 +75,20 @@ class CNPWWhatsappMessage(Document):
     def send(self):
         url = None
         data = None
+        chat_id = self.group_id if self.conversation_type == "Group" else self.user_id
         if self.message_type == "Text":
             start_typing_url = "/api/startTyping"
             stop_typing_url = "/api/stopTyping"
             typing_payload = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "session": self.session,
                 }
             )
             url = "/api/sendText"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "text": self.body,
                     "session": self.session,
                 }
@@ -110,11 +104,7 @@ class CNPWWhatsappMessage(Document):
             url = "/api/sendPoll"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "poll": {
                         "name": self.poll_name,
                         "options": format_options(self.options),
@@ -129,11 +119,7 @@ class CNPWWhatsappMessage(Document):
             url = "/api/sendImage"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "file": {
                         "mimetype": self.mime_type,
                         "filename": self.file_name,
@@ -149,11 +135,7 @@ class CNPWWhatsappMessage(Document):
             url = "/api/sendVideo"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "file": {
                         "mimetype": self.mime_type,
                         "filename": self.file_name,
@@ -169,11 +151,7 @@ class CNPWWhatsappMessage(Document):
             url = "/api/sendVoice"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "file": {
                         "mimetype": self.mime_type,
                         "url": self.media_url,
@@ -187,11 +165,7 @@ class CNPWWhatsappMessage(Document):
             url = "/api/sendFile"
             data = json.dumps(
                 {
-                    "chatId": (
-                        self.group_id
-                        if self.conversation_type == "Group"
-                        else self.user_id
-                    ),
+                    "chatId": chat_id,
                     "file": {
                         "mimetype": self.mime_type,
                         "filename": self.file_name,
@@ -203,7 +177,13 @@ class CNPWWhatsappMessage(Document):
             )
 
         response = waha_api_dispatcher("POST", url, data).json()
-
+        update_last_message(
+            chat_id,
+            self.session,
+            self.message_type,
+            "Outgoing",
+            self.body if self.message_type == "Text" else None,
+        )
         if not response.get("_data", {}).get("id", {}).get("id"):
             raise Exception(json.dumps(response))
         self.delete()
@@ -255,6 +235,7 @@ def mark_as_seen(name: str, session_id: str):
     waha_api_dispatcher("POST", url, data)
     message_doc.status = "Seen"
     message_doc.save(ignore_permissions=True)
+    update_unread_count(chat_id, message_doc.session)
     return True
 
 
