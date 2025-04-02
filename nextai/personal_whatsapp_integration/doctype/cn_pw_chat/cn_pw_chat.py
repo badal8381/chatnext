@@ -26,7 +26,6 @@ def create_whatsapp_group(group_name: str, group_members: str, session_id: str):
     url = f"/api/{session_id}/groups"
 
     participants = json.loads(group_members)
-    print(group_members, group_name, session_id)
     new_participants = []
     for participant in participants:
         new_participants.append({"id": format_whatsapp_id(participant)})
