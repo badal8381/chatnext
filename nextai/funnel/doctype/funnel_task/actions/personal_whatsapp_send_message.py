@@ -52,7 +52,6 @@ def personal_whatsapp_send_message(action_node, variables):
             doc.update({"group_id": receiver_id, "conversation_type": "Group"})
         else:
             receiver_id = format_with_variables(node_data["receiver_id"], variables)
-            return {"result": receiver_id}
             receiver_id = format_whatsapp_id(receiver_id)
             doc.update(
                 {
