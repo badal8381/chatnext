@@ -23,3 +23,5 @@ As Chatnext continues to grow and evolve, our vision is to transform it into a f
 - Third-Party Integrations: Chatnext will support integration with other popular business applications, providing a unified and seamless experience across platforms.
 
 Don't miss out on the opportunity to revolutionize your ERPNext experience. Download Chatnext today and discover the future of intelligent business management!
+
+Hybrowlabs Technologies
