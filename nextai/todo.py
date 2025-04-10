@@ -685,7 +685,7 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
             ]
         if type == "My Todo":
             result = [
-                todo for todo in result if todo.get("allocated_to") == user_email or todo.get("allocated_to") == ""
+                todo for todo in result if todo.get("allocated_to") == user or todo.get("allocated_to") == ""
             ]
         return {
             "message": result,
