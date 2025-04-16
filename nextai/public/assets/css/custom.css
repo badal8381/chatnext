@@ -1,24 +1,17 @@
-.content.page-container {
-  height: calc(100vh - var(--navbar-height));
-}
-.page-container .page-head {
-  top: 0;
-}
-.page-container .container.page-body {
-  height: calc(100vh - var(--navbar-height) - var(--page-head-height) - 5px);
-  overflow-y: auto;
-}
+
 .navbar-collapse .input-group.search-bar {
-  display: none;
+    display: none;
 }
+
 .form-tabs-sticky-up {
-  top: unset !important;
+    top: unset !important;
 }
+
 .form-tabs-sticky-down {
-  top: unset !important;
+    top: unset !important;
 }
 
 .custom-formio-multiselect-wrap .choices__list.choices__list--multiple {
-  display: flex;
-  flex-wrap: wrap;
+    display: flex;
+    flex-wrap: wrap;
 }
