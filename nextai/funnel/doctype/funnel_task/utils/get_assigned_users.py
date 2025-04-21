@@ -1,6 +1,15 @@
-from erpnext.crm.utils import get_open_activities
+import frappe
 
 
 def get_assigned_users(doctype, doc_name):
-    assignments = get_open_activities(doctype, doc_name)
-    return assignments.get("tasks") or []
+    assigned_users = frappe.get_all(
+        "ToDo",
+        fields=["allocated_to"],
+        filters={
+            "reference_type": doctype,
+            "reference_name": doc_name,
+            "status": ("=", "Open"),
+        },
+        pluck="allocated_to",
+    )
+    return list(set(assigned_users))

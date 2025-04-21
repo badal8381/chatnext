@@ -1,7 +1,6 @@
 import traceback
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import task_states, node_names
 from nextai.funnel.doctype.funnel_task.awaiting_actions.wait_node import wait_node
 from nextai.funnel.doctype.funnel_task.awaiting_actions.wait_till_date import (

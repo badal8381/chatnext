@@ -2,7 +2,6 @@ import json
 
 import frappe
 from frappe.core.doctype.communication.email import make as create_email
-
 from nextai.funnel.doctype.funnel_task import action_return_keys
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import (
     format_with_variables,
@@ -35,6 +34,28 @@ def send_mail(action_node, variables):
     email_recepients_cc = []
     email_recepients_bcc = []
 
+    assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name"))
+    assigned_user_ids = []
+    if assigned_users:
+        for user_id in assigned_users:
+            if user_id:
+                # check if an email or not
+                if "@" in user_id:
+                    assigned_user_ids.append(user_id)
+                else:
+                    user_doc = frappe.get_doc("User", user_id)
+                    email = user_doc.get("email")
+                    if "@" in email:
+                        assigned_user_ids.append(email)
+                    else:
+                        debug(
+                            "cannot send email to user: "
+                            + user_id
+                            + " as no email found"
+                        )
+
+    variables['doc_assigned_to'] = ','.join(assigned_user_ids) if assigned_users else ''
+
     if recipients:
         recipients = format_with_variables(recipients, variables)
         cc = format_with_variables(cc, variables)
@@ -43,7 +64,6 @@ def send_mail(action_node, variables):
         email_recepients = [r.strip() for r in recipients.split(",") if r]
         email_recepients_cc = [r.strip() for r in cc.split(",") if r]
         email_recepients_bcc = [r.strip() for r in bcc.split(",") if r]
-
     else:
         # to support the old version
         for r in recepients:
@@ -60,24 +80,8 @@ def send_mail(action_node, variables):
                 recipient_cc_field = [c.strip() for c in recipient_cc_field.split(",")]
                 email_recepients_cc += recipient_cc_field
 
-    if send_to_assigned_users and doc and doc.get("doctype") and doc.get("name"):
-        assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name"))
-        for user in assigned_users:
-            if user.get("allocated_to"):
-                # check if a email or not
-                if "@" in user.get("allocated_to"):
-                    email_recepients_cc.append(user.get("allocated_to"))
-                else:
-                    user_doc = frappe.get_doc("User", user.get("allocated_to"))
-                    email = user_doc.get("email")
-                    if "@" in email:
-                        email_recepients_cc.append(email)
-                    else:
-                        debug(
-                            "cannot send email to user: "
-                            + user.get("allocated_to")
-                            + " as no email found"
-                        )
+    if send_to_assigned_users:
+        email_recepients_cc += assigned_user_ids
 
     sender_email = None
     if email_account:
@@ -138,7 +142,7 @@ def send_mail(action_node, variables):
             docname = attachment["docname"]
             docname = format_with_variables(docname, variables)
             if attachment.get("is_variable"):
-                variable_print_format =attachment.get("variable_print_format")
+                variable_print_format = attachment.get("variable_print_format")
                 print_format = format_with_variables(variable_print_format, variables)
             else:
                 print_format = attachment.get("print_format")
