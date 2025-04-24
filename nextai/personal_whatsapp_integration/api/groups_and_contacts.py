@@ -51,7 +51,7 @@ def get_list(
 
     access_conditions = ""
     if not (is_system_manager or user == "Administrator" or full_access):
-        access_conditions = "LEFT JOIN `tabCN PW Contact Access` ca ON ca.parent = c.name AND ca.user_assign = %(user)s WHERE ca.user_assign = %(user)s"
+        access_conditions = "LEFT JOIN `tabCN PW Contact Access` ca ON ca.parent = c.name AND ca.user_assign = %(user)s"
 
     search_conditions = ""
     if search:
@@ -86,7 +86,11 @@ def get_list(
         LEFT JOIN `tabCN PW Archived` ar
             ON ar.parent = c.name AND ar.session_name = %(session)s
         {access_conditions}
-        WHERE 1=1 {search_conditions} {type_filter} {archived_filter}
+        WHERE 1=1
+            {"AND ca.user_assign = %(user)s" if access_conditions else ""}
+            {search_conditions}
+            {type_filter}
+            {archived_filter}
         GROUP BY c.name 
         ORDER BY lm.message_time DESC, c.modified DESC
         LIMIT %(limit)s OFFSET %(offset)s;
