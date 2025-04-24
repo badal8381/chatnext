@@ -164,20 +164,7 @@ def get_selected_session(session):
     user = frappe.session.user
     is_system_manager = check_is_system_manager(user)
 
-    session_data = frappe.db.get_value(
-        "CN PW Whatsapp Session",
-        session,
-        [
-            "name",
-            "session_id",
-            "user_id",
-            "user_name",
-            "status",
-            "qr_image_link",
-            "default",
-        ],
-        as_dict=True,
-    )
+    session_data = frappe.get_doc("CN PW Whatsapp Session", session)
 
     if is_system_manager or user == "Administrator":
         return session_data
