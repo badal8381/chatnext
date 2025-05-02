@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "APM-.YYYY.-.#### ",
+ "creation": "2025-04-18 14:18:21.220421",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "is_active",
+  "matrix_name",
+  "target_doctype",
+  "column_break_kleo",
+  "approval_mode",
+  "description",
+  "conditions_section",
+  "approval_condtions",
+  "approval_conditions_section",
+  "approval_rule_condition",
+  "section_break_qvjb",
+  "approval_stages"
+ ],
+ "fields": [
+  {
+   "fieldname": "matrix_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Matrix Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Target Doctype",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approval_mode",
+   "fieldtype": "Select",
+   "label": "Approval Mode",
+   "options": "\nSequential\nParallel",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "column_break_kleo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_break_qvjb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "approval_stages",
+   "fieldtype": "Table",
+   "label": "Approval Stages",
+   "options": "Approval Stages"
+  },
+  {
+   "fieldname": "conditions_section",
+   "fieldtype": "Section Break",
+   "label": "Conditions"
+  },
+  {
+   "fieldname": "approval_condtions",
+   "fieldtype": "HTML",
+   "label": "Approval Condtions"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "approval_conditions_section",
+   "fieldtype": "Section Break",
+   "label": "Approval Conditions"
+  },
+  {
+   "fieldname": "approval_rule_condition",
+   "fieldtype": "Table",
+   "label": "Approval Rule Conditions",
+   "options": "Approval Rule Condition"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-04-28 11:22:14.915414",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Approval Policy Matrix",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "matrix_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

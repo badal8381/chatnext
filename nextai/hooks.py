@@ -228,7 +228,7 @@ doc_events = {
     "ToDo":{
         "before_save":"nextai.todo.set_task_list",
         "after_insert":["nextai.todo.calculate_unit"],
-        "on_update":"nextai.todo.create_repeat_event"
+        "on_update":["nextai.todo.create_repeat_event","nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.todo_status_update_handler"]
     }
 }
 
