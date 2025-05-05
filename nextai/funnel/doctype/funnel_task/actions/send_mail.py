@@ -34,7 +34,7 @@ def send_mail(action_node, variables):
     email_recepients_cc = []
     email_recepients_bcc = []
 
-    assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name"))
+    assigned_users = get_assigned_users(doc.get("doctype"), doc.get("name")) if doc else []
     assigned_user_ids = []
     if assigned_users:
         for user_id in assigned_users:
