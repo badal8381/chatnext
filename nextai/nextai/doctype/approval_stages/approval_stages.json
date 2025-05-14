@@ -9,6 +9,8 @@
   "approver_type",
   "role",
   "user",
+  "level",
+  "user_field",
   "mandatory"
  ],
  "fields": [
@@ -16,8 +18,8 @@
    "fieldname": "approver_type",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Approver Type",
-   "options": "\nRole\nUser"
+   "label": "Approval Type",
+   "options": "\nRole\nUser\nLevel\nField"
   },
   {
    "fieldname": "role",
@@ -39,13 +41,26 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Mandatory"
+  },
+  {
+   "fieldname": "level",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Level",
+   "options": "\nL1\nL2\nL3\nL4\nL5"
+  },
+  {
+   "fieldname": "user_field",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "User Field"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-04-18 14:37:58.033622",
+ "modified": "2025-05-08 11:06:15.776676",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Stages",

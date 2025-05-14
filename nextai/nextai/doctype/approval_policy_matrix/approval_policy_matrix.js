@@ -3,15 +3,49 @@
 
 frappe.ui.form.on("Approval Policy Matrix", {
 	refresh(frm) {
+    add_options_in_user_field(frm);
+    fetchEmployeeLinkFields(frm);
 		render_filter_ui(frm);
 		(frm.doc.approval_stages || []).forEach((row) => {
 			update_readonly(frm, row.doctype, row.name);
 		});
 	},
+  select_employee_field: function(frm) {
+      if (frm.doc.select_employee_field) {
+          let parent_field = frm.doc.select_employee_field.split(' (Parent field: ')[1];
+          parent_field = parent_field ? parent_field.replace(')', '') : '';          
+          frm.set_value('parent_employee_link_field', parent_field);
+      }
+  },
 	target_doctype(frm) {
-        render_filter_ui(frm);
-    }
+    add_options_in_user_field(frm);
+    fetchEmployeeLinkFields(frm);
+    render_filter_ui(frm);
+  },
 });
+
+function add_options_in_user_field(frm) {
+  if (frm.doc.target_doctype) {
+    frappe.model.with_doctype(frm.doc.target_doctype, function() {
+      const meta = frappe.get_meta(frm.doc.target_doctype);
+      var employee_link_fields = [];
+
+      // Collect Employee link fields
+      meta.fields.forEach(function(field) {
+        if (field.fieldtype === 'Link' && field.options === 'User') {
+          employee_link_fields.push(field.fieldname);
+        }
+      });
+
+      // Use update_docfield_property to set the options for the 'user_field' in the child table
+      frm.fields_dict['approval_stages'].grid.update_docfield_property(
+        'user_field',
+        'options', 
+        [''].concat(employee_link_fields)
+      );
+    });
+  }
+}
 
 frappe.ui.form.on("Approval Stages", {
 	approver_type: function (frm, cdt, cdn) {
@@ -23,26 +57,82 @@ frappe.ui.form.on("Approval Stages", {
 	user: function (frm, cdt, cdn) {
 		update_readonly(frm, cdt, cdn);
 	},
+  level: function (frm, cdt, cdn) {
+		update_readonly(frm, cdt, cdn);
+	},
+  user_field: function (frm, cdt, cdn) {
+		update_readonly(frm, cdt, cdn);
+    add_options_in_user_field(frm);
+  }
 });
 
 function update_readonly(frm, cdt, cdn) {
-	let row = locals[cdt][cdn];
+  let row = locals[cdt][cdn];
 
-	if (!row) return;
+  if (!row) return;
 
-	let approver_type = row.approver_type;
+  let approver_type = row.approver_type;
 
-	frm.fields_dict["approval_stages"].grid.update_docfield_property(
-		"user",
-		"read_only",
-		approver_type === "Role"
-	);
+  frm.fields_dict["approval_stages"].grid.update_docfield_property(
+    "role",
+    "read_only",
+    approver_type !== "Role"
+  );
 
-	frm.fields_dict["approval_stages"].grid.update_docfield_property(
-		"role",
-		"read_only",
-		approver_type === "User"
-	);
+  frm.fields_dict["approval_stages"].grid.update_docfield_property(
+    "user",
+    "read_only",
+    approver_type !== "User"
+  );
+
+  frm.fields_dict["approval_stages"].grid.update_docfield_property(
+    "level",
+    "read_only",
+    approver_type !== "Level"
+  );
+
+  frm.fields_dict["approval_stages"].grid.update_docfield_property(
+    "user_field",
+    "read_only",
+    approver_type !== "Field"
+  );
+}
+
+function fetchEmployeeLinkFields(frm) {
+  if (frm.doc.target_doctype) {
+      frappe.model.with_doctype(frm.doc.target_doctype, function() {
+          const meta = frappe.get_meta(frm.doc.target_doctype);
+          var employee_link_fields = [];
+          var promises = [];
+
+          meta.fields.forEach(function(field) {
+              if (field.fieldtype === 'Link') {
+                var nested_promise = new Promise((resolve, reject) => {
+                    frappe.model.with_doctype(field.options, function() {
+                        const nested_meta = frappe.get_meta(field.options);
+                        nested_meta.fields.forEach(function(nested_field) {
+                            if (nested_field.fieldtype === 'Link' && nested_field.options === 'Employee') {
+                                // Add conditional logic: if parent field is 'amended_from', show 'doc'
+                                let parent_field_label = (field.fieldname === 'amended_from') ? 'doc' : field.fieldname;
+                                employee_link_fields.push(`${nested_field.fieldname} (Parent field: ${parent_field_label})`);
+                                frm.doc.selected_source = nested_field.fieldname;  // Track the source
+                            }
+                        });
+                        resolve();
+                    });
+                });
+                promises.push(nested_promise);
+              }
+          });
+
+          // Once all promises are resolved, set the options for the select field
+          Promise.all(promises).then(() => {
+              if (employee_link_fields.length > 0) {
+                  frm.set_df_property('select_employee_field', 'options', employee_link_fields.join("\n"));
+              }
+          });
+      });
+  }
 }
 
 

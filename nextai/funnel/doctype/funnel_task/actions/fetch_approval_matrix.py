@@ -1,6 +1,6 @@
-import json
 import frappe
 from datetime import datetime
+import json
 
 def fetch_approval_matrix(action_node, variables):
     node_data = json.loads(action_node.data)
@@ -15,10 +15,12 @@ def fetch_approval_matrix(action_node, variables):
     except:
         return {"matching_rules": []}
 
+    # Fetch Approval Policy Matrix with priority level
     rules = frappe.get_all(
         "Approval Policy Matrix",
         filters={"target_doctype": doctype, "is_active": 1},
-        fields=["name", "matrix_name"]
+        fields=["name", "matrix_name", "priority_level"],
+        order_by="priority_level asc"  # Sort by priority_level in ascending order (lowest priority first)
     )
 
     matching_rules = []
@@ -63,8 +65,8 @@ def fetch_approval_matrix(action_node, variables):
         except:
             continue
 
+    # Return matching rules based on priority level (smallest priority level comes first)
     return {"matching_rules": matching_rules}
-
 
 def resolve_linked_doc(main_doc, link_fieldname):
     try:
@@ -80,7 +82,6 @@ def resolve_linked_doc(main_doc, link_fieldname):
         return frappe.get_doc(linked_doctype, link_field_value)
     except:
         return None
-
 
 def evaluate_condition(actual, expected, operator):
     try:
