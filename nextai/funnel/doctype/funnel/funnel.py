@@ -40,7 +40,7 @@ class Funnel(Document):
 
     @frappe.whitelist()
     def publish(self):
-        if self.status == "published":
+        if self.status == "published" and self.get_doc_before_save():
             raise frappe.ValidationError("Funnel is already published")
         self.reload()
         self.verify_nodes()
@@ -135,6 +135,10 @@ class Funnel(Document):
         if not self.can_write():
             frappe.throw("You don't have permission to modify this funnel")
         self.update_status()
+
+    def after_insert(self):
+        if self.status == "published":
+            self.publish()
 
 
 @frappe.whitelist()

@@ -4,6 +4,7 @@ app_publisher = "Hybrowlabs Technologies"
 app_description = "AI chatbot for Frappe Apps"
 app_email = "chinmay@hybrowlabs.com"
 app_license = "Prop"
+
 after_install = "nextai.install.after_install"
 
 app_include_js = [
@@ -225,10 +226,10 @@ doc_events = {
     "CN PW Whatsapp Message": {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.personal_whatsapp_trigger.on_new_whatsapp_message"
     },
-    "ToDo":{
-        "before_save":"nextai.todo.set_task_list",
-        "after_insert":["nextai.todo.calculate_unit"],
-        "on_update":"nextai.todo.create_repeat_event"
+    "ToDo": {
+        "before_save": "nextai.todo.set_task_list",
+        "after_insert": ["nextai.todo.calculate_unit"],
+        "on_update": "nextai.todo.create_repeat_event"
     }
 }
 
