@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-05-29 16:31:48.455326",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "basic_info_section",
+  "app_name",
+  "tailwind_prefix",
+  "column_break_1",
+  "primary_color",
+  "secondary_color",
+  "accent_color",
+  "theme_config_section",
+  "global_theme_config",
+  "logos_section",
+  "logos",
+  "translations_section",
+  "translations",
+  "screenshots_section",
+  "block_screenshots"
+ ],
+ "fields": [
+  {
+   "fieldname": "basic_info_section",
+   "fieldtype": "Section Break",
+   "label": "App Configuration"
+  },
+  {
+   "fieldname": "app_name",
+   "fieldtype": "Data",
+   "label": "App Name",
+   "reqd": 1
+  },
+  {
+   "default": "wl-",
+   "fieldname": "tailwind_prefix",
+   "fieldtype": "Data",
+   "label": "Tailwind CSS Prefix",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "#3B82F6",
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Color"
+  },
+  {
+   "default": "#64748B",
+   "fieldname": "secondary_color",
+   "fieldtype": "Color",
+   "label": "Secondary Color"
+  },
+  {
+   "default": "#10B981",
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Color"
+  },
+  {
+   "fieldname": "theme_config_section",
+   "fieldtype": "Section Break",
+   "label": "Global Theme Configuration"
+  },
+  {
+   "description": "CSS variables and Tailwind configuration in JSON format",
+   "fieldname": "global_theme_config",
+   "fieldtype": "Code",
+   "label": "Global Theme Config (JSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "logos_section",
+   "fieldtype": "Section Break",
+   "label": "App Logos & Images"
+  },
+  {
+   "fieldname": "logos",
+   "fieldtype": "Table",
+   "label": "Logos",
+   "options": "CN Microapp Logo"
+  },
+  {
+   "fieldname": "translations_section",
+   "fieldtype": "Section Break",
+   "label": "Internationalization"
+  },
+  {
+   "fieldname": "translations",
+   "fieldtype": "Table",
+   "label": "Translations",
+   "options": "CN Microapp Translation"
+  },
+  {
+   "fieldname": "screenshots_section",
+   "fieldtype": "Section Break",
+   "label": "Screenshots"
+  },
+  {
+   "default": "0",
+   "fieldname": "block_screenshots",
+   "fieldtype": "Check",
+   "label": "Block Screenshots"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-05-29 16:31:48.455326",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "CN Microapp Definition",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
