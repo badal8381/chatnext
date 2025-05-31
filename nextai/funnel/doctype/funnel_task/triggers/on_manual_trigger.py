@@ -1,7 +1,6 @@
 import json
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     create_new_task,
     queue_execute_pending_tasks,

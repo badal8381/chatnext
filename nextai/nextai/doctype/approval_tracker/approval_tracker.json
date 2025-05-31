@@ -10,10 +10,12 @@
   "doc_name",
   "approval_matrix",
   "approval_mode",
+  "allow_skip_missing_level",
   "column_break_syzy",
   "current_approval_step",
   "status",
   "task",
+  "rejected_step",
   "approval_steps_section",
   "approval_stages",
   "section_break_xylb",
@@ -92,12 +94,23 @@
    "fieldtype": "Select",
    "label": "Approval Mode",
    "options": "\nSequential\nParallel"
+  },
+  {
+   "fieldname": "rejected_step",
+   "fieldtype": "Int",
+   "label": "Rejected step"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_skip_missing_level",
+   "fieldtype": "Check",
+   "label": "Allow skip missing level"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-28 11:45:35.616713",
+ "modified": "2025-05-19 12:39:09.482022",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Tracker",

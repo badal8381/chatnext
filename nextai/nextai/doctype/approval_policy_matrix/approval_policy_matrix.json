@@ -15,6 +15,9 @@
   "column_break_kleo",
   "approval_mode",
   "description",
+  "allow_skip_missing_level",
+  "restart_from_rejection_point",
+  "super_admin_user",
   "conditions_section",
   "approval_condtions",
   "approval_conditions_section",
@@ -111,12 +114,30 @@
    "fieldtype": "Data",
    "label": "Parent Employee Link Field",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_skip_missing_level",
+   "fieldtype": "Check",
+   "label": "Allow skip missing level "
+  },
+  {
+   "fieldname": "super_admin_user",
+   "fieldtype": "Link",
+   "label": "Super Admin User",
+   "options": "User"
+  },
+  {
+   "default": "0",
+   "fieldname": "restart_from_rejection_point",
+   "fieldtype": "Check",
+   "label": "Restart from rejection point"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-07 14:03:00.638203",
+ "modified": "2025-05-19 12:31:25.125298",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Policy Matrix",
