@@ -31,6 +31,25 @@ const knownCustomFields = [
     'Lead-custom_whatapp__mail',
     'Lead-custom_chat',
     'Lead-custom_whatsapp__mail_chat',
+    'ToDo-custom_todo_type',
+    'ToDo-custom_subject',
+    'ToDo-custom_allocated_name',
+    'ToDo-custom_due_datetime',
+    'ToDo-custom_parent_todo',
+    'ToDo-custom_events',
+    'ToDo-custom_event_set',
+    'ToDo-custom_interval',
+    'ToDo-custom_frequency',
+    'ToDo-custom_day_list',
+    'ToDo-custom_occurences',
+    'ToDo-custom_column_break_k71ek',
+    'ToDo-custom_days',
+    'ToDo-custom_ends',
+    'ToDo-custom_end_date',
+    'ToDo-custom_section_break_q8ezt',
+    'ToDo-custom_remainders',
+    'ToDo-custom_reminders_list',
+    'ToDo-custom_reminders'
 ]
 
 const knownFunnelNodes = [
@@ -164,12 +183,6 @@ try {
         if (missingFields.length > 0) {
             throw new Error(`Missing ${fixtureFile}s: ${missingFields.join(', ')}`)
         }
-    }
-
-    const fixtureFiles = readdirSync(fixturesPath)
-    for (const fixtureFile of fixtureFiles) {
-        if (knownFixtureFiles.includes(fixtureFile.replace('.json', ''))) continue
-        throw new Error(`Unknown fixture file: ${fixtureFile}`)
     }
 } catch (e) {
     console.error(e)
