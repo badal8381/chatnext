@@ -651,7 +651,7 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
         field_names = [df.fieldname for df in todo_meta.get("fields")]
 
         if "status" in field_names:
-            filters.append(["status", "!=", "Closed"])
+            filters.append(["ToDo","status", "!=", "Closed"])
 
         if type == "Team Todo":
             if not team_members:
@@ -661,7 +661,7 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
                     "total_count": 0,
                     "current_page": int(page)
                 }
-            filters.append(["allocated_to", "in", team_members])
+            filters.append(["ToDo","allocated_to", "in", team_members])
 
         elif type == "My Todo":
             # For "My Todo", we'll handle this differently since we need complex OR logic
@@ -677,11 +677,11 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
             next_30_days = frappe.utils.add_days(today, 30)
 
             due_filters = {
-                "Today": [["date", ">=", today_start], ["date", "<=", today_end]],
-                "Next 7 Days": [["date", ">=", today], ["date", "<=", next_7_days]],
-                "Next 30 Days": [["date", ">=", today], ["date", "<=", next_30_days]],
-                "Older": [["date", "<", today]],
-                "Over 30 Days": [["date", ">", next_30_days]]
+                "Today": [["ToDo","date", ">=", today_start], ["ToDo","date", "<=", today_end]],
+                "Next 7 Days": [["ToDo","date", ">=", today], ["ToDo","date", "<=", next_7_days]],
+                "Next 30 Days": [["ToDo","date", ">=", today], ["ToDo","date", "<=", next_30_days]],
+                "Older": [["ToDo","date", "<", today]],
+                "Over 30 Days": [["ToDo","date", ">", next_30_days]]
             }
 
             if due_filter in due_filters:
@@ -689,23 +689,24 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
 
         # Apply priority filter
         if priority:
-            filters.append(["priority", "=", priority])
+            filters.append(["ToDo","priority", "=", priority])
 
         # Apply allocated_to filter (supports single value or array)
         if allocated_to:
             try:
                 # Try to parse as JSON array
                 allocated_to_list = json.loads(allocated_to)
+                print(allocated_to_list)
                 if isinstance(allocated_to_list, list):
                     # Only apply filter if list is not empty
                     if allocated_to_list:
-                        filters.append(["allocated_to", "in", allocated_to_list])
+                        filters.append(["ToDo","allocated_to", "in", allocated_to_list])
                     # If empty list, treat as None and don't add filter
                 else:
-                    filters.append(["allocated_to", "=", allocated_to])
+                    filters.append(["ToDo","allocated_to", "=", allocated_to])
             except (json.JSONDecodeError, TypeError):
                 # If not JSON, treat as single value
-                filters.append(["allocated_to", "=", allocated_to])
+                filters.append(["ToDo","allocated_to", "=", allocated_to])
 
         # Apply assigned_by filter
         if assigned_by:
@@ -716,20 +717,20 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
                     # Only apply filter if list is not empty
                     if assigned_by_list:
                         # If you want to support multiple assigned_by values
-                        filters.append(["assigned_by", "in", assigned_by_list])
+                        filters.append(["ToDo","assigned_by", "in", assigned_by_list])
                     # If empty list, treat as None and don't add filter
                 else:
-                    filters.append(["assigned_by", "=", assigned_by])
+                    filters.append(["ToDo","assigned_by", "=", assigned_by])
             except (json.JSONDecodeError, TypeError):
                 # If not JSON, treat as single value
-                filters.append(["assigned_by", "=", assigned_by])
+                filters.append(["ToDo","assigned_by", "=", assigned_by])
 
         # Apply todo type filter
         if todo_type_filter:
             try:
                 todo_types = json.loads(todo_type_filter)
                 if isinstance(todo_types, list) and todo_types:
-                    filters.append(["custom_todo_type", "in", todo_types])
+                    filters.append(["ToDo","custom_todo_type", "in", todo_types])
             except json.JSONDecodeError:
                 frappe.log_error(f"Invalid todo_type_filter JSON: {todo_type_filter}", "get_todo_list_error")
 
@@ -819,9 +820,9 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
             if search:
                 # Add search as OR filters
                 or_filters = [
-                    ["custom_subject", "like", f"%{search}%"],
-                    ["description", "like", f"%{search}%"],
-                    ["allocated_to", "like", f"%{search}%"]
+                    ["ToDo","custom_subject", "like", f"%{search}%"],
+                    ["ToDo","description", "like", f"%{search}%"],
+                    ["ToDo","allocated_to", "like", f"%{search}%"]
                 ]
 
                 # Get count using get_all since we have or_filters
@@ -841,7 +842,6 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
             fields = ["name", "custom_subject", "description", "allocated_to",
                       "priority", "status", "date", "owner", "modified",
                       "custom_todo_type", "assigned_by"]
-
             todo_list = frappe.get_all(
                 "ToDo",
                 fields=fields,
@@ -865,7 +865,7 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
                     ]
 
                 result.append(todo_data)
-
+        # return filters
         # Calculate total pages
         total_pages = (total_count + page_size - 1) // page_size if page_size > 0 else 0
 
@@ -873,7 +873,9 @@ def get_todo_list(type: str, page: int = 1, page_size: int = 10, search: str = N
             "message": result,
             "total_pages": total_pages,
             "total_count": total_count,
-            "current_page": int(page)
+            "current_page": int(page),
+            "filters": filters,
+            "or_filters": or_filters
         }
 
     except Exception as e:
