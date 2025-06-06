@@ -1,3 +1,7 @@
+[pre_model_sync]
+
+[post_model_sync]
 nextai.patches.create_oauth_client # 30/04/2027
 nextai.patches.add_sync_contacts # 30/04/2023
 nextai.patches.remove_options_to_form # 18/04/2025
+nextai.patches.migrate_funnel_doc_action # 06/06/2025 - 4

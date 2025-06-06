@@ -2,10 +2,10 @@ import json
 import uuid
 
 import frappe
-from nextai.utils import get_translated_doc_name
 from nextai.funnel.doctype.funnel.funnel_user import funnel_user_id
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation
+from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions import action_select_handler
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     queue_execute_pending_tasks,
     set_funnel_user,
@@ -17,6 +17,30 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_next_action_nodes_with_source_handle_id, get_node_from_id,
 )
+from nextai.utils import get_translated_doc_name
+
+
+def is_for_current_user(todo_doc):
+    user_id = frappe.session.user
+    if todo_doc.allocated_to == user_id:
+        return True
+    user_roles = frappe.get_roles(user_id)
+    if todo_doc.role in user_roles:
+        return True
+    return False
+
+
+def get_pending_actions(doctype=None, docname=None, status=None, role=None, user=None, fields=None):
+    filters = {
+        'custom_approval_type': ("in", ["Multi Actions", "Approval Matrix"]),
+        'status': "Open",
+    }
+    if doctype: filters["reference_type"] = doctype
+    if docname: filters["reference_name"] = docname
+    if status: filters["status"] = status
+    if role: filters["role"] = role
+    if user: filters["allocated_to"] = user
+    return frappe.get_all("ToDo", filters=filters, fields=fields or ["*"], order_by="creation")
 
 
 def restrict_modification_on_approval_pending(doc, event):
@@ -25,89 +49,46 @@ def restrict_modification_on_approval_pending(doc, event):
     if user_id == 'Administrator' or user_id == funnel_user_id:
         return
 
-    funnel_actions_list = []
-    try:
-        funnel_actions_list = frappe.get_all(
-            "CN Doc Funnel Actions",
-            filters={'status': 'pending', 'doc_type': doc.doctype, 'doc_name': doc.name},
-            fields=["*"],
-            order_by="creation"
-        )
-    except:
-        pass
-    if not len(funnel_actions_list):
+    todo_actions_list = get_pending_actions(doctype=doc.doctype, docname=doc.name, status="Open")
+    if not len(todo_actions_list):
         return
-    for action in funnel_actions_list:
-        if is_executable_by_current_user(action.user_role):
+    for todo_action in todo_actions_list:
+        if is_for_current_user(todo_action):
             return
 
     frappe.throw("You cannot update this document")
 
 
-def is_executable_by_current_user(user_data):
-    user_id = frappe.session.user
-    # Check if the user exists
-    is_user = frappe.db.exists('User', user_data)
-
-    if is_user:
-        # If the user exists, check if the session user matches the user_data
-        if user_data == user_id:
-            return True
-    else:
-        # Check if the session user has the required role
-        required_role = user_data
-        user_roles = frappe.get_roles(user_id)
-        if required_role in user_roles:
-            return True
-    return False
-
-
 @frappe.whitelist()
 def get_permitted_multi_actions(doctype, docname):
     # fetch only the funnel actions this doctype , docname and user or role
-    funnel_actions_list = frappe.get_all(
-        "CN Doc Funnel Actions",
-        filters={'status': 'pending', 'doc_type': doctype, 'doc_name': docname},
-        fields=["*"],
-        order_by="creation"
-    )
-
+    funnel_actions_list = get_pending_actions(doctype=doctype, docname=docname, fields=['*'])
     if not len(funnel_actions_list):
         return
 
     for action in funnel_actions_list:
-        if is_executable_by_current_user(action.user_role):
-            return action
+        if is_for_current_user(action):
+            return {
+                **action,
+                'options_data': action.custom_doctype_actions
+            }
 
 
 @frappe.whitelist()
 def get_all_permitted_multi_actions():
-    # fetch only the funnel actions this doctype , docname and user or role
-    funnel_actions_list = frappe.get_all(
-        "CN Doc Funnel Actions",
-        filters={'status': 'pending'},
-        fields=["*"],
-        order_by="creation"
-    )
-
-    permitted_multi_actions = []
-    for funnel_actions in funnel_actions_list:
-        if is_executable_by_current_user(funnel_actions.user_role):
-            permitted_multi_actions.append(funnel_actions)
-
-    return permitted_multi_actions
+    return get_pending_actions()
 
 
 @frappe.whitelist()
 def get_doctype_list():
-    funnel_actions_list = frappe.get_all("CN Doc Funnel Actions", fields=['doc_type'])
-    actions_visible_doctypes = [a.doc_type for a in funnel_actions_list]
+    funnel_actions_list = get_pending_actions(fields=['reference_type'])
+    actions_visible_doctypes = [a.reference_type for a in funnel_actions_list]
     return list(set(actions_visible_doctypes))
 
 
 def complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id):
-    doc = frappe.get_doc("CN Doc Funnel Actions", doc_action_name)
-    funnel_task = frappe.get_doc("Funnel Task", doc.task)
+    doc = frappe.get_doc("ToDo", doc_action_name)
+    funnel_task = frappe.get_doc("Funnel Task", doc.custom_funnel_task)
 
     funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
     workflow_variables = json.loads(funnel_workflow.variables)
@@ -149,22 +130,25 @@ def on_doc_action_form_submitted(submission, doc_action_name, selected_option, s
 
 @frappe.whitelist()
 def select_event_from_options(selected_option, data, variables=None, doctype=None):
-    if variables is None:
-        variables = {}
-
     user_id = frappe.session.user
     set_funnel_user()
 
     data = json.loads(data)
     doc_action_name = data["name"]
-    doc = frappe.get_doc("CN Doc Funnel Actions", doc_action_name)
-    funnel_task = frappe.get_doc("Funnel Task", doc.task)
+    todo_doc = frappe.get_doc("ToDo", doc_action_name)
+
+    if todo_doc.custom_approval_type == "Approval Matrix":
+        return action_select_handler(todo_doc, selected_option, user_id)
+
+    if variables is None:
+        variables = {}
+    funnel_task = frappe.get_doc("Funnel Task", todo_doc.custom_funnel_task)
 
     funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
     workflow_variables = json.loads(funnel_workflow.variables)
     session_id = workflow_variables.get("session_id")
 
-    if doc.open_chatnext_assistant:
+    if todo_doc.custom_open_chatnext_assistant_on_action:
         session_id = session_id or str(uuid.uuid4())
         target_node_id = funnel_task.target_node_id
         target_node = get_node_from_id(target_node_id)[0]
@@ -208,9 +192,7 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
             )
             conversation.insert(ignore_permissions=True)
             complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id)
-
-        if doc.open_chatnext_assistant:
-            return {"session": session_id}
+        return {"session": session_id}
 
     complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id)
     return {

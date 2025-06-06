@@ -265,10 +265,10 @@ def queue_execute_pending_tasks(at_front=False):
     queue_name = "long"
     try:
         if (
-                frappe.get_site_config()
-                        .get("workers")
-                        .get("funnel")
-                        .get("background_workers")
+            frappe.get_site_config()
+                .get("workers")
+                .get("funnel")
+                .get("background_workers")
         ):
             queue_name = "funnel"
     except:
@@ -276,7 +276,7 @@ def queue_execute_pending_tasks(at_front=False):
 
     frappe.enqueue(
         "nextai.funnel.doctype.funnel_task.funnel_task.execute_all_pending_tasks",
-        queue=queue_name,
+        queue='long',
         is_async=True,
         timeout=3600,
         at_front=at_front,
