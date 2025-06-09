@@ -15,7 +15,7 @@
   "current_approval_step",
   "status",
   "task",
-  "rejected_step",
+  "restart_from_rejection_point",
   "approval_steps_section",
   "approval_stages",
   "section_break_xylb",
@@ -96,21 +96,24 @@
    "options": "\nSequential\nParallel"
   },
   {
-   "fieldname": "rejected_step",
-   "fieldtype": "Int",
-   "label": "Rejected step"
-  },
-  {
    "default": "0",
    "fieldname": "allow_skip_missing_level",
    "fieldtype": "Check",
-   "label": "Allow skip missing level"
+   "label": "Allow skip missing level",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "restart_from_rejection_point",
+   "fieldtype": "Check",
+   "label": "Restart from rejection point",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-19 12:39:09.482022",
+ "modified": "2025-06-04 15:51:55.602034",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Tracker",
