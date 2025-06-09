@@ -69,3 +69,4 @@ def update_task_status(task, status, result=None, update_data=None):
         task.update(update_data)
     task.save(ignore_permissions=True)
     frappe.db.commit()
+    return task

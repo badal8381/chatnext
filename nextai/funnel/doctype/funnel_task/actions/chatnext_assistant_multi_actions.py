@@ -17,7 +17,6 @@ def chatnext_assistant_multi_actions(action_node, variables):
     target_doc_name = action_data["doc_variable"]
     target_user_data = action_data["user_data"]
     open_chatnext_assistant = action_data.get("open_chatnext_assistant")
-    show_as_buttons = action_data.get("show_as_buttons")
     options_list = [item['option'] for item in action_data.get('buttons', [])]
     options_list_str = json.dumps(options_list)
 
@@ -25,23 +24,23 @@ def chatnext_assistant_multi_actions(action_node, variables):
     target_doc_name = format_with_variables(target_doc_name, variables)
     task_name = variables["task_name"]
 
-    approval_doc = frappe.get_doc(
-        {
-            "doctype": "CN Doc Funnel Actions",
-            "status": "pending",
-            "user_role": target_user_data,
-            "doc_type": target_doc_type,
-            "doc_name": target_doc_name,
-            "task": task_name,
-            'options_data': options_list_str,
-            'open_chatnext_assistant': bool(open_chatnext_assistant),
-            'show_as_buttons': bool(show_as_buttons)
-        }
-    )
-    approval_doc.insert(ignore_permissions=True)
+    new_todo_doc = frappe.new_doc("ToDo")
+    new_todo_doc.description = "Action Required"
+    new_todo_doc.custom_approval_type = "Multi Actions"
+    new_todo_doc.reference_type = target_doc_type
+    new_todo_doc.reference_name = target_doc_name
+    new_todo_doc.status = "Open"
+    new_todo_doc.custom_funnel_task = task_name
+    new_todo_doc.custom_doctype_actions = options_list_str
+    new_todo_doc.custom_open_chatnext_assistant_on_action = bool(open_chatnext_assistant)
+    if frappe.db.exists("User", target_user_data):
+        new_todo_doc.allocated_to = target_user_data
+    else:
+        new_todo_doc.role = target_user_data
+
+    new_todo_doc.save(ignore_permissions=True)
 
     assign_error_messages = []
-
     if not action_data.get('do_not_assign'):
         target_users = [target_user_data]
         is_user = frappe.db.exists('User', target_user_data)
@@ -54,26 +53,22 @@ def chatnext_assistant_multi_actions(action_node, variables):
             )
             target_users = [ur.parent for ur in user_roles]
 
-        add_function = frappe.get_attr("frappe.desk.form.assign_to.add")
+        user_id = frappe.session.user
+        frappe.session.user = 'Administrator'
         for _target_user in target_users:
-            try:
-                add_function(
-                    {
-                        "assign_to": [_target_user],
-                        "doctype": target_doc_type,
-                        "name": target_doc_name,
-                        "description": "You have a new approval request",
-                    }
-                )
-            except Exception as e:
-                assign_error_messages.append([target_doc_type, target_doc_name, _target_user, str(e)])
+            share_doc = frappe.new_doc("DocShare")
+            share_doc.user = _target_user
+            share_doc.share_doctype = target_doc_type
+            share_doc.share_name = target_doc_name
+            share_doc.read = 1
+            share_doc.save(ignore_permissions=True)
+        frappe.session.user = user_id
 
-    update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
+    update_task_status(task_name, status=task_states.AWAITING_TRIGGER, result={
+        "assignment_error_messages": assign_error_messages,
+    })
 
     return {
         action_return_keys.skip_task_creation: True,
-        action_return_keys.skip_task_update: True,
-        action_return_keys.result: {
-            "assignment_error_messages": assign_error_messages
-        }
+        action_return_keys.skip_task_update: True
     }

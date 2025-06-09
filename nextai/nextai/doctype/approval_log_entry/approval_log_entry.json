@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-04-19 11:25:13.612946",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "approver_type",
+  "role",
+  "user",
+  "status",
+  "approval_time",
+  "todo_reference"
+ ],
+ "fields": [
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "\nApproved\nRejected\nPending\nSkipped"
+  },
+  {
+   "columns": 1,
+   "fieldname": "approval_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Approval time"
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Role"
+  },
+  {
+   "columns": 1,
+   "fieldname": "todo_reference",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Todo Reference",
+   "options": "ToDo"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "approver_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Approval Type",
+   "options": "\nRole\nUser\nLevel\nField"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-05-20 15:45:01.739375",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Approval Log Entry",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
