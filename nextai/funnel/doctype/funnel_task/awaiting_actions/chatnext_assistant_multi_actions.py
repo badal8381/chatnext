@@ -96,7 +96,7 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
     update_task_status(
         funnel_task.name,
         task_states.COMPLETED,
-        f"{doc.doc_type}({doc.doc_name}) {doc.status} by {user_id}",
+        f"{doc.reference_type}({doc.reference_name}) {doc.status} by {user_id}",
     )
     actions = get_next_action_nodes_with_source_handle_id(funnel_task.target_node_id, selected_option)
     funnel_workflow.variables = json.dumps(
@@ -116,8 +116,7 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
         )
     queue_execute_pending_tasks()
 
-    doc.status = "completed"
-    doc.completed_by = user_id
+    doc.status = "Closed"
     doc.save(ignore_permissions=True)
 
 
