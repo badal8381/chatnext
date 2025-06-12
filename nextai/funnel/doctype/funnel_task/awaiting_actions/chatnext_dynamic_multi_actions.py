@@ -107,6 +107,16 @@ def process_next_approval_stage(tracker):
             continue
         else:
             break
+            # ✅ Add this block at the end
+    if tracker.current_approval_step >= len(tracker.approval_stages):
+        tracker.status = "Approved"
+        tracker.save()
+        task = update_task_status(tracker.task, task_states.COMPLETED)
+        next_action_nodes = get_next_action_nodes(task.target_node_id)
+        for next_node in next_action_nodes:
+            create_new_task(task.workflow, next_node.id, tracker.task, task.name)
+        queue_execute_pending_tasks()
+
 
 def process_approval_action(todo, user_id):
     if todo.status not in ["Closed", "Cancelled"]:

@@ -15,12 +15,11 @@ def fetch_approval_matrix(action_node, variables):
     except:
         return {"matching_rules": []}
 
-    # Fetch Approval Policy Matrix with priority level
     rules = frappe.get_all(
         "Approval Policy Matrix",
         filters={"target_doctype": doctype, "is_active": 1},
         fields=["name", "matrix_name", "priority_level"],
-        order_by="priority_level asc"  # Sort by priority_level in ascending order (lowest priority first)
+        order_by="priority_level asc"
     )
 
     matching_rules = []
@@ -38,6 +37,7 @@ def fetch_approval_matrix(action_node, variables):
                 expected_value = cond.value
                 actual_value = None
 
+                # Resolve actual_value from doc or linked doc
                 if target_type == "doc":
                     actual_value = doc.get(field_name)
                 else:
@@ -48,6 +48,11 @@ def fetch_approval_matrix(action_node, variables):
                 if actual_value is None:
                     matched_conditions.append(False)
                     continue
+
+                # Field-to-field condition support
+                if isinstance(expected_value, str) and expected_value.startswith("field:"):
+                    compare_field = expected_value.replace("field:", "").strip()
+                    expected_value = doc.get(compare_field)
 
                 if evaluate_condition(actual_value, expected_value, operator):
                     matched_conditions.append(True)
@@ -65,7 +70,6 @@ def fetch_approval_matrix(action_node, variables):
         except:
             continue
 
-    # Return matching rules based on priority level (smallest priority level comes first)
     return {"matching_rules": matching_rules}
 
 def resolve_linked_doc(main_doc, link_fieldname):
