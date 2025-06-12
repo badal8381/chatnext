@@ -12,8 +12,11 @@
   "column_break_gykm",
   "content_route",
   "icon",
+  "definition",
   "section_break_ijhj",
-  "web_injection_script"
+  "web_injection_script",
+  "section_break_screenshots",
+  "block_screenshots"
  ],
  "fields": [
   {
@@ -62,6 +65,23 @@
    "fieldname": "hide_native_header",
    "fieldtype": "Check",
    "label": "Hide Native Header"
+  },
+  {
+   "fieldname": "definition",
+   "fieldtype": "Link",
+   "label": "App Definition",
+   "options": "CN Microapp Definition"
+  },
+  {
+   "fieldname": "section_break_screenshots",
+   "fieldtype": "Section Break",
+   "label": "Screenshots"
+  },
+  {
+   "default": "0",
+   "fieldname": "block_screenshots",
+   "fieldtype": "Check",
+   "label": "Block Screenshots"
   }
  ],
  "index_web_pages_for_search": 1,
