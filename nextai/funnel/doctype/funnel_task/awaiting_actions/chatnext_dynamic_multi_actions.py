@@ -3,7 +3,7 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import update_ta
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import get_next_action_nodes
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
-from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
+from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks, set_funnel_user
 from nextai.funnel.doctype.funnel_task.utils.todo_utils import create_approval_todo
 from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions import (
     fetch_employee_from_doc,
@@ -14,7 +14,6 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
 def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     if variables is None:
         variables = {}
-    # Map action to status
     action_to_status = {
         "approve": "Closed",
         "reject": "Cancelled"
@@ -22,13 +21,21 @@ def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     status = action_to_status.get(selected_action.lower())
     if not status:
         frappe.throw(f"Invalid action selected: {selected_action}")
-    # Update ToDo status
     todo = frappe.get_doc("ToDo", todo_doc.name)
     todo.status = status
     todo.save()
-    # Trigger main approval flow
     process_approval_action(todo, user_id)
 
+@frappe.whitelist(allow_guest=True)
+def action_api_handler(todo_ids, selected_action, user_id, variables=None):
+    user_id = user_id or frappe.session.user
+    set_funnel_user()
+    for todo_id in todo_ids:
+        if todo_id:
+            todo = frappe.get_doc("ToDo", todo_id)
+            action_select_handler(todo, selected_action, user_id, variables)
+
+    return {"status": "success", "message": "Bulk action processed successfully."}
 
 
 def process_next_approval_stage(tracker):
