@@ -26,7 +26,7 @@ def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     todo.save()
     process_approval_action(todo, user_id)
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def action_api_handler(todo_ids, selected_action, user_id, variables=None):
     user_id = user_id or frappe.session.user
     set_funnel_user()
