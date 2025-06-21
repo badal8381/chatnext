@@ -63,6 +63,7 @@ const knownFunnelNodes = [
     'var_filter',
     'split_array',
     'chatgpt_message',
+    'chatnext_dynamic_multi_actions',
     'chatgpt_multi_prompt',
     'send_mail',
     'send_bulk_mail',
