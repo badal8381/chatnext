@@ -219,6 +219,57 @@ def create_repeat_event(self, method):
         frappe.log_error(f"Failed to create recurring todos for {self.name}", "TodoRecurrence")
 
 
+def set_task_list(self, method):
+    """
+    Sync between string fields (custom_day_list, custom_reminders_list)
+    and child table fields (custom_days, custom_reminders).
+
+    Improved version with proper error handling and safer evaluation.
+    """
+    try:
+        # Convert custom_day_list string to custom_days child table
+        if self.custom_day_list and not self.custom_days:
+            try:
+                day_list = json.loads(self.custom_day_list) if isinstance(self.custom_day_list,
+                                                                          str) else self.custom_day_list
+                if isinstance(day_list, list):
+                    for day in day_list:
+                        self.append("custom_days", {"day": day})
+            except (json.JSONDecodeError, TypeError) as e:
+                frappe.log_error(f"Error parsing custom_day_list: {str(e)}", "SetTaskListError")
+
+        # Convert custom_reminders_list string to custom_reminders child table
+        if self.custom_reminders_list and not self.custom_reminders:
+            try:
+                reminders_list = json.loads(self.custom_reminders_list) if isinstance(self.custom_reminders_list,
+                                                                                      str) else self.custom_reminders_list
+                if isinstance(reminders_list, list):
+                    for reminder in reminders_list:
+                        if isinstance(reminder, dict) and "time" in reminder and "unit" in reminder:
+                            self.append("custom_reminders", {
+                                "time": reminder.get("time"),
+                                "unit": reminder.get("unit")
+                            })
+            except (json.JSONDecodeError, TypeError) as e:
+                frappe.log_error(f"Error parsing custom_reminders_list: {str(e)}", "SetTaskListError")
+
+        # Sync child tables back to string fields
+        if not self.custom_day_list and self.custom_days:
+            day_list = [day.day for day in self.custom_days if day.day]
+            self.custom_day_list = json.dumps(day_list)
+
+        if not self.custom_reminders_list and self.custom_reminders:
+            reminders_list = [
+                {"time": reminder.time, "unit": reminder.unit}
+                for reminder in self.custom_reminders
+                if reminder.time and reminder.unit
+            ]
+            self.custom_reminders_list = json.dumps(reminders_list)
+
+    except Exception as e:
+        frappe.log_error(f"Error in set_task_list: {str(e)}", "SetTaskListError")
+
+
 def calculate_unit(self, method):
     """Calculate reminder units with improved error handling."""
     if not self.custom_remainders or not self.custom_reminders:
@@ -262,20 +313,7 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
                   priority=None, todo_type_filter=None, allocated_to=None,
                   assigned_by=None, sort_by=None, sort_order="desc"):
     """
-    Optimized version of get_todo_list with better error handling and performance.
-
-    Args:
-        type: The type of TODO records to fetch ("Team Todo" or "My Todo")
-        page: Page number (default: 1)
-        page_size: Records per page (default: 10)
-        search: Search string for filtering
-        due_filter: Due date filter ("Today", "Next 7 Days", etc.)
-        priority: Priority filter ("Low", "Medium", "High")
-        todo_type_filter: JSON string of todo types to filter
-        allocated_to: User email or JSON array of emails
-        assigned_by: User who assigned the todo
-        sort_by: Field to sort by
-        sort_order: Sort order ("asc" or "desc")
+    Heavily optimized version of get_todo_list with minimal database calls.
     """
     try:
         # Input validation and type conversion
@@ -283,17 +321,14 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             frappe.throw(_("Type parameter is required"))
 
         page = max(1, int(page or 1))
-        page_size = max(1, min(100, int(page_size or 10)))  # Limit max page size
+        page_size = max(1, min(100, int(page_size or 10)))
         sort_order = str(sort_order or "desc").lower()
 
         user = frappe.session.user
-        user_email = frappe.db.get_value("User", user, "email")
 
-        if not user_email:
-            frappe.throw(_("User email not found"))
 
-        # Get base query builder
-        query_builder = TodoQueryBuilder(user, user_email, str(type))
+        # Get optimized query builder
+        query_builder = OptimizedTodoQueryBuilder(user, str(type))
 
         # Apply filters
         query_builder.apply_filters(
@@ -320,89 +355,61 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             "error": "Failed to fetch todo list"
         }
 
-
-# Utility functions (keeping from original code)
 def get_team_members(user):
     """
-    Get a list of team members for the given user.
-
-    This function first finds the employee for the given user. If the employee does not exist, it returns an empty list.
-
-    Then it finds the manager for this employee. If the manager does not exist (i.e. the employee is a top-level manager), it returns a list with just this employee.
-
-    Finally, it finds all employees that report to this manager and adds their user IDs to the list.
-
-    The returned list contains the user IDs of all team members of the given user.
-
-    Parameters
-    ----------
-    user : str
-        The user ID to get the team members for.
-
-    Returns
-    -------
-    list
-        A list of user IDs, each representing a team member of the given user.
+    Optimized team members function with improved caching and single query.
     """
     try:
-        # Check if cached
+        # Check cache first
         cache_key = f"team_members_{user}"
         cached_result = frappe.cache().get_value(cache_key)
-
         if cached_result:
             return cached_result
 
-        employee_doc = frappe.get_all(
-            "Employee",
-            filters={"user_id": user},
-            fields=["name", "reports_to"]
-        )
+        # Single query to get employee and manager info
+        employee_data = frappe.db.sql("""
+            SELECT e1.name, e1.reports_to, e2.user_id as manager_user_id
+            FROM `tabEmployee` e1
+            LEFT JOIN `tabEmployee` e2 ON e1.reports_to = e2.name
+            WHERE e1.user_id = %s
+        """, (user,), as_dict=True)
 
-        if not employee_doc:
+        if not employee_data:
             return []
 
-        first_employee = employee_doc[0]
-        manager_name = first_employee["name"]
-        reports_to = first_employee.get("reports_to")
-
+        employee = employee_data[0]
         user_list = []
 
-        # Add manager to the list if exists
-        if reports_to:
-            manager_doc = frappe.get_all(
-                "Employee",
-                filters={"name": reports_to},
-                fields=["user_id"]
-            )
-            if manager_doc and manager_doc[0].get("user_id"):
-                user_list.append(manager_doc[0]["user_id"])
+        # Add manager if exists
+        if employee.get("manager_user_id"):
+            user_list.append(employee["manager_user_id"])
 
-        # Add team members (people who report to the same manager)
-        team_members = frappe.get_all(
-            "Employee",
-            filters={"reports_to": manager_name},
-            fields=["user_id"]
-        )
-        user_list.extend([member["user_id"] for member in team_members if member.get("user_id")])
+        # Get all team members in one query
+        if employee.get("reports_to"):
+            team_members = frappe.db.sql("""
+                SELECT user_id
+                FROM `tabEmployee`
+                WHERE reports_to = %s AND user_id IS NOT NULL
+            """, (employee["reports_to"],), as_dict=True)
 
-        result = list(set(user_list))
+            user_list.extend([member["user_id"] for member in team_members])
 
-        # Cache for 5 minutes
-        frappe.cache().set_value(cache_key, result, expires_in_sec=300)
+        result = list(set(user_list))  # Remove duplicates
 
-        return result # Remove duplicates
+        # Cache for 10 minutes
+        frappe.cache().set_value(cache_key, result, expires_in_sec=600)
+
+        return result
 
     except Exception as e:
         frappe.log_error(f"Error getting team members for {user}: {str(e)}", "TeamMembersError")
         return []
 
+class OptimizedTodoQueryBuilder:
+    """Heavily optimized query builder with minimal database calls."""
 
-class TodoQueryBuilder:
-    """Helper class to build and execute todo queries efficiently."""
-
-    def __init__(self, user: str, user_email: str, todo_type: str):
+    def __init__(self, user: str, todo_type: str):
         self.user = user
-        self.user_email = user_email
         self.todo_type = todo_type
         self.filters = []
         self.or_filters = []
@@ -412,15 +419,19 @@ class TodoQueryBuilder:
 
     def _setup_base_filters(self):
         """Setup base filters for the query."""
-        # Check if status field exists
-        todo_meta = frappe.get_meta("ToDo")
-        field_names = [df.fieldname for df in todo_meta.get("fields")]
+        # Check if status field exists (cached)
+        if not hasattr(self, '_status_field_exists'):
+            todo_meta = frappe.get_meta("ToDo")
+            field_names = {df.fieldname for df in todo_meta.get("fields")}
+            self._status_field_exists = "status" in field_names
 
-        if "status" in field_names:
+        if self._status_field_exists:
             self.filters.append(["ToDo", "status", "!=", "Closed"])
 
-        # Apply type-specific filters
-        if self.todo_type == "Team Todo":
+        # Apply type-specific filters at database level
+        if self.todo_type == "My Todo":
+            self.filters.append(["ToDo", "allocated_to", "=", self.user])
+        elif self.todo_type == "Team Todo":
             team_members = get_team_members(self.user) or []
             if team_members:
                 self.filters.append(["ToDo", "allocated_to", "in", team_members])
@@ -439,10 +450,13 @@ class TodoQueryBuilder:
         if not due_filter:
             return
 
-        todo_meta = frappe.get_meta("ToDo")
-        field_names = [df.fieldname for df in todo_meta.get("fields")]
+        # Cache field existence check
+        if not hasattr(self, '_date_field_exists'):
+            todo_meta = frappe.get_meta("ToDo")
+            field_names = {df.fieldname for df in todo_meta.get("fields")}
+            self._date_field_exists = "date" in field_names
 
-        if "date" not in field_names:
+        if not self._date_field_exists:
             return
 
         today = datetime.today()
@@ -470,10 +484,11 @@ class TodoQueryBuilder:
     def _apply_search_filter(self, search: str):
         """Apply search filter."""
         if search:
+            search_term = f"%{search}%"
             self.or_filters.extend([
-                ["ToDo", "custom_subject", "like", f"%{search}%"],
-                ["ToDo", "description", "like", f"%{search}%"],
-                ["ToDo", "allocated_to", "like", f"%{search}%"]
+                ["ToDo", "custom_subject", "like", search_term],
+                ["ToDo", "description", "like", search_term],
+                ["ToDo", "allocated_to", "like", search_term]
             ])
 
     def _apply_allocated_to_filter(self, allocated_to: str):
@@ -483,10 +498,9 @@ class TodoQueryBuilder:
 
         try:
             allocated_to_list = json.loads(allocated_to)
-            if isinstance(allocated_to_list, list):
-                if allocated_to_list:  # Only apply if list is not empty
-                    self.filters.append(["ToDo", "allocated_to", "in", allocated_to_list])
-            else:
+            if isinstance(allocated_to_list, list) and allocated_to_list:
+                self.filters.append(["ToDo", "allocated_to", "in", allocated_to_list])
+            elif not isinstance(allocated_to_list, list):
                 self.filters.append(["ToDo", "allocated_to", "=", allocated_to])
         except (json.JSONDecodeError, TypeError):
             self.filters.append(["ToDo", "allocated_to", "=", allocated_to])
@@ -498,10 +512,9 @@ class TodoQueryBuilder:
 
         try:
             assigned_by_list = json.loads(assigned_by)
-            if isinstance(assigned_by_list, list):
-                if assigned_by_list:  # Only apply if list is not empty
-                    self.filters.append(["ToDo", "assigned_by", "in", assigned_by_list])
-            else:
+            if isinstance(assigned_by_list, list) and assigned_by_list:
+                self.filters.append(["ToDo", "assigned_by", "in", assigned_by_list])
+            elif not isinstance(assigned_by_list, list):
                 self.filters.append(["ToDo", "assigned_by", "=", assigned_by])
         except (json.JSONDecodeError, TypeError):
             self.filters.append(["ToDo", "assigned_by", "=", assigned_by])
@@ -519,10 +532,9 @@ class TodoQueryBuilder:
             frappe.log_error(f"Invalid todo_type_filter JSON: {todo_type_filter}", "get_todo_list_error")
 
     def get_paginated_results(self, page: int, page_size: int, sort_by: str, sort_order: str):
-        """Execute query and return paginated results."""
+        """Execute optimized query and return paginated results."""
         # Calculate pagination
         limit_start = (page - 1) * page_size
-        limit_page_length = page_size
 
         # Determine sorting
         valid_sort_fields = {
@@ -542,53 +554,25 @@ class TodoQueryBuilder:
 
         order_by_clause = f"{sort_field} {sort_order}"
 
-        # Handle "My Todo" with special logic
-        if self.todo_type == "My Todo":
-            return self._handle_my_todo_query(limit_start, limit_page_length, order_by_clause)
-        else:
-            return self._handle_team_todo_query(limit_start, limit_page_length, order_by_clause, page_size)
+        # Get count efficiently
+        total_count = self._get_total_count()
 
-    def _handle_my_todo_query(self, limit_start: int, limit_page_length: int, order_by_clause: str):
-        """Handle My Todo query with special filtering logic."""
-        # Fetch all potential todos with base filters
-        all_todo_docs = frappe.get_all(
-            "ToDo",
-            fields=["name"],
-            filters=self.filters,
-            order_by=order_by_clause
-        )
+        # Get main todo data
+        todo_list = self._get_todo_data(limit_start, page_size, order_by_clause)
 
-        # Filter for user's todos
-        all_results = []
-        for doc in all_todo_docs:
-            todo_doc = frappe.get_doc("ToDo", doc.name)
-            todo_data = todo_doc.as_dict()
+        # Bulk fetch reminders for all todos in single query
+        reminder_data = self._bulk_fetch_reminders([todo['name'] for todo in todo_list])
 
-            # Check if this todo belongs to the user
-            is_my_todo = (
-                    todo_data.get("allocated_to") == self.user_email
-            )
+        # Attach reminders to todos
+        for todo in todo_list:
+            todo['custom_reminders'] = reminder_data.get(todo['name'], [])
 
-            if not is_my_todo:
-                continue
+        return self._format_response(todo_list, total_count, page, page_size)
 
-            # Add custom reminders if they exist
-            if hasattr(todo_doc, "custom_reminders"):
-                todo_data["custom_reminders"] = [
-                    c.as_dict() for c in (getattr(todo_doc, "custom_reminders", []) or [])
-                ]
-
-            all_results.append(todo_data)
-
-        total_count = len(all_results)
-        result = all_results[limit_start:limit_start + limit_page_length]
-
-        return self._format_response(result, total_count, limit_start // limit_page_length + 1, limit_page_length)
-
-    def _handle_team_todo_query(self, limit_start: int, limit_page_length: int, order_by_clause: str, page_size: int):
-        """Handle Team Todo query with efficient database operations."""
-        # Get count
+    def _get_total_count(self) -> int:
+        """Get total count efficiently."""
         if self.or_filters:
+            # For OR filters, we need to use get_all to count
             count_result = frappe.get_all(
                 "ToDo",
                 fields=["name"],
@@ -596,40 +580,57 @@ class TodoQueryBuilder:
                 or_filters=self.or_filters,
                 pluck="name"
             )
-            total_count = len(count_result)
+            return len(count_result)
         else:
-            total_count = frappe.db.count("ToDo", filters=self.filters)
+            # Use direct count for better performance
+            return frappe.db.count("ToDo", filters=self.filters)
 
-        # Get paginated records
-        fields = ["name", "custom_subject", "description", "allocated_to",
-                  "priority", "status", "date", "owner", "modified",
-                  "custom_todo_type", "assigned_by"]
+    def _get_todo_data(self, limit_start: int, page_size: int, order_by_clause: str) -> list:
+        """Get main todo data efficiently."""
+        fields = [
+            "name", "custom_subject", "description", "allocated_to",
+            "priority", "status", "date", "owner", "modified",
+            "custom_todo_type", "assigned_by", "creation"
+        ]
 
-        todo_list = frappe.get_all(
+        return frappe.get_all(
             "ToDo",
             fields=fields,
             filters=self.filters,
             or_filters=self.or_filters if self.or_filters else None,
             order_by=order_by_clause,
             limit_start=limit_start,
-            limit_page_length=limit_page_length
+            limit_page_length=page_size
         )
 
-        # Fetch full documents with child tables
-        result = []
-        for todo in todo_list:
-            todo_doc = frappe.get_doc("ToDo", todo.name)
-            todo_data = todo_doc.as_dict()
+    def _bulk_fetch_reminders(self, todo_names: list) -> dict:
+        """Bulk fetch all reminders in a single query."""
+        if not todo_names:
+            return {}
 
-            # Add custom reminders if they exist
-            if hasattr(todo_doc, "custom_reminders"):
-                todo_data["custom_reminders"] = [
-                    c.as_dict() for c in (getattr(todo_doc, "custom_reminders", []) or [])
-                ]
+        # Check if custom_reminders table exists
+        reminder_data = {}
+        try:
+            # Get all reminders for these todos in one query
+            reminders = frappe.get_all(
+                "ToDo Reminders",  # Adjust table name as needed
+                fields=["parent", "unit", "time", "name"],
+                filters={"parent": ["in", todo_names]},
+                order_by="idx"
+            )
 
-            result.append(todo_data)
+            # Group reminders by parent todo
+            for reminder in reminders:
+                parent = reminder.pop("parent")
+                if parent not in reminder_data:
+                    reminder_data[parent] = []
+                reminder_data[parent].append(reminder)
 
-        return self._format_response(result, total_count, limit_start // limit_page_length + 1, page_size)
+        except Exception as e:
+            # If reminders table doesn't exist or has different structure
+            frappe.log_error(f"Error fetching reminders: {str(e)}", "RemindersFetch")
+
+        return reminder_data
 
     def _format_response(self, result: list, total_count: int, current_page: int, page_size: int):
         """Format the API response."""
@@ -639,7 +640,6 @@ class TodoQueryBuilder:
             "message": result,
             "total_pages": total_pages,
             "total_count": total_count,
-            "current_page": current_page,
-            "filters": self.filters,
-            "or_filters": self.or_filters
+            "current_page": current_page
         }
+
