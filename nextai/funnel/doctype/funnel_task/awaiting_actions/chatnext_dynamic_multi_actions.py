@@ -11,7 +11,7 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
     fetch_reporting_manager_user
 )
 
-def action_select_handler(todo_doc, selected_action, user_id, variables=None):
+def action_select_handler(todo_doc, selected_action,user_id, variables=None):
     if variables is None:
         variables = {}
     action_to_status = {
@@ -27,8 +27,8 @@ def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     process_approval_action(todo, user_id)
 
 @frappe.whitelist()
-def action_api_handler(todo_ids, selected_action, user_id, variables=None):
-    user_id = user_id or frappe.session.user
+def action_api_handler(todo_ids, selected_action, variables=None):
+    user_id = frappe.session.user
     set_funnel_user()
     for todo_id in todo_ids:
         if todo_id:
@@ -43,6 +43,8 @@ def process_next_approval_stage(tracker):
         next_stage = tracker.approval_stages[tracker.current_approval_step]
         metrix_doc = frappe.get_doc("Approval Policy Matrix", tracker.approval_matrix)
         approver_type = next_stage.get("approver_type")
+        update_field= next_stage.get("update_field")
+        update_value = next_stage.get("update_value")
 
         if approver_type == "Level":
             employee = (
@@ -62,7 +64,9 @@ def process_next_approval_stage(tracker):
                         "status": "Pending",
                         "role": next_stage.get("role"),
                         "approver_type": approver_type,
-                        "user": user
+                        "user": user,
+                        "update_field": update_field,
+                        "update_value": update_value
                     })
                     log.insert(ignore_permissions=True)
                     create_approval_todo(tracker.doctype, tracker.name, log)
@@ -71,7 +75,9 @@ def process_next_approval_stage(tracker):
             log = tracker.append("approval_logs", {
                 "status": "Pending",
                 "role": next_stage.get("role"),
-                "approver_type": approver_type
+                "approver_type": approver_type,
+                "update_field": update_field,
+                "update_value": update_value
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(tracker.doctype, tracker.name, log)
@@ -82,7 +88,9 @@ def process_next_approval_stage(tracker):
                 log = tracker.append("approval_logs", {
                     "status": "Pending",
                     "user": user,
-                    "approver_type": approver_type
+                    "approver_type": approver_type,
+                    "update_field": update_field,
+                    "update_value": update_value
                 })
                 log.insert(ignore_permissions=True)
                 create_approval_todo(tracker.doctype, tracker.name, log)
@@ -95,7 +103,9 @@ def process_next_approval_stage(tracker):
                 log = tracker.append("approval_logs", {
                     "status": "Pending",
                     "user": user,
-                    "approver_type": approver_type
+                    "approver_type": approver_type,
+                    "update_field": update_field,
+                    "update_value": update_value
                 })
                 log.insert(ignore_permissions=True)
                 create_approval_todo(tracker.doctype, tracker.name, log)
@@ -106,7 +116,9 @@ def process_next_approval_stage(tracker):
                 "status": "Skipped",
                 "role": None,
                 "user": None,
-                "approver_type": approver_type
+                "approver_type": approver_type,
+                "update_field": update_field,
+                "update_value": update_value
             })
             log.insert(ignore_permissions=True)
             tracker.current_approval_step += 1
@@ -140,6 +152,20 @@ def process_approval_action(todo, user_id):
 
     approval_log.status = "Approved" if todo.status == "Closed" else "Rejected"
     approval_log.approval_time = frappe.utils.now()
+
+    # 🔽 If update_field and update_value are provided, update the target document
+    if approval_log.update_field and approval_log.update_value and approval_log.status == "Approved":
+        try:
+            target_doc = frappe.get_doc(approval_log.parenttype, approval_log.parent)
+            doc = frappe.get_doc(target_doc.doc_type, target_doc.doc_name)
+            field = approval_log.update_field
+            value = approval_log.update_value
+            doc.set(field, value)
+            doc.save(ignore_permissions=True)
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), "Failed to update document field from approval log")
+            frappe.throw(f"Failed to update field {field} in {doc.doctype}: {str(e)}")
+
     approval_log.save()
     approval_log.reload()
 
@@ -150,6 +176,7 @@ def process_approval_action(todo, user_id):
         tracker.save()
         return
 
+    # Sequential flow...
     if tracker.approval_mode == "Sequential":
         tracker.current_approval_step += 1
         if tracker.current_approval_step < len(tracker.approval_stages):
@@ -164,6 +191,7 @@ def process_approval_action(todo, user_id):
                 create_new_task(task.workflow, next_node.id, tracker.task, task.name)
             queue_execute_pending_tasks()
 
+    # Parallel flow...
     elif tracker.approval_mode == "Parallel":
         if all(log.status == "Approved" for log in tracker.approval_logs):
             tracker.status = "Approved"

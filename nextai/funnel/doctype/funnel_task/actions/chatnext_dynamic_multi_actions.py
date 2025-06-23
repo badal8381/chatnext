@@ -78,13 +78,17 @@ def chatnext_dynamic_multi_actions(action_node, variables):
 
         def add_log_or_skip(stage, user=None, role=None):
             approver_type = stage.get("approver_type")
+            update_field= stage.get("update_field")
+            update_value = stage.get("update_value")
             if not user and not role:
                 if allow_skip:
                     approval_tracker.append("approval_logs", {
                         "status": "Skipped",
                         "role": None,
                         "user": None,
-                        "approver_type": approver_type
+                        "approver_type": approver_type,
+                        "update_field": update_field,
+                        "update_value": update_value
                     })
                     return False
                 else:
@@ -93,7 +97,9 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "status": "Pending",
                 "role": role,
                 "user": user,
-                "approver_type": approver_type
+                "approver_type": approver_type,
+                "update_field": update_field,
+                "update_value": update_value
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)
