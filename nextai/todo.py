@@ -5,7 +5,6 @@ from typing import List, Dict, Any, Optional
 
 import frappe
 from frappe import _
-from frappe.auth import today
 from frappe.database.database import getdate
 from frappe.utils import get_time, relativedelta
 
@@ -15,8 +14,9 @@ class TodoRecurrenceManager:
 
     def __init__(self, parent_todo):
         self.parent_todo = parent_todo
-        self.base_date = getdate(parent_todo.date)
-        self.base_time = get_time(parent_todo.date)
+        if parent_todo.date:
+            self.base_date = getdate(parent_todo.date)
+            self.base_time = get_time(str(parent_todo.date))
 
     def create_recurring_todos(self) -> bool:
         """Main method to create recurring todos based on frequency."""
@@ -209,6 +209,7 @@ class TodoRecurrenceManager:
             "custom_remainders": self.parent_todo.custom_remainders
         }
 
+
 # Refactored main functions
 def create_repeat_event(self, method):
     """Create recurring events using the improved TodoRecurrenceManager."""
@@ -326,7 +327,6 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
 
         user = frappe.session.user
 
-
         # Get optimized query builder
         query_builder = OptimizedTodoQueryBuilder(user, str(type))
 
@@ -354,6 +354,7 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             "current_page": page,
             "error": "Failed to fetch todo list"
         }
+
 
 def get_team_members(user):
     """
@@ -404,6 +405,7 @@ def get_team_members(user):
     except Exception as e:
         frappe.log_error(f"Error getting team members for {user}: {str(e)}", "TeamMembersError")
         return []
+
 
 class OptimizedTodoQueryBuilder:
     """Heavily optimized query builder with minimal database calls."""
@@ -642,4 +644,3 @@ class OptimizedTodoQueryBuilder:
             "total_count": total_count,
             "current_page": current_page
         }
-
