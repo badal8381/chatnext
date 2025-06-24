@@ -87,8 +87,8 @@ def get_doctype_list():
 
 
 def complete_doc_action(doc_action_name, selected_option, user_id, variables, session_id):
-    todo_doc = frappe.get_doc("ToDo", doc_action_name)
-    funnel_task = frappe.get_doc("Funnel Task", todo_doc.custom_funnel_task)
+    doc = frappe.get_doc("ToDo", doc_action_name)
+    funnel_task = frappe.get_doc("Funnel Task", doc.custom_funnel_task)
 
     funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
     workflow_variables = json.loads(funnel_workflow.variables)
@@ -96,7 +96,7 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
     update_task_status(
         funnel_task.name,
         task_states.COMPLETED,
-        f"{todo_doc.reference_type}({todo_doc.reference_name}) {todo_doc.status} by {user_id}",
+        f"{doc.reference_type}({doc.reference_name}) {doc.status} by {user_id}",
     )
     actions = get_next_action_nodes_with_source_handle_id(funnel_task.target_node_id, selected_option)
     funnel_workflow.variables = json.dumps(
@@ -116,8 +116,8 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
         )
     queue_execute_pending_tasks()
 
-    todo_doc.status = "Closed"
-    todo_doc.save(ignore_permissions=True)
+    doc.status = "Closed"
+    doc.save(ignore_permissions=True)
 
 
 def on_doc_action_form_submitted(submission, doc_action_name, selected_option, session_id, user_id,
