@@ -14,7 +14,8 @@
   "approval_time",
   "todo_reference",
   "update_field",
-  "update_value"
+  "update_value",
+  "email_template"
  ],
  "fields": [
   {
@@ -73,13 +74,19 @@
    "fieldname": "update_value",
    "fieldtype": "Data",
    "label": "Update Value"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-06-20 12:09:36.945520",
+ "modified": "2025-06-24 15:35:40.102865",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Log Entry",

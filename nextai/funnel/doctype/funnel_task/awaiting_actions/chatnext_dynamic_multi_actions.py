@@ -10,6 +10,7 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
     fetch_employee_from_linked_doc,
     fetch_reporting_manager_user
 )
+from frappe.core.doctype.communication.email import make as create_email
 
 def action_select_handler(todo_doc, selected_action,user_id, variables=None):
     if variables is None:
@@ -43,8 +44,49 @@ def process_next_approval_stage(tracker):
         next_stage = tracker.approval_stages[tracker.current_approval_step]
         metrix_doc = frappe.get_doc("Approval Policy Matrix", tracker.approval_matrix)
         approver_type = next_stage.get("approver_type")
-        update_field= next_stage.get("update_field")
+        update_field = next_stage.get("update_field")
         update_value = next_stage.get("update_value")
+        email_template = next_stage.get("email_template")
+        def send_approval_email(log):
+            if not email_template:
+                return
+
+            template_doc = frappe.get_doc("Email Template", email_template)
+            context = {
+                "doc": frappe.get_doc(tracker.doc_type, tracker.doc_name),
+                "tracker": tracker,
+                "log": log
+            }
+
+            recipients = []
+
+            if log.user:
+                recipients.append(log.user)
+            elif log.role:
+                role_users = frappe.get_all("Has Role", filters={"role": log.role}, fields=["parent"])
+                recipients = [r.parent for r in role_users if r.parent != "Administrator"]
+
+            for recipient in recipients:
+                create_email(
+                    recipients=recipient,
+                    subject=frappe.render_template(template_doc.subject, context),
+                    content=frappe.render_template(template_doc.response, context),
+                    communication_medium="Email",
+                    send_email=True
+                )
+
+        def create_pending_log(**kwargs):
+            log = tracker.append("approval_logs", {
+                "status": "Pending",
+                "approver_type": approver_type,
+                "update_field": update_field,
+                "update_value": update_value,
+                **kwargs
+            })
+            log.insert(ignore_permissions=True)
+            create_approval_todo(tracker.doctype, tracker.name, log)
+            send_approval_email(log)
+            return log
 
         if approver_type == "Level":
             employee = (
@@ -60,73 +102,40 @@ def process_next_approval_stage(tracker):
             if employee:
                 user = fetch_reporting_manager_user(employee, next_stage.get("level"))
                 if user:
-                    log = tracker.append("approval_logs", {
-                        "status": "Pending",
-                        "role": next_stage.get("role"),
-                        "approver_type": approver_type,
-                        "user": user,
-                        "update_field": update_field,
-                        "update_value": update_value
-                    })
-                    log.insert(ignore_permissions=True)
-                    create_approval_todo(tracker.doctype, tracker.name, log)
+                    create_pending_log(user=user, role=next_stage.get("role"))
                     return
         elif approver_type == "Role":
-            log = tracker.append("approval_logs", {
-                "status": "Pending",
-                "role": next_stage.get("role"),
-                "approver_type": approver_type,
-                "update_field": update_field,
-                "update_value": update_value
-            })
-            log.insert(ignore_permissions=True)
-            create_approval_todo(tracker.doctype, tracker.name, log)
+            create_pending_log(role=next_stage.get("role"))
             return
         elif approver_type == "User":
             user = next_stage.get("user")
             if user:
-                log = tracker.append("approval_logs", {
-                    "status": "Pending",
-                    "user": user,
-                    "approver_type": approver_type,
-                    "update_field": update_field,
-                    "update_value": update_value
-                })
-                log.insert(ignore_permissions=True)
-                create_approval_todo(tracker.doctype, tracker.name, log)
+                create_pending_log(user=user)
                 return
         elif approver_type == "Field":
             field_name = next_stage.get("user_field")
             field_doc = frappe.get_doc(tracker.doc_type, tracker.doc_name)
             user = field_doc.get(field_name)
             if user:
-                log = tracker.append("approval_logs", {
-                    "status": "Pending",
-                    "user": user,
-                    "approver_type": approver_type,
-                    "update_field": update_field,
-                    "update_value": update_value
-                })
-                log.insert(ignore_permissions=True)
-                create_approval_todo(tracker.doctype, tracker.name, log)
+                create_pending_log(user=user)
                 return
-
+        # Handle skipped stage
         if tracker.allow_skip_missing_level:
-            log = tracker.append("approval_logs", {
+            tracker.append("approval_logs", {
                 "status": "Skipped",
                 "role": None,
                 "user": None,
                 "approver_type": approver_type,
                 "update_field": update_field,
                 "update_value": update_value
-            })
-            log.insert(ignore_permissions=True)
+            }).insert(ignore_permissions=True)
             tracker.current_approval_step += 1
             tracker.save()
             continue
         else:
             break
-            # ✅ Add this block at the end
+
+    # End of approval stages
     if tracker.current_approval_step >= len(tracker.approval_stages):
         tracker.status = "Approved"
         tracker.save()
@@ -135,7 +144,6 @@ def process_next_approval_stage(tracker):
         for next_node in next_action_nodes:
             create_new_task(task.workflow, next_node.id, tracker.task, task.name)
         queue_execute_pending_tasks()
-
 
 def process_approval_action(todo, user_id):
     if todo.status not in ["Closed", "Cancelled"]:
