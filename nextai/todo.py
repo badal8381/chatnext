@@ -1,6 +1,6 @@
 import calendar
 import json
-from datetime import datetime, timedelta, time, date
+from datetime import datetime, timedelta, time
 from typing import List, Dict, Any, Optional
 
 import frappe
@@ -12,21 +12,10 @@ from frappe.utils import get_time, relativedelta
 class TodoRecurrenceManager:
     """Manages recurring ToDo creation with improved structure and error handling."""
 
-    # def __init__(self, parent_todo):
-    #     self.parent_todo = parent_todo
-    #     self.base_date = getdate(parent_todo.date)
-    #     self.base_time = get_time(parent_todo.date)
-    
     def __init__(self, parent_todo):
         self.parent_todo = parent_todo
-        # Ensure parent_todo.date is always a string before passing to get_time
-        date_value = parent_todo.date
-        if isinstance(date_value, (date, datetime)):
-            date_str = date_value.isoformat()
-        else:
-            date_str = str(date_value)
-        self.base_date = getdate(date_str)
-        self.base_time = get_time(date_str)
+        self.base_date = getdate(parent_todo.date)
+        self.base_time = get_time(parent_todo.date)
 
     def create_recurring_todos(self) -> bool:
         """Main method to create recurring todos based on frequency."""
@@ -601,7 +590,7 @@ class OptimizedTodoQueryBuilder:
         """Get main todo data efficiently."""
         fields = [
             "name", "custom_subject", "description", "allocated_to",
-            "priority", "status", "date", "custom_due_datetime", "owner", "modified",
+            "priority", "status", "date", "owner", "modified",
             "custom_todo_type", "assigned_by", "creation"
         ]
 
