@@ -15,16 +15,16 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             template_doc = frappe.get_doc("Email Template", template_name)
 
             # ✅ Dynamically render the subject using Jinja
-            subject_template = template_doc.subject or f"Approval Required: {doc.doctype} {doc.name}"
-            subject = render_template(subject_template, {"doc": doc})
-            frappe.logger("debug").error(f"Rendered subject: {reference_doctype} {reference_name} {subject}")
+            subject_template = render_template(template_doc.subject, {"doc": doc})
+            content_template = render_template(template_doc.response, {"doc": doc})
             # ✅ Call create_email with rendered subject and doc context
             create_email(
-                recipients=recipients,
+                recipients=', '.join(recipients),
                 reference_doctype=reference_doctype,
                 reference_name=reference_name,
-                template=template_name,
-                subject=subject,
+                content=content_template,
+                communication_medium="Email",
+                subject=subject_template,
                 args={"doc": doc},
                 send_email=True
             )

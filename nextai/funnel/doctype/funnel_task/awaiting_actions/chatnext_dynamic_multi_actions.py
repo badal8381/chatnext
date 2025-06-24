@@ -66,9 +66,9 @@ def process_next_approval_stage(tracker):
                 role_users = frappe.get_all("Has Role", filters={"role": log.role}, fields=["parent"])
                 recipients = [r.parent for r in role_users if r.parent != "Administrator"]
 
-            for recipient in recipients:
+            if recipients:
                 create_email(
-                    recipients=recipient,
+                    recipients=", ".join(recipients),
                     subject=frappe.render_template(template_doc.subject, context),
                     content=frappe.render_template(template_doc.response, context),
                     communication_medium="Email",
