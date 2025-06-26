@@ -16,7 +16,7 @@ class TodoRecurrenceManager:
     def __init__(self, parent_todo):
         self.parent_todo = parent_todo
         self.base_date = getdate(parent_todo.date)
-        self.base_time = get_time(parent_todo.date)
+        # self.base_time = get_time(parent_todo.date)
 
     def create_recurring_todos(self) -> bool:
         """Main method to create recurring todos based on frequency."""
@@ -173,7 +173,7 @@ class TodoRecurrenceManager:
 
         docs_to_insert = []
         for todo_date in todo_dates:
-            due_date = datetime.combine(todo_date, self.base_time)
+            due_date = todo_date
             doc_data = self._prepare_todo_data(due_date, reminders_data)
             docs_to_insert.append(doc_data)
 
@@ -413,7 +413,6 @@ class OptimizedTodoQueryBuilder:
         self.todo_type = todo_type
         self.filters = []
         self.or_filters = []
-
         # Initialize base filters
         self._setup_base_filters()
 
@@ -425,8 +424,8 @@ class OptimizedTodoQueryBuilder:
             field_names = {df.fieldname for df in todo_meta.get("fields")}
             self._status_field_exists = "status" in field_names
 
-        if self._status_field_exists:
-            self.filters.append(["ToDo", "status", "!=", "Closed"])
+        # if self._status_field_exists:
+        #     self.filters.append(["ToDo", "status", "!=", "Closed"])
 
         # Apply type-specific filters at database level
         if self.todo_type == "My Todo":
