@@ -15,8 +15,9 @@ class TodoRecurrenceManager:
 
     def __init__(self, parent_todo):
         self.parent_todo = parent_todo
-        self.base_date = getdate(parent_todo.date)
-        # self.base_time = get_time(parent_todo.date)
+        if parent_todo.date:
+            self.base_date = getdate(parent_todo.date)
+            # self.base_time = get_time(str(parent_todo.date))
 
     def create_recurring_todos(self) -> bool:
         """Main method to create recurring todos based on frequency."""
@@ -550,8 +551,11 @@ class OptimizedTodoQueryBuilder:
         sort_field = valid_sort_fields.get(sort_by, "modified")
         if sort_order not in ["asc", "desc"]:
             sort_order = "desc"
-
-        order_by_clause = f"{sort_field} {sort_order}"
+        if sort_field == "priority":
+            sort_field = """FIELD(priority, 'High', 'Medium', 'Low') """ + sort_order
+        else:
+            sort_field = f"{sort_field} {sort_order}"
+        order_by_clause = sort_field
 
         # Get count efficiently
         total_count = self._get_total_count()
@@ -589,7 +593,8 @@ class OptimizedTodoQueryBuilder:
         fields = [
             "name", "custom_subject", "description", "allocated_to",
             "priority", "status", "date", "owner", "modified",
-            "custom_todo_type", "assigned_by", "creation"
+            "custom_todo_type", "assigned_by", "creation",
+            "reference_type", "reference_name"
         ]
 
         return frappe.get_all(
