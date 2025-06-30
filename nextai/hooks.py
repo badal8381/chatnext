@@ -19,7 +19,6 @@ app_include_js = [
     # "/assets/nextai/js/audio_record.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js",
-    "/assets/nextai/js/nextai.js"
 ]
 
 app_include_css = [
@@ -28,7 +27,6 @@ app_include_css = [
     "/assets/nextai/css/custom.css",
     "/assets/nextai/node_modules/chatnext-ui/dist/index.css",
     "/assets/nextai/assets/css/custom.css",
-    "/assets/nextai/css/nextai.css"
 ]
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
