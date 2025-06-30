@@ -1,8 +1,8 @@
 app_name = "nextai"
-app_title = "Nextai"
+app_title = "NextAI"
 app_publisher = "Hybrowlabs Technologies"
-app_description = "AI chatbot for Frappe Apps"
-app_email = "chinmay@hybrowlabs.com"
+app_description = "AI-powered Next-Generation ERP Module"
+app_email = "info@hybrowlabs.com"
 app_license = "Prop"
 
 after_install = "nextai.install.after_install"
@@ -18,7 +18,8 @@ app_include_js = [
     "/assets/nextai/js/record_screen.js",
     # "/assets/nextai/js/audio_record.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
-    # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js"
+    # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js",
+    "/assets/nextai/js/nextai.js"
 ]
 
 app_include_css = [
@@ -27,6 +28,7 @@ app_include_css = [
     "/assets/nextai/css/custom.css",
     "/assets/nextai/node_modules/chatnext-ui/dist/index.css",
     "/assets/nextai/assets/css/custom.css",
+    "/assets/nextai/css/nextai.css"
 ]
 # sites/assets/nextai/node_modules/chatnext/dist/assets/js/index.js
 
@@ -73,10 +75,12 @@ doctype_js = {
     "Lead": "nextai/client_scripts/lead.js",
     "User": "public/js/session_script.js",
     "Whatsapp Settings": "nextai/client_scripts/whatsapp_settings_form.js",
+    "Notice": "public/js/notice.js",
 }
 
 doctype_list_js = {
     "Lead": "public/js/list/lead_list.js",
+    "Notice": "public/js/notice_list.js",
 }
 
 permission_query_conditions = {
@@ -92,9 +96,6 @@ has_permission = {
 # Includes in <head>
 # ------------------
 
-# include js, css files in header of desk.html
-# app_include_css = "/assets/nextai/css/nextai.css"
-# app_include_js = "/assets/nextai/js/nextai.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/nextai/css/nextai.css"
@@ -191,14 +192,6 @@ web_include_css = [
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
-
 doc_events = {
     "*": {
         # will run after any DocType record is inserted into database
@@ -261,7 +254,8 @@ scheduler_events = {
     },
     "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
     "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",
-              "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_funnel_tasks"],
+              "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_funnel_tasks",
+              "nextai.nextai.doctype.notice.notice.auto_expire_notices"],
     "weekly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"],
     "monthly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_month"
@@ -345,7 +339,7 @@ scheduler_events = {
 # auth_hooks = [
 # 	"nextai.auth.validate"
 # ]
-
 website_route_rules = [
     {"from_route": "/chatnextwidget/<path:app_path>", "to_route": "chatnextwidget"},
 ]
+

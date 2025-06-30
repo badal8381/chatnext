@@ -1,0 +1,242 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-06-26 16:27:25.978915",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "content",
+  "section_break_1",
+  "notice_type",
+  "priority",
+  "column_break_1",
+  "publish_date",
+  "expiry_date",
+  "status",
+  "section_break_2",
+  "is_global",
+  "column_break_2",
+  "target_users",
+  "target_roles",
+  "target_departments",
+  "section_break_3",
+  "send_email",
+  "show_popup",
+  "column_break_3",
+  "allow_acknowledgment",
+  "attachments"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Content",
+   "reqd": 1
+  },
+  {
+   "default": "Information",
+   "fieldname": "notice_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Notice Type",
+   "options": "Announcement\nAlert\nInformation\nPolicy Update\nSystem Notice\nEmergency"
+  },
+  {
+   "default": "Medium",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh\nCritical"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nPublished\nExpired\nArchived"
+  },
+  {
+   "default": "1",
+   "description": "Show to all users",
+   "fieldname": "is_global",
+   "fieldtype": "Check",
+   "label": "Is Global Notice"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Notice Details"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "publish_date",
+   "fieldtype": "Datetime",
+   "label": "Publish Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Datetime",
+   "label": "Expiry Date"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Targeting & Visibility"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:!doc.is_global",
+   "fieldname": "target_users",
+   "fieldtype": "Table",
+   "label": "Target Users",
+   "options": "Notice Target User"
+  },
+  {
+   "depends_on": "eval:!doc.is_global",
+   "fieldname": "target_roles",
+   "fieldtype": "Table",
+   "label": "Target Roles",
+   "options": "Notice Target Role"
+  },
+  {
+   "depends_on": "eval:!doc.is_global",
+   "fieldname": "target_departments",
+   "fieldtype": "Table",
+   "label": "Target Departments",
+   "options": "Notice Target Department"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "send_email",
+   "fieldtype": "Check",
+   "label": "Send Email Notification"
+  },
+  {
+   "default": "0",
+   "description": "Show as popup when user logs in",
+   "fieldname": "show_popup",
+   "fieldtype": "Check",
+   "label": "Show as Popup"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_acknowledgment",
+   "fieldtype": "Check",
+   "label": "Require Acknowledgment"
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "Attach",
+   "label": "Attachments"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-06-27 00:11:42.432983",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Notice",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "track_seen": 1
+}
