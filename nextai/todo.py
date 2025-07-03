@@ -433,8 +433,9 @@ class OptimizedTodoQueryBuilder:
             self.filters.append(["ToDo", "allocated_to", "=", self.user])
         elif self.todo_type == "Team Todo":
             team_members = get_team_members(self.user) or []
+            filtered_team_members = [member for member in team_members if member != self.user]  # Remove None values from team_members
             if team_members:
-                self.filters.append(["ToDo", "allocated_to", "in", team_members])
+                self.filters.append(["ToDo", "allocated_to", "in", filtered_team_members])
 
     def apply_filters(self, **kwargs):
         """Apply various filters to the query."""
@@ -594,7 +595,7 @@ class OptimizedTodoQueryBuilder:
             "name", "custom_subject", "description", "allocated_to",
             "priority", "status", "date", "owner", "modified",
             "custom_todo_type", "assigned_by", "creation",
-            "reference_type", "reference_name"
+            "reference_type", "reference_name", "custom_due_datetime",
         ]
 
         return frappe.get_all(
