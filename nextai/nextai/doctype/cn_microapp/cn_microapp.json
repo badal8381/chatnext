@@ -86,7 +86,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-01-31 19:47:37.751206",
+ "modified": "2025-07-06 04:38:38.760067",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp",
@@ -105,7 +105,9 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "title"
 }
