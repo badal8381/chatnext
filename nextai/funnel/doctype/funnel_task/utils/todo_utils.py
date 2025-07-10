@@ -41,12 +41,21 @@ def create_approval_todo(reference_type, reference_name, log):
         user_id = frappe.session.user
         frappe.session.user = 'Administrator'
         for _target_user in target_users:
-            share_doc = frappe.new_doc("DocShare")
-            share_doc.user = _target_user
-            share_doc.share_doctype = reference_doc.doc_type
-            share_doc.share_name = reference_doc.doc_name
-            share_doc.read = 1
-            share_doc.save(ignore_permissions=True)
+            already_shared = frappe.db.exists("DocShare", {
+                "user": _target_user,
+                "share_doctype": reference_doc.doc_type,
+                "share_name": reference_doc.doc_name
+            })
+
+            if not already_shared:
+                share_doc = frappe.new_doc("DocShare")
+                share_doc.user = _target_user
+                share_doc.share_doctype = reference_doc.doc_type
+                share_doc.share_name = reference_doc.doc_name
+                share_doc.read = 1
+                share_doc.save(ignore_permissions=True)
+
+        # Restore session user
         frappe.session.user = user_id
 
 

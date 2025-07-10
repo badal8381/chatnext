@@ -10,11 +10,15 @@
   "role",
   "user",
   "level",
+  "column_break_pvrb",
   "user_field",
-  "mandatory"
+  "update_field",
+  "update_value",
+  "email_template"
  ],
  "fields": [
   {
+   "columns": 1,
    "fieldname": "approver_type",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -22,6 +26,7 @@
    "options": "\nRole\nUser\nLevel\nField"
   },
   {
+   "columns": 1,
    "fieldname": "role",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -29,6 +34,7 @@
    "options": "Role"
   },
   {
+   "columns": 1,
    "fieldname": "user",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -36,13 +42,7 @@
    "options": "User"
   },
   {
-   "default": "0",
-   "fieldname": "mandatory",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "label": "Mandatory"
-  },
-  {
+   "columns": 1,
    "fieldname": "level",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -50,22 +50,50 @@
    "options": "\nL1\nL2\nL3\nL4\nL5"
   },
   {
+   "columns": 1,
    "fieldname": "user_field",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "User Field"
+  },
+  {
+   "fieldname": "column_break_pvrb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "fieldname": "update_field",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Update Field"
+  },
+  {
+   "columns": 2,
+   "fieldname": "update_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Update Value"
+  },
+  {
+   "columns": 2,
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Email Template",
+   "options": "Email Template"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-08 11:06:15.776676",
+ "modified": "2025-06-18 11:08:13.915628",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Stages",
  "owner": "Administrator",
  "permissions": [],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
