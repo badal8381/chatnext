@@ -41,18 +41,19 @@ def chatnext_assistant_multi_actions(action_node, variables):
     new_todo_doc.save(ignore_permissions=True)
 
     assign_error_messages = []
-    if not action_data.get('do_not_assign'):
+
+    if frappe.db.exists('User', target_user_data):
         target_users = [target_user_data]
-        is_user = frappe.db.exists('User', target_user_data)
+    else:
+        user_roles = frappe.get_all(
+            "Has Role",
+            filters={"role": target_user_data, "parenttype": "user"},
+            fields=["parent"],
+        )
+        target_users = [ur.parent for ur in user_roles]
 
-        if not is_user:
-            user_roles = frappe.get_all(
-                "Has Role",
-                filters={"role": target_user_data, "parenttype": "user"},
-                fields=["parent"],
-            )
-            target_users = [ur.parent for ur in user_roles]
-
+    # share doc
+    if not action_data.get('do_not_assign') and target_user_data not in ["System Manager"]:
         user_id = frappe.session.user
         frappe.session.user = 'Administrator'
         for _target_user in target_users:
@@ -63,6 +64,20 @@ def chatnext_assistant_multi_actions(action_node, variables):
             share_doc.read = 1
             share_doc.save(ignore_permissions=True)
         frappe.session.user = user_id
+
+    frappe.enqueue(
+        "frappe.desk.doctype.notification_log.notification_log.make_notification_logs",
+        enqueue_after_commit=True,
+        users=target_users,
+        now=False,
+        doc={
+            "type": "Share",
+            "document_type": target_doc_type,
+            "subject": "Action Required",
+            "document_name": target_doc_name,
+            "from_user": frappe.session.user,
+        },
+    )
 
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER, result={
         "assignment_error_messages": assign_error_messages,
