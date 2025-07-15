@@ -361,6 +361,9 @@ def get_team_members(user):
     Optimized team members function with improved caching and single query.
     """
     try:
+        # Check if Employee table exists
+        if not frappe.db.has_table("Employee"):
+            return []
         # Check cache first
         cache_key = f"team_members_{user}"
         cached_result = frappe.cache().get_value(cache_key)
@@ -648,3 +651,8 @@ class OptimizedTodoQueryBuilder:
             "current_page": current_page
         }
 
+@frappe.whitelist()
+def show_team_todos(user):
+    team_members = get_team_members(user) or []
+    filtered_team_members = [member for member in team_members if member != user]  # Remove None values from team_members
+    return len(team_members) > 0
