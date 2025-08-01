@@ -598,9 +598,9 @@ class OptimizedTodoQueryBuilder:
             "name", "custom_subject", "description", "allocated_to",
             "priority", "status", "date", "owner", "modified",
             "custom_todo_type", "assigned_by", "creation",
-            "reference_type", "reference_name", "custom_due_datetime",
+            "reference_type", "reference_name", "custom_due_datetime", "custom_doctype_actions", 
+            "custom_funnel_task", "custom_approval_type", "custom_open_chatnext_assistant_on_action"
         ]
-
         return frappe.get_all(
             "ToDo",
             fields=fields,
