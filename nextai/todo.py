@@ -312,7 +312,7 @@ def calculate_unit(self, method):
 @frappe.whitelist()
 def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
                   priority=None, todo_type_filter=None, allocated_to=None,
-                  assigned_by=None, sort_by=None, sort_order="desc"):
+                  assigned_by=None, sort_by=None, sort_order="desc", status_filter=None):
     """
     Heavily optimized version of get_todo_list with minimal database calls.
     """
@@ -338,7 +338,8 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             priority=priority,
             todo_type_filter=todo_type_filter,
             allocated_to=allocated_to,
-            assigned_by=assigned_by
+            assigned_by=assigned_by,
+            status_filter=status_filter
         )
 
         # Get results with pagination
@@ -448,6 +449,7 @@ class OptimizedTodoQueryBuilder:
         self._apply_allocated_to_filter(kwargs.get('allocated_to'))
         self._apply_assigned_by_filter(kwargs.get('assigned_by'))
         self._apply_todo_type_filter(kwargs.get('todo_type_filter'))
+        self._apply_status_filter(kwargs.get('status_filter'))
 
     def _apply_due_filter(self, due_filter: str):
         """Apply due date filter."""
@@ -534,6 +536,38 @@ class OptimizedTodoQueryBuilder:
                 self.filters.append(["ToDo", "custom_todo_type", "in", todo_types])
         except json.JSONDecodeError:
             frappe.log_error(f"Invalid todo_type_filter JSON: {todo_type_filter}", "get_todo_list_error")
+
+    def _apply_status_filter(self, status_filter: str):
+        """Apply status filter."""
+        if not status_filter:
+            return
+
+        # Check if status field exists (cached)
+        if not hasattr(self, '_status_field_exists'):
+            todo_meta = frappe.get_meta("ToDo")
+            field_names = {df.fieldname for df in todo_meta.get("fields")}
+            self._status_field_exists = "status" in field_names
+
+        if not self._status_field_exists:
+            return
+
+        try:
+            # Handle both single status and multiple statuses
+            if isinstance(status_filter, str):
+                try:
+                    status_list = json.loads(status_filter)
+                    if isinstance(status_list, list) and status_list:
+                        self.filters.append(["ToDo", "status", "in", status_list])
+                    elif not isinstance(status_list, list):
+                        self.filters.append(["ToDo", "status", "=", status_filter])
+                except (json.JSONDecodeError, TypeError):
+                    # If it's not JSON, treat it as a single status
+                    self.filters.append(["ToDo", "status", "=", status_filter])
+            elif isinstance(status_filter, list):
+                # If it's already a list
+                self.filters.append(["ToDo", "status", "in", status_filter])
+        except Exception as e:
+            frappe.log_error(f"Error applying status filter {status_filter}: {str(e)}", "StatusFilterError")
 
     def get_paginated_results(self, page: int, page_size: int, sort_by: str, sort_order: str):
         """Execute optimized query and return paginated results."""
