@@ -14,11 +14,9 @@ default_settings = {
 
 def set_initial_settings_for_already_installed_sites():
     settings = frappe.get_single("ChatNext Settings")
-    print(settings.as_dict())
     for key, value in default_settings.items():
         if not settings.get(key):
             settings.set(key, value)
-    print(settings.as_dict())
     settings.save()
 
 

@@ -159,12 +159,14 @@
   },
   {
    "fieldname": "section_break_uutx",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Finished tasks"
   },
   {
    "depends_on": "eval:doc.auto_clear_funnel_tasks==1",
    "fieldname": "section_break_jkoq",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Ongoing tasks"
   },
   {
    "default": "365",
@@ -177,7 +179,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-08-05 13:02:43.748431",
+ "modified": "2025-08-05 13:11:15.420482",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",
