@@ -250,11 +250,17 @@ scheduler_events = {
             "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.sync_whatsapp_session_with_waha"
         ]
     },
-    "hourly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour"],
-    "daily": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",
-              "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_funnel_tasks",
-              "nextai.nextai.doctype.notice.notice.auto_expire_notices"],
-    "weekly": ["nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"],
+    "hourly": [
+        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour",
+        "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_funnel_tasks"
+    ],
+    "daily": [
+        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_day",
+        "nextai.nextai.doctype.notice.notice.auto_expire_notices"
+    ],
+    "weekly": [
+        "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_week"
+    ],
     "monthly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_month"
     ],
@@ -340,4 +346,3 @@ scheduler_events = {
 website_route_rules = [
     {"from_route": "/chatnextwidget/<path:app_path>", "to_route": "chatnextwidget"},
 ]
-

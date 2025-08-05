@@ -18,13 +18,19 @@
   "allow_auto_disable_chatbot",
   "deeplink_url",
   "funnel_tab",
+  "section_break_vsna",
+  "maximum_funnel_task_count",
+  "keep_tasks_used_for_todo_in_days",
+  "section_break_uutx",
+  "column_break_tija",
   "auto_clear_funnel_tasks",
   "number_of_days_to_keep_completed_tasks",
   "number_of_days_to_keep_failed_tasks",
-  "column_break_uzxu",
+  "section_break_jkoq",
+  "column_break_uekr",
   "auto_clear_incomplete_funnel_task",
   "number_of_days_to_keep_pending__awaiting_task",
-  "maximum_funnel_task_count"
+  "keep_tasks_used_in_todo"
  ],
  "fields": [
   {
@@ -62,7 +68,7 @@
    "label": "Deeplink URL"
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "enable_todo_icon",
    "fieldtype": "Check",
    "label": "Enable ToDo Icon"
@@ -88,7 +94,7 @@
    "label": "Funnel"
   },
   {
-   "default": "0",
+   "default": "1",
    "fieldname": "auto_clear_funnel_tasks",
    "fieldtype": "Check",
    "label": "Auto Clear Funnel Tasks"
@@ -112,34 +118,66 @@
   {
    "default": "1000",
    "depends_on": "eval:doc.auto_clear_incomplete_funnel_task==1",
+   "description": "Needs to be greater than complete / falied task days limit",
    "fieldname": "number_of_days_to_keep_pending__awaiting_task",
    "fieldtype": "Int",
    "label": "Number of days to keep pending / awaiting task",
    "mandatory_depends_on": "eval:doc.auto_clear_incomplete_funnel_task==1"
   },
   {
-   "fieldname": "column_break_uzxu",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "depends_on": "eval:doc.auto_clear_funnel_tasks==1",
+   "default": "1",
    "fieldname": "auto_clear_incomplete_funnel_task",
    "fieldtype": "Check",
    "label": "Auto Clear Incomplete Funnel Task"
   },
   {
    "default": "100000",
-   "description": "1,00,000 when not set or 0",
+   "description": "A strict limit, to maintain performance",
    "fieldname": "maximum_funnel_task_count",
    "fieldtype": "Int",
    "label": "Maximum Funnel Task Count"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.auto_clear_incomplete_funnel_task==1",
+   "fieldname": "keep_tasks_used_in_todo",
+   "fieldtype": "Check",
+   "label": "Keep Tasks used in ToDo"
+  },
+  {
+   "fieldname": "section_break_vsna",
+   "fieldtype": "Section Break",
+   "label": "All Funnel tasks (Always Active)"
+  },
+  {
+   "fieldname": "column_break_tija",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_uekr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_uutx",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.auto_clear_funnel_tasks==1",
+   "fieldname": "section_break_jkoq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "365",
+   "description": "Funnel tasks are used for action nodes (e.g., Approve, Reject). A value of 0 means those tasks will be deleted",
+   "fieldname": "keep_tasks_used_for_todo_in_days",
+   "fieldtype": "Int",
+   "label": "Keep Tasks Used for ToDo (in Days)"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-01-24 17:21:28.118465",
+ "modified": "2025-08-05 13:02:43.748431",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",
@@ -156,6 +194,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

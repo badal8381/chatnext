@@ -40,22 +40,28 @@ def is_audio_record_enabled():
     return frappe.db.get_single_value('ChatNext Settings', 'enable_audio_record')
 
 
-def get_datetime_string(days):
-    # Get the current date
-    current_date = datetime.now().date()
-
-    # Calculate the date n days ago
-    date_n_days_ago = current_date - timedelta(days=days)
-
-    # Format the date as a string
-    datetime_string = date_n_days_ago.strftime('%Y-%m-%d 00:00:00')
-
-    return datetime_string
-
-
 # ----------------------- #
 # delete the funnel tasks #
 # ----------------------- #
+
+def get_datetime_string_before(days):
+    current_date = datetime.now()
+    date_n_days_ago = current_date - timedelta(days=days)
+    datetime_string = date_n_days_ago.strftime('%Y-%m-%d %H:%M:%S')
+    return datetime_string
+
+
+def get_non_deletable_funnel_tasks(max_days=None):
+    # get tasks used in To-Do for actions in last max_days, (all if max_days is None)
+    tasks_used_for_todo = frappe.db.sql('''
+        select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open' and modified > %(modified_after)s
+    ''', values={
+        'modified_after': get_datetime_string_before(max_days)
+    }, as_dict=True) if max_days else frappe.db.sql('''
+        select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open'
+    ''', as_dict=True)
+    return [t.custom_funnel_task for t in tasks_used_for_todo]
+
 
 def get_last_layer_of_funnel_tasks(statuses: list[str], modified_before):
     return frappe.db.sql('''
@@ -80,12 +86,12 @@ def delete_funnel_tasks_by_layer(statuses: list[str], days_interval):
     deleted_tasks_count = 0
     tasks_to_delete = get_last_layer_of_funnel_tasks(statuses, cutoff_date_string)
     while tasks_to_delete:
-        deleted_tasks_count += len(tasks_to_delete)
         filters = {
             "name": ("in", [t.name for t in tasks_to_delete]),
         }
         frappe.db.delete("Funnel Task", filters)
         frappe.db.commit()
+        deleted_tasks_count += len(tasks_to_delete)
         tasks_to_delete = get_last_layer_of_funnel_tasks(statuses, cutoff_date_string)
     return deleted_tasks_count
 
@@ -96,23 +102,27 @@ def get_oldest_funnel_task_time():
        ''', values={}, as_dict=True)
 
 
-def delete_all_types_of_funnel_tasks(cutoff_date):
+def delete_all_types_of_funnel_tasks(cutoff_date, excluded_funnel_tasks):
     cutoff_date_string = cutoff_date.strftime("%Y-%m-%d %H:%M:%S")
     filters = {
         "modified": ("<", cutoff_date_string),
+        "name": ("not in", excluded_funnel_tasks)
     }
     frappe.db.delete("Funnel Task", filters)
     frappe.db.commit()
 
 
-def delete_all_types_of_funnel_tasks_in_interval(days_interval):
+def delete_all_types_of_funnel_tasks_in_interval(days_interval, keep_todo_tasks):
     cutoff_date_from_interval = datetime.today() - timedelta(days=days_interval)
     first_task_date = get_oldest_funnel_task_time()[0].task_time
+    if not first_task_date: return
+    non_deletable_funnel_tasks = get_non_deletable_funnel_tasks() if keep_todo_tasks else []
 
     delta_days = 1
+    # keep deleting for day by day to keep the process light
     next_cutoff_date = first_task_date + timedelta(days=delta_days)
     while next_cutoff_date < cutoff_date_from_interval:
-        delete_all_types_of_funnel_tasks(next_cutoff_date)
+        delete_all_types_of_funnel_tasks(next_cutoff_date, non_deletable_funnel_tasks)
         next_cutoff_date = next_cutoff_date + timedelta(days=delta_days)
 
 
@@ -129,21 +139,29 @@ def delete_finished_funnel_workflows(days_interval):
 
 def get_funnel_task_count():
     return frappe.db.sql('''
-           select count(*) as task_count from `tabFunnel Task`
-       ''', values={}, as_dict=True)
+        select count(*) as task_count from `tabFunnel Task`
+    ''', values={}, as_dict=True)
 
 
-def delete_records_when_exceed_limit(limit):
+def delete_records_when_exceed_limit(limit, todo_tasks_day_limit):
     funnel_task_count = get_funnel_task_count()[0].task_count
+    non_deletable_funnel_tasks = get_non_deletable_funnel_tasks(todo_tasks_day_limit)
 
     delete_count = 1000
-    remaining = funnel_task_count - delete_count
-    while remaining > limit:
+    while funnel_task_count > limit + delete_count:
         frappe.db.sql(f'''
-           DELETE FROM `tabFunnel Task` order by modified limit {delete_count};
-       ''', values={}, as_dict=True)
+           DELETE FROM `tabFunnel Task` 
+           where name not in %(non_deletable_funnel_tasks)s
+           order by modified limit {delete_count};
+       ''', values={
+            'non_deletable_funnel_tasks': non_deletable_funnel_tasks
+        }, as_dict=True)
         frappe.db.commit()
-        remaining -= delete_count
+        new_funnel_task_count = get_funnel_task_count()[0].task_count
+        if new_funnel_task_count == funnel_task_count:
+            # nothing deleted
+            break
+        funnel_task_count = new_funnel_task_count
 
 
 @frappe.whitelist()
@@ -151,7 +169,8 @@ def clear_funnel_tasks():
     settings = frappe.get_single("ChatNext Settings")
 
     maximum_funnel_task_count = settings.maximum_funnel_task_count or 100000
-    delete_records_when_exceed_limit(maximum_funnel_task_count)
+    keep_tasks_used_for_todo_in_days = settings.keep_tasks_used_for_todo_in_days or 365
+    delete_records_when_exceed_limit(maximum_funnel_task_count, keep_tasks_used_for_todo_in_days)
 
     auto_clear_funnel_tasks = settings.auto_clear_funnel_tasks
     number_of_days_to_keep_completed_tasks = settings.number_of_days_to_keep_completed_tasks or 30
@@ -159,6 +178,7 @@ def clear_funnel_tasks():
 
     auto_clear_incomplete_funnel_task = settings.auto_clear_incomplete_funnel_task
     number_of_days_to_keep_pending__awaiting_task = settings.number_of_days_to_keep_pending__awaiting_task or 300
+    keep_tasks_used_in_todo = settings.keep_tasks_used_in_todo
 
     if auto_clear_funnel_tasks and auto_clear_incomplete_funnel_task:
         # all tasks till max days can be deleted
@@ -167,7 +187,7 @@ def clear_funnel_tasks():
             number_of_days_to_keep_completed_tasks,
             number_of_days_to_keep_pending__awaiting_task
         )
-        delete_all_types_of_funnel_tasks_in_interval(max_no_of_days)
+        delete_all_types_of_funnel_tasks_in_interval(max_no_of_days, keep_tasks_used_in_todo)
         delete_finished_funnel_workflows(max_no_of_days)
 
         if number_of_days_to_keep_completed_tasks == number_of_days_to_keep_failed_tasks and \
