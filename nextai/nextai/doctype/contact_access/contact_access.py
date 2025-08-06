@@ -19,6 +19,9 @@ def contact_query(user):
     user_roles = [role_dict['role'] for role_dict in frappe.get_all(
         'Has Role', filters={'parent': user}, fields=['role'])]
 
+    if not settings.contact_permission:
+        return
+
     permission_roles = [{
         "role": contact.get("role"),
         "contact_linked_to_doctype": contact.get("contact_linked_to_doctype")
