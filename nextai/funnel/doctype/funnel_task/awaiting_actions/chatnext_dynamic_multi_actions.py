@@ -47,6 +47,7 @@ def process_next_approval_stage(tracker):
         update_field = next_stage.get("update_field")
         update_value = next_stage.get("update_value")
         email_template = next_stage.get("email_template")
+        approval_timeline_in_days = next_stage.get("approval_timeline_in_days", 0)
         def send_approval_email(log):
             if not email_template:
                 return
@@ -81,6 +82,7 @@ def process_next_approval_stage(tracker):
                 "approver_type": approver_type,
                 "update_field": update_field,
                 "update_value": update_value,
+                "approval_timeline_in_days": approval_timeline_in_days,
                 **kwargs
             })
             log.insert(ignore_permissions=True)

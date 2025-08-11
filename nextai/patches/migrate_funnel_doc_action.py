@@ -21,7 +21,7 @@ def execute():
     for action_doc in funnel_doc_actions:
         try:
             new_todo_doc = frappe.new_doc("ToDo")
-            new_todo_doc.description = "Action Required"
+            new_todo_doc.description = f"Action Required for {action_doc.doc_type} {action_doc.doc_name}"
             new_todo_doc.custom_approval_type = "Multi Actions"
             new_todo_doc.reference_type = action_doc.doc_type
             new_todo_doc.reference_name = action_doc.doc_name

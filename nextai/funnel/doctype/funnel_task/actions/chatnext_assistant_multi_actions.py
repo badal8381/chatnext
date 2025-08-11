@@ -25,7 +25,7 @@ def chatnext_assistant_multi_actions(action_node, variables):
     task_name = variables["task_name"]
 
     new_todo_doc = frappe.new_doc("ToDo")
-    new_todo_doc.description = "Action Required"
+    new_todo_doc.description = f"Action Required for {target_doc_type} {target_doc_name}"
     new_todo_doc.custom_approval_type = "Multi Actions"
     new_todo_doc.reference_type = target_doc_type
     new_todo_doc.reference_name = target_doc_name
@@ -73,7 +73,7 @@ def chatnext_assistant_multi_actions(action_node, variables):
         doc={
             "type": "Share",
             "document_type": target_doc_type,
-            "subject": "Action Required",
+            "subject": f"Action Required for {target_doc_type} {target_doc_name}",
             "document_name": target_doc_name,
             "from_user": frappe.session.user,
         },
