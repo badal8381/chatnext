@@ -2,14 +2,15 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Approval Policy Matrix", {
+  setup:function(frm) {
+    add_options_in_user_field(frm)
+    add_options_in_update_field(frm)
+  },
   refresh(frm) {
     add_options_in_user_field(frm)
     add_options_in_update_field(frm)
     fetchEmployeeLinkFields(frm)
     render_filter_ui(frm)
-    ;(frm.doc.approval_stages || []).forEach((row) => {
-      update_readonly(frm, row.doctype, row.name)
-    })
   },
   select_employee_field: (frm) => {
     if (frm.doc.select_employee_field) {
@@ -46,6 +47,11 @@ function add_options_in_update_field(frm) {
         "options",
         [""].concat(allowed_fields)
       );
+      frm.fields_dict["approval_stages"].grid.update_docfield_property(
+        "field_to_update_on_rejection",
+        "options",
+        [""].concat(allowed_fields)
+      );
     });
   }
 }
@@ -73,42 +79,21 @@ function add_options_in_user_field(frm) {
 }
 
 frappe.ui.form.on("Approval Stages", {
-  approver_type: (frm, cdt, cdn) => {
-    update_readonly(frm, cdt, cdn)
-  },
-  role: (frm, cdt, cdn) => {
-    update_readonly(frm, cdt, cdn)
-  },
-  user: (frm, cdt, cdn) => {
-    update_readonly(frm, cdt, cdn)
-  },
-  level: (frm, cdt, cdn) => {
-    update_readonly(frm, cdt, cdn)
-  },
   user_field: (frm, cdt, cdn) => {
-    update_readonly(frm, cdt, cdn)
     add_options_in_user_field(frm)
   },
   update_field: (frm, cdt, cdn) => {
     add_options_in_update_field(frm)
   },
+  field_to_update_on_rejection: (frm, cdt, cdn) => {
+    add_options_in_update_field(frm)
+  },
+  approval_stages_add: (frm, cdt, cdn) => {
+    add_options_in_user_field(frm)
+    add_options_in_update_field(frm)
+  }
 })
 
-function update_readonly(frm, cdt, cdn) {
-  const row = locals[cdt][cdn]
-
-  if (!row) return
-
-  const approver_type = row.approver_type
-
-  frm.fields_dict["approval_stages"].grid.update_docfield_property("role", "read_only", approver_type !== "Role")
-
-  frm.fields_dict["approval_stages"].grid.update_docfield_property("user", "read_only", approver_type !== "User")
-
-  frm.fields_dict["approval_stages"].grid.update_docfield_property("level", "read_only", approver_type !== "Level")
-
-  frm.fields_dict["approval_stages"].grid.update_docfield_property("user_field", "read_only", approver_type !== "Field")
-}
 
 function fetchEmployeeLinkFields(frm) {
   if (frm.doc.target_doctype) {
