@@ -1,24 +1,28 @@
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import add_days, now_datetime
 
 
 def create_approval_todo(reference_type, reference_name, log):
     try:
         if not all([reference_type, reference_name, log]):
-            raise ValueError("Missing required parameters: reference_type, reference_name, or log")
+            raise ValueError(
+                "Missing required parameters: reference_type, reference_name, or log"
+            )
         reference_doc = frappe.get_doc(reference_type, reference_name)
+        approval_days = getattr(log, "approval_timeline_in_days", None)
         # Prepare common ToDo fields
         todo_fields = {
             "doctype": "ToDo",
             "status": "Open",
             "reference_type": reference_doc.doc_type,
             "reference_name": reference_doc.doc_name,
-            "custom_doctype_actions": "[\"Approve\", \"Reject\"]",
-            "custom_funnel_task":reference_doc.task,
+            "custom_doctype_actions": '["Approve", "Reject"]',
+            "custom_funnel_task": reference_doc.task,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
-            "description": f"Approval required for {reference_type} {reference_name}",
-            "date": now_datetime().date(),
+            "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
+            "date": add_days(now_datetime(), approval_days) if approval_days else now_datetime(),
+
         }
 
         # Assign ToDo to user or role
@@ -37,15 +41,18 @@ def create_approval_todo(reference_type, reference_name, log):
 
         else:
             raise ValueError("Approval log missing both user and role")
-        
+
         user_id = frappe.session.user
-        frappe.session.user = 'Administrator'
+        frappe.session.user = "Administrator"
         for _target_user in target_users:
-            already_shared = frappe.db.exists("DocShare", {
-                "user": _target_user,
-                "share_doctype": reference_doc.doc_type,
-                "share_name": reference_doc.doc_name
-            })
+            already_shared = frappe.db.exists(
+                "DocShare",
+                {
+                    "user": _target_user,
+                    "share_doctype": reference_doc.doc_type,
+                    "share_name": reference_doc.doc_name,
+                },
+            )
 
             if not already_shared:
                 share_doc = frappe.new_doc("DocShare")
@@ -58,6 +65,22 @@ def create_approval_todo(reference_type, reference_name, log):
         # Restore session user
         frappe.session.user = user_id
 
+        frappe.enqueue(
+            "frappe.desk.doctype.notification_log.notification_log.make_notification_logs",
+            enqueue_after_commit=True,
+            users=target_users,
+            now=False,
+            doc={
+                "type": "Share",
+                "document_type": reference_doc.doc_type,
+                "subject": "Approval Required for "
+                + reference_doc.doc_type
+                + " "
+                + reference_doc.doc_name,
+                "document_name": reference_doc.doc_name,
+                "from_user": frappe.session.user,
+            },
+        )
 
         # Create the ToDo
         todo = frappe.get_doc(todo_fields)

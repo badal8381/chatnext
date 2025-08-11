@@ -122,7 +122,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "approver_type": approver_type,
                 "update_field": update_field,
                 "update_value": update_value,
-                "email_template": email_template
+                "email_template": email_template,
+                "approval_timeline_in_days": stage.get("approval_timeline_in_days", 0)
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)
