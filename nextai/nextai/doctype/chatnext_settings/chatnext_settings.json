@@ -12,6 +12,7 @@
   "enable_document_chat",
   "enable_screen_record",
   "openai_api_key",
+  "funnel_user",
   "column_break_qprv",
   "enable_audio_record",
   "enable_todo_icon",
@@ -91,7 +92,7 @@
   {
    "fieldname": "funnel_tab",
    "fieldtype": "Tab Break",
-   "label": "Funnel"
+   "label": "Funnel Task"
   },
   {
    "default": "1",
@@ -174,12 +175,21 @@
    "fieldname": "keep_tasks_used_for_todo_in_days",
    "fieldtype": "Int",
    "label": "Keep Tasks Used for ToDo (in Days)"
+  },
+  {
+   "default": "funnel@chatnext.hybrowlabs.com",
+   "fieldname": "funnel_user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Funnel User",
+   "options": "User",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-08-05 13:11:15.420482",
+ "modified": "2025-08-11 12:18:30.824392",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",

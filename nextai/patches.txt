@@ -6,3 +6,5 @@ nextai.patches.add_sync_contacts # 30/04/2023
 nextai.patches.remove_options_to_form # 18/04/2025
 nextai.patches.migrate_funnel_doc_action # 06/06/2025 - 4
 nextai.patches.chatnext_settings # 05/08/2025 - 1
+nextai.patches.set_initial_funnel_user # 11/08/2025 - 1
+

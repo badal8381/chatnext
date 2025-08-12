@@ -7,7 +7,10 @@ from frappe.model.document import Document
 
 
 class ChatNextSettings(Document):
-    pass
+    def on_update(self):
+        funnel_user_roles = frappe.get_roles(self.funnel_user)
+        if 'System Manager' not in funnel_user_roles:
+            frappe.msgprint('Selected Funnel User is not System Manager. Funnel may not work as expected.')
 
 
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled

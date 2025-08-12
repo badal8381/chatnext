@@ -1,8 +1,8 @@
 import json
 
 import frappe
+from nextai.funnel.doctype.funnel.funnel_user import get_funnel_user_id
 from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
-from nextai.funnel.doctype.funnel_task.utils.set_funnel_user import funnel_user_id
 
 
 def send_notification(action_node, variables):
@@ -28,7 +28,7 @@ def send_notification(action_node, variables):
                 notification.update({
                     "type": "Alert",
                     "subject": subject,
-                    "from_user": funnel_user_id,
+                    "from_user": get_funnel_user_id(),
                     "email_content": context,
                     'for_user': user_id
                 })

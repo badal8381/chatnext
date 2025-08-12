@@ -2,8 +2,7 @@ import json
 import uuid
 
 import frappe
-
-from nextai.funnel.doctype.funnel.funnel_user import funnel_user_id
+from nextai.funnel.doctype.funnel.funnel_user import get_funnel_user_id
 from nextai.funnel.doctype.funnel_task.assistant_api import get_chatnext_assistant_public_trigger_list
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import create_new_task
@@ -24,7 +23,7 @@ def link_trigger(
     user_id = frappe.session.user
 
     if not frappe.db.exists(
-        "CN Link Funnel Trigger", {"assistant_trigger_id": trigger_id}
+            "CN Link Funnel Trigger", {"assistant_trigger_id": trigger_id}
     ):
         session_id = str(uuid.uuid4())
         conversation = frappe.get_doc(
@@ -45,7 +44,7 @@ def link_trigger(
         "CN Link Funnel Trigger", {"assistant_trigger_id": trigger_id}
     )
     is_executable = (
-        trigger_link_doc.multiple_usage or trigger_link_doc.execution_count == 0
+            trigger_link_doc.multiple_usage or trigger_link_doc.execution_count == 0
     )
     if not is_executable:
         session_id = str(uuid.uuid4())
@@ -125,7 +124,7 @@ def link_trigger(
 def trigger(
     definition_name,
     variables=None,
-    previous_session=None
+    previous_session=None,
 ):
     variables = variables or {}
     user_id = frappe.session.user
@@ -196,7 +195,7 @@ def create_conversation_async(function_args):
         {"command": t.name_of_action, "definition": t}
         for t in executable_triggers
     ]
-    frappe.session.user = funnel_user_id
+    frappe.session.user = get_funnel_user_id()
     best_suitable_command = find_best_text_match(
         [t["command"] for t in trigger_commands], message
     )
@@ -212,7 +211,7 @@ def create_conversation_async(function_args):
                 "Funnel Published", best_suitable_trigger_definition[0].parent
             )
             funnel = frappe.get_doc("Funnel", published_funnel.funnel)
-            frappe.session.user = funnel_user_id
+            frappe.session.user = get_funnel_user_id()
             extracted_data_string = extract_data_from_text(
                 message, best_suitable_command, funnel.assistant_form_fields
             )
@@ -267,6 +266,7 @@ def create_conversation_async(function_args):
         }
     )
     conversation.insert(ignore_permissions=True)
+
 
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_public_trigger.create_new_conversation
 @frappe.whitelist(allow_guest=True)
