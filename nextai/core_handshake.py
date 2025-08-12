@@ -71,12 +71,6 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
     api_secret = api_details.get('api_secret')
-    print(
-        {
-            'chatnext_api_key': api_key,
-            'chatnext_api_secret': api_secret,
-        }, user_id
-    )
     user = frappe.get_doc('User', user_id)
     user.update(
         {
