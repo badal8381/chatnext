@@ -4,13 +4,24 @@ from datetime import datetime, timedelta
 
 import frappe
 from frappe.model.document import Document
+from nextai.core_handshake import connect_user_to_core
 
 
 class ChatNextSettings(Document):
+
     def on_update(self):
         funnel_user_roles = frappe.get_roles(self.funnel_user)
         if 'System Manager' not in funnel_user_roles:
             frappe.msgprint('Selected Funnel User is not System Manager. Funnel may not work as expected.')
+        try:
+            funnel_user_doc = frappe.get_doc('User', self.funnel_user)
+            if not funnel_user_doc.chatnext_api_key or not funnel_user_doc.chatnext_api_secret:
+                connect_user_to_core(self.funnel_user)
+        except:
+            funnel_user_doc = frappe.get_doc('User', self.funnel_user)
+            funnel_user_doc.chatnext_api_key = funnel_user_doc.chatnext_api_key or "api_key"
+            funnel_user_doc.chatnext_api_secret = funnel_user_doc.chatnext_api_secret or "api_secret"
+            funnel_user_doc.save(ignore_permissions=True)
 
 
 # nextai.nextai.doctype.chatnext_settings.chatnext_settings.is_assistant_enabled
@@ -56,30 +67,36 @@ def get_datetime_string_before(days):
 
 def get_non_deletable_funnel_tasks(max_days=None):
     # get tasks used in To-Do for actions in last max_days, (all if max_days is None)
-    tasks_used_for_todo = frappe.db.sql('''
-        select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open' and modified > %(modified_after)s
-    ''', values={
-        'modified_after': get_datetime_string_before(max_days)
-    }, as_dict=True) if max_days else frappe.db.sql('''
-        select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open'
-    ''', as_dict=True)
+    tasks_used_for_todo = frappe.db.sql(
+        '''
+            select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open' and modified > %(modified_after)s
+        ''', values={
+            'modified_after': get_datetime_string_before(max_days)
+        }, as_dict=True
+    ) if max_days else frappe.db.sql(
+        '''
+            select custom_funnel_task from `tabToDo` where custom_funnel_task is not null and custom_funnel_task != '' and status = 'Open'
+        ''', as_dict=True
+    )
     return [t.custom_funnel_task for t in tasks_used_for_todo]
 
 
 def get_last_layer_of_funnel_tasks(statuses: list[str], modified_before):
-    return frappe.db.sql('''
-        select name
-        from `tabFunnel Task`
-        where name not in (
-            select parent_task
-               from `tabFunnel Task`
-               where parent_task is not null
-                 and parent_task != ''
-        )  and execution_status in %(statuses)s and modified < %(modified_before)s
-    ''', values={
-        "statuses": statuses,
-        'modified_before': modified_before
-    }, as_dict=True)
+    return frappe.db.sql(
+        '''
+            select name
+            from `tabFunnel Task`
+            where name not in (
+                select parent_task
+                   from `tabFunnel Task`
+                   where parent_task is not null
+                     and parent_task != ''
+            )  and execution_status in %(statuses)s and modified < %(modified_before)s
+        ''', values={
+            "statuses": statuses,
+            'modified_before': modified_before
+        }, as_dict=True
+    )
 
 
 def delete_funnel_tasks_by_layer(statuses: list[str], days_interval):
@@ -100,9 +117,11 @@ def delete_funnel_tasks_by_layer(statuses: list[str], days_interval):
 
 
 def get_oldest_funnel_task_time():
-    return frappe.db.sql('''
+    return frappe.db.sql(
+        '''
            select min(modified) as task_time from `tabFunnel Task`
-       ''', values={}, as_dict=True)
+       ''', values={}, as_dict=True
+    )
 
 
 def delete_all_types_of_funnel_tasks(cutoff_date, excluded_funnel_tasks):
@@ -141,9 +160,11 @@ def delete_finished_funnel_workflows(days_interval):
 
 
 def get_funnel_task_count():
-    return frappe.db.sql('''
-        select count(*) as task_count from `tabFunnel Task`
-    ''', values={}, as_dict=True)
+    return frappe.db.sql(
+        '''
+            select count(*) as task_count from `tabFunnel Task`
+        ''', values={}, as_dict=True
+    )
 
 
 def delete_records_when_exceed_limit(limit, todo_tasks_day_limit):
@@ -152,13 +173,15 @@ def delete_records_when_exceed_limit(limit, todo_tasks_day_limit):
 
     delete_count = 1000
     while funnel_task_count > limit + delete_count:
-        frappe.db.sql(f'''
-           DELETE FROM `tabFunnel Task` 
-           where name not in %(non_deletable_funnel_tasks)s
-           order by modified limit {delete_count};
-       ''', values={
-            'non_deletable_funnel_tasks': non_deletable_funnel_tasks
-        }, as_dict=True)
+        frappe.db.sql(
+            f'''
+               DELETE FROM `tabFunnel Task` 
+               where name not in %(non_deletable_funnel_tasks)s
+               order by modified limit {delete_count};
+           ''', values={
+                'non_deletable_funnel_tasks': non_deletable_funnel_tasks
+            }, as_dict=True
+        )
         frappe.db.commit()
         new_funnel_task_count = get_funnel_task_count()[0].task_count
         if new_funnel_task_count == funnel_task_count:

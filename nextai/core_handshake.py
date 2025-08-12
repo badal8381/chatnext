@@ -71,6 +71,12 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
     api_secret = api_details.get('api_secret')
+    print(
+        {
+            'chatnext_api_key': api_key,
+            'chatnext_api_secret': api_secret,
+        }, user_id
+    )
     user = frappe.get_doc('User', user_id)
     user.update(
         {
@@ -95,21 +101,26 @@ def is_chatbot_enabled():
     return len(has_role) > 0
 
 
+def connect_user_to_core(user_id=None):
+    user_id = user_id or frappe.session.user
+    first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})
+    client = frappe.get_doc('OAuth Client', first_record[0].name)
+    if not client:
+        frappe.throw('Unauthorized client')
+    auth_code = generate_authorization_code(user_id, client)
+    token = get_api_access_from_core(
+        auth_code, user_id, client.default_redirect_uri
+    )
+    raise Exception("sdfhg")
+    return token
+
+
 @frappe.whitelist()
 def initiate():
     if not is_chatbot_enabled():
         frappe.throw("User don't have permission to access chatnext ai chatbot")
     try:
-        user_id = frappe.session.user
-        first_record = frappe.get_all('OAuth Client', {'app_name': 'ChatNext'})
-        client = frappe.get_doc('OAuth Client', first_record[0].name)
-        if not client:
-            frappe.throw('Unauthorized client')
-        auth_code = generate_authorization_code(user_id, client)
-        token = get_api_access_from_core(
-            auth_code, user_id, client.default_redirect_uri
-        )
-        return token
+        return connect_user_to_core()
     except Exception as e:
         frappe.logger('utils').exception(e)
         return e
