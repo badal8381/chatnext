@@ -2,7 +2,7 @@ import json
 import uuid
 
 import frappe
-from nextai.funnel.doctype.funnel.funnel_user import funnel_user_id
+from nextai.funnel.doctype.funnel.funnel_user import get_funnel_user_id
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions import action_select_handler
@@ -46,7 +46,7 @@ def get_pending_actions(doctype=None, docname=None, status=None, role=None, user
 def restrict_modification_on_approval_pending(doc, event):
     user_id = frappe.session.user
     # allow administrator and funnel user only to update always
-    if user_id == 'Administrator' or user_id == funnel_user_id:
+    if user_id == 'Administrator' or user_id == get_funnel_user_id():
         return
 
     todo_actions_list = get_pending_actions(doctype=doc.doctype, docname=doc.name, status="Open")

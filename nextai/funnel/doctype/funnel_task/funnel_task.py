@@ -8,7 +8,7 @@ from hashlib import blake2b
 
 import frappe
 from frappe.model.document import Document
-from nextai.funnel.doctype.funnel.funnel_user import check, funnel_user_id
+from nextai.funnel.doctype.funnel.funnel_user import check, get_funnel_user_id
 from . import task_states
 from .utils.create_update_task import update_task_status, create_new_task
 from .utils.format_with_variables import format_with_variables
@@ -24,6 +24,7 @@ from .utils.update_workflow import update_workflow
 
 
 class FunnelTask(Document):
+
     def execute(self):
         execute_task(self)
 
@@ -265,10 +266,10 @@ def queue_execute_pending_tasks(at_front=False):
     queue_name = "long"
     try:
         if (
-            frappe.get_site_config()
-                .get("workers")
-                .get("funnel")
-                .get("background_workers")
+                frappe.get_site_config()
+                        .get("workers")
+                        .get("funnel")
+                        .get("background_workers")
         ):
             queue_name = "funnel"
     except:
@@ -287,7 +288,7 @@ def set_funnel_user():
     has_funnel_user = check()
     if not has_funnel_user:
         raise Exception("Funnel user not found")
-    frappe.session.user = funnel_user_id
+    frappe.session.user = get_funnel_user_id()
 
 
 def get_finished_workflows():

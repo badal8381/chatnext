@@ -1,30 +1,23 @@
 import frappe
-
-funnel_user_id = 'funnel@chatnext.hybrowlabs.com'
+from nextai.funnel.doctype.funnel.funnel_user import (
+    get_funnel_user_id, has_funnel_user as has_funnel_user_, is_handshake_done as is_handshake_done_, check as check_
+)
 
 
 def has_funnel_user():
-    funnel_user = frappe.db.exists('User', funnel_user_id)
-    if funnel_user:
-        return True
-    return False
+    return has_funnel_user_()
 
 
-def is_handsake_done():
-    funnel_user = frappe.get_doc('User', funnel_user_id)
-    if funnel_user.chatnext_api_key and funnel_user.chatnext_api_secret:
-        return True
-    return False
+def is_handshake_done():
+    return is_handshake_done_()
 
 
 def check():
-    if has_funnel_user() and is_handsake_done():
-        return True
-    return False
+    return check_()
 
 
 def set_funnel_user():
     has_funnel_user = check()
     if not has_funnel_user:
         raise Exception("Funnel user not found")
-    frappe.session.user = funnel_user_id
+    frappe.session.user = get_funnel_user_id()
