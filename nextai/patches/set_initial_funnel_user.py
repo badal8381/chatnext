@@ -18,8 +18,7 @@ def execute():
         handshake()
         initiate()
     except Exception as e:
-        frappe.log_error(e)
-
+        print(e)
         funnel_user = frappe.get_doc('User', initial_funnel_userid)
         funnel_user.chatnext_api_key = funnel_user.chatnext_api_key or "api_key"
         funnel_user.chatnext_api_secret = funnel_user.chatnext_api_secret or "api_secret"

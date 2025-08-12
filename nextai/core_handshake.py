@@ -65,7 +65,8 @@ def get_api_access_from_core(auth_code, user_id, redirect_uri):
     )
 
     if not response.json().get("message"):
-        frappe.throw(response.json())
+        print(response.json())
+        frappe.throw("did not receive a valid response from core")
 
     api_details = response.json().get("message")
     api_key = api_details.get('api_key')
