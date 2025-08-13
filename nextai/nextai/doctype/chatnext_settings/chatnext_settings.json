@@ -177,7 +177,6 @@
    "label": "Keep Tasks Used for ToDo (in Days)"
   },
   {
-   "default": "funnel@chatnext.hybrowlabs.com",
    "fieldname": "funnel_user",
    "fieldtype": "Link",
    "in_list_view": 1,
