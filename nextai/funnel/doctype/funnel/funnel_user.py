@@ -6,7 +6,7 @@ funnel_user_id = 'funnel@chatnext.hybrowlabs.com'
 
 def get_funnel_user_id():
     global funnel_user_id
-    funnel_user_id = frappe.get_single_value('ChatNext Settings', 'funnel_user')
+    funnel_user_id = frappe.db.get_single_value('ChatNext Settings', 'funnel_user')
     return funnel_user_id
 
 
