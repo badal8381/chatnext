@@ -8,7 +8,7 @@ initial_funnel_userid = 'funnel@chatnext.hybrowlabs.com'
 def after_migrate():
     funnel_user_id = initial_funnel_userid
     try:
-        funnel_user_id = get_funnel_user_id()
+        funnel_user_id = get_funnel_user_id() or initial_funnel_userid
     except:
         pass
     if not frappe.db.exists('User', funnel_user_id):
