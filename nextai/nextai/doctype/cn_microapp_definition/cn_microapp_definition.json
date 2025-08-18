@@ -8,6 +8,7 @@
   "basic_info_section",
   "app_name",
   "tailwind_prefix",
+  "app_logo",
   "column_break_1",
   "primary_color",
   "secondary_color",
@@ -30,6 +31,7 @@
   {
    "fieldname": "app_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "App Name",
    "reqd": 1
   },
@@ -37,6 +39,7 @@
    "default": "wl-",
    "fieldname": "tailwind_prefix",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Tailwind CSS Prefix",
    "reqd": 1
   },
@@ -106,11 +109,16 @@
    "fieldname": "block_screenshots",
    "fieldtype": "Check",
    "label": "Block Screenshots"
+  },
+  {
+   "fieldname": "app_logo",
+   "fieldtype": "Attach Image",
+   "label": "App Logo"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-29 16:31:48.455326",
+ "modified": "2025-08-18 12:28:58.080519",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp Definition",
@@ -129,6 +137,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
