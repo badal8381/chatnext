@@ -62,6 +62,9 @@ fixtures = [
             ["Role", "name", "=", "Funnel Manager"],
         ],
     },
+    {
+        "doctype": "DocType Permission Level"
+    }
 ]
 
 override_doctype_class = {
@@ -85,10 +88,12 @@ permission_query_conditions = {
     "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
     "WhatsApp Message": "nextai.nextai.doctype.contact_access.contact_access.whatsapp_message_query",
     "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.funnel_list_query",
+    # "*": "nextai.doctype_permission.utils.get_doctype_permission",
 }
 
 has_permission = {
     "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.check_funnel_read_permission",
+    # "*": "nextai.doctype_permission.utils.has_permission",
 }
 
 after_migrate = "nextai.migration.after_migrate"

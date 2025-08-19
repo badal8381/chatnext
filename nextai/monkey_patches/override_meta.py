@@ -1,0 +1,159 @@
+import frappe
+from frappe.model.meta import Meta
+from frappe.model.meta import get_meta as original_get_meta
+
+GUEST_ROLE = "Guest"
+ALL_USER_ROLE = "All"
+SYSTEM_USER_ROLE = "Desk User"
+ADMIN_ROLE = "Administrator"
+
+
+def get_roles_from_db(user=None):
+    if not user:
+        user = frappe.session.user
+
+    if user == "Guest" or not user:
+        return [GUEST_ROLE]
+
+    if user == "Administrator":
+        return [rs[0] for rs in frappe.db.sql("select name from `tabRole`")]  # return all available roles
+    else:
+        roles = frappe.db.sql_list(
+            """
+                select role from `tabHas Role`
+                where parenttype = 'User' and parent = %(user)s
+            """, {"user": user}
+        )
+        roles += [ALL_USER_ROLE, GUEST_ROLE]
+        if frappe.db.get_value("User", user or frappe.session.user, "user_type") == "System User":
+            roles.append(SYSTEM_USER_ROLE)
+        return roles
+
+
+# {field: permission (0: none, 1: read, 2: write) }
+def calculate_field_permissions(self):
+    permissions_applicable = frappe.db.sql(
+        """
+            select name from `tabDocType Permission`
+            where ref_doctype = %(ref_doctype)s and
+            (testing = 1 or docstatus = 1)
+        """, {"ref_doctype": self.name}, pluck=True
+    )
+    if not permissions_applicable:
+        return {}
+
+    applicable_field_permissions = frappe.db.sql(
+        """
+            select * from `tabDoctype Field Permission`
+            where parent in %(doc_permissions)s and
+            parenttype = 'DocType Permission' and 
+            parentfield = 'field_permissions'
+        """, {"doc_permissions": permissions_applicable}, as_dict=1
+    )
+    if not applicable_field_permissions:
+        return {}
+
+    user_roles = get_roles_from_db()
+
+    field_permission_dict = {}
+    for field_permission in applicable_field_permissions:
+        if field_permission.field not in field_permission_dict:
+            field_permission_dict[field_permission.field] = 0
+
+        if field_permission.role not in user_roles:
+            continue
+
+        permission_level = 0
+        if field_permission.write:
+            permission_level = 2
+        elif field_permission.read:
+            permission_level = 1
+        field_permission_dict[field_permission.field] = max(field_permission_dict[field_permission.field], permission_level)
+
+    return field_permission_dict
+
+
+def update_field_perms_levels(self):
+    field_permissions = calculate_field_permissions(self)
+
+    # set / reset default permlevel
+    for field_doc in self.fields:
+        if not hasattr(field_doc, '__real_permlevel'):
+            field_doc.__real_permlevel = field_doc.permlevel
+        field_doc.permlevel = field_doc.__real_permlevel
+
+    if not field_permissions:
+        # remove if default field permissions is implemented
+        # keep the default field permissions is set by user
+        return
+
+    for field_doc in self.fields:
+        if field_doc.fieldname in field_permissions:
+            field_doc.permlevel = field_permissions[field_doc.fieldname] + 1000
+        else:
+            # TODO: implement default field permissions if set
+            pass
+
+    # add permission level
+    are_custom_perm = True
+    for perm in self.permissions:
+        if perm.doctype == 'Custom DocPerm':
+            are_custom_perm = True
+            break
+        else:
+            are_custom_perm = False
+            break
+
+    perm_doctype = 'Custom DocPerm' if are_custom_perm else 'DocPerm'
+    has_read_custom_perm = False
+    has_write_custom_perm = False
+
+    for perm in self.permissions:
+        if perm.doctype == perm_doctype:
+            if perm.permlevel == 1001:
+                has_read_custom_perm = True
+            elif perm.permlevel == 1002:
+                has_write_custom_perm = True
+
+    if not has_read_custom_perm:
+        all_read_perm = frappe.new_doc(perm_doctype)
+        all_read_perm.read = 1
+        all_read_perm.permlevel = 1001
+        self.permissions.append(all_read_perm)
+
+    if not has_write_custom_perm:
+        all_write_perm = frappe.new_doc(perm_doctype)
+        all_write_perm.write = 1
+        all_write_perm.read = 1
+        all_write_perm.permlevel = 1002
+
+        self.permissions.append(all_write_perm)
+
+    print(field_permissions)
+
+
+def apply():
+    if hasattr(Meta, '_nextai_process') and callable(Meta._nextai_process):
+        return
+
+    Meta._nextai_process = Meta.process
+
+    def process(self):
+        self._nextai_process()
+        try:
+            update_field_perms_levels(self)
+        except Exception as e:
+            print(e)
+
+    Meta.process = process
+
+    def modified_get_meta(*args, **kwargs):
+        meta_data = original_get_meta(*args, **kwargs)
+        try:
+            update_field_perms_levels(meta_data)
+        except Exception as e:
+            print(e)
+        return meta_data
+
+    frappe.model.meta.get_meta = modified_get_meta
+    frappe.get_meta = modified_get_meta
