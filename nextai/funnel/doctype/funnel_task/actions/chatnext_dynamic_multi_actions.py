@@ -78,6 +78,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             rejection_email_recipient = stage.get("rejection_email_recipient")
             form_for_approval = stage.get("form_for_approval")
             form_for_rejection = stage.get("form_for_rejection")
+            approval_type = stage.get("approval_type")
     
             if not user and not role:
                 if allow_skip:
@@ -95,7 +96,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "rejection_email_template": rejection_email_template,
                         "rejection_email_recipient": rejection_email_recipient,
                         "form_for_approval": form_for_approval,
-                        "form_for_rejection": form_for_rejection
+                        "form_for_rejection": form_for_rejection,
+                        "approval_type": approval_type
                     })
                     return False
                 else:
@@ -115,7 +117,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "rejection_email_template": rejection_email_template,
                 "rejection_email_recipient": rejection_email_recipient,
                 "form_for_approval": form_for_approval,
-                "form_for_rejection": form_for_rejection
+                "form_for_rejection": form_for_rejection,
+                "approval_type": approval_type
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)

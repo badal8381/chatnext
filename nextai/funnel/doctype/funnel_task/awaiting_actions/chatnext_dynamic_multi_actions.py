@@ -273,6 +273,7 @@ def process_next_approval_stage(tracker):
         rejection_email_recipient = next_stage.get("rejection_email_recipient")
         form_for_approval = next_stage.get("form_for_approval")
         form_for_rejection = next_stage.get("form_for_rejection")
+        approval_type = next_stage.get("approval_type")
 
         def create_pending_log(**kwargs):
             log = tracker.append(
@@ -290,6 +291,7 @@ def process_next_approval_stage(tracker):
                     "rejection_email_recipient": rejection_email_recipient,
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
+                    "approval_type": approval_type,
                     **kwargs,
                 },
             )
@@ -349,6 +351,7 @@ def process_next_approval_stage(tracker):
                     "rejection_email_recipient": rejection_email_recipient,
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
+                    "approval_type": approval_type,
                 },
             ).insert(ignore_permissions=True)
             tracker.current_approval_step += 1
