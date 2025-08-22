@@ -74,7 +74,7 @@ def process_approval_action(todo, user_id, status):
             )
             return {"session": new_session_id}
         else:
-            process_after_form_submission(approval_log, status, user_id)
+            process_after_form_submission(approval_log, status, user_id, doc_action_name=todo.name)
             return {"status": "forwarded"}
 
     # ----- REJECTION FLOW -----
@@ -100,7 +100,7 @@ def process_approval_action(todo, user_id, status):
             )
             return {"session": new_session_id}
         else:
-            process_after_form_submission(approval_log, status, user_id)
+            process_after_form_submission(approval_log, status, user_id, doc_action_name=todo.name)
             return {"status": "forwarded"}
 
 # This function handles the form submission after an action is selected
@@ -129,10 +129,6 @@ def on_doc_action_form_submitted(
         approval_log.rejection_response_data = submission_data
 
     approval_log.save(ignore_permissions=True)
-
-    todo = frappe.get_doc("ToDo", doc_action_name)
-    todo.status = selected_option
-    todo.save(ignore_permissions=True)
     log_form_submission(
         reference_doctype=approval_log.parenttype,
         reference_docname=approval_log.parent,
@@ -145,7 +141,7 @@ def on_doc_action_form_submitted(
 
     close_assistant_action(doc_action_name, selected_option, user_id, session_id)
 
-    process_after_form_submission(approval_log, selected_option, user_id, session_id)
+    process_after_form_submission(approval_log, selected_option, user_id, session_id,doc_action_name)
 
 # This function sends a UI action to close the modal after approval/rejection
 def close_assistant_action(doc_action_name, selected_option, user_id, session_id=None):
@@ -167,7 +163,7 @@ def close_assistant_action(doc_action_name, selected_option, user_id, session_id
     conversation.insert(ignore_permissions=True)
 
 # This function processes the form submission after an approval/rejection action
-def process_after_form_submission(approval_log, status, user_id, new_session_id=None):
+def process_after_form_submission(approval_log, status, user_id, new_session_id=None, doc_action_name=None):
     """Handles the document updates, tracker updates, and email notifications after approval/rejection."""
     approval_log.status = "Approved" if status == "Closed" else "Rejected"
     approval_log.approval_time = now()
@@ -190,6 +186,9 @@ def process_after_form_submission(approval_log, status, user_id, new_session_id=
                 )
 
         doc.save(ignore_permissions=True)
+        todo = frappe.get_doc("ToDo", doc_action_name)
+        todo.status = status
+        todo.save(ignore_permissions=True)
 
     except Exception as e:
         frappe.log_error(
@@ -273,7 +272,7 @@ def process_next_approval_stage(tracker):
         rejection_email_recipient = next_stage.get("rejection_email_recipient")
         form_for_approval = next_stage.get("form_for_approval")
         form_for_rejection = next_stage.get("form_for_rejection")
-        approval_type = next_stage.get("approval_type")
+        todo_category=metrix_doc.todo_category
 
         def create_pending_log(**kwargs):
             log = tracker.append(
@@ -291,7 +290,7 @@ def process_next_approval_stage(tracker):
                     "rejection_email_recipient": rejection_email_recipient,
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
-                    "approval_type": approval_type,
+                    "todo_category": todo_category,
                     **kwargs,
                 },
             )
@@ -351,7 +350,7 @@ def process_next_approval_stage(tracker):
                     "rejection_email_recipient": rejection_email_recipient,
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
-                    "approval_type": approval_type,
+                    "todo_category": todo_category,
                 },
             ).insert(ignore_permissions=True)
             tracker.current_approval_step += 1

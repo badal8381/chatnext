@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "MFW-.#####",
  "creation": "2023-12-19 17:22:32.518663",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -43,7 +44,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-01 00:54:23.220318",
+ "modified": "2025-08-22 17:48:09.872662",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Microapp Form Widget",
@@ -63,6 +64,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

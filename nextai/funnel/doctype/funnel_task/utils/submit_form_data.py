@@ -10,11 +10,11 @@ def log_form_submission(reference_doctype, reference_docname, reference_form, fo
         submitted_by = submitted_by or frappe.session.user
         # Ensure form_data is stored as a JSON string
         form_data_json = json.dumps(form_data, indent=2) if isinstance(form_data, dict) else str(form_data)
-
+        get_doc=frappe.get_doc(reference_doctype, reference_docname)
         doc = frappe.get_doc({
             "doctype": "Submitted Forms",
-            "reference_doctype": reference_doctype,
-            "reference_docname": reference_docname,
+            "reference_doctype": get_doc.doc_type,
+            "reference_docname": get_doc.doc_name,
             "reference_form": reference_form,
             "submitted_by": submitted_by,
             "submitted_at": now(),

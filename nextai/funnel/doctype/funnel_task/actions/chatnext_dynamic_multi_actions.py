@@ -20,6 +20,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
         approval_mode = matrix_doc.approval_mode or "Sequential"
         allow_skip = matrix_doc.allow_skip_missing_level or 0
         restart_from_rejection = matrix_doc.restart_from_rejection_point or 0
+        todo_category=matrix_doc.todo_category or "Approval Matrix"
 
         approval_stages = [stage.as_dict() for stage in matrix_doc.approval_stages]
         if not approval_stages:
@@ -61,7 +62,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             "approval_mode": approval_mode,
             "approval_stages": approval_stages,
             "allow_skip_missing_level": allow_skip,
-            "restart_from_rejection_point": restart_from_rejection
+            "restart_from_rejection_point": restart_from_rejection,
+            "todo_category":todo_category
         }).insert(ignore_permissions=True)
 
         doc = frappe.get_doc(variables["doctype"], variables["docname"])
@@ -78,7 +80,6 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             rejection_email_recipient = stage.get("rejection_email_recipient")
             form_for_approval = stage.get("form_for_approval")
             form_for_rejection = stage.get("form_for_rejection")
-            approval_type = stage.get("approval_type")
     
             if not user and not role:
                 if allow_skip:
@@ -97,7 +98,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "rejection_email_recipient": rejection_email_recipient,
                         "form_for_approval": form_for_approval,
                         "form_for_rejection": form_for_rejection,
-                        "approval_type": approval_type
+                        "todo_category":todo_category
                     })
                     return False
                 else:
@@ -118,7 +119,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "rejection_email_recipient": rejection_email_recipient,
                 "form_for_approval": form_for_approval,
                 "form_for_rejection": form_for_rejection,
-                "approval_type": approval_type
+                "todo_category":todo_category
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)

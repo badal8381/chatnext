@@ -16,6 +16,7 @@
   "status",
   "task",
   "restart_from_rejection_point",
+  "todo_category",
   "approval_steps_section",
   "approval_stages",
   "section_break_xylb",
@@ -109,12 +110,19 @@
    "fieldtype": "Check",
    "label": "Restart from rejection point",
    "read_only": 1
+  },
+  {
+   "fieldname": "todo_category",
+   "fieldtype": "Link",
+   "label": "Todo Category",
+   "options": "Todo Type",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-20 10:22:55.504235",
+ "modified": "2025-08-22 15:13:52.343216",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Tracker",
