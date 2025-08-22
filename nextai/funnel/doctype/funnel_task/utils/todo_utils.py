@@ -10,7 +10,7 @@ def create_approval_todo(reference_type, reference_name, log):
             )
         reference_doc = frappe.get_doc(reference_type, reference_name)
         approval_days = getattr(log, "approval_timeline_in_days", None)
-        approval_type= getattr(log, "approval_type", "Approval Matrix")
+        todo_category= getattr(log, "todo_category", "Approval Matrix")
         # Prepare common ToDo fields
         todo_fields = {
             "doctype": "ToDo",
@@ -19,7 +19,7 @@ def create_approval_todo(reference_type, reference_name, log):
             "reference_name": reference_doc.doc_name,
             "custom_doctype_actions": '["Approve", "Reject"]',
             "custom_funnel_task": reference_doc.task,
-            "custom_todo_type":approval_type,
+            "custom_todo_type":todo_category,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
             "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
