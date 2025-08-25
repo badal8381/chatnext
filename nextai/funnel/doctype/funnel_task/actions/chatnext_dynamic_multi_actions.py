@@ -10,6 +10,9 @@ from frappe.utils.jinja import render_template
 def chatnext_dynamic_multi_actions(action_node, variables):
     try:
         node_data = json.loads(action_node.data)
+        variable_doc=variables.get("doc")
+        variables["doctype"] = variable_doc.get("doctype")
+        variables["docname"] = variable_doc.get("name")        
         result = fetch_approval_matrix(action_node, variables)
         matching_rules = result.get("matching_rules") or []
         if not matching_rules:
