@@ -1,4 +1,5 @@
 import frappe
+from frappe.model.base_document import BaseDocument
 from frappe.model.meta import Meta
 from frappe.model.meta import get_meta as original_get_meta
 
@@ -57,11 +58,11 @@ def calculate_field_permissions(self):
 
     field_permission_dict = {}
     for field_permission in applicable_field_permissions:
-        if field_permission.field not in field_permission_dict:
-            field_permission_dict[field_permission.field] = 0
-
         if field_permission.role not in user_roles:
             continue
+
+        if field_permission.field not in field_permission_dict:
+            field_permission_dict[field_permission.field] = 0
 
         permission_level = 0
         if field_permission.write:
@@ -71,6 +72,12 @@ def calculate_field_permissions(self):
         field_permission_dict[field_permission.field] = max(field_permission_dict[field_permission.field], permission_level)
 
     return field_permission_dict
+
+
+class DotDict(BaseDocument):
+
+    def __init__(self, d):
+        super().__init__(d)
 
 
 def update_field_perms_levels(self):
@@ -95,16 +102,13 @@ def update_field_perms_levels(self):
             pass
 
     # add permission level
-    are_custom_perm = True
+    has_custom_perm = False
     for perm in self.permissions:
         if perm.doctype == 'Custom DocPerm':
-            are_custom_perm = True
-            break
-        else:
-            are_custom_perm = False
+            has_custom_perm = True
             break
 
-    perm_doctype = 'Custom DocPerm' if are_custom_perm else 'DocPerm'
+    perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
     has_read_custom_perm = False
     has_write_custom_perm = False
 
@@ -116,20 +120,28 @@ def update_field_perms_levels(self):
                 has_write_custom_perm = True
 
     if not has_read_custom_perm:
-        all_read_perm = frappe.new_doc(perm_doctype)
-        all_read_perm.read = 1
-        all_read_perm.permlevel = 1001
-        self.permissions.append(all_read_perm)
+        docperm = DotDict(
+            {
+                'doctype': perm_doctype,
+                'read': 1,
+                'write': 0,
+                'permlevel': 1001,
+                'role': 'All'
+            }
+        )
+        self.permissions.append(docperm)
 
     if not has_write_custom_perm:
-        all_write_perm = frappe.new_doc(perm_doctype)
-        all_write_perm.write = 1
-        all_write_perm.read = 1
-        all_write_perm.permlevel = 1002
-
-        self.permissions.append(all_write_perm)
-
-    print(field_permissions)
+        docperm = DotDict(
+            {
+                'doctype': perm_doctype,
+                'read': 1,
+                'write': 1,
+                'permlevel': 1002,
+                'role': 'All'
+            }
+        )
+        self.permissions.append(docperm)
 
 
 def apply():
