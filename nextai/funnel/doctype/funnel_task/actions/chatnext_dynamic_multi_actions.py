@@ -8,31 +8,11 @@ from nextai.funnel.doctype.funnel_task.actions.fetch_approval_matrix import fetc
 from frappe.utils.jinja import render_template
 
 def chatnext_dynamic_multi_actions(action_node, variables):
-    def send_approval_email(template_name, doc, recipients, reference_doctype, reference_name):
-        if not template_name or not recipients:
-            return
-        try:
-            template_doc = frappe.get_doc("Email Template", template_name)
-
-            # ✅ Dynamically render the subject using Jinja
-            subject_template = render_template(template_doc.subject, {"doc": doc})
-            content_template = render_template(template_doc.response, {"doc": doc})
-            # ✅ Call create_email with rendered subject and doc context
-            create_email(
-                recipients=', '.join(recipients),
-                reference_doctype=reference_doctype,
-                reference_name=reference_name,
-                content=content_template,
-                communication_medium="Email",
-                subject=subject_template,
-                args={"doc": doc},
-                send_email=True
-            )
-        except Exception:
-            frappe.log_error(frappe.get_traceback(), f"[Approval Email Error] Template: {template_name}")
-
     try:
         node_data = json.loads(action_node.data)
+        variable_doc=variables.get("doc")
+        variables["doctype"] = variable_doc.get("doctype")
+        variables["docname"] = variable_doc.get("name")        
         result = fetch_approval_matrix(action_node, variables)
         matching_rules = result.get("matching_rules") or []
         if not matching_rules:
@@ -43,6 +23,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
         approval_mode = matrix_doc.approval_mode or "Sequential"
         allow_skip = matrix_doc.allow_skip_missing_level or 0
         restart_from_rejection = matrix_doc.restart_from_rejection_point or 0
+        todo_category=matrix_doc.todo_category or "Approval Matrix"
 
         approval_stages = [stage.as_dict() for stage in matrix_doc.approval_stages]
         if not approval_stages:
@@ -64,12 +45,6 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                     rejected.approval_time = None
                     rejected.save()
                     create_approval_todo(tracker.doctype, tracker.name, rejected)
-                    send_approval_email(
-                        rejected.email_template, 
-                        frappe.get_doc(tracker.doc_type, tracker.doc_name),
-                        [rejected.user] if rejected.user else [],
-                        tracker.doctype, tracker.name
-                    )
                     update_task_status(variables["task_name"], task_states.AWAITING_TRIGGER)
                     tracker.status = "Pending"
                     tracker.save(ignore_permissions=True)
@@ -90,7 +65,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             "approval_mode": approval_mode,
             "approval_stages": approval_stages,
             "allow_skip_missing_level": allow_skip,
-            "restart_from_rejection_point": restart_from_rejection
+            "restart_from_rejection_point": restart_from_rejection,
+            "todo_category":todo_category
         }).insert(ignore_permissions=True)
 
         doc = frappe.get_doc(variables["doctype"], variables["docname"])
@@ -100,7 +76,14 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             update_field = stage.get("update_field")
             update_value = stage.get("update_value")
             email_template = stage.get("email_template")
-
+            approval_email_recipient=stage.get("approval_email_recipient")
+            field_to_update_on_rejection = stage.get("field_to_update_on_rejection")
+            new_value_on_rejection = stage.get("new_value_on_rejection")
+            rejection_email_template = stage.get("rejection_email_template")
+            rejection_email_recipient = stage.get("rejection_email_recipient")
+            form_for_approval = stage.get("form_for_approval")
+            form_for_rejection = stage.get("form_for_rejection")
+    
             if not user and not role:
                 if allow_skip:
                     approval_tracker.append("approval_logs", {
@@ -109,7 +92,16 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "user": None,
                         "approver_type": approver_type,
                         "update_field": update_field,
-                        "update_value": update_value
+                        "update_value": update_value,
+                        "email_template": email_template,
+                        "approval_email_recipient": approval_email_recipient,
+                        "field_to_update_on_rejection": field_to_update_on_rejection,
+                        "new_value_on_rejection": new_value_on_rejection,
+                        "rejection_email_template": rejection_email_template,
+                        "rejection_email_recipient": rejection_email_recipient,
+                        "form_for_approval": form_for_approval,
+                        "form_for_rejection": form_for_rejection,
+                        "todo_category":todo_category
                     })
                     return False
                 else:
@@ -123,29 +115,17 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "update_field": update_field,
                 "update_value": update_value,
                 "email_template": email_template,
-                "approval_timeline_in_days": stage.get("approval_timeline_in_days", 0)
+                "approval_email_recipient": approval_email_recipient,
+                "field_to_update_on_rejection": field_to_update_on_rejection,
+                "new_value_on_rejection": new_value_on_rejection,
+                "rejection_email_template": rejection_email_template,
+                "rejection_email_recipient": rejection_email_recipient,
+                "form_for_approval": form_for_approval,
+                "form_for_rejection": form_for_rejection,
+                "todo_category":todo_category
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)
-
-            if email_template:
-                recipients = []
-                if role:
-                    users = frappe.get_all("Has Role", filters={"role": role}, fields=["parent"])
-                    recipients = [
-                        u["parent"] for u in users
-                        if u["parent"] != "Administrator" and frappe.db.exists("User", u["parent"])
-                    ]
-                elif user and frappe.db.exists("User", user):
-                    recipients = [user]
-
-                send_approval_email(
-                    email_template,
-                    doc,
-                    recipients,
-                    approval_tracker.doc_type,
-                    approval_tracker.doc_name
-                )
 
             return True
 

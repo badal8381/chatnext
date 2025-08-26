@@ -312,14 +312,37 @@ def calculate_unit(self, method):
 @frappe.whitelist()
 def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
                   priority=None, todo_type_filter=None, allocated_to=None,
-                  assigned_by=None, sort_by=None, sort_order="desc", status_filter=None):
+                  assigned_by=None, sort_by=None, sort_order="desc", status_filter=None, category_filter=None):
     """
     Heavily optimized version of get_todo_list with minimal database calls.
     """
     try:
+        # Get parameters from different sources
+        if not type and frappe.local.request:
+            request_data = frappe.local.request.get_json() or {}
+            type = request_data.get('type')
+            page = request_data.get('page', page)
+            page_size = request_data.get('page_size', page_size)
+            search = request_data.get('search', search)
+            due_filter = request_data.get('due_filter', due_filter)
+            priority = request_data.get('priority', priority)
+            todo_type_filter = request_data.get('todo_type_filter', todo_type_filter)
+            allocated_to = request_data.get('allocated_to', allocated_to)
+            assigned_by = request_data.get('assigned_by', assigned_by)
+            sort_by = request_data.get('sort_by', sort_by)
+            sort_order = request_data.get('sort_order', sort_order)
+            status_filter = request_data.get('status_filter', status_filter)
+            category_filter = request_data.get('category_filter', category_filter)
+            
         # Input validation and type conversion
         if not type:
-            frappe.throw(_("Type parameter is required"))
+            return {
+                "message": [],
+                "total_pages": 0,
+                "total_count": 0,
+                "current_page": int(page) if page else 1,
+                "error": "Type parameter is required"
+            }
 
         page = max(1, int(page or 1))
         page_size = max(1, min(100, int(page_size or 10)))
@@ -339,7 +362,8 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             todo_type_filter=todo_type_filter,
             allocated_to=allocated_to,
             assigned_by=assigned_by,
-            status_filter=status_filter
+            status_filter=status_filter,
+            category_filter=category_filter
         )
 
         # Get results with pagination
@@ -450,6 +474,7 @@ class OptimizedTodoQueryBuilder:
         self._apply_assigned_by_filter(kwargs.get('assigned_by'))
         self._apply_todo_type_filter(kwargs.get('todo_type_filter'))
         self._apply_status_filter(kwargs.get('status_filter'))
+        self._apply_category_filter(kwargs.get('category_filter'))
 
     def _apply_due_filter(self, due_filter: str):
         """Apply due date filter."""
@@ -569,6 +594,26 @@ class OptimizedTodoQueryBuilder:
         except Exception as e:
             frappe.log_error(f"Error applying status filter {status_filter}: {str(e)}", "StatusFilterError")
 
+    def _apply_category_filter(self, category_filter: str):
+        """Apply category filter based on custom_todo_type."""
+        if not category_filter:
+            return
+
+        try:
+            # Handle single category filter
+            if category_filter == "Uncategorized":
+                # Filter for tasks with no category or empty category
+                self.or_filters.extend([
+                    ["ToDo", "custom_todo_type", "is", "not set"],
+                    ["ToDo", "custom_todo_type", "=", ""],
+                    ["ToDo", "custom_todo_type", "is", "null"]
+                ])
+            else:
+                # Filter for specific category
+                self.filters.append(["ToDo", "custom_todo_type", "=", category_filter])
+        except Exception as e:
+            frappe.log_error(f"Error applying category filter {category_filter}: {str(e)}", "CategoryFilterError")
+
     def get_paginated_results(self, page: int, page_size: int, sort_by: str, sort_order: str):
         """Execute optimized query and return paginated results."""
         # Calculate pagination
@@ -633,7 +678,7 @@ class OptimizedTodoQueryBuilder:
             "priority", "status", "date", "owner", "modified",
             "custom_todo_type", "assigned_by", "creation",
             "reference_type", "reference_name", "custom_due_datetime", "custom_doctype_actions", 
-            "custom_funnel_task", "custom_approval_type", "custom_open_chatnext_assistant_on_action"
+            "custom_funnel_task", "custom_approval_type", "custom_open_chatnext_assistant_on_action", "_user_tags"
         ]
         return frappe.get_all(
             "ToDo",
@@ -690,3 +735,89 @@ def show_team_todos(user):
     team_members = get_team_members(user) or []
     filtered_team_members = [member for member in team_members if member != user]  # Remove None values from team_members
     return len(team_members) > 0
+
+@frappe.whitelist()
+def test_categories():
+    """Simple test method to verify API is working"""
+    return {"message": "API is working"}
+
+@frappe.whitelist()
+def debug_params(type=None, **kwargs):
+    """Debug method to see what parameters are received"""
+    return {
+        "type_param": type,
+        "kwargs": kwargs,
+        "form_dict": dict(frappe.form_dict),
+        "request_json": frappe.local.request.get_json() if frappe.local.request else {},
+        "message": "Debug info"
+    }
+
+@frappe.whitelist()
+def get_todo_categories(type=None):
+    """
+    Get available categories with task counts for the current user.
+    """
+    try:
+        # Get parameters from different sources
+        type_param = type or frappe.form_dict.get('type')
+        if not type_param and frappe.local.request:
+            request_data = frappe.local.request.get_json() or {}
+            type_param = request_data.get('type')
+            
+        # Input validation - simplified approach
+        if not type_param:
+            return {"message": []}
+            
+        type_param = str(type_param)
+            
+        user = frappe.session.user
+        
+        # Build base conditions for the SQL query
+        conditions = []
+        params = []
+        
+        # Apply type-specific filters (same logic as get_todo_list)
+        if type_param == "My Todo":
+            conditions.append("allocated_to = %s")
+            params.append(user)
+        elif type_param == "Team Todo":
+            team_members = get_team_members(user) or []
+            filtered_team_members = [member for member in team_members if member != user]
+            if filtered_team_members:
+                placeholders = ", ".join(["%s"] * len(filtered_team_members))
+                conditions.append(f"allocated_to IN ({placeholders})")
+                params.extend(filtered_team_members)
+            else:
+                # No team members, return empty result
+                return {"message": []}
+        
+        # Build WHERE clause
+        where_clause = ""
+        if conditions:
+            where_clause = "WHERE " + " AND ".join(conditions)
+        
+        # Execute query to get categories with counts
+        sql_query = f"""
+            SELECT 
+                CASE 
+                    WHEN custom_todo_type IS NULL OR custom_todo_type = '' THEN 'Uncategorized'
+                    ELSE custom_todo_type 
+                END as name,
+                COUNT(*) as count
+            FROM `tabToDo`
+            {where_clause}
+            GROUP BY 
+                CASE 
+                    WHEN custom_todo_type IS NULL OR custom_todo_type = '' THEN 'Uncategorized'
+                    ELSE custom_todo_type 
+                END
+            ORDER BY count DESC, name ASC
+        """
+        
+        categories = frappe.db.sql(sql_query, params, as_dict=True)
+        
+        return {"message": categories}
+        
+    except Exception as e:
+        frappe.log_error(f"Error in get_todo_categories: {str(e)}", "TodoCategoriesError")
+        return {"message": []}

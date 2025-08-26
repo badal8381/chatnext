@@ -6,7 +6,6 @@ def fetch_approval_matrix(action_node, variables):
     node_data = json.loads(action_node.data)
     doctype = variables.get("doctype")
     docname = variables.get("docname")
-
     if not doctype or not docname:
         return {"matching_rules": []}
 
