@@ -19,6 +19,8 @@
   "logos",
   "translations_section",
   "translations",
+  "menu_item_section",
+  "menu_options",
   "screenshots_section",
   "block_screenshots"
  ],
@@ -114,11 +116,22 @@
    "fieldname": "app_logo",
    "fieldtype": "Attach Image",
    "label": "App Logo"
+  },
+  {
+   "fieldname": "menu_item_section",
+   "fieldtype": "Section Break",
+   "label": "Menu Item"
+  },
+  {
+   "fieldname": "menu_options",
+   "fieldtype": "Table",
+   "label": "Menu Options",
+   "options": "Menu Options Table"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-18 12:28:58.080519",
+ "modified": "2025-08-28 12:02:47.870950",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp Definition",
