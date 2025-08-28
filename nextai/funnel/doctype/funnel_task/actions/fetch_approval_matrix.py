@@ -2,10 +2,41 @@ import frappe
 from datetime import datetime
 import json
 
+EMPLOYEE_FIELDNAME_GUESSES = ("employee", "employee_id", "emp", "emp_id")
+def get_user_from_doc(doctype: str, docname: str) -> str | None:
+    if not (doctype and docname):
+        return None
+    meta = frappe.get_meta(doctype)
+    employee_field = next(
+        (
+            df.fieldname
+            for df in meta.fields
+            if df.fieldname in EMPLOYEE_FIELDNAME_GUESSES
+            or (df.fieldtype == "Link" and df.options in ("Employee", "Employee Master"))
+        ),
+        None,
+    )
+    if employee_field:
+        employee_id = frappe.db.get_value(doctype, docname, employee_field)
+        if employee_id:
+            for emp_dt in ("Employee", "Employee Master"):
+                user_vals = frappe.db.get_value(emp_dt, employee_id, "user_id")
+                if isinstance(user_vals, (tuple, list)):
+                    user_vals = next((u for u in user_vals if u), None)
+                if user_vals:
+                    return user_vals
+    return frappe.db.get_value(doctype, docname, "owner")
+
 def fetch_approval_matrix(action_node, variables):
     node_data = json.loads(action_node.data)
     doctype = variables.get("doctype")
     docname = variables.get("docname")
+    event = variables.get("event")
+    if event == "chatnext_trigger":
+        user_id = variables.get("user_id")
+    else:
+        user_id = get_user_from_doc(doctype, docname)
+
     if not doctype or not docname:
         return {"matching_rules": []}
 
@@ -26,6 +57,9 @@ def fetch_approval_matrix(action_node, variables):
     for rule in rules:
         try:
             rule_doc = frappe.get_doc("Approval Policy Matrix", rule.name)
+            user_exists_in_assignments = checck_user_in_assignments(user_id, rule_doc)
+            if not user_exists_in_assignments:
+                continue
             conditions = rule_doc.approval_rule_condition
             matched_conditions = []
 
@@ -68,8 +102,20 @@ def fetch_approval_matrix(action_node, variables):
                         matching_rules.append(rule)
         except:
             continue
-
+        
     return {"matching_rules": matching_rules}
+
+
+def checck_user_in_assignments(user_id, rule_doc):
+    if not user_id or not rule_doc.user_assingment:
+        return False
+    
+    for assignment in rule_doc.user_assingment:
+        get_assignment_doc=frappe.get_doc("Dynamic User Assignment", assignment.select_visibility_restriction)
+        for user in get_assignment_doc.get("assigned_users"):
+            if user.user_id == user_id:
+                return True
+    return False
 
 def resolve_linked_doc(main_doc, link_fieldname):
     try:
