@@ -144,6 +144,7 @@ def update_field_perms_levels(self):
         self.permissions.append(docperm)
 
 
+# TODO: remove prints after testing completed
 def apply():
     if hasattr(Meta, '_nextai_process') and callable(Meta._nextai_process):
         return
