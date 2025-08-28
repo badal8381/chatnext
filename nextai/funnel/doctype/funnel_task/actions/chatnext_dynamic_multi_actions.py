@@ -83,6 +83,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             rejection_email_recipient = stage.get("rejection_email_recipient")
             form_for_approval = stage.get("form_for_approval")
             form_for_rejection = stage.get("form_for_rejection")
+            approval_timeline_in_days = stage.get("approval_timeline_in_days")
     
             if not user and not role:
                 if allow_skip:
@@ -122,7 +123,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "rejection_email_recipient": rejection_email_recipient,
                 "form_for_approval": form_for_approval,
                 "form_for_rejection": form_for_rejection,
-                "todo_category":todo_category
+                "todo_category":todo_category,
+                "approval_timeline_in_days": approval_timeline_in_days
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)

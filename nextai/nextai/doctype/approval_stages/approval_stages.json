@@ -13,6 +13,7 @@
   "level",
   "user_field",
   "approval_timeline_in_days",
+  "before_approval_email_template",
   "approvalrejection_updates_section",
   "update_field",
   "update_value",
@@ -151,13 +152,19 @@
    "fieldtype": "Link",
    "label": "Form for Rejection",
    "options": "Microapp Form Widget"
+  },
+  {
+   "fieldname": "before_approval_email_template",
+   "fieldtype": "Link",
+   "label": "Before Approval Email Template",
+   "options": "Email Template"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-08-22 15:08:36.179349",
+ "modified": "2025-08-26 11:56:26.115599",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Stages",

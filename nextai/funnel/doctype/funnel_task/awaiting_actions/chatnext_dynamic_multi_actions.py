@@ -272,6 +272,7 @@ def process_next_approval_stage(tracker):
         rejection_email_recipient = next_stage.get("rejection_email_recipient")
         form_for_approval = next_stage.get("form_for_approval")
         form_for_rejection = next_stage.get("form_for_rejection")
+        approval_timeline_in_days = next_stage.get("approval_timeline_in_days")
         todo_category=metrix_doc.todo_category
 
         def create_pending_log(**kwargs):
@@ -291,6 +292,7 @@ def process_next_approval_stage(tracker):
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
                     "todo_category": todo_category,
+                    "approval_timeline_in_days": approval_timeline_in_days,
                     **kwargs,
                 },
             )
