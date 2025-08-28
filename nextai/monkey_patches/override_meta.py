@@ -17,7 +17,7 @@ def get_roles_from_db(user=None):
         return [GUEST_ROLE]
 
     if user == "Administrator":
-        return [rs[0] for rs in frappe.db.sql("select name from `tabRole`")]  # return all available roles
+        return ['Administrator']
     else:
         roles = frappe.db.sql_list(
             """
