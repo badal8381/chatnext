@@ -27,6 +27,28 @@ def get_user_from_doc(doctype: str, docname: str) -> str | None:
                     return user_vals
     return frappe.db.get_value(doctype, docname, "owner")
 
+def check_employee_user(docname, doctype, user_id):
+    if not (doctype and docname):
+        return None
+    meta = frappe.get_meta(doctype)
+    employee_field = next(
+        (
+            df.fieldname
+            for df in meta.fields
+            if df.fieldname in EMPLOYEE_FIELDNAME_GUESSES
+            or (df.fieldtype == "Link" and df.options in ("Employee", "Employee Master"))
+        ),
+        None,
+    )
+    if employee_field:
+        employee_id = frappe.db.get_value(doctype, docname, employee_field)
+        if employee_id:
+            for emp_dt in ("Employee", "Employee Master"):
+                user_vals = frappe.db.get_value(emp_dt, employee_id, "user_id")
+                if user_id == user_vals:
+                    return user_id
+                else:
+                    return user_vals
 def fetch_approval_matrix(action_node, variables):
     node_data = json.loads(action_node.data)
     doctype = variables.get("doctype")
@@ -34,15 +56,16 @@ def fetch_approval_matrix(action_node, variables):
     event = variables.get("event")
     if event == "chatnext_trigger":
         user_id = variables.get("user_id")
+        user_id= check_employee_user(docname,doctype,user_id)
     else:
         user_id = get_user_from_doc(doctype, docname)
-
     if not doctype or not docname:
         return {"matching_rules": []}
 
     try:
         doc = frappe.get_doc(doctype, docname)
     except:
+        frappe.log_error(f"Could not fetch document {doctype} {docname}")
         return {"matching_rules": []}
 
     rules = frappe.get_all(
@@ -53,7 +76,6 @@ def fetch_approval_matrix(action_node, variables):
     )
 
     matching_rules = []
-
     for rule in rules:
         try:
             rule_doc = frappe.get_doc("Approval Policy Matrix", rule.name)
@@ -102,7 +124,6 @@ def fetch_approval_matrix(action_node, variables):
                         matching_rules.append(rule)
         except:
             continue
-        
     return {"matching_rules": matching_rules}
 
 
