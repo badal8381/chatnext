@@ -85,7 +85,11 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             form_for_rejection = stage.get("form_for_rejection")
             approval_timeline_in_days = stage.get("approval_timeline_in_days")
             before_approval_email_template=stage.get("before_approval_email_template")
-    
+            cc_applicable=stage.get("cc_applicable")
+            cc_based_on=stage.get("cc_based_on")
+            cc_employee_field=stage.get("cc_employee_field")
+            cc_role=stage.get("cc_role"),
+            allow_revoke=stage.get("allow_revoke")
             if not user and not role:
                 if allow_skip:
                     approval_tracker.append("approval_logs", {
@@ -103,7 +107,13 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "rejection_email_recipient": rejection_email_recipient,
                         "form_for_approval": form_for_approval,
                         "form_for_rejection": form_for_rejection,
-                        "todo_category":todo_category
+                        "todo_category":todo_category,
+                        "cc_applicable":cc_applicable,
+                        "cc_based_on":cc_based_on,
+                        "cc_employee_field":cc_employee_field,
+                        "cc_role":cc_role,
+                        "allow_revoke":allow_revoke
+
                     })
                     return False
                 else:
@@ -126,7 +136,13 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "form_for_rejection": form_for_rejection,
                 "todo_category":todo_category,
                 "approval_timeline_in_days": approval_timeline_in_days,
-                "before_approval_email_template":before_approval_email_template
+                "before_approval_email_template":before_approval_email_template,
+                "cc_applicable":cc_applicable,
+                "cc_based_on":cc_based_on,
+                "cc_employee_field":cc_employee_field,
+                "cc_role":cc_role,
+                "allow_revoke":allow_revoke
+
             })
             log.insert(ignore_permissions=True)
             create_approval_todo(approval_tracker.doctype, approval_tracker.name, log)

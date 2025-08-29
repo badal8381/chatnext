@@ -10,6 +10,7 @@
   "role",
   "user",
   "status",
+  "allow_revoke",
   "column_break_hgne",
   "approval_time",
   "todo_reference",
@@ -28,7 +29,12 @@
   "form_for_rejection",
   "rejection_email_template",
   "rejection_email_recipient",
-  "rejection_response_data"
+  "rejection_response_data",
+  "cc_settings_section",
+  "cc_applicable",
+  "cc_based_on",
+  "cc_role",
+  "cc_employee_field"
  ],
  "fields": [
   {
@@ -169,13 +175,50 @@
    "fieldtype": "Link",
    "label": "Before Approval Email Template",
    "options": "Email Template"
+  },
+  {
+   "fieldname": "cc_settings_section",
+   "fieldtype": "Section Break",
+   "label": "CC Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "cc_applicable",
+   "fieldtype": "Check",
+   "label": "CC Applicable"
+  },
+  {
+   "depends_on": "eval:doc.cc_applicable==1",
+   "fieldname": "cc_based_on",
+   "fieldtype": "Select",
+   "label": "CC Based On",
+   "options": "\nEmployee Field\nRole"
+  },
+  {
+   "depends_on": "eval:doc.cc_based_on==\"Role\"",
+   "fieldname": "cc_role",
+   "fieldtype": "Link",
+   "label": "CC Role",
+   "options": "Role"
+  },
+  {
+   "depends_on": "eval:doc.cc_based_on==\"Employee Field\"",
+   "fieldname": "cc_employee_field",
+   "fieldtype": "Data",
+   "label": "CC Employee Field"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_revoke",
+   "fieldtype": "Check",
+   "label": "Allow Revoke"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-08-26 12:00:12.655086",
+ "modified": "2025-08-29 16:39:26.951258",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Log Entry",
