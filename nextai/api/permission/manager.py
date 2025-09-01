@@ -108,8 +108,7 @@ def save_doctype_permission(doctype, role, permissions):
         permission_doc.submit()
 
     save_updated_permission(doctype, role, doctype_permission, if_owner=0)
-
-    # save_updated_permission(doctype, role, owner_permissions, if_owner=1)
+    save_updated_permission(doctype, role, owner_permissions, if_owner=1)
 
     def clear_cache():
         frappe.clear_cache(doctype=doctype)
