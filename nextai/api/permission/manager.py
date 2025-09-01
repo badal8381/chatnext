@@ -1,17 +1,82 @@
 import frappe
-from frappe.core.page.permission_manager.permission_manager import get_permissions, update
+from frappe.core.page.permission_manager.permission_manager import get_permissions
+from frappe.permissions import setup_custom_perms
+
+
+def to_permission_dict(permission):
+    if not permission:
+        return permission
+    ptypes = [
+        "select", "read", "write", "create", "delete",
+        "print", "email", "report", "import", "export", "share"
+    ]
+    return {ptype: permission[ptype] for ptype in ptypes if ptype in permission}
+
+
+def get_role_permission(doctype, role):
+    doctype_permission = None
+    owner_permissions = None
+
+    doc_role_permissions = get_permissions(doctype, role)
+
+    level_0_permissions = [p for p in doc_role_permissions if p['permlevel'] == 0 and not p['if_owner']]
+    level_0_owner_permissions = [p for p in doc_role_permissions if p['permlevel'] == 0 and p['if_owner']]
+    if level_0_permissions:
+        doctype_permission = level_0_permissions[0]
+    if level_0_owner_permissions:
+        owner_permissions = level_0_owner_permissions[0]
+
+    return doctype_permission, owner_permissions
+
+
+def save_updated_permission(doctype, role, doctype_permission, if_owner):
+    if doctype_permission:
+        docperm_name = frappe.db.get_value(
+            "Custom DocPerm", dict(parent=doctype, role=role, permlevel=0, if_owner=if_owner)
+        )
+        if docperm_name:
+            custom_docperm = frappe.get_doc("Custom DocPerm", docperm_name)
+            for ptype, value in doctype_permission.items():
+                custom_docperm.update({ptype: value})
+            custom_docperm.save(ignore_permissions=True)
+        else:
+            custom_docperm = frappe.new_doc("Custom DocPerm")
+            custom_docperm.update(
+                {
+                    "parent": doctype,
+                    "role": role,
+                    "permlevel": 0,
+                    "if_owner": if_owner,
+                }
+            )
+            for ptype, value in doctype_permission.items():
+                custom_docperm.update({ptype: value})
+            custom_docperm.save(ignore_permissions=True)
+    else:
+        docperm_name = frappe.db.get_value(
+            "Custom DocPerm", dict(parent=doctype, role=role, permlevel=0, if_owner=if_owner)
+        )
+        if docperm_name:
+            frappe.delete_doc(
+                "Custom DocPerm",
+                docperm_name
+            )
 
 
 @frappe.whitelist()
 def save_doctype_permission(doctype, role, permissions):
     frappe.only_for("System Manager")
+    setup_custom_perms(doctype)
 
     permission_doc_name = f"{doctype} - Permissions"
     permission_doc_type = 'DocType Permission'
 
     field_permissions = permissions.get('field_permissions', {})
-    doctype_permission = permissions.get('doctype_permission', {})
-    owner_permissions = permissions.get('owner_permissions', {})
+    doctype_permission = permissions.get('doctype_permission')
+    owner_permissions = permissions.get('owner_permissions')
+
+    doctype_permission = to_permission_dict(doctype_permission)
+    owner_permissions = to_permission_dict(owner_permissions)
 
     if frappe.db.exists(permission_doc_type, permission_doc_name):
         permission_doc = frappe.get_doc(permission_doc_type, permission_doc_name)
@@ -42,38 +107,22 @@ def save_doctype_permission(doctype, role, permissions):
     if permission_doc.docstatus != 1:
         permission_doc.submit()
 
-    for ptype, value in doctype_permission.items():
-        update(doctype=doctype, role=role, permlevel=0, if_owner=0, ptype=ptype, value=value)
+    save_updated_permission(doctype, role, doctype_permission, if_owner=0)
 
-    print(doctype_permission)
+    # save_updated_permission(doctype, role, owner_permissions, if_owner=1)
 
+    def clear_cache():
+        frappe.clear_cache(doctype=doctype)
+
+    frappe.db.after_commit.add(clear_cache)
     return True
-
-
-def to_permission_dict(permission):
-    ptypes = [
-        "select", "read", "write", "create", "delete",
-        "print", "email", "report", "import", "export", "share"
-    ]
-    return {ptype: permission[ptype] for ptype in ptypes if ptype in permission}
 
 
 @frappe.whitelist()
 def get_doctype_permission(doctype, role):
     frappe.only_for("System Manager")
 
-    doctype_permission = {}
-    owner_permissions = {}
-
-    doc_role_permissions = get_permissions(doctype, role)
-
-    level_0_permissions = [p for p in doc_role_permissions if p['permlevel'] == 0 and not p['if_owner']]
-    level_0_owner_permissions = [p for p in doc_role_permissions if p['permlevel'] == 0 and p['if_owner']]
-    if level_0_permissions:
-        doctype_permission = level_0_permissions[0]
-    if level_0_owner_permissions:
-        doctype_permission = level_0_owner_permissions[0]
-
+    doctype_permission, owner_permissions = get_role_permission(doctype, role)
     doctype_permission = to_permission_dict(doctype_permission)
     owner_permissions = to_permission_dict(owner_permissions)
 
