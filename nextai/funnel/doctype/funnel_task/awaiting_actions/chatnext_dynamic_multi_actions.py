@@ -25,13 +25,12 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
 from frappe.core.doctype.communication.email import make as create_email
 
 # This function handles the selection of an action from a ToDo item
-action_to_status = {"approve": "Closed", "reject": "Cancelled","revoke":"Cancelled"}
 def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     if variables is None:
         variables = {}
 
-    # status = action_to_status.get(selected_action.lower())
-    status=selected_action.lower()
+    action_to_status = {"approve": "Closed", "reject": "Cancelled"}
+    status = action_to_status.get(selected_action.lower())
     if not status:
         raise ValueError(f"Invalid action selected: {selected_action}")
 
@@ -41,7 +40,7 @@ def action_select_handler(todo_doc, selected_action, user_id, variables=None):
 
 # This function processes the approval action based on the ToDo item and selected status
 def process_approval_action(todo, user_id, status):
-    if status not in ["approve", "reject", "revoke"]:
+    if status not in ["Closed", "Cancelled"]:
         return
 
     log_name = frappe.db.get_value(
@@ -53,7 +52,7 @@ def process_approval_action(todo, user_id, status):
     approval_log = frappe.get_doc("Approval Log Entry", log_name)
 
     # ----- APPROVAL FLOW -----
-    if status == "approve":
+    if status == "Closed":
         if approval_log.form_for_approval:
             form_data = frappe.get_value(
                 "Microapp Form Widget",
@@ -67,7 +66,7 @@ def process_approval_action(todo, user_id, status):
                     "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
                     "payload": {
                         "doc_action_name": todo.name,
-                        "selected_option": action_to_status.get(status),
+                        "selected_option": status,
                         "approval_log_name": approval_log.name,
                         "user_id": user_id,
                     },
@@ -79,7 +78,7 @@ def process_approval_action(todo, user_id, status):
             return {"status": "forwarded"}
 
     # ----- REJECTION FLOW -----
-    elif status == "reject":
+    elif status == "Cancelled":
         if approval_log.form_for_rejection:
             form_data = frappe.get_value(
                 "Microapp Form Widget",
@@ -93,7 +92,7 @@ def process_approval_action(todo, user_id, status):
                     "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
                     "payload": {
                         "doc_action_name": todo.name,
-                        "selected_option": action_to_status.get(status),
+                        "selected_option": status,
                         "approval_log_name": approval_log.name,
                         "user_id": user_id,
                     },
@@ -101,26 +100,8 @@ def process_approval_action(todo, user_id, status):
             )
             return {"session": new_session_id}
         else:
-            process_after_form_submission(approval_log, action_to_status.get(status), user_id, doc_action_name=todo.name)
+            process_after_form_submission(approval_log, status, user_id, doc_action_name=todo.name)
             return {"status": "forwarded"}
-    
-    # ----- REVOKE FLOW -----
-    elif status == "revoke":
-        approval_log.status = "Rejected"
-        approval_log.save(ignore_permissions=True)
-        todo.status = "Cancelled"
-        todo.save(ignore_permissions=True)
-        tracker=frappe.get_doc("Approval Tracker", approval_log.parent)
-        tracker.status = "Revoked"
-        tracker.save(ignore_permissions=True)
-        check_ref_doc_type(tracker.doc_type, tracker.doc_name)
-        return {"status": "revoked"}
-
-def check_ref_doc_type(doctype, name):
-    doc = frappe.get_doc(doctype, name)
-    if doc.docstatus == 1:
-        doc.cancel(ignore_permissions=True)
-        doc.save(ignore_permissions=True)
 
 # This function handles the form submission after an action is selected
 def on_doc_action_form_submitted(
@@ -142,7 +123,7 @@ def on_doc_action_form_submitted(
     else:
         submission_data = {}
 
-    if selected_option == "approve":
+    if selected_option == "Closed":
         approval_log.approval_response_data = submission_data
     else:
         approval_log.rejection_response_data = submission_data
@@ -152,7 +133,7 @@ def on_doc_action_form_submitted(
         reference_doctype=approval_log.parenttype,
         reference_docname=approval_log.parent,
         reference_form=approval_log.form_for_approval
-        if selected_option == "approve"
+        if selected_option == "Closed"
         else approval_log.form_for_rejection,
         submitted_by=user_id,
         form_data=submission_data,
@@ -184,7 +165,7 @@ def close_assistant_action(doc_action_name, selected_option, user_id, session_id
 # This function processes the form submission after an approval/rejection action
 def process_after_form_submission(approval_log, status, user_id, new_session_id=None, doc_action_name=None):
     """Handles the document updates, tracker updates, and email notifications after approval/rejection."""
-    approval_log.status = "Approved" if status == "approve" else "Rejected"
+    approval_log.status = "Approved" if status == "Closed" else "Rejected"
     approval_log.approval_time = now()
 
     # 🔽 Update target document if configured
