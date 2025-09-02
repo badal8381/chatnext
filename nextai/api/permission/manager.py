@@ -74,6 +74,7 @@ def save_doctype_permission(doctype, role, permissions):
     field_permissions = permissions.get('field_permissions', {})
     doctype_permission = permissions.get('doctype_permission')
     owner_permissions = permissions.get('owner_permissions')
+    row_level_permission = permissions.get('row_level_permission')
 
     doctype_permission = to_permission_dict(doctype_permission)
     owner_permissions = to_permission_dict(owner_permissions)
@@ -99,6 +100,16 @@ def save_doctype_permission(doctype, role, permissions):
                 'role': role,
                 'read': perms.get('read', 0),
                 'write': perms.get('write', 0),
+            }
+        )
+
+    permission_doc.conditions = [cond for cond in permission_doc.conditions if cond.role != role]
+    if row_level_permission:
+        permission_doc.append(
+            'conditions', {
+                'role': role,
+                'perm_level': row_level_permission.get('permission_type', ''),
+                'script': row_level_permission.get('permission_query', ''),
             }
         )
 
@@ -144,10 +155,19 @@ def get_doctype_permission(doctype, role):
                 'write': perm.write,
             }
 
+    row_level_permission = None
+    condition_for_this_role = [cond for cond in permission_doc.conditions if cond.role == role]
+    if condition_for_this_role:
+        row_level_permission = {
+            'permission_type': condition_for_this_role[0].perm_level,
+            'permission_query': condition_for_this_role[0].script,
+        }
+
     return {
         "field_permissions": field_permissions,
         "doctype_permission": doctype_permission,
         "owner_permissions": owner_permissions,
+        "row_level_permission": row_level_permission,
     }
 
 
