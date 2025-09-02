@@ -1,63 +1,152 @@
 function onDocRefreshLoadMultiActions(frm) {
-    frappe.call({
-        method:
-            'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_permitted_multi_actions',
-        args: {
-            doctype: frm.doctype,
-            docname: frm.docname,
-        },
-        callback: function (r) {
-            if (window.__has_nextai__actions__ && !r?.message?.options_data) {
-                frm.page.clear_actions_menu()
-                window.__has_nextai__actions__ = 0
-            }
-            if (r.message) {
-                const data = r.message
+  frappe.call({
+    method:
+      'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_permitted_multi_actions',
+    args: {
+      doctype: frm.doctype,
+      docname: frm.docname,
+    },
+    callback: function (r) {
+      if (window.__has_nextai__actions__ && !r?.message?.options_data) {
+        frm.page.clear_actions_menu()
+        window.__has_nextai__actions__ = 0
+      }
 
-                let optionsList = JSON.parse(data.options_data)
-                if (optionsList.length) {
-                    frm.page.clear_primary_action()
-                    window.__has_nextai__actions__ = 1
-                }
-                optionsList.forEach(function (option) {
-                    frm.page.add_action_item(__(option), function () {
-                        // Call the specified method with selected_option and data as arguments
-                        frappe.call({
-                            method:
-                                'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.select_event_from_options',
-                            args: {
-                                selected_option: option,
-                                data: data,
-                                doctype: frm.doctype,
-                            },
-                            callback: function (r) {
-                                frm.refresh()
-                                if (window?.trigger_chatnext_assistant && r.message?.session)
-                                    window.trigger_chatnext_assistant(true, r.message?.session)
-                                else
-                                    frappe.msgprint(
-                                        __(`${option} executed on ${r?.message?.docname || frm.doctype} (${frm.docname})`)
-                                    )
-                            },
-                        })
-                    })
-                })
-            }
-        },
-    })
+      if (r && r.message) {
+        const data = r.message
+        console.log('custom_allow_revoke:', data.custom_allow_revoke)
+
+        let optionsList = []
+        try {
+          optionsList = JSON.parse(data.options_data || '[]')
+        } catch (e) {
+          console.warn('options_data is not valid JSON', e)
+        }
+
+        if (Array.isArray(optionsList) && optionsList.length) {
+          frm.page.clear_primary_action()
+          window.__has_nextai__actions__ = 1
+
+          optionsList.forEach(function (option) {
+            frm.page.add_action_item(__(option), function () {
+              frappe.call({
+                method:
+                  'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.select_event_from_options',
+                args: {
+                  selected_option: option,
+                  data: data,
+                  doctype: frm.doctype,
+                },
+                callback: function (r2) {
+                  frm.refresh()
+                  if (window?.trigger_chatnext_assistant && r2?.message?.session) {
+                    window.trigger_chatnext_assistant(true, r2.message.session)
+                  } else {
+                    frappe.msgprint(
+                      __('{0} executed on {1} ({2})', [
+                        option,
+                        r2?.message?.docname || frm.doctype,
+                        frm.docname,
+                      ])
+                    )
+                  }
+                },
+              })
+            })
+          })
+        }
+      }
+    },
+  })
 }
 
 frappe.call({
+  method:
+    'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_doctype_list',
+  callback: function (r) {
+    if (!(r && r.message)) return
+    r.message.forEach(function (doctype_name) {
+      frappe.ui.form.on(doctype_name, {
+        refresh: onDocRefreshLoadMultiActions,
+      })
+    })
+  },
+})
+
+function onDocRefreshLoadDynamicMultiActions(frm) {
+    frappe.call({
     method:
-        'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.get_doctype_list',
-    callback: function (r) {
-        if (r.message) {
-            r.message.forEach(function (doctype_name) {
-                // Add a custom button to each doctype
-                frappe.ui.form.on(doctype_name, {
-                    refresh: onDocRefreshLoadMultiActions,
-                })
-            })
-        }
+      'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_permitted_revoke_actions',
+    args: {
+      doctype: frm.doctype,
+      docname: frm.docname,
     },
+    callback: function (r) {
+      if (!(r && r.message)) return
+      const data = r.message
+      console.log('custom_allow_revoke:', data.custom_allow_revoke)
+
+      // === NEW: Single primary "Revoke" button (no Actions dropdown) ===
+      if (data.custom_allow_revoke) {
+        if (!frm.__revoke_primary_set__) {
+          frm.page.set_primary_action(__('Revoke'), function () {
+            frappe.confirm(
+              __('Are you sure you want to revoke this action?'),
+              function on_yes() {
+                frappe.call({
+                  method:
+                    data.revoke_method ||
+                    'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.revoke_event',
+                  freeze: true,
+                  freeze_message: __('Revoking...'),
+                  args: {
+                    doctype: frm.doctype,
+                    docname: frm.docname,
+                    data: data,
+                  },
+                  callback: function (res) {
+                    frm.refresh()
+                    const m = res?.message
+                    if (window?.trigger_chatnext_assistant && m?.session) {
+                      window.trigger_chatnext_assistant(true, m.session)
+                    } else {
+                      frappe.msgprint(
+                        __('Revoked for {0} ({1})', [frm.doctype, frm.docname])
+                      )
+                    }
+                  },
+                  error: function (err) {
+                    frappe.msgprint({
+                      title: __('Revoke Failed'),
+                      message: __(err?.message || 'Something went wrong'),
+                      indicator: 'red',
+                    })
+                  },
+                })
+              }
+            )
+          })
+          frm.__revoke_primary_set__ = true
+        }
+      } else {
+        if (frm.__revoke_primary_set__) {
+          frm.page.clear_primary_action()
+          frm.__revoke_primary_set__ = false
+        }
+      }
+    },
+  })
+}
+
+frappe.call({
+  method:
+    'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_doctype_list',
+  callback: function (r) {
+    if (!(r && r.message)) return
+    r.message.forEach(function (doctype_name) {
+      frappe.ui.form.on(doctype_name, {
+        refresh: onDocRefreshLoadDynamicMultiActions,
+      })
+    })
+  },
 })

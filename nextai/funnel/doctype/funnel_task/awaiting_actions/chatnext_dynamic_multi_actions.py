@@ -574,3 +574,97 @@ def trigger_form_conversation(formio_data, user_id, on_submit):
     )
     conversation.insert(ignore_permissions=True)
     return session_id
+
+@frappe.whitelist()
+def revoke_event(doctype, docname, data):
+    try:
+        if not doctype or not docname:
+            return {"ok": False, "error": "missing_doctype_or_docname"}
+        # Normalize `data` to dict
+        if isinstance(data, str):
+            try:
+                data = frappe.parse_json(data)
+            except Exception:
+                import json
+                data = json.loads(data)
+        if not isinstance(data, dict):
+            return {"ok": False, "error": "invalid_data_payload"}
+
+        todo_name = data.get("name") or data.get("todo") or data.get("todo_name")
+        if not todo_name:
+            return {"ok": False, "error": "missing_todo_reference"}
+
+        if not frappe.db.exists("ToDo", todo_name):
+            return {"ok": False, "error": "todo_not_found", "todo": todo_name}
+
+        # Cancel ToDo
+        todo_doc = frappe.get_doc("ToDo", todo_name)
+        todo_doc.db_set("status", "Cancelled")
+
+        # Find Approval Log Entry by ToDo reference
+        log_name = frappe.db.get_value(
+            "Approval Log Entry",
+            {"todo_reference": todo_doc.name},
+            "name",
+        )
+        if not log_name:
+            return {"ok": False, "error": "approval_log_not_found", "todo": todo_doc.name}
+
+        # Reject log
+        frappe.db.set_value("Approval Log Entry", log_name, "status", "Rejected")
+
+        # Revoke tracker (parent of log)
+        tracker_name = frappe.db.get_value("Approval Log Entry", log_name, "parent")
+        if not tracker_name or not frappe.db.exists("Approval Tracker", tracker_name):
+            return {
+                "ok": False,
+                "error": "tracker_not_found",
+                "log": log_name,
+            }
+
+        frappe.db.set_value("Approval Tracker", tracker_name, "status", "Revoked")
+
+        return {
+            "ok": True,
+            "message": "revoked",
+            "todo": todo_doc.name,
+            "log": log_name,
+            "tracker": tracker_name,
+        }
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "revoke_event failed")
+        return {"ok": False, "error": "unexpected_error", "detail": str(e)}
+
+def get_permitted_revoke_docs(doctype=None, docname=None):
+    filters = {
+        'custom_approval_type': ("in", ["Multi Actions", "Approval Matrix"]),
+        'status': "Open",
+        'custom_allow_revoke': 1
+    }
+    if doctype: filters["reference_type"] = doctype
+    if docname: filters["reference_name"] = docname
+    return frappe.get_all("ToDo", filters=filters, fields=['*'], order_by="creation")
+
+def is_for_current_user(todo_action):
+    user_id = frappe.session.user
+    if todo_action.reference_type and todo_action.reference_name:
+        employee_user_id=get_user_from_doc(todo_action.reference_type, todo_action.reference_name)
+        if user_id == employee_user_id:
+            return True
+    
+# This function returns the first action that is permitted to be revoked
+@frappe.whitelist()
+def get_permitted_revoke_actions(doctype, docname):
+    action_list = get_permitted_revoke_docs(doctype, docname)
+    if not len(action_list):
+        return
+    for action in action_list:
+        if is_for_current_user(action):
+            return action
+
+@frappe.whitelist()
+def get_doctype_list():
+    action_list = get_permitted_revoke_docs()
+    actions_visible_doctypes = [a.reference_type for a in action_list]
+    return list(set(actions_visible_doctypes))

@@ -23,6 +23,7 @@ def create_approval_todo(reference_type, reference_name, log):
             "custom_todo_type":todo_category,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
+            "custom_allow_revoke": allow_revoke,
             "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
             "date": add_days(now_datetime(), approval_days) if approval_days else now_datetime(),
         }
