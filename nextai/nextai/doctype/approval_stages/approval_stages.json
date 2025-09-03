@@ -9,18 +9,29 @@
   "approver_type",
   "role",
   "user",
+  "allow_revoke",
   "column_break_pvrb",
   "level",
   "user_field",
   "approval_timeline_in_days",
+  "before_approval_email_template",
   "approvalrejection_updates_section",
   "update_field",
   "update_value",
+  "form_for_approval",
   "email_template",
+  "approval_email_recipient",
   "column_break_vyge",
   "field_to_update_on_rejection",
   "new_value_on_rejection",
-  "rejection_email_template"
+  "form_for_rejection",
+  "rejection_email_template",
+  "rejection_email_recipient",
+  "cc_settings_section",
+  "cc_applicable",
+  "cc_based_on",
+  "cc_role",
+  "cc_employee_field"
  ],
  "fields": [
   {
@@ -121,13 +132,82 @@
    "fieldname": "approvalrejection_updates_section",
    "fieldtype": "Section Break",
    "label": "Approval/Rejection Updates"
+  },
+  {
+   "fieldname": "approval_email_recipient",
+   "fieldtype": "Select",
+   "label": "Approval Email Recipient",
+   "options": "\nOwner\nPrevious Approver\nCurrent Approver\nNext Approver"
+  },
+  {
+   "fieldname": "rejection_email_recipient",
+   "fieldtype": "Select",
+   "label": "Rejection Email Recipient",
+   "options": "\nOwner\nPrevious Approver\nCurrent Approver\nNext Approver"
+  },
+  {
+   "columns": 2,
+   "fieldname": "form_for_approval",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Form for Approval",
+   "options": "Microapp Form Widget"
+  },
+  {
+   "fieldname": "form_for_rejection",
+   "fieldtype": "Link",
+   "label": "Form for Rejection",
+   "options": "Microapp Form Widget"
+  },
+  {
+   "fieldname": "before_approval_email_template",
+   "fieldtype": "Link",
+   "label": "Before Approval Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "cc_settings_section",
+   "fieldtype": "Section Break",
+   "label": "CC Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "cc_applicable",
+   "fieldtype": "Check",
+   "label": "CC Applicable"
+  },
+  {
+   "depends_on": "eval:doc.cc_applicable==1",
+   "fieldname": "cc_based_on",
+   "fieldtype": "Select",
+   "label": "CC Based On",
+   "options": "\nEmployee Field\nRole"
+  },
+  {
+   "depends_on": "eval:doc.cc_based_on==\"Role\"",
+   "fieldname": "cc_role",
+   "fieldtype": "Link",
+   "label": "CC Role",
+   "options": "Role"
+  },
+  {
+   "depends_on": "eval:doc.cc_based_on==\"Employee Field\"",
+   "fieldname": "cc_employee_field",
+   "fieldtype": "Select",
+   "label": "CC Employee Field"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_revoke",
+   "fieldtype": "Check",
+   "label": "Allow Revoke"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-08-11 11:38:04.414261",
+ "modified": "2025-08-29 16:38:58.978284",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Stages",

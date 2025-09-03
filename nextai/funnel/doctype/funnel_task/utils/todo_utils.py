@@ -1,6 +1,6 @@
 import frappe
 from frappe.utils import add_days, now_datetime
-
+from frappe.core.doctype.communication.email import make as create_email
 
 def create_approval_todo(reference_type, reference_name, log):
     try:
@@ -10,7 +10,9 @@ def create_approval_todo(reference_type, reference_name, log):
             )
         reference_doc = frappe.get_doc(reference_type, reference_name)
         approval_days = getattr(log, "approval_timeline_in_days", None)
-        # Prepare common ToDo fields
+        todo_category= getattr(log, "todo_category", "Approval Matrix")
+        before_approval_email_template = getattr(log, "before_approval_email_template", None)
+        allow_revoke = getattr(log, "allow_revoke", 0)
         todo_fields = {
             "doctype": "ToDo",
             "status": "Open",
@@ -18,18 +20,16 @@ def create_approval_todo(reference_type, reference_name, log):
             "reference_name": reference_doc.doc_name,
             "custom_doctype_actions": '["Approve", "Reject"]',
             "custom_funnel_task": reference_doc.task,
+            "custom_todo_type":todo_category,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
             "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
             "date": add_days(now_datetime(), approval_days) if approval_days else now_datetime(),
-
         }
 
-        # Assign ToDo to user or role
         if log.user:
             todo_fields["allocated_to"] = log.user
             target_users = [log.user]
-
         elif log.role:
             todo_fields["role"] = log.role
             user_roles = frappe.get_all(
@@ -38,7 +38,6 @@ def create_approval_todo(reference_type, reference_name, log):
                 fields=["parent"],
             )
             target_users = [ur.parent for ur in user_roles]
-
         else:
             raise ValueError("Approval log missing both user and role")
 
@@ -53,7 +52,6 @@ def create_approval_todo(reference_type, reference_name, log):
                     "share_name": reference_doc.doc_name,
                 },
             )
-
             if not already_shared:
                 share_doc = frappe.new_doc("DocShare")
                 share_doc.user = _target_user
@@ -61,8 +59,6 @@ def create_approval_todo(reference_type, reference_name, log):
                 share_doc.share_name = reference_doc.doc_name
                 share_doc.read = 1
                 share_doc.save(ignore_permissions=True)
-
-        # Restore session user
         frappe.session.user = user_id
 
         frappe.enqueue(
@@ -82,12 +78,49 @@ def create_approval_todo(reference_type, reference_name, log):
             },
         )
 
-        # Create the ToDo
         todo = frappe.get_doc(todo_fields)
         todo.insert(ignore_permissions=True)
-
-        # Link the ToDo back to the log
         log.db_set("todo_reference", todo.name)
+
+        if before_approval_email_template:
+            rows = frappe.get_all(
+                "User",
+                filters={"name": ["in", target_users], "enabled": 1},
+                fields=["name", "email"],
+            )
+            recipients = []
+            for r in rows:
+                cand = (r.get("email") or r.get("name") or "").strip()
+                if cand and "@" in cand:
+                    recipients.append(cand.lower())
+            recipients = sorted(set(recipients))
+            if recipients:
+                template_doc = frappe.get_cached_doc("Email Template", before_approval_email_template)
+                doc=frappe.get_doc(reference_doc.doc_type, reference_doc.doc_name)
+                context = frappe._dict(
+                    doc=doc,
+                    log=log,
+                    todo_name=todo.name,
+                    doctype=reference_doc.doc_type,
+                    name=reference_doc.doc_name,
+                    recipients=recipients,
+                )
+                subject = frappe.render_template(template_doc.subject or "", context)
+                content = frappe.render_template(template_doc.response or "", context)
+                cur_user = frappe.session.user
+                frappe.session.user = "Administrator"
+                try:
+                    create_email(
+                        recipients=", ".join(recipients),
+                        subject=subject,
+                        content=content,
+                        doctype=reference_doc.doc_type,
+                        name=reference_doc.doc_name,
+                        communication_medium="Email",
+                        send_email=True,
+                    )
+                finally:
+                    frappe.session.user = cur_user
 
         return todo.name
 
