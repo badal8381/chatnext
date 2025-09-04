@@ -74,7 +74,7 @@ def calculate_field_permissions(self):
     return field_permission_dict
 
 
-class DotDict(BaseDocument):
+class EmptyDoc(BaseDocument):
 
     def __init__(self, d):
         super().__init__(d)
@@ -120,7 +120,7 @@ def update_field_perms_levels(self):
                 has_write_custom_perm = True
 
     if not has_read_custom_perm:
-        docperm = DotDict(
+        docperm = EmptyDoc(
             {
                 'doctype': perm_doctype,
                 'read': 1,
@@ -132,7 +132,7 @@ def update_field_perms_levels(self):
         self.permissions.append(docperm)
 
     if not has_write_custom_perm:
-        docperm = DotDict(
+        docperm = EmptyDoc(
             {
                 'doctype': perm_doctype,
                 'read': 1,
@@ -144,7 +144,44 @@ def update_field_perms_levels(self):
         self.permissions.append(docperm)
 
 
-# TODO: remove prints after testing completed
+def add_select_perm_if_has_permission_to_select_field(self):
+    # find all write permitted fields to link fields with current doctype in options
+    has_custom_perm = False
+    for perm in self.permissions:
+        if perm.doctype == 'Custom DocPerm':
+            has_custom_perm = True
+            break
+
+    perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
+    applicable_select_permissions = frappe.db.sql(
+        """
+            select * from `tabSelect Field Doctype Permission`
+            where ref_doctype = %(ref_doctype)s and
+            parenttype = 'DocType Permission' and
+            parentfield = 'selectable_doctypes'
+        """, {"ref_doctype": self.name}, as_dict=1
+    )
+    for select_permission in applicable_select_permissions:
+        has_select_perm = False
+        for perm in self.permissions:
+            if perm.doctype == perm_doctype \
+                    and perm.role == select_permission.role \
+                    and perm.select and perm.permlevel == 0:
+                has_select_perm = True
+                break
+        if has_select_perm:
+            continue
+        docperm = EmptyDoc(
+            {
+                'doctype': perm_doctype,
+                'select': 1,
+                'permlevel': 0,
+                'role': select_permission.role
+            }
+        )
+        self.permissions.append(docperm)
+
+
 def apply():
     if hasattr(Meta, '_nextai_process') and callable(Meta._nextai_process):
         return
@@ -155,6 +192,7 @@ def apply():
         self._nextai_process()
         try:
             update_field_perms_levels(self)
+            add_select_perm_if_has_permission_to_select_field(self)
         except Exception as e:
             print(e)
 
@@ -164,6 +202,7 @@ def apply():
         meta_data = original_get_meta(*args, **kwargs)
         try:
             update_field_perms_levels(meta_data)
+            add_select_perm_if_has_permission_to_select_field(meta_data)
         except Exception as e:
             print(e)
         return meta_data

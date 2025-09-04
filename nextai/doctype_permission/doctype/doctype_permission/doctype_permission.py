@@ -39,10 +39,16 @@ class DocTypePermission(Document):
     def clear_cache(self):
         frappe.cache.delete_value("doctype_permission_map")
         frappe.cache.delete_value(f"doctype_meta::{self.ref_doctype}")
+        for selectable_doctype in self.selectable_doctypes:
+            frappe.cache.delete_value(f"doctype_meta::{selectable_doctype.ref_doctype}")
+        previous_doc = self.get_doc_before_save()
+        if previous_doc:
+            for selectable_doctype in previous_doc.selectable_doctypes:
+                frappe.cache.delete_value(f"doctype_meta::{selectable_doctype.ref_doctype}")
         return super().clear_cache()
 
     def on_trash(self):
-        frappe.cache.delete_value("doctype_permission_map")
+        self.clear_cache()
 
     def get_doctype_permission_conditions(self, user: str, script: str) -> list[str]:
         locals = {"user": user, "conditions": ""}
