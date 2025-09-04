@@ -5,15 +5,11 @@ import frappe
 from frappe.model.document import Document
 
 
-class CNMicroappDefinition(Document):
-	def onload(self):
-		"""Populate menu_options when loading existing document if empty"""
-		if not self.menu_options:
-			self.populate_menu_options()
-	
-	def before_insert(self):
-		if not self.menu_options:
-			self.populate_menu_options()
+class CNMicroappDefinition(Document):	
+	# def before_save(self):
+	# 	"""Populate menu_options if empty before saving"""
+	# 	if not self.menu_options:
+	# 		self.populate_menu_options()
 	
 	def populate_menu_options(self):
 		"""Populate menu_options child table with all available Menu Options"""
@@ -21,7 +17,7 @@ class CNMicroappDefinition(Document):
 		
 		for menu_option in menu_options_list:
 			self.append("menu_options", {
-				"route": menu_option.name,
+				"route_name": menu_option.name,
 				"enabled": 1
 			})
 	
@@ -33,7 +29,7 @@ class CNMicroappDefinition(Document):
 		if self.menu_options:
 			for row in self.menu_options:
 				if row.enabled:
-					existing_enabled[row.route] = True
+					existing_enabled[row.route_name] = True
 		
 		self.menu_options = []
 		
@@ -41,7 +37,7 @@ class CNMicroappDefinition(Document):
 		
 		for menu_option in menu_options_list:
 			self.append("menu_options", {
-				"route": menu_option.name,
+				"route_name": menu_option.name,
 				"enabled": existing_enabled.get(menu_option.name, 0)
 			})
 		
