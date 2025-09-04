@@ -15,6 +15,7 @@
   "conditions",
   "doctype_field_permission_section",
   "field_permissions",
+  "selectable_doctypes",
   "section_break_drte",
   "amended_from"
  ],
@@ -85,12 +86,18 @@
    "fieldname": "field_permissions",
    "fieldtype": "Table",
    "options": "Doctype Field Permission"
+  },
+  {
+   "fieldname": "selectable_doctypes",
+   "fieldtype": "Table",
+   "label": "Selectable Doctypes",
+   "options": "Select Field Doctype Permission"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-18 14:05:28.710295",
+ "modified": "2025-09-04 10:21:36.315993",
  "modified_by": "Administrator",
  "module": "DocType Permission",
  "name": "DocType Permission",

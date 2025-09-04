@@ -142,6 +142,10 @@ def execute_task(task):
                 )
                 if execute_user:
                     frappe.session.user = execute_user
+            elif variables.get("execute_current_workflow_as_user"):
+                execute_user = variables["execute_current_workflow_as_user"]
+                if execute_user:
+                    frappe.session.user = execute_user
             return_data = execute_node(action_node, variables)
 
             # reset to prev user
