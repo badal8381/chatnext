@@ -3,7 +3,8 @@
 
 import frappe
 from frappe.model.document import Document
-
+from frappe import _
+import json
 
 class DynamicUserAssignment(Document):
 	pass
@@ -11,9 +12,6 @@ class DynamicUserAssignment(Document):
 
 @frappe.whitelist()
 def fetch_employees_and_users(docname):
-    from frappe import _
-    import json
-
     def _normalize_op(op: str) -> str:
         m = (op or "").strip().lower()
         if m in {"=", "==", "eq"}: return "="
