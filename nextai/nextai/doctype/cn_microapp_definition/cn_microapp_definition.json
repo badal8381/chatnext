@@ -8,16 +8,22 @@
   "basic_info_section",
   "app_name",
   "tailwind_prefix",
+  "app_logo",
+  "base_url",
+  "school_name",
   "column_break_1",
   "primary_color",
   "secondary_color",
   "accent_color",
+  "site_url",
   "theme_config_section",
   "global_theme_config",
   "logos_section",
   "logos",
   "translations_section",
   "translations",
+  "menu_item_section",
+  "menu_options",
   "screenshots_section",
   "block_screenshots"
  ],
@@ -30,6 +36,7 @@
   {
    "fieldname": "app_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "App Name",
    "reqd": 1
   },
@@ -37,6 +44,7 @@
    "default": "wl-",
    "fieldname": "tailwind_prefix",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Tailwind CSS Prefix",
    "reqd": 1
   },
@@ -106,11 +114,42 @@
    "fieldname": "block_screenshots",
    "fieldtype": "Check",
    "label": "Block Screenshots"
+  },
+  {
+   "fieldname": "app_logo",
+   "fieldtype": "Attach Image",
+   "label": "App Logo"
+  },
+  {
+   "fieldname": "menu_item_section",
+   "fieldtype": "Section Break",
+   "label": "Menu Item"
+  },
+  {
+   "fieldname": "menu_options",
+   "fieldtype": "Table",
+   "label": "Menu Options",
+   "options": "Menu Options Table"
+  },
+  {
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Base Url"
+  },
+  {
+   "fieldname": "school_name",
+   "fieldtype": "Data",
+   "label": "School Name"
+  },
+  {
+   "fieldname": "site_url",
+   "fieldtype": "Data",
+   "label": "Site Url"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-29 16:31:48.455326",
+ "modified": "2025-08-28 13:54:35.222409",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "CN Microapp Definition",
@@ -129,6 +168,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

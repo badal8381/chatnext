@@ -1,0 +1,151 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"JstSQq3tXw\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Chatnext</span>\",\"col\":12}},{\"id\":\"AtHxlm_yzR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Funnel\",\"col\":3}},{\"id\":\"cXBpd86nWl\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Funnel Task\",\"col\":3}},{\"id\":\"Fg5ZzZzNQq\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Detailed Submitted Forms Report\",\"col\":3}},{\"id\":\"npJfYJExIu\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Approval Policy Matrix\",\"col\":3}},{\"id\":\"XX8QjkBGoB\",\"type\":\"card\",\"data\":{\"card_name\":\"Chatnext Masters\",\"col\":4}},{\"id\":\"19Fat0CYIs\",\"type\":\"card\",\"data\":{\"card_name\":\"Chatnext Excutions\",\"col\":4}}]",
+ "creation": "2025-09-05 16:48:00.445831",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "setting-gear",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Chatnext",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Chatnext Masters",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Funnel",
+   "link_count": 0,
+   "link_to": "Funnel",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Approval Policy Matrix",
+   "link_count": 0,
+   "link_to": "Approval Policy Matrix",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dynamic User Assignment",
+   "link_count": 0,
+   "link_to": "Dynamic User Assignment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Chatnext Excutions",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Funnel Task",
+   "link_count": 0,
+   "link_to": "Funnel Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Approval Tracker",
+   "link_count": 0,
+   "link_to": "Approval Tracker",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "ToDo",
+   "link_count": 0,
+   "link_to": "ToDo",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Submitted Forms",
+   "link_count": 0,
+   "link_to": "Submitted Forms",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2025-09-05 16:56:34.475838",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Chatnext",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 43.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Funnel",
+   "link_to": "Funnel",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Detailed Submitted Forms Report",
+   "link_to": "Detailed Submitted Forms Report",
+   "report_ref_doctype": "Submitted Forms",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Funnel Task",
+   "link_to": "Funnel Task",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Approval Policy Matrix",
+   "link_to": "Approval Policy Matrix",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Chatnext"
+}

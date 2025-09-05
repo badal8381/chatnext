@@ -383,47 +383,39 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
 
 def get_team_members(user):
     """
-    Optimized team members function with improved caching and single query.
+    Get direct reports - people who report directly to the given user.
     """
     try:
         # Check if Employee table exists
         if not frappe.db.has_table("Employee"):
             return []
+        
         # Check cache first
-        cache_key = f"team_members_{user}"
+        cache_key = f"direct_reports_{user}"
         cached_result = frappe.cache().get_value(cache_key)
         if cached_result:
             return cached_result
 
-        # Single query to get employee and manager info
+        # Get the employee record for the user
         employee_data = frappe.db.sql("""
-            SELECT e1.name, e1.reports_to, e2.user_id as manager_user_id
-            FROM `tabEmployee` e1
-            LEFT JOIN `tabEmployee` e2 ON e1.reports_to = e2.name
-            WHERE e1.user_id = %s
+            SELECT name
+            FROM `tabEmployee`
+            WHERE user_id = %s
         """, (user,), as_dict=True)
 
         if not employee_data:
             return []
 
-        employee = employee_data[0]
-        user_list = []
+        employee_name = employee_data[0]["name"]
 
-        # Add manager if exists
-        if employee.get("manager_user_id"):
-            user_list.append(employee["manager_user_id"])
+        # Get all direct reports - people who report to this user
+        direct_reports = frappe.db.sql("""
+            SELECT user_id
+            FROM `tabEmployee`
+            WHERE reports_to = %s AND user_id IS NOT NULL
+        """, (employee_name,), as_dict=True)
 
-        # Get all team members in one query
-        if employee.get("reports_to"):
-            team_members = frappe.db.sql("""
-                SELECT user_id
-                FROM `tabEmployee`
-                WHERE reports_to = %s AND user_id IS NOT NULL
-            """, (employee["reports_to"],), as_dict=True)
-
-            user_list.extend([member["user_id"] for member in team_members])
-
-        result = list(set(user_list))  # Remove duplicates
+        result = [report["user_id"] for report in direct_reports]
 
         # Cache for 10 minutes
         frappe.cache().set_value(cache_key, result, expires_in_sec=600)
@@ -431,7 +423,7 @@ def get_team_members(user):
         return result
 
     except Exception as e:
-        frappe.log_error(f"Error getting team members for {user}: {str(e)}", "TeamMembersError")
+        frappe.log_error(f"Error getting direct reports for {user}: {str(e)}", "DirectReportsError")
         return []
 
 class OptimizedTodoQueryBuilder:
