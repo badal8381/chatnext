@@ -117,14 +117,21 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
     queue_execute_pending_tasks()
 
     doc.status = "Closed"
+    doc.custom_selected_doctype_action = selected_option
     doc.save(ignore_permissions=True)
 
 
-def on_doc_action_form_submitted(submission, doc_action_name, selected_option, session_id, user_id,
-                                 submission_variable):
-    complete_doc_action(doc_action_name, selected_option, user_id, {
-        submission_variable: submission
-    }, session_id)
+def on_doc_action_form_submitted(
+    submission, doc_action_name, selected_option, session_id, user_id,
+    submission_variable,
+):
+    complete_doc_action(
+        doc_action_name,
+        selected_option,
+        user_id,
+        {submission_variable: submission},
+        session_id
+    )
 
 
 @frappe.whitelist()
@@ -167,14 +174,16 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
         if is_info_required:
             container_data = form_question.get('container', {})
             submission_variable = container_data.get('answer_var')
-            create_form_conversation(container_data, workflow_variables, user_id, session_id, {
-                "method": 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.on_doc_action_form_submitted',
-                "payload": {
-                    'doc_action_name': doc_action_name,
-                    'selected_option': selected_option,
-                    'submission_variable': submission_variable
+            create_form_conversation(
+                container_data, workflow_variables, user_id, session_id, {
+                    "method": 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.on_doc_action_form_submitted',
+                    "payload": {
+                        'doc_action_name': doc_action_name,
+                        'selected_option': selected_option,
+                        'submission_variable': submission_variable
+                    }
                 }
-            })
+            )
         else:
             # show loading
             conversation = frappe.get_doc(
