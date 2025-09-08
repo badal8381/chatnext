@@ -11,6 +11,7 @@
   "user",
   "status",
   "allow_revoke",
+  "allow_sendback",
   "column_break_hgne",
   "approval_time",
   "todo_reference",
@@ -80,7 +81,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Approval Type",
-   "options": "\nRole\nUser\nLevel\nField",
+   "options": "\nRole\nUser\nLevel\nField\nEmployee Doc Field",
    "read_only": 1
   },
   {
@@ -212,13 +213,19 @@
    "fieldname": "allow_revoke",
    "fieldtype": "Check",
    "label": "Allow Revoke"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_sendback",
+   "fieldtype": "Check",
+   "label": "Allow Sendback"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-08-29 16:39:26.951258",
+ "modified": "2025-09-07 17:10:29.141817",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Log Entry",

@@ -1,4 +1,5 @@
 import json
+from typing import Optional
 import frappe
 from frappe.core.doctype.communication.email import make as create_email
 from nextai.funnel.doctype.funnel_task import task_states, action_return_keys
@@ -6,19 +7,75 @@ from nextai.funnel.doctype.funnel_task.utils.create_update_task import update_ta
 from nextai.funnel.doctype.funnel_task.utils.todo_utils import create_approval_todo
 from nextai.funnel.doctype.funnel_task.actions.fetch_approval_matrix import fetch_approval_matrix
 from frappe.utils.jinja import render_template
+from frappe import _
+def get_employee_or_user_field(doctype: str, name: str, employee_doc_field: str) -> Optional[str]:
+    doc = frappe.get_doc(doctype, name)
+    emp_name = None
+    preferred_fields = ("employee", "employee_id")
+    meta = doc.meta
+
+    for fn in preferred_fields:
+        if doc.get(fn):
+            df = meta.get_field(fn)
+            if not df or df.fieldtype != "Link" or df.options != "Employee":
+                continue
+            emp_name = doc.get(fn)
+            break
+
+    if not emp_name:
+        for df in meta.fields:
+            if getattr(df, "fieldtype", "") == "Link" and getattr(df, "options", "") == "Employee":
+                val = doc.get(df.fieldname)
+                if val:
+                    emp_name = val
+                    break
+
+    if not emp_name:
+        for df in meta.fields:
+            if getattr(df, "fieldtype", "") == "Link" and getattr(df, "options", "") == "User":
+                val = doc.get(df.fieldname)
+                if val:
+                    return val
+        return None
+
+    emp_meta = frappe.get_meta("Employee")
+    emp_df = emp_meta.get_field(employee_doc_field)
+    if not emp_df:
+        raise ValueError(_("Field '{0}' does not exist in Employee").format(employee_doc_field))
+    employee = frappe.get_doc("Employee", emp_name)
+    field_value = employee.get(employee_doc_field)
+
+    if not field_value:
+        return None
+
+    if emp_df.fieldtype == "Link" and emp_df.options == "User":
+        return field_value
+
+    if emp_df.fieldtype == "Link" and emp_df.options == "Employee":
+        return frappe.get_value("Employee", field_value, "user_id")
+
+    if employee_doc_field in {"user_id", "user"}:
+        return field_value
+
+    return None
+
 
 def chatnext_dynamic_multi_actions(action_node, variables):
     try:
         node_data = json.loads(action_node.data)
         variable_doc=variables.get("doc")
         variables["doctype"] = variable_doc.get("doctype")
-        variables["docname"] = variable_doc.get("name")        
-        result = fetch_approval_matrix(action_node, variables)
-        matching_rules = result.get("matching_rules") or []
-        if not matching_rules:
+        variables["docname"] = variable_doc.get("name")
+        manual_approval_matrix = node_data.get("selectApprovalMatrix")
+        check_manual = node_data.get("selectManually")
+        if check_manual and manual_approval_matrix:
+            matrix_name = manual_approval_matrix
+        else:
+            result = fetch_approval_matrix(action_node, variables)
+            matching_rules = result.get("matching_rules") or []
+            matrix_name = matching_rules[0].get("name") if matching_rules else None
+        if not matrix_name:
             raise ValueError("No matching approval rules found")
-
-        matrix_name = matching_rules[0].get("name")
         matrix_doc = frappe.get_doc("Approval Policy Matrix", matrix_name)
         approval_mode = matrix_doc.approval_mode or "Sequential"
         allow_skip = matrix_doc.allow_skip_missing_level or 0
@@ -88,8 +145,9 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             cc_applicable=stage.get("cc_applicable")
             cc_based_on=stage.get("cc_based_on")
             cc_employee_field=stage.get("cc_employee_field")
-            cc_role=stage.get("cc_role"),
+            cc_role=stage.get("cc_role")
             allow_revoke=stage.get("allow_revoke")
+            allow_sendback=stage.get("allow_sendback")
             if not user and not role:
                 if allow_skip:
                     approval_tracker.append("approval_logs", {
@@ -112,7 +170,10 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "cc_based_on":cc_based_on,
                         "cc_employee_field":cc_employee_field,
                         "cc_role":cc_role,
-                        "allow_revoke":allow_revoke
+                        "allow_revoke":allow_revoke,
+                        "allow_sendback":allow_sendback,
+                        "approval_timeline_in_days": approval_timeline_in_days,
+                        "before_approval_email_template":before_approval_email_template
 
                     })
                     return False
@@ -141,7 +202,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "cc_based_on":cc_based_on,
                 "cc_employee_field":cc_employee_field,
                 "cc_role":cc_role,
-                "allow_revoke":allow_revoke
+                "allow_revoke":allow_revoke,
+                "allow_sendback":allow_sendback
 
             })
             log.insert(ignore_permissions=True)
@@ -173,7 +235,12 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             if t == "Field":
                 u = doc.get(stage.get("user_field"))
                 return add_log_or_skip(stage, user=u if frappe.db.exists("User", u) else None)
-
+            
+            if t=="Employee Doc Field":
+                u = stage.get("employee_doc_field")
+                user=get_employee_or_user_field(doc.doctype,doc.name,u)
+                return add_log_or_skip(stage, user=user if frappe.db.exists("User", user) else None)
+                
             return add_log_or_skip(stage)
 
         if approval_mode == "Sequential":
