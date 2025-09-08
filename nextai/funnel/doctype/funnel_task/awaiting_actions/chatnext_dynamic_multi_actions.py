@@ -282,6 +282,11 @@ def process_next_approval_stage(tracker):
         allow_revoke=next_stage.get("allow_revoke"),
         allow_sendback=next_stage.get("allow_sendback"),
         todo_category=metrix_doc.todo_category
+        custom_doctype_actions_with_form = []
+        if form_for_approval:
+            custom_doctype_actions_with_form.append("Approve")
+        if form_for_rejection:
+            custom_doctype_actions_with_form.append("Reject")
 
         def create_pending_log(**kwargs):
             log = tracker.append(
@@ -308,6 +313,7 @@ def process_next_approval_stage(tracker):
                     "todo_category": todo_category,
                     "approval_timeline_in_days": approval_timeline_in_days,
                     "before_approval_email_template": before_approval_email_template,
+                    "custom_doctype_actions_with_form": custom_doctype_actions_with_form,
                     **kwargs,
                 },
             )
