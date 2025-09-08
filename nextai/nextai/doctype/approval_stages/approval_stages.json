@@ -10,9 +10,11 @@
   "role",
   "user",
   "allow_revoke",
+  "allow_sendback",
   "column_break_pvrb",
   "level",
   "user_field",
+  "employee_doc_field",
   "approval_timeline_in_days",
   "before_approval_email_template",
   "approvalrejection_updates_section",
@@ -40,7 +42,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Approval Type",
-   "options": "\nRole\nUser\nLevel\nField"
+   "options": "\nRole\nUser\nLevel\nField\nEmployee Doc Field"
   },
   {
    "columns": 1,
@@ -201,13 +203,25 @@
    "fieldname": "allow_revoke",
    "fieldtype": "Check",
    "label": "Allow Revoke"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_sendback",
+   "fieldtype": "Check",
+   "label": "Allow Sendback"
+  },
+  {
+   "fieldname": "employee_doc_field",
+   "fieldtype": "Select",
+   "label": "Employee Doc Field",
+   "read_only_depends_on": "eval:doc.approver_type !== 'Employee Doc Field'"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-08-29 16:38:58.978284",
+ "modified": "2025-09-07 16:57:26.832618",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Approval Stages",

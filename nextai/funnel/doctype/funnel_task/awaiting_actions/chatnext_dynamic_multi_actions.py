@@ -21,6 +21,7 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
     fetch_employee_from_doc,
     fetch_employee_from_linked_doc,
     fetch_reporting_manager_user,
+    get_employee_or_user_field,
 )
 from frappe.core.doctype.communication.email import make as create_email
 
@@ -278,7 +279,8 @@ def process_next_approval_stage(tracker):
         cc_based_on= next_stage.get("cc_based_on")
         cc_role= next_stage.get("cc_role")
         cc_employee_field= next_stage.get("cc_employee_field"),
-        allow_revoke=next_stage.get("allow_revoke")
+        allow_revoke=next_stage.get("allow_revoke"),
+        allow_sendback=next_stage.get("allow_sendback"),
         todo_category=metrix_doc.todo_category
 
         def create_pending_log(**kwargs):
@@ -302,6 +304,7 @@ def process_next_approval_stage(tracker):
                     "cc_role": cc_role,
                     "cc_employee_field": cc_employee_field,
                     "allow_revoke": allow_revoke,
+                    "allow_sendback": allow_sendback,
                     "todo_category": todo_category,
                     "approval_timeline_in_days": approval_timeline_in_days,
                     "before_approval_email_template": before_approval_email_template,
@@ -345,6 +348,12 @@ def process_next_approval_stage(tracker):
             if user:
                 create_pending_log(user=user)
                 return
+        elif approver_type == "Employee Doc Field":
+            u = next_stage.get("employee_doc_field")
+            user=get_employee_or_user_field(tracker.doc_type,tracker.doc_name,u)
+            if user and frappe.db.exists("User", user):
+                create_pending_log(user=user)
+                return
         # Handle skipped stage
         if tracker.allow_skip_missing_level:
             tracker.append(
@@ -367,6 +376,7 @@ def process_next_approval_stage(tracker):
                     "cc_role": cc_role,
                     "cc_employee_field": cc_employee_field,
                     "allow_revoke": allow_revoke,
+                    "allow_sendback": allow_sendback,
                     "form_for_approval": form_for_approval,
                     "form_for_rejection": form_for_rejection,
                     "todo_category": todo_category,
@@ -444,6 +454,12 @@ def get_post_action_recipients(tracker, approval_log, target_type):
                     field_user = doc.get(next_stage.get("user_field"))
                     if field_user and field_user != "Administrator":
                         recipients.append(field_user)
+
+                elif approver_type == "Employee Doc Field":
+                    u = next_stage.get("employee_doc_field")
+                    user=get_employee_or_user_field(tracker.doc_type,tracker.doc_name,u)
+                    if user and user != "Administrator":
+                        recipients.append(user)
 
                 elif approver_type == "Level":
                     metrix_doc = frappe.get_doc(
