@@ -13,12 +13,18 @@ def create_approval_todo(reference_type, reference_name, log):
         todo_category= getattr(log, "todo_category", "Approval Matrix")
         before_approval_email_template = getattr(log, "before_approval_email_template", None)
         allow_revoke = getattr(log, "allow_revoke", 0)
+        allow_sendback = getattr(log, "allow_sendback", 0)
+        if allow_sendback:
+            custom_doctype_actions = '["Approve", "Reject", "Send Back"]'
+        else:
+            custom_doctype_actions = '["Approve", "Reject"]'
+
         todo_fields = {
             "doctype": "ToDo",
             "status": "Open",
             "reference_type": reference_doc.doc_type,
             "reference_name": reference_doc.doc_name,
-            "custom_doctype_actions": '["Approve", "Reject"]',
+            "custom_doctype_actions": custom_doctype_actions,
             "custom_funnel_task": reference_doc.task,
             "custom_todo_type":todo_category,
             "custom_approval_type": "Approval Matrix",

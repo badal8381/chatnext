@@ -4,6 +4,7 @@
 frappe.ui.form.on("Approval Policy Matrix", {
   setup:function(frm) {
     add_options_in_user_field(frm)
+    add_options_employee_user_link_field(frm)
     add_options_in_update_field(frm)
     add_options_in_cc_employee_field(frm)
   },
@@ -11,6 +12,7 @@ frappe.ui.form.on("Approval Policy Matrix", {
     add_options_in_user_field(frm)
     add_options_in_update_field(frm)
     add_options_in_cc_employee_field(frm)
+    add_options_employee_user_link_field(frm)
     fetchEmployeeLinkFields(frm)
     render_filter_ui(frm)
   },
@@ -24,9 +26,31 @@ frappe.ui.form.on("Approval Policy Matrix", {
   target_doctype(frm) {
     add_options_in_user_field(frm)
     fetchEmployeeLinkFields(frm)
+    add_options_employee_user_link_field(frm)
     render_filter_ui(frm)
   },
 })
+
+async function add_options_employee_user_link_field(frm) {
+  await frappe.model.with_doctype("Employee");
+  const meta = frappe.get_meta("Employee");
+
+  const allowed_fields = (meta.fields || [])
+    .filter(df => df.fieldtype === "Link" && ["User", "Employee"].includes(df.options))
+    .map(df => df.fieldname)
+    .filter(Boolean);
+
+  // unique + sorted
+  const uniqueSorted = Array.from(new Set(allowed_fields)).sort();
+  frm.fields_dict["approval_stages"].grid.update_docfield_property(
+    "employee_doc_field",
+    "options",
+   [""].concat(uniqueSorted)
+  );
+  frm.refresh_field("employee_doc_field");
+}
+
+
 async function add_options_in_cc_employee_field(frm) {
   if (!frm.fields_dict["approval_stages"]) return;
   await frappe.model.with_doctype("Employee");
@@ -112,6 +136,7 @@ frappe.ui.form.on("Approval Stages", {
     add_options_in_user_field(frm)
     add_options_in_update_field(frm)
     add_options_in_cc_employee_field(frm)
+    add_options_employee_user_link_field(frm)
   },
   cc_based_on: (frm, cdt, cdn) => {
     if (frm.doc.cc_based_on === "Employee Field") {
