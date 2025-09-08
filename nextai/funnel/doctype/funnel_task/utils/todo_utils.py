@@ -14,6 +14,7 @@ def create_approval_todo(reference_type, reference_name, log):
         before_approval_email_template = getattr(log, "before_approval_email_template", None)
         allow_revoke = getattr(log, "allow_revoke", 0)
         allow_sendback = getattr(log, "allow_sendback", 0)
+        custom_doctype_actions_with_form = getattr(log, "custom_doctype_actions_with_form", [])
         if allow_sendback:
             custom_doctype_actions = '["Approve", "Reject", "Send Back"]'
         else:
@@ -29,6 +30,8 @@ def create_approval_todo(reference_type, reference_name, log):
             "custom_todo_type":todo_category,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
+            "custom_doctype_actions_with_form": str(custom_doctype_actions_with_form),
+            "custom_allow_revoke": allow_revoke,
             "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
             "date": add_days(now_datetime(), approval_days) if approval_days else now_datetime(),
         }
