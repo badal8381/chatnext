@@ -150,3 +150,33 @@ frappe.call({
     })
   },
 })
+
+
+function onDocRefreshResubmitApproval(frm) {
+  frappe.call({
+    method:
+      'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_permitted_resubmit_approval',
+    args: {
+      doctype: frm.doctype,
+      docname: frm.docname,
+    },
+    callback: function (r) {
+      if (!(r && r.message)) return
+      const data = r.message
+      console.log('custom_allow_resubmit_approval:', data.custom_allow_resubmit_approval)},
+  })
+}
+      
+// this call is for showing Resubmit Approval button on DocType forms
+frappe.call({
+  method:
+    'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_permitted_resubmit_approval_list',
+  callback: function (r) {
+    if (!(r && r.message)) return
+    r.message.forEach(function (doctype_name) {
+      frappe.ui.form.on(doctype_name, {
+        refresh:onDocRefreshResubmitApproval,
+      })
+    })
+  },
+  })
