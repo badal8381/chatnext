@@ -88,7 +88,7 @@ permission_query_conditions = {
     "Contact": "nextai.nextai.doctype.contact_access.contact_access.contact_query",
     "WhatsApp Message": "nextai.nextai.doctype.contact_access.contact_access.whatsapp_message_query",
     "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.funnel_list_query",
-    # "*": "nextai.doctype_permission.utils.get_doctype_permission",
+    "*": "nextai.doctype_permission.utils.get_doctype_permission",
 }
 
 has_permission = {

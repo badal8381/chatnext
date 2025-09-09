@@ -12,6 +12,8 @@ def get_doctype_permission(user, doctype):
                     continue
                 if condition := dt_perm.get_doctype_permission_conditions(user, c.script):
                     doc_perm_conditions.append(condition)
+        if len(doc_perm_conditions) == 1 and "System Manager" in user_roles:
+            return None
         return f"({' or '.join(doc_perm_conditions)})"
     return None
 
