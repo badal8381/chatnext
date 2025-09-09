@@ -2,6 +2,8 @@ import frappe
 
 
 def get_doctype_permission(user, doctype):
+    if user == "Administrator":
+        return None
     user_roles = frappe.get_roles(user)
     if doctype_permission_names := get_doctype_permission_map().get(doctype):
         doc_perm_conditions = ["false"]
