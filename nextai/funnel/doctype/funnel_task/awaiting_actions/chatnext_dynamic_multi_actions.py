@@ -29,18 +29,24 @@ from frappe.core.doctype.communication.email import make as create_email
 def action_select_handler(todo_doc, selected_action, user_id, variables=None):
     if variables is None:
         variables = {}
-
-    action_to_status = {"approve": "Closed", "reject": "Cancelled"}
-    status = action_to_status.get(selected_action.lower())
-    if not status:
+    frappe.logger("nextai").error(f"action_select_handler: {selected_action} for ToDo {todo_doc.name}")
+    action_map = {
+        "approve":  {"todo_status": "Closed",    "outcome": "Approved"},
+        "reject":   {"todo_status": "Cancelled", "outcome": "Rejected"},
+        "sendback": {"todo_status": "Closed",    "outcome": "Send Back"},
+    }
+    norm = (selected_action or "").strip().lower().replace(" ", "")
+    frappe.logger("action").error(f"Normalized action: {norm}")
+    if norm not in action_map:  # <-- add this guard
         raise ValueError(f"Invalid action selected: {selected_action}")
 
+    status = action_map[norm]["todo_status"]
     todo = frappe.get_doc("ToDo", todo_doc.name)
+    return process_approval_action(todo, user_id, status, outcome=action_map[norm]["outcome"])
 
-    return process_approval_action(todo, user_id, status)
 
 # This function processes the approval action based on the ToDo item and selected status
-def process_approval_action(todo, user_id, status):
+def process_approval_action(todo, user_id, status, outcome=None):
     if status not in ["Closed", "Cancelled"]:
         return
 
@@ -52,68 +58,54 @@ def process_approval_action(todo, user_id, status):
 
     approval_log = frappe.get_doc("Approval Log Entry", log_name)
 
-    # ----- APPROVAL FLOW -----
-    if status == "Closed":
-        if approval_log.form_for_approval:
-            form_data = frappe.get_value(
-                "Microapp Form Widget",
-                approval_log.form_for_approval,
-                "custom_form_data",
-            )
-            new_session_id = trigger_form_conversation(
-                form_data,
-                user_id,
-                on_submit={
-                    "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
-                    "payload": {
-                        "doc_action_name": todo.name,
-                        "selected_option": status,
-                        "approval_log_name": approval_log.name,
-                        "user_id": user_id,
-                    },
+    # Decide which form (if any) to show before committing the outcome
+    form_link = None
+    if outcome == "Approved":
+        form_link = getattr(approval_log, "form_for_approval", None)
+    elif outcome == "Rejected":
+        form_link = getattr(approval_log, "form_for_rejection", None)
+    elif outcome == "Send Back":
+        form_link = None 
+    if form_link:
+        form_data = frappe.get_value("Microapp Form Widget", form_link, "custom_form_data")
+        new_session_id = trigger_form_conversation(
+            form_data,
+            user_id,
+            on_submit={
+                "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
+                "payload": {
+                    "doc_action_name": todo.name,
+                    "selected_option": outcome,     # pass semantic result now
+                    "todo_status": status,     # keep ToDo status for later
+                    "approval_log_name": approval_log.name,
+                    "user_id": user_id,
                 },
-            )
-            return {"session": new_session_id}
-        else:
-            process_after_form_submission(approval_log, status, user_id, doc_action_name=todo.name)
-            return {"status": "forwarded"}
+            },
+        )
+        return {"session": new_session_id}
+    else:
+        return process_after_form_submission(
+            approval_log=approval_log,
+            status=outcome,
+            user_id=user_id,
+            doc_action_name=todo.name,
+            todo_status=status,
+        )
 
-    # ----- REJECTION FLOW -----
-    elif status == "Cancelled":
-        if approval_log.form_for_rejection:
-            form_data = frappe.get_value(
-                "Microapp Form Widget",
-                approval_log.form_for_rejection,
-                "custom_form_data",
-            )
-            new_session_id = trigger_form_conversation(
-                form_data,
-                user_id,
-                on_submit={
-                    "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
-                    "payload": {
-                        "doc_action_name": todo.name,
-                        "selected_option": status,
-                        "approval_log_name": approval_log.name,
-                        "user_id": user_id,
-                    },
-                },
-            )
-            return {"session": new_session_id}
-        else:
-            process_after_form_submission(approval_log, status, user_id, doc_action_name=todo.name)
-            return {"status": "forwarded"}
+   
+# --- on_doc_action_form_submitted: selected_option now equals the outcome; use todo_status too
 
-# This function handles the form submission after an action is selected
 def on_doc_action_form_submitted(
     submission,
     doc_action_name,
-    selected_option,
+    selected_option,   # "Approved" | "Rejected" | "Send Back"
     approval_log_name,
     user_id,
     session_id=None,
+    todo_status=None,  # new
 ):
     approval_log = frappe.get_doc("Approval Log Entry", approval_log_name)
+
     if isinstance(submission, str):
         try:
             submission_data = json.loads(submission)
@@ -124,25 +116,34 @@ def on_doc_action_form_submitted(
     else:
         submission_data = {}
 
-    if selected_option == "Closed":
+    if selected_option == "Approved":
         approval_log.approval_response_data = submission_data
-    else:
+    elif selected_option == "Rejected":
         approval_log.rejection_response_data = submission_data
 
     approval_log.save(ignore_permissions=True)
     log_form_submission(
         reference_doctype=approval_log.parenttype,
         reference_docname=approval_log.parent,
-        reference_form=approval_log.form_for_approval
-        if selected_option == "Closed"
-        else approval_log.form_for_rejection,
+        reference_form=(
+            approval_log.form_for_approval if selected_option == "Approved"
+            else (getattr(approval_log, "form_for_sendback", None) or approval_log.form_for_rejection)
+        ),
         submitted_by=user_id,
         form_data=submission_data,
     )
 
     close_assistant_action(doc_action_name, selected_option, user_id, session_id)
 
-    process_after_form_submission(approval_log, selected_option, user_id, session_id,doc_action_name)
+    # selected_option is the outcome now
+    process_after_form_submission(
+        approval_log=approval_log,
+        status=selected_option,
+        user_id=user_id,
+        new_session_id=session_id,
+        doc_action_name=doc_action_name,
+        todo_status=todo_status or ("Closed" if selected_option in ("Approved", "Send Back") else "Cancelled"),
+    )
 
 # This function sends a UI action to close the modal after approval/rejection
 def close_assistant_action(doc_action_name, selected_option, user_id, session_id=None):
@@ -164,9 +165,9 @@ def close_assistant_action(doc_action_name, selected_option, user_id, session_id
     conversation.insert(ignore_permissions=True)
 
 # This function processes the form submission after an approval/rejection action
-def process_after_form_submission(approval_log, status, user_id, new_session_id=None, doc_action_name=None):
+def process_after_form_submission(approval_log, status, user_id, new_session_id=None, doc_action_name=None, todo_status=None):
     """Handles the document updates, tracker updates, and email notifications after approval/rejection."""
-    approval_log.status = "Approved" if status == "Closed" else "Rejected"
+    approval_log.status = status
     approval_log.approval_time = now()
 
     # 🔽 Update target document if configured
@@ -174,22 +175,19 @@ def process_after_form_submission(approval_log, status, user_id, new_session_id=
         target_doc = frappe.get_doc(approval_log.parenttype, approval_log.parent)
         doc = frappe.get_doc(target_doc.doc_type, target_doc.doc_name)
 
-        if approval_log.update_field and approval_log.update_value and approval_log.status == "Approved":
-            doc.set(approval_log.update_field, approval_log.update_value)
-        elif approval_log.status == "Rejected":
-            if (
-                approval_log.field_to_update_on_rejection
-                and approval_log.new_value_on_rejection
-            ):
-                doc.set(
-                    approval_log.field_to_update_on_rejection,
-                    approval_log.new_value_on_rejection,
-                )
+        if status == "Approved":
+            if approval_log.update_field and approval_log.update_value:
+                doc.set(approval_log.update_field, approval_log.update_value)
+        elif status == "Rejected":
+            if approval_log.field_to_update_on_rejection and approval_log.new_value_on_rejection:
+                doc.set(approval_log.field_to_update_on_rejection, approval_log.new_value_on_rejection)
 
         doc.save(ignore_permissions=True)
-        todo = frappe.get_doc("ToDo", doc_action_name)
-        todo.status = status
-        todo.save(ignore_permissions=True)
+        if doc_action_name:
+            todo = frappe.get_doc("ToDo", doc_action_name)
+            todo.status = todo_status
+            todo.custom_selected_doctype_action= status
+            todo.save(ignore_permissions=True)
 
     except Exception as e:
         frappe.log_error(
@@ -214,11 +212,16 @@ def process_after_form_submission(approval_log, status, user_id, new_session_id=
             tracker, approval_log, recipients, approval_log.status.lower()
         )
 
-    if approval_log.status == "Rejected":
+     # Terminal outcomes
+    if status == "Rejected":
         tracker.status = "Rejected"
         tracker.save()
         return
 
+    if status == "Send Back":
+        tracker.status = "Send Back"
+        tracker.save()
+        return
     # Sequential approval
     if tracker.approval_mode == "Sequential":
         tracker.current_approval_step += 1
@@ -278,9 +281,9 @@ def process_next_approval_stage(tracker):
         cc_applicable = next_stage.get("cc_applicable")
         cc_based_on= next_stage.get("cc_based_on")
         cc_role= next_stage.get("cc_role")
-        cc_employee_field= next_stage.get("cc_employee_field"),
-        allow_revoke=next_stage.get("allow_revoke"),
-        allow_sendback=next_stage.get("allow_sendback"),
+        cc_employee_field= next_stage.get("cc_employee_field")
+        allow_revoke=next_stage.get("allow_revoke")
+        allow_sendback=next_stage.get("allow_sendback")
         todo_category=metrix_doc.todo_category
         custom_doctype_actions_with_form = []
         if form_for_approval:
@@ -513,12 +516,17 @@ def get_employee_from_doc(doctype, docname):
 
 # This function sends a custom post-action email based on the approval log and tracker
 def send_custom_post_action_email(tracker, approval_log, recipients, action_status):
-    # normalize primary recipients to a list of strings
+    # No email for send back
+    if (action_status or "").strip().lower() == "send back":
+        return
+
     if isinstance(recipients, str):
         recipients = [r.strip() for r in recipients.split(",") if r.strip()]
     recipients = list({r for r in (recipients or []) if r and r != "Administrator"})
 
-    # build CC list only if applicable
+    if not recipients:
+        return
+
     cc_recipients = []
     if getattr(approval_log, "cc_applicable", 0):
         if approval_log.cc_based_on == "Role" and approval_log.cc_role:
@@ -527,29 +535,26 @@ def send_custom_post_action_email(tracker, approval_log, recipients, action_stat
                 filters={"role": approval_log.cc_role, "parenttype": "User"},
                 fields=["parent"],
             )
-            cc_recipients.extend(
-                [r.parent for r in role_users if r.parent and r.parent != "Administrator"]
-            )
+            cc_recipients.extend([r.parent for r in role_users if r.parent and r.parent != "Administrator"])
 
         elif approval_log.cc_based_on == "Employee Field" and approval_log.cc_employee_field:
-            doc = frappe.get_doc(tracker.doc_type, tracker.doc_name)
-            employee_id= get_employee_from_doc(tracker.doc_type, tracker.doc_name)
+            # prevent UnboundLocalError
+            employee_id = get_employee_from_doc(tracker.doc_type, tracker.doc_name)
+            holder = None
             if employee_id:
                 holder = frappe.db.get_value("Employee", employee_id, approval_log.cc_employee_field)
             if holder:
-                user = None
-                if frappe.db.exists("User", holder):
-                    user = holder
-                else:
-                    user = frappe.db.get_value("Employee", holder, "user_id")
+                user = holder if frappe.db.exists("User", holder) else frappe.db.get_value("Employee", holder, "user_id")
                 if user and user != "Administrator":
                     cc_recipients.append(user)
 
     cc_recipients = list({u for u in cc_recipients if u})
-    email_template_name = (
-        approval_log.email_template if action_status == "approved"
-        else approval_log.rejection_email_template
-    )
+
+    # Choose template; bail out if missing
+    email_template_name = approval_log.email_template if action_status == "approved" else approval_log.rejection_email_template
+    if not email_template_name:
+        return
+
     template_doc = frappe.get_cached_doc("Email Template", email_template_name)
 
     context = {
@@ -596,3 +601,116 @@ def trigger_form_conversation(formio_data, user_id, on_submit):
     )
     conversation.insert(ignore_permissions=True)
     return session_id
+
+@frappe.whitelist()
+def revoke_event(doctype, docname, data):
+    try:
+        if not doctype or not docname:
+            return {"ok": False, "error": "missing_doctype_or_docname"}
+        # Normalize `data` to dict
+        if isinstance(data, str):
+            try:
+                data = frappe.parse_json(data)
+            except Exception:
+                import json
+                data = json.loads(data)
+        if not isinstance(data, dict):
+            return {"ok": False, "error": "invalid_data_payload"}
+
+        todo_name = data.get("name") or data.get("todo") or data.get("todo_name")
+        if not todo_name:
+            return {"ok": False, "error": "missing_todo_reference"}
+
+        if not frappe.db.exists("ToDo", todo_name):
+            return {"ok": False, "error": "todo_not_found", "todo": todo_name}
+
+        # Cancel ToDo
+        todo_doc = frappe.get_doc("ToDo", todo_name)
+        todo_doc.db_set("status", "Cancelled")
+
+        # Find Approval Log Entry by ToDo reference
+        log_name = frappe.db.get_value(
+            "Approval Log Entry",
+            {"todo_reference": todo_doc.name},
+            "name",
+        )
+        if not log_name:
+            return {"ok": False, "error": "approval_log_not_found", "todo": todo_doc.name}
+
+        # Reject log
+        frappe.db.set_value("Approval Log Entry", log_name, "status", "Rejected")
+
+        # Revoke tracker (parent of log)
+        tracker_name = frappe.db.get_value("Approval Log Entry", log_name, "parent")
+        if not tracker_name or not frappe.db.exists("Approval Tracker", tracker_name):
+            return {
+                "ok": False,
+                "error": "tracker_not_found",
+                "log": log_name,
+            }
+
+        frappe.db.set_value("Approval Tracker", tracker_name, "status", "Revoked")
+
+        return {
+            "ok": True,
+            "message": "revoked",
+            "todo": todo_doc.name,
+            "log": log_name,
+            "tracker": tracker_name,
+        }
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "revoke_event failed")
+        return {"ok": False, "error": "unexpected_error", "detail": str(e)}
+
+def get_permitted_revoke_docs(doctype=None, docname=None):
+    filters = {
+        'custom_approval_type': ("in", ["Multi Actions", "Approval Matrix"]),
+        'status': "Open",
+        'custom_allow_revoke': 1
+    }
+    if doctype: filters["reference_type"] = doctype
+    if docname: filters["reference_name"] = docname
+    return frappe.get_all("ToDo", filters=filters, fields=['*'], order_by="creation")
+
+def is_for_current_user(todo_action):
+    user_id = frappe.session.user
+    if todo_action.reference_type and todo_action.reference_name:
+        employee_user_id=get_user_from_doc(todo_action.reference_type, todo_action.reference_name)
+        if user_id == employee_user_id:
+            return True
+    
+# This function returns the first action that is permitted to be revoked
+@frappe.whitelist()
+def get_permitted_revoke_actions(doctype, docname):
+    action_list = get_permitted_revoke_docs(doctype, docname)
+    if not len(action_list):
+        return
+    for action in action_list:
+        if is_for_current_user(action):
+            return action
+
+@frappe.whitelist()
+def get_doctype_list():
+    action_list = get_permitted_revoke_docs()
+    actions_visible_doctypes = [a.reference_type for a in action_list]
+    return list(set(actions_visible_doctypes))
+
+def get_resubmit_list():
+    action_list=frappe.get_all("Approval Tracker", filters={"status":"Send Back"}, fields=['*'], order_by="creation")
+    return action_list
+    
+@frappe.whitelist()
+def get_permitted_resubmit_approval_list():
+    action_list= get_resubmit_list()
+    action_visible_sendback_doctypes = [a.doc_type for a in action_list]
+    return list(set(action_visible_sendback_doctypes))
+
+@frappe.whitelist()
+def get_permitted_resubmit_approval(doctype, docname):
+    current_session_user=frappe.session.user
+    user=get_user_from_doc(doctype, docname)
+    if current_session_user != user:
+        return
+    return frappe.get_all("Approval Tracker", filters={"status":"Send Back","doc_type":doctype,"doc_name":docname}, fields=['*'], order_by="creation")
+    
