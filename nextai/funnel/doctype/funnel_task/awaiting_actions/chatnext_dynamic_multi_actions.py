@@ -713,4 +713,71 @@ def get_permitted_resubmit_approval(doctype, docname):
     if current_session_user != user:
         return
     return frappe.get_all("Approval Tracker", filters={"status":"Send Back","doc_type":doctype,"doc_name":docname}, fields=['*'], order_by="creation")
-    
+
+
+def latest_sendback_log(tracker_doc):
+    rows = tracker_doc.get("approval_logs") or []
+    sendbacks = [r for r in rows if (r.get("status") or "").lower() == "send back"]
+    if not sendbacks:
+        return None
+    sendbacks.sort(key=lambda r: (r.get("creation") or "", r.get("idx") or 0), reverse=True)
+    return sendbacks[0]
+
+def duplicate_todo_open(old_todo_name, tracker_doc):
+    if old_todo_name and frappe.db.exists("ToDo", old_todo_name):
+        old = frappe.get_doc("ToDo", old_todo_name)
+        new_todo = frappe.copy_doc(old)
+        new_todo.name = None
+        new_todo.docstatus = 0
+        new_todo.status = "Open"
+        new_todo.custom_selected_doctype_action= None
+        new_todo.insert(ignore_permissions=True)
+        return new_todo.name
+    todo = frappe.new_doc("ToDo")
+    todo.status = "Open"
+    todo.priority = "Medium"
+    todo.description = frappe._("Approval required for {0} {1}").format(tracker_doc.doc_type, tracker_doc.doc_name)
+    todo.reference_type = tracker_doc.doc_type or "Approval Tracker"
+    todo.reference_name = tracker_doc.doc_name or tracker_doc.name
+    if tracker_doc.get("todo_category"):
+        todo.todo_category = tracker_doc.get("todo_category")
+    todo.insert(ignore_permissions=True)
+    return todo.name
+
+@frappe.whitelist()
+def resubmit_approval_event(doctype, docname, data):
+    payload = frappe.parse_json(data) if isinstance(data, str) else (data or [])
+    if not isinstance(payload, list):
+        frappe.throw(frappe._("Payload must be a list"))
+    results, errors = [], []
+    for row in payload:
+        try:
+            tracker_name = row.get("name") or frappe.db.get_value(
+                "Approval Tracker",
+                {"doc_type": row.get("doc_type") or doctype, "doc_name": row.get("doc_name") or docname, "status": "Send Back"},
+                "name",
+            )
+            if not tracker_name:
+                errors.append({"input": row, "error": "No 'Send Back' tracker found"})
+                continue
+            tracker = frappe.get_doc("Approval Tracker", tracker_name)
+            log = latest_sendback_log(tracker)
+            if not log:
+                errors.append({"tracker": tracker.name, "error": "No 'Send Back' log found"})
+                continue
+            new_todo = duplicate_todo_open(log.get("todo_reference"), tracker)
+            log.status = "Pending"
+            log.approval_time = None
+            log.todo_reference = new_todo
+            tracker.status = "Pending"
+            tracker.save(ignore_permissions=True)
+            results.append({
+                "tracker": tracker.name,
+                "log_name": log.get("name"),
+                "new_todo": new_todo,
+                "status": tracker.status,
+            })
+        except Exception as e:
+            errors.append({"input": row, "error": str(e)})
+    frappe.db.commit()
+    return {"ok": bool(results), "updated": results, "errors": errors}
