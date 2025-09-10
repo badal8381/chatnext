@@ -1,7 +1,9 @@
 import frappe
 from frappe.model.base_document import BaseDocument
+from frappe.model.db_query import DatabaseQuery
 from frappe.model.meta import Meta
 from frappe.model.meta import get_meta as original_get_meta
+from frappe.permissions import has_user_permission as original_has_user_permission
 
 GUEST_ROLE = "Guest"
 ALL_USER_ROLE = "All"
@@ -193,8 +195,8 @@ def apply():
         try:
             update_field_perms_levels(self)
             add_select_perm_if_has_permission_to_select_field(self)
-        except Exception as e:
-            print(e)
+        except:
+            pass
 
     Meta.process = process
 
@@ -203,9 +205,40 @@ def apply():
         try:
             update_field_perms_levels(meta_data)
             add_select_perm_if_has_permission_to_select_field(meta_data)
-        except Exception as e:
-            print(e)
+        except:
+            pass
         return meta_data
 
     frappe.model.meta.get_meta = modified_get_meta
     frappe.get_meta = modified_get_meta
+
+    doctype_setting_map = {
+        "Employee": 'ignore_user_perm_for_employee_docs',
+        "Company": 'ignore_user_perm_for_company_docs'
+    }
+
+    # for Employee/Company form (row) data
+    def modified_has_user_permission(doc, *args, **kwargs):
+        doctype = doc.get("doctype")
+        if doctype in doctype_setting_map:
+            ignore_user_perms = frappe.db.get_single_value('ChatNext Settings', doctype_setting_map[doctype])
+            if ignore_user_perms:
+                return True
+        return original_has_user_permission(doc, *args, **kwargs)
+
+    frappe.permissions.has_user_permission = modified_has_user_permission
+
+    # for Employee/Company listing
+    DatabaseQuery.__original_add_user_permissions = DatabaseQuery.add_user_permissions
+
+    def modified_add_user_permissions(self, user_permissions, *args, **kwargs):
+        updated_user_permissions = user_permissions.copy()
+        if hasattr(self, 'doctype') and self.doctype and self.doctype in doctype_setting_map:
+            doctype = self.doctype
+            ignore_user_perms = frappe.db.get_single_value('ChatNext Settings', doctype_setting_map[doctype])
+            if ignore_user_perms:
+                if doctype in updated_user_permissions:
+                    del updated_user_permissions[doctype]
+        return self.__original_add_user_permissions(updated_user_permissions, *args, **kwargs)
+
+    DatabaseQuery.add_user_permissions = modified_add_user_permissions
