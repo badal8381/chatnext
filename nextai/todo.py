@@ -421,31 +421,6 @@ def get_team_members(user):
                     """, (employee["reports_to"],), as_dict=True)
 
                     user_list.extend([member["user_id"] for member in team_members])
-        
-        # Get users who have tasks assigned by the current user (task owner)
-        # This includes cases where the current user is the owner but allocated_to is someone else
-        assigned_users = frappe.db.sql("""
-            SELECT DISTINCT allocated_to
-            FROM `tabToDo`
-            WHERE owner = %s 
-            AND allocated_to != %s
-            AND allocated_to IS NOT NULL
-            AND allocated_to != ''
-        """, (user, user), as_dict=True)
-        
-        user_list.extend([u["allocated_to"] for u in assigned_users])
-        
-        # Also include users who assigned tasks to the current user
-        assigning_users = frappe.db.sql("""
-            SELECT DISTINCT owner
-            FROM `tabToDo`
-            WHERE allocated_to = %s
-            AND owner != %s
-            AND owner IS NOT NULL
-            AND owner != ''
-        """, (user, user), as_dict=True)
-        
-        user_list.extend([u["owner"] for u in assigning_users])
 
         result = list(set(user_list))  # Remove duplicates
 
@@ -494,6 +469,7 @@ class OptimizedTodoQueryBuilder:
                 # 2. Users the current user has assigned tasks to
                 # 3. Users who have assigned tasks to the current user
                 self.filters.append(["ToDo", "allocated_to", "in", team_members])
+                self.or_filters.append(["ToDo", "owner", "=", self.user])
 
     def apply_filters(self, **kwargs):
         """Apply various filters to the query."""
@@ -764,22 +740,6 @@ class OptimizedTodoQueryBuilder:
 def show_team_todos(user):
     team_members = get_team_members(user) or []
     return len(team_members) > 0
-
-@frappe.whitelist()
-def test_categories():
-    """Simple test method to verify API is working"""
-    return {"message": "API is working"}
-
-@frappe.whitelist()
-def debug_params(type=None, **kwargs):
-    """Debug method to see what parameters are received"""
-    return {
-        "type_param": type,
-        "kwargs": kwargs,
-        "form_dict": dict(frappe.form_dict),
-        "request_json": frappe.local.request.get_json() if frappe.local.request else {},
-        "message": "Debug info"
-    }
 
 @frappe.whitelist()
 def get_todo_categories(type=None):
