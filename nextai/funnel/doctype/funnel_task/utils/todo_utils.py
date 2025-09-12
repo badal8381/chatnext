@@ -1,6 +1,33 @@
 import frappe
-from frappe.utils import add_days, now_datetime
 from frappe.core.doctype.communication.email import make as create_email
+from frappe.utils import add_days, now_datetime
+
+
+EMPLOYEE_FIELDNAME_GUESSES = ("employee", "employee_id", "emp", "emp_id")
+def get_employee_name_from_doc(doctype: str, docname: str) -> str | None:
+    if not (doctype and docname):
+        return None
+    meta = frappe.get_meta(doctype)
+    employee_field = next(
+        (
+            df.fieldname
+            for df in meta.fields
+            if df.fieldname in EMPLOYEE_FIELDNAME_GUESSES
+            or (df.fieldtype == "Link" and df.options in ("Employee", "Employee Master"))
+        ),
+        None,
+    )
+    if employee_field:
+        employee_id = frappe.db.get_value(doctype, docname, employee_field)
+        if employee_id:
+            for emp_dt in ("Employee", "Employee Master"):
+                user_vals = frappe.db.get_value(emp_dt, employee_id, "employee_name")
+                if isinstance(user_vals, (tuple, list)):
+                    user_vals = next((u for u in user_vals if u), None)
+                if user_vals:
+                    return user_vals
+    return docname
+
 
 def create_approval_todo(reference_type, reference_name, log):
     try:
@@ -9,8 +36,9 @@ def create_approval_todo(reference_type, reference_name, log):
                 "Missing required parameters: reference_type, reference_name, or log"
             )
         reference_doc = frappe.get_doc(reference_type, reference_name)
+        discription_name= get_employee_name_from_doc(reference_doc.doc_type, reference_doc.doc_name)
         approval_days = getattr(log, "approval_timeline_in_days", None)
-        todo_category= getattr(log, "todo_category", "Approval Matrix")
+        todo_category = getattr(log, "todo_category", "Approval Matrix")
         before_approval_email_template = getattr(log, "before_approval_email_template", None)
         allow_revoke = getattr(log, "allow_revoke", 0)
         allow_sendback = getattr(log, "allow_sendback", 0)
@@ -27,12 +55,12 @@ def create_approval_todo(reference_type, reference_name, log):
             "reference_name": reference_doc.doc_name,
             "custom_doctype_actions": custom_doctype_actions,
             "custom_funnel_task": reference_doc.task,
-            "custom_todo_type":todo_category,
+            "custom_todo_type": todo_category,
             "custom_approval_type": "Approval Matrix",
             "assigned_by": frappe.session.user,
             "custom_doctype_actions_with_form": str(custom_doctype_actions_with_form),
             "custom_allow_revoke": allow_revoke,
-            "description": f"Approval required for {reference_doc.doc_type} {reference_doc.doc_name}",
+            "description": f"Approval required for {reference_doc.doc_type} {discription_name}",
             "date": add_days(now_datetime(), approval_days) if approval_days else now_datetime(),
         }
 
@@ -79,9 +107,9 @@ def create_approval_todo(reference_type, reference_name, log):
                 "type": "Share",
                 "document_type": reference_doc.doc_type,
                 "subject": "Approval Required for "
-                + reference_doc.doc_type
-                + " "
-                + reference_doc.doc_name,
+                           + reference_doc.doc_type
+                           + " "
+                           + discription_name,
                 "document_name": reference_doc.doc_name,
                 "from_user": frappe.session.user,
             },
@@ -105,7 +133,7 @@ def create_approval_todo(reference_type, reference_name, log):
             recipients = sorted(set(recipients))
             if recipients:
                 template_doc = frappe.get_cached_doc("Email Template", before_approval_email_template)
-                doc=frappe.get_doc(reference_doc.doc_type, reference_doc.doc_name)
+                doc = frappe.get_doc(reference_doc.doc_type, reference_doc.doc_name)
                 context = frappe._dict(
                     doc=doc,
                     log=log,
