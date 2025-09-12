@@ -383,39 +383,71 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
 
 def get_team_members(user):
     """
-    Get direct reports - people who report directly to the given user.
+    Optimized team members function with improved caching and single query.
+    Now includes users who are assigned tasks by the current user (task owner).
     """
     try:
-        # Check if Employee table exists
-        if not frappe.db.has_table("Employee"):
-            return []
-        
         # Check cache first
         cache_key = f"direct_reports_{user}"
         cached_result = frappe.cache().get_value(cache_key)
         if cached_result:
             return cached_result
 
-        # Get the employee record for the user
-        employee_data = frappe.db.sql("""
-            SELECT name
-            FROM `tabEmployee`
-            WHERE user_id = %s
-        """, (user,), as_dict=True)
+        user_list = []
+        
+        # Check if Employee table exists for hierarchy-based team members
+        if frappe.db.has_table("Employee"):
+            # Single query to get employee and manager info
+            employee_data = frappe.db.sql("""
+                SELECT e1.name, e1.reports_to, e2.user_id as manager_user_id
+                FROM `tabEmployee` e1
+                LEFT JOIN `tabEmployee` e2 ON e1.reports_to = e2.name
+                WHERE e1.user_id = %s
+            """, (user,), as_dict=True)
 
-        if not employee_data:
-            return []
+            if employee_data:
+                employee = employee_data[0]
+                
+                # Add manager if exists
+                if employee.get("manager_user_id"):
+                    user_list.append(employee["manager_user_id"])
 
-        employee_name = employee_data[0]["name"]
+                # Get all team members in one query
+                if employee.get("reports_to"):
+                    team_members = frappe.db.sql("""
+                        SELECT user_id
+                        FROM `tabEmployee`
+                        WHERE reports_to = %s AND user_id IS NOT NULL
+                    """, (employee["reports_to"],), as_dict=True)
 
-        # Get all direct reports - people who report to this user
-        direct_reports = frappe.db.sql("""
-            SELECT user_id
-            FROM `tabEmployee`
-            WHERE reports_to = %s AND user_id IS NOT NULL
-        """, (employee_name,), as_dict=True)
+                    user_list.extend([member["user_id"] for member in team_members])
+        
+        # Get users who have tasks assigned by the current user (task owner)
+        # This includes cases where the current user is the owner but allocated_to is someone else
+        assigned_users = frappe.db.sql("""
+            SELECT DISTINCT allocated_to
+            FROM `tabToDo`
+            WHERE owner = %s 
+            AND allocated_to != %s
+            AND allocated_to IS NOT NULL
+            AND allocated_to != ''
+        """, (user, user), as_dict=True)
+        
+        user_list.extend([u["allocated_to"] for u in assigned_users])
+        
+        # Also include users who assigned tasks to the current user
+        assigning_users = frappe.db.sql("""
+            SELECT DISTINCT owner
+            FROM `tabToDo`
+            WHERE allocated_to = %s
+            AND owner != %s
+            AND owner IS NOT NULL
+            AND owner != ''
+        """, (user, user), as_dict=True)
+        
+        user_list.extend([u["owner"] for u in assigning_users])
 
-        result = [report["user_id"] for report in direct_reports]
+        result = list(set(user_list))  # Remove duplicates
 
         # Cache for 10 minutes
         frappe.cache().set_value(cache_key, result, expires_in_sec=600)
@@ -453,9 +485,15 @@ class OptimizedTodoQueryBuilder:
             self.filters.append(["ToDo", "allocated_to", "=", self.user])
         elif self.todo_type == "Team Todo":
             team_members = get_team_members(self.user) or []
-            filtered_team_members = [member for member in team_members if member != self.user]  # Remove None values from team_members
             if team_members:
-                self.filters.append(["ToDo", "allocated_to", "in", filtered_team_members])
+                # For Team Todo, show all tasks involving team members
+                # Since Frappe OR filters don't support complex nested conditions,
+                # we'll use a simpler approach: show tasks where allocated_to is in team members
+                # The get_team_members function already includes:
+                # 1. Organizational team members
+                # 2. Users the current user has assigned tasks to
+                # 3. Users who have assigned tasks to the current user
+                self.filters.append(["ToDo", "allocated_to", "in", team_members])
 
     def apply_filters(self, **kwargs):
         """Apply various filters to the query."""
@@ -725,7 +763,6 @@ class OptimizedTodoQueryBuilder:
 @frappe.whitelist()
 def show_team_todos(user):
     team_members = get_team_members(user) or []
-    filtered_team_members = [member for member in team_members if member != user]  # Remove None values from team_members
     return len(team_members) > 0
 
 @frappe.whitelist()
@@ -774,11 +811,12 @@ def get_todo_categories(type=None):
             params.append(user)
         elif type_param == "Team Todo":
             team_members = get_team_members(user) or []
-            filtered_team_members = [member for member in team_members if member != user]
-            if filtered_team_members:
-                placeholders = ", ".join(["%s"] * len(filtered_team_members))
+            if team_members:
+                # Match the same logic as in OptimizedTodoQueryBuilder
+                # Show tasks where allocated_to is in team members
+                placeholders = ", ".join(["%s"] * len(team_members))
                 conditions.append(f"allocated_to IN ({placeholders})")
-                params.extend(filtered_team_members)
+                params.extend(team_members)
             else:
                 # No team members, return empty result
                 return {"message": []}
