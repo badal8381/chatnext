@@ -2,7 +2,6 @@ import json
 import traceback
 
 import frappe
-
 from nextai.funnel.doctype.funnel_task import node_names
 from nextai.funnel.doctype.funnel_task import task_states
 from nextai.funnel.doctype.funnel_task.funnel_task import queue_execute_pending_tasks
@@ -25,27 +24,30 @@ from .chatnext_assistant_question_single_choice import (
 )
 
 
-def get_awaiting_assistant_tasks(session_id, node_types, order_by="creation", desc=1):
+def get_awaiting_assistant_tasks(session_id, node_types, workflow_id=None, order_by="creation", desc=1):
     values = {
         "session_id": session_id,
+        "workflow_id": workflow_id,
         "execution_status": task_states.AWAITING_TRIGGER,
         "order_by": order_by,
         "desc": "desc" if desc else "",
         "target_node_name": node_types,
     }
+    workflow_from_session = '''
+        workflow in (
+            SELECT name FROM `tabFunnel Workflow`
+            WHERE JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.session_id')) = %(session_id)s
+        )
+    '''
     nodes = frappe.db.sql(
-        """
+        f"""
         SELECT * FROM `tabFunnel Task`
         WHERE
             execution_status =  %(execution_status)s and
             target_node_name in %(target_node_name)s and
-            workflow in (
-                SELECT name FROM `tabFunnel Workflow`
-                WHERE JSON_UNQUOTE(JSON_EXTRACT(`variables`, '$.session_id')) = %(session_id)s
-            )
+            {"workflow = %(workflow_id)s" if workflow_id else workflow_from_session}
         ORDER BY %(order_by)s %(desc)s
-    """,
-        values=values,
+    """, values=values,
         as_dict=1,
     )
     return nodes
@@ -77,8 +79,8 @@ def handle_chatnext_assistant_text_response(session_id, message, user_id):
                     continue
 
                 if (
-                    task.target_node_name
-                    == node_names.chatnext_assistant_question_single_choice
+                        task.target_node_name
+                        == node_names.chatnext_assistant_question_single_choice
                 ):
                     had_awaiting_task = True
                     chatnext_assistant_question_single_choice(
@@ -103,9 +105,9 @@ def handle_chatnext_assistant_text_response(session_id, message, user_id):
                     validation_type = node_data["validation_type"]
 
                 if (
-                    is_validate_answer
-                    and validation_type
-                    and not is_valid_input(message, validation_type)
+                        is_validate_answer
+                        and validation_type
+                        and not is_valid_input(message, validation_type)
                 ):
                     error_reply = node_data["reply_if_wrong_option_received"]
                     if error_reply:

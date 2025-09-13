@@ -34,11 +34,11 @@ cna_conversation_doctype = "CNA Conversation"
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.trigger
 @frappe.whitelist()
 def trigger(
-        definition_name,
-        variables=None,
-        skip_first_message=False,
-        session_id=None,
-        need_docname=False,
+    definition_name,
+    variables=None,
+    skip_first_message=False,
+    session_id=None,
+    need_docname=False,
 ):
     if variables is None:
         variables = {}
@@ -201,12 +201,16 @@ def submit_form(message_id, data):
     if on_submit_data:
         submission_method = on_submit_data['method']
         submission_payload = on_submit_data.get('payload', {})
-        frappe.call(submission_method, **{
-            **submission_payload,
-            'submission': data,
-            'session_id': session_id,
-            'user_id': user_id
-        })
+        frappe.call(
+            submission_method, **{
+                **submission_payload,
+                'submission': data,
+                'session_id': session_id,
+                'user_id': user_id,
+                'form_message': prev_message,
+                'workflow_id': form_conversation.workflow
+            }
+        )
     else:
         chatnext_assistant_form_question(session_id, data)
     return True
@@ -364,12 +368,12 @@ def create_conversation_async(function_args):
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
 @frappe.whitelist()
 def create_new_conversation(
-        message: str,
-        route: str,
-        page_type: str = "",
-        page_name: str = "",
-        variables=None,
-        previous_session_id: str = None,
+    message: str,
+    route: str,
+    page_type: str = "",
+    page_name: str = "",
+    variables=None,
+    previous_session_id: str = None,
 ):
     # show error message to user
     session_id = previous_session_id or str(uuid.uuid4())
