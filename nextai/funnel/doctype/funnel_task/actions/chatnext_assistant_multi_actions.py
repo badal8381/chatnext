@@ -1,4 +1,5 @@
 import json
+import uuid
 
 import frappe
 from nextai.funnel.doctype.funnel_task import task_states, action_return_keys
@@ -17,6 +18,7 @@ def chatnext_assistant_multi_actions(action_node, variables):
     target_doc_name = action_data["doc_variable"]
     target_user_data = action_data["user_data"]
     open_chatnext_assistant = action_data.get("open_chatnext_assistant")
+    post_action_creation_message = action_data.get("postActionCreationMessage")
     options_list = [item['option'] for item in action_data.get('buttons', [])]
     options_list_str = json.dumps(options_list)
 
@@ -40,8 +42,6 @@ def chatnext_assistant_multi_actions(action_node, variables):
 
     new_todo_doc.save(ignore_permissions=True)
 
-    assign_error_messages = []
-
     if frappe.db.exists('User', target_user_data):
         target_users = [target_user_data]
     else:
@@ -53,10 +53,12 @@ def chatnext_assistant_multi_actions(action_node, variables):
         target_users = [ur.parent for ur in user_roles]
 
     # share doc
-    if not action_data.get('do_not_assign') and target_user_data not in ["System Manager"]:
+    if not action_data.get('do_not_assign') and target_user_data not in ["System Manager", 'Administrator']:
         user_id = frappe.session.user
         frappe.session.user = 'Administrator'
         for _target_user in target_users:
+            if frappe.db.exists("DocShare", {"user": _target_user, "share_doctype": target_doc_type, "share_name": target_doc_name, "read": 1}):
+                continue
             share_doc = frappe.new_doc("DocShare")
             share_doc.user = _target_user
             share_doc.share_doctype = target_doc_type
@@ -79,9 +81,25 @@ def chatnext_assistant_multi_actions(action_node, variables):
         },
     )
 
-    update_task_status(task_name, status=task_states.AWAITING_TRIGGER, result={
-        "assignment_error_messages": assign_error_messages,
-    })
+    if open_chatnext_assistant:
+        if post_action_creation_message:
+            session_id = variables.get("session_id")
+            conversation = frappe.get_doc(
+                {
+                    "doctype": "CNA Conversation",
+                    "status": "default",
+                    "user": variables.get("user_id"),
+                    "session": session_id,
+                    "workflow": variables.get("workflow_name"),
+                    "id": str(uuid.uuid4()),
+                    "author": "Bot",
+                    "message_type": 'Text',
+                    "message": str(post_action_creation_message),
+                }
+            )
+            conversation.insert()
+
+    update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
 
     return {
         action_return_keys.skip_task_creation: True,
