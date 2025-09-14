@@ -24,7 +24,9 @@ from .chatnext_assistant_question_single_choice import (
 )
 
 
-def get_awaiting_assistant_tasks(session_id, node_types, workflow_id=None, order_by="creation", desc=1):
+def get_awaiting_assistant_tasks(session_id=None, node_types=None, workflow_id=None, order_by="creation", desc=1):
+    if node_types is None:
+        node_types = []
     values = {
         "session_id": session_id,
         "workflow_id": workflow_id,

@@ -18,13 +18,14 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 
 
-def chatnext_assistant_form_question(session_id, submission):
+def chatnext_assistant_form_question(session_id, submission, workflow_id=None):
     awaiting_tasks = get_awaiting_assistant_tasks(
         session_id,
         [
             node_names.chatnext_assistant_form_question,
             node_names.chatnext_assistant_trigger,
         ],
+        workflow_id=workflow_id,
     )
     if len(awaiting_tasks):
         for task in awaiting_tasks:
@@ -42,6 +43,7 @@ def chatnext_assistant_form_question(session_id, submission):
                     update_workflow(workflow_name, variables)
                     update_task_status(task, task_states.COMPLETED, submission)
                 elif action_node.type == node_names.chatnext_assistant_trigger:
+                    # TODO: recheck this use case, probably with openai qa-agent re-trigger
                     workflow_name = task.workflow
                     workflow_doc = frappe.get_doc("Funnel Workflow", workflow_name)
                     variables = frappe.parse_json(workflow_doc.variables)

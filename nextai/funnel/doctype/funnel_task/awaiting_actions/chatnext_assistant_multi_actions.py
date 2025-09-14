@@ -11,10 +11,10 @@ from nextai.funnel.doctype.funnel_task.funnel_task import (
     set_funnel_user,
     create_new_task,
 )
+from nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger import create_form_prefill_data
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
 )
-from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_next_action_nodes_with_source_handle_id, get_node_from_id,
 )
@@ -122,55 +122,10 @@ def complete_doc_action(doc_action_name, selected_option, user_id, variables, se
     doc.save(ignore_permissions=True)
 
 
-def create_form_prefill_data(form_json, workflow_variables):
-    form_components = form_json.get('components', [])
-    # TODO: handle/find nested components & containers
-    fetchable_user_fields = [
-        f for f in form_components if
-        f.get('isCustomUserField') and f.get("fetchDataOnFormLoad")
-    ]
-    if not fetchable_user_fields: return None
-    submission_data = {}
-    for user_field in fetchable_user_fields:
-        selected_sync_field, selected_sync_doctype, target_doctype_name, value_field = \
-            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], user_field["targetDoctypeName"], user_field['key']
-        target_doctype_name = format_with_variables(target_doctype_name, workflow_variables)
-        target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
-        field_value = target_doc.get(selected_sync_field)
-        submission_data[value_field] = field_value
-    return submission_data
-
-
-def update_with_data_from_form_submission(form_json, submission, workflow_id):
-    form_components = form_json.get('components', [])
-    # TODO: handle/find nested components & containers
-    updatable_user_fields = [
-        f for f in form_components if
-        f.get('isCustomUserField') and f.get("updateFieldOnFormSubmit")
-    ]
-    if not updatable_user_fields: return
-    workflow_doc = frappe.get_doc("Funnel Workflow", workflow_id)
-    workflow_variables = json.loads(workflow_doc.variables)
-    for user_field in updatable_user_fields:
-        selected_sync_field, selected_sync_doctype, target_doctype_name, value_field = \
-            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], user_field["targetDoctypeName"], user_field['key']
-        target_doctype_name = format_with_variables(target_doctype_name, workflow_variables)
-        target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
-        target_doc.update(
-            {
-                selected_sync_field: submission[value_field]
-            }
-        )
-        target_doc.save()
-
-
 def on_doc_action_form_submitted(
     submission, doc_action_name, selected_option, session_id, user_id,
-    submission_variable, enable_data_update_on_submit=False, workflow_id=None, form_message=None,
+    submission_variable,
 ):
-    if enable_data_update_on_submit:
-        form_json = form_message.get('form', {})
-        update_with_data_from_form_submission(form_json, submission, workflow_id)
     complete_doc_action(
         doc_action_name,
         selected_option,
@@ -220,7 +175,7 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
         if is_info_required:
             container_data = form_question.get('container', {})
             submission_variable = container_data.get('answer_var')
-            enable_data_update_on_submit = container_data.get('enableDataUpdateOnSave')
+            enable_data_update_on_submit = container_data.get('enableDataUpdateOnSubmit')
 
             # fetch form json
             formio_data = get_form_json(container_data, workflow_variables)
@@ -232,9 +187,10 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
                         'doc_action_name': doc_action_name,
                         'selected_option': selected_option,
                         'submission_variable': submission_variable,
-                        'enable_data_update_on_submit': enable_data_update_on_submit,
                     }
-                }, workflow_id=funnel_task.workflow, prefill_data=prefill_data, formio_data=formio_data
+                },
+                workflow_id=funnel_task.workflow, prefill_data=prefill_data,
+                formio_data=formio_data, enable_data_update_on_submit=enable_data_update_on_submit
             )
         else:
             # show loading

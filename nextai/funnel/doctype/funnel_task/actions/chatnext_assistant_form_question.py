@@ -3,6 +3,7 @@ import uuid
 
 import frappe
 from nextai.funnel.doctype.funnel_task import action_return_keys, task_states
+from nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger import create_form_prefill_data
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
 )
@@ -30,7 +31,11 @@ def get_form_json(action_data, variables):
     return formio_data
 
 
-def create_form_conversation(action_data, variables, user_id, session, on_submit=None, workflow_id=None, prefill_data=None, formio_data=None):
+def create_form_conversation(
+    action_data, variables, user_id: str, session: str,
+    on_submit=None, workflow_id: str = None, prefill_data=None,
+    formio_data=None, enable_data_update_on_submit: bool = None,
+):
     formio_data = formio_data or get_form_json(action_data, variables)
     if isinstance(formio_data, str):
         formio_data = json.loads(formio_data)
@@ -57,7 +62,8 @@ def create_form_conversation(action_data, variables, user_id, session, on_submit
                 {
                     "form": formio_data,
                     "prefill_data": prefill_form_data,
-                    'on_submit': on_submit
+                    'on_submit': on_submit,
+                    'enable_data_update_on_submit': enable_data_update_on_submit
                 },
                 indent=2,
                 default=str,
@@ -70,10 +76,17 @@ def create_form_conversation(action_data, variables, user_id, session, on_submit
 def chatnext_assistant_form_question(action_node, variables):
     action_data = json.loads(action_node.data)
 
+    workflow_id = variables.get("workflow_name")
     session = variables.get("session_id")
     user_id = variables.get("user_id")
 
-    create_form_conversation(action_data, variables, user_id, session)
+    formio_data = get_form_json(action_data, variables)
+    prefill_data = create_form_prefill_data(formio_data, variables)
+    enable_data_update_on_submit = action_data.get('enableDataUpdateOnSubmit')
+    create_form_conversation(
+        action_data, variables, user_id, session, formio_data=formio_data, workflow_id=workflow_id,
+        enable_data_update_on_submit=enable_data_update_on_submit, prefill_data=prefill_data
+    )
 
     task_name = variables["task_name"]
     update_task_status(task_name, status=task_states.AWAITING_TRIGGER)
