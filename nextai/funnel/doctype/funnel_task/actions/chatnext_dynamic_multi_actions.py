@@ -148,11 +148,14 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             cc_role=stage.get("cc_role")
             allow_revoke=stage.get("allow_revoke")
             allow_sendback=stage.get("allow_sendback")
+            sendback_email_template=stage.get("sendback_email_template")
             custom_doctype_actions_with_form=[]
             if form_for_approval:
                 custom_doctype_actions_with_form.append("Approve")
             if form_for_rejection:
                 custom_doctype_actions_with_form.append("Reject")
+            if allow_sendback:
+                custom_doctype_actions_with_form.append("Send Back")
             if not user and not role:
                 if allow_skip:
                     approval_tracker.append("approval_logs", {
@@ -177,6 +180,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "cc_role":cc_role,
                         "allow_revoke":allow_revoke,
                         "allow_sendback":allow_sendback,
+                        sendback_email_template:sendback_email_template,
                         "approval_timeline_in_days": approval_timeline_in_days,
                         "before_approval_email_template":before_approval_email_template
 
@@ -209,6 +213,7 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "cc_role":cc_role,
                 "allow_revoke":allow_revoke,
                 "allow_sendback":allow_sendback,
+                "sendback_email_template":sendback_email_template,
                 "custom_doctype_actions_with_form": custom_doctype_actions_with_form
 
             })
