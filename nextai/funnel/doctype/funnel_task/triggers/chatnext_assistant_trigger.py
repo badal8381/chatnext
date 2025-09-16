@@ -166,6 +166,12 @@ def create_form_prefill_data(form_json, workflow_variables):
     return submission_data
 
 
+def iso_to_frappe_datetime(date_str: str) -> str | None:
+    if not date_str:
+        return None
+    return frappe.utils.format_datetime(date_str, "yyyy-MM-dd HH:mm:ss")
+
+
 def update_with_data_from_form_submission(form_json, submission, workflow_id):
     if not workflow_id or not form_json: return
     form_components = form_json.get('components', [])
@@ -177,17 +183,37 @@ def update_with_data_from_form_submission(form_json, submission, workflow_id):
     if not updatable_user_fields: return
     workflow_doc = frappe.get_doc("Funnel Workflow", workflow_id)
     workflow_variables = json.loads(workflow_doc.variables)
+
     for user_field in updatable_user_fields:
         selected_sync_field, selected_sync_doctype, target_doctype_name, value_field = \
-            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], user_field["targetDoctypeName"], user_field['key']
+            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], \
+                user_field["targetDoctypeName"], user_field['key']
+
         target_doctype_name = format_with_variables(target_doctype_name, workflow_variables)
-        target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
-        target_doc.update(
-            {
-                selected_sync_field: submission[value_field]
-            }
-        )
-        target_doc.save()
+        applicable_from_time = submission.get('onSubmitFieldApplicableFromTime')
+        applicable_to_time = submission.get('onSubmitFieldApplicableToTime')
+        if applicable_from_time:
+            field_value_applicablity = frappe.get_doc(
+                {
+                    "doctype": "Field Value Update Applicablity",
+                    "status": "Pending",
+                    "from_date_time": iso_to_frappe_datetime(applicable_from_time),
+                    "to_date_time": iso_to_frappe_datetime(applicable_to_time),
+                    "applicable_value": json.dumps([submission[value_field]]),
+                    "target_doctype": selected_sync_doctype,
+                    "target_docname": target_doctype_name,
+                    "target_field": selected_sync_field,
+                }
+            )
+            field_value_applicablity.insert(ignore_permissions=True, ignore_links=True)
+        else:
+            target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
+            target_doc.update(
+                {
+                    selected_sync_field: submission[value_field]
+                }
+            )
+            target_doc.save(ignore_permissions=True)
 
 
 # on_form_submit

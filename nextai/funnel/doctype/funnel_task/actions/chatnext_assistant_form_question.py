@@ -48,6 +48,8 @@ def create_form_conversation(
         **(prefill_data or {}),
     }
 
+    workflow_id = workflow_id or variables.get("workflow_name")
+
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",

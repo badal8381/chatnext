@@ -252,6 +252,9 @@ scheduler_events = {
             "nextai.personal_whatsapp_integration.doctype.cn_pw_whatsapp_session.cn_pw_whatsapp_session.sync_whatsapp_session_with_waha"
         ]
     },
+    "all": [
+        "nextai.nextai.doctype.field_value_update_applicablity.field_value_update_applicablity.apply_field_updates"
+    ],
     "hourly": [
         "nextai.funnel.doctype.funnel_task.triggers.on_cron_trigger.every_hour",
         "nextai.nextai.doctype.chatnext_settings.chatnext_settings.clear_funnel_tasks"
