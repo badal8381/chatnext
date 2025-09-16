@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-09-15 18:16:14.188415",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "status",
+  "from_date_time",
+  "to_date_time",
+  "applicable_value",
+  "reset_value",
+  "target_doctype",
+  "target_doc",
+  "target_field",
+  "error"
+ ],
+ "fields": [
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nApplied\nCompleted\nApplying Failed\nReset Failed"
+  },
+  {
+   "fieldname": "from_date_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "From Date time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "To Date time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "applicable_value",
+   "fieldtype": "Code",
+   "in_list_view": 1,
+   "label": "Applicable Value",
+   "length": 1000,
+   "reqd": 1
+  },
+  {
+   "description": "Value to restore at the end of applicable period",
+   "fieldname": "reset_value",
+   "fieldtype": "Code",
+   "label": "Reset Value",
+   "length": 1000
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Target Doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_doc",
+   "fieldtype": "Data",
+   "label": "Target Doc",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_field",
+   "fieldtype": "Data",
+   "label": "Target Field",
+   "reqd": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Long Text",
+   "label": "Error",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-09-15 18:55:26.039714",
+ "modified_by": "Administrator",
+ "module": "Nextai",
+ "name": "Field Value Update Applicablity",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
