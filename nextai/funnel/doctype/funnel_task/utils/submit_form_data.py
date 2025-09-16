@@ -4,7 +4,7 @@ from frappe.utils import now
 
 def log_form_submission(reference_doctype, reference_docname, reference_form, form_data, submitted_by=None):
     try:
-        if not all([reference_doctype, reference_docname, reference_form, form_data]):
+        if not all([reference_doctype, reference_docname, form_data]):
             raise ValueError("Missing required values: reference_doctype, reference_docname, reference_form, or form_data")
 
         submitted_by = submitted_by or frappe.session.user
