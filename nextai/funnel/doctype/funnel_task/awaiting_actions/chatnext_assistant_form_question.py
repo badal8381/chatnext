@@ -18,7 +18,7 @@ from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
 from nextai.funnel.doctype.funnel_task.utils.update_workflow import update_workflow
 
 
-def chatnext_assistant_form_question(session_id, submission, workflow_id=None):
+def chatnext_assistant_form_question(session_id=None, submission=None, workflow_id=None):
     awaiting_tasks = get_awaiting_assistant_tasks(
         session_id,
         [

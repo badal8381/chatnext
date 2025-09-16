@@ -167,6 +167,7 @@ def create_form_prefill_data(form_json, workflow_variables):
 
 
 def update_with_data_from_form_submission(form_json, submission, workflow_id):
+    if not workflow_id or not form_json: return
     form_components = form_json.get('components', [])
     # TODO: handle/find nested components & containers
     updatable_user_fields = [
@@ -189,6 +190,7 @@ def update_with_data_from_form_submission(form_json, submission, workflow_id):
         target_doc.save()
 
 
+# on_form_submit
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.submit_form
 @frappe.whitelist(allow_guest=True)
 def submit_form(message_id, data):
@@ -216,6 +218,7 @@ def submit_form(message_id, data):
             "id": str(uuid.uuid4()),
             "author": "User",
             "message_type": "Submission",
+            "workflow": form_conversation.workflow,
             "message": json.dumps(
                 {"submission": data, "form_message_id": message_id},
                 default=str,
