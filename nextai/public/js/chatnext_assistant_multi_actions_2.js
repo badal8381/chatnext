@@ -61,3 +61,62 @@ frappe.call({
         }
     },
 })
+
+
+function onDocRefreshResubmitApproval(frm) {
+  frappe.call({
+    method: 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_permitted_resubmit_approval',
+    args: { doctype: frm.doctype, docname: frm.docname },
+    callback: function (r) {
+      const data = r?.message
+      if (!data) {
+        if (frm.__resubmit_primary_set__) {
+          frm.page.clear_primary_action()
+          frm.__resubmit_primary_set__ = false
+        }
+        return
+      }
+
+      if (!frm.__resubmit_primary_set__) {
+        frm.page.set_primary_action(__('Resubmit Approval'), function () {
+          frappe.confirm(__('Re-initiate approval for this record?'), function () {
+            frappe.dom.freeze(__('Re-initiating…'))
+            frappe.call({
+              method: "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.resubmit_approval_event",
+              args: {
+                doctype: frm.doctype,
+                docname: frm.docname,
+                data: data,
+              },
+              callback: function (res) {
+                frappe.dom.unfreeze()
+                const m = res?.message
+                if (m?.ok) {
+                  frappe.show_alert({ message: __('Approval re-initiated. New ToDo: {0}', [m.new_todo]), indicator: 'green' })
+                  frm.reload_doc()
+                } else {
+                  frappe.msgprint(__('Unexpected response.'))
+                }
+              },
+              error: function (e) {
+                frappe.dom.unfreeze()
+                frappe.msgprint({ title: __('Re-initiation Failed'), message: __(e?.message || 'Something went wrong'), indicator: 'red' })
+              }
+            })
+          })
+        })
+        frm.__resubmit_primary_set__ = true
+      }
+    },
+  })
+}
+
+// Register listeners for doctypes where this should show
+frappe.call({
+  method: 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.get_permitted_resubmit_approval_list',
+  callback: function (r) {
+    (r?.message || []).forEach(function (doctype_name) {
+      frappe.ui.form.on(doctype_name, { refresh: onDocRefreshResubmitApproval })
+    })
+  },
+})

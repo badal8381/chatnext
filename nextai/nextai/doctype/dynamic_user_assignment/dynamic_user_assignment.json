@@ -73,8 +73,7 @@
    "fieldname": "assignment_conditions",
    "fieldtype": "Table",
    "label": "Assignment Conditions",
-   "options": "Assignment Conditions",
-   "read_only": 1
+   "options": "Assignment Conditions"
   },
   {
    "fieldname": "section_break_bvev",
@@ -92,7 +91,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-28 15:02:09.656975",
+ "modified": "2025-09-11 14:12:12.614810",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Dynamic User Assignment",

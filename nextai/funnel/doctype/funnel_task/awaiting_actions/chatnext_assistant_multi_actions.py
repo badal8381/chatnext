@@ -4,13 +4,14 @@ import uuid
 import frappe
 from nextai.funnel.doctype.funnel.funnel_user import get_funnel_user_id
 from nextai.funnel.doctype.funnel_task import task_states
-from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation
+from nextai.funnel.doctype.funnel_task.actions.chatnext_assistant_form_question import create_form_conversation, get_form_json
 from nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions import action_select_handler
 from nextai.funnel.doctype.funnel_task.funnel_task import (
     queue_execute_pending_tasks,
     set_funnel_user,
     create_new_task,
 )
+from nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger import create_form_prefill_data
 from nextai.funnel.doctype.funnel_task.utils.create_update_task import (
     update_task_status,
 )
@@ -174,15 +175,22 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
         if is_info_required:
             container_data = form_question.get('container', {})
             submission_variable = container_data.get('answer_var')
+            enable_data_update_on_submit = container_data.get('enableDataUpdateOnSubmit')
+
+            # fetch form json
+            formio_data = get_form_json(container_data, workflow_variables)
+            prefill_data = create_form_prefill_data(formio_data, workflow_variables)
             create_form_conversation(
                 container_data, workflow_variables, user_id, session_id, {
                     "method": 'nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.on_doc_action_form_submitted',
                     "payload": {
                         'doc_action_name': doc_action_name,
                         'selected_option': selected_option,
-                        'submission_variable': submission_variable
+                        'submission_variable': submission_variable,
                     }
-                }
+                },
+                workflow_id=funnel_task.workflow, prefill_data=prefill_data,
+                formio_data=formio_data, enable_data_update_on_submit=enable_data_update_on_submit
             )
         else:
             # show loading
@@ -193,6 +201,7 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
                     "user": user_id,
                     "session": session_id,
                     "id": str(uuid.uuid4()),
+                    "workflow": funnel_task.workflow,
                     "author": "Bot",
                     "message_type": "Loader",
                     "message": "Fetching data...",

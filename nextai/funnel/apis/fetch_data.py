@@ -1,3 +1,5 @@
+import json
+
 import frappe
 
 
@@ -11,6 +13,11 @@ def get_searched_doc_list(doctype: str, q: str = '', limit=20, fields=None, sort
         ]
     else:
         filter_query = []
-    if fields:
-        fields = fields if isinstance(fields, list) else fields.split(',')
+
+    if isinstance(fields, str):
+        try:
+            fields_list = json.loads(fields)
+            fields = fields_list if isinstance(fields_list, list) else fields.split(',')
+        except:
+            fields = fields.split(',')
     return frappe.get_list(doctype, fields=fields, filters=filter_query, limit=int(float(limit)), order_by=sort)

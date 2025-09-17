@@ -24,6 +24,7 @@ from nextai.funnel.doctype.funnel_task.utils.extract_data_from_text import (
 from nextai.funnel.doctype.funnel_task.utils.find_best_text_match import (
     find_best_text_match,
 )
+from nextai.funnel.doctype.funnel_task.utils.format_with_variables import format_with_variables
 from nextai.funnel.doctype.funnel_task.utils.get_action_nodes import (
     get_action_nodes_from_trigger,
 )
@@ -34,11 +35,11 @@ cna_conversation_doctype = "CNA Conversation"
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.trigger
 @frappe.whitelist()
 def trigger(
-        definition_name,
-        variables=None,
-        skip_first_message=False,
-        session_id=None,
-        need_docname=False,
+    definition_name,
+    variables=None,
+    skip_first_message=False,
+    session_id=None,
+    need_docname=False,
 ):
     if variables is None:
         variables = {}
@@ -146,6 +147,76 @@ def trigger(
     return {"session": session_id}
 
 
+def create_form_prefill_data(form_json, workflow_variables):
+    form_components = form_json.get('components', [])
+    # TODO: handle/find nested components & containers
+    fetchable_user_fields = [
+        f for f in form_components if
+        f.get('isCustomUserField') and f.get("fetchDataOnFormLoad")
+    ]
+    if not fetchable_user_fields: return None
+    submission_data = {}
+    for user_field in fetchable_user_fields:
+        selected_sync_field, selected_sync_doctype, target_doctype_name, value_field = \
+            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], user_field["targetDoctypeName"], user_field['key']
+        target_doctype_name = format_with_variables(target_doctype_name, workflow_variables)
+        target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
+        field_value = target_doc.get(selected_sync_field)
+        submission_data[value_field] = field_value
+    return submission_data
+
+
+def iso_to_frappe_datetime(date_str: str) -> str | None:
+    if not date_str:
+        return None
+    return frappe.utils.format_datetime(date_str, "yyyy-MM-dd HH:mm:ss")
+
+
+def update_with_data_from_form_submission(form_json, submission, workflow_id):
+    if not workflow_id or not form_json: return
+    form_components = form_json.get('components', [])
+    # TODO: handle/find nested components & containers
+    updatable_user_fields = [
+        f for f in form_components if
+        f.get('isCustomUserField') and f.get("updateFieldOnFormSubmit")
+    ]
+    if not updatable_user_fields: return
+    workflow_doc = frappe.get_doc("Funnel Workflow", workflow_id)
+    workflow_variables = json.loads(workflow_doc.variables)
+
+    for user_field in updatable_user_fields:
+        selected_sync_field, selected_sync_doctype, target_doctype_name, value_field = \
+            user_field["selectedSyncField"], user_field['selectedSyncDoctype'], \
+                user_field["targetDoctypeName"], user_field['key']
+
+        target_doctype_name = format_with_variables(target_doctype_name, workflow_variables)
+        applicable_from_time = submission.get('onSubmitFieldApplicableFromTime')
+        applicable_to_time = submission.get('onSubmitFieldApplicableToTime')
+        if applicable_from_time:
+            field_value_applicablity = frappe.get_doc(
+                {
+                    "doctype": "Field Value Update Applicablity",
+                    "status": "Pending",
+                    "from_date_time": iso_to_frappe_datetime(applicable_from_time),
+                    "to_date_time": iso_to_frappe_datetime(applicable_to_time),
+                    "applicable_value": json.dumps([submission[value_field]]),
+                    "target_doctype": selected_sync_doctype,
+                    "target_docname": target_doctype_name,
+                    "target_field": selected_sync_field,
+                }
+            )
+            field_value_applicablity.insert(ignore_permissions=True, ignore_links=True)
+        else:
+            target_doc = frappe.get_doc(selected_sync_doctype, target_doctype_name)
+            target_doc.update(
+                {
+                    selected_sync_field: submission[value_field]
+                }
+            )
+            target_doc.save(ignore_permissions=True)
+
+
+# on_form_submit
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.submit_form
 @frappe.whitelist(allow_guest=True)
 def submit_form(message_id, data):
@@ -173,6 +244,7 @@ def submit_form(message_id, data):
             "id": str(uuid.uuid4()),
             "author": "User",
             "message_type": "Submission",
+            "workflow": form_conversation.workflow,
             "message": json.dumps(
                 {"submission": data, "form_message_id": message_id},
                 default=str,
@@ -197,18 +269,27 @@ def submit_form(message_id, data):
 
     frappe.db.commit()
 
+    # update with data from form submission
+    form_json = prev_message['form']
+    if prev_message.get("enable_data_update_on_submit"):
+        update_with_data_from_form_submission(form_json, data, form_conversation.workflow)
+
     on_submit_data = prev_message['on_submit']
     if on_submit_data:
         submission_method = on_submit_data['method']
         submission_payload = on_submit_data.get('payload', {})
-        frappe.call(submission_method, **{
-            **submission_payload,
-            'submission': data,
-            'session_id': session_id,
-            'user_id': user_id
-        })
+        frappe.call(
+            submission_method, **{
+                **submission_payload,
+                'submission': data,
+                'session_id': session_id,
+                'user_id': user_id,
+                'form_message': prev_message,
+                'workflow_id': form_conversation.workflow
+            }
+        )
     else:
-        chatnext_assistant_form_question(session_id, data)
+        chatnext_assistant_form_question(session_id, data, form_conversation.workflow)
     return True
 
 
@@ -364,12 +445,12 @@ def create_conversation_async(function_args):
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.create_new_conversation
 @frappe.whitelist()
 def create_new_conversation(
-        message: str,
-        route: str,
-        page_type: str = "",
-        page_name: str = "",
-        variables=None,
-        previous_session_id: str = None,
+    message: str,
+    route: str,
+    page_type: str = "",
+    page_name: str = "",
+    variables=None,
+    previous_session_id: str = None,
 ):
     # show error message to user
     session_id = previous_session_id or str(uuid.uuid4())

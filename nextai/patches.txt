@@ -1,7 +1,7 @@
 [pre_model_sync]
 
 [post_model_sync]
-nextai.patches.set_initial_funnel_user # 11/08/2025 - 1
+nextai.patches.set_initial_funnel_user # 15/08/2025 - 2
 nextai.patches.create_oauth_client # 30/04/2027
 nextai.patches.add_sync_contacts # 30/04/2023
 nextai.patches.remove_options_to_form # 18/04/2025

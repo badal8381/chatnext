@@ -381,41 +381,65 @@ def get_todo_list(type=None, page=1, page_size=10, search=None, due_filter=None,
             "error": "Failed to fetch todo list"
         }
 
-def get_team_members(user):
+@frappe.whitelist()
+def get_team_members(user=None):
     """
-    Get direct reports - people who report directly to the given user.
+    Optimized team members function with improved caching and single query.
+    Now includes users who are assigned tasks by the current user (task owner).
     """
     try:
-        # Check if Employee table exists
-        if not frappe.db.has_table("Employee"):
-            return []
-        
+        # Default to session user if not provided
+        if not user:
+            user = frappe.session.user
+
         # Check cache first
         cache_key = f"direct_reports_{user}"
         cached_result = frappe.cache().get_value(cache_key)
         if cached_result:
             return cached_result
 
-        # Get the employee record for the user
-        employee_data = frappe.db.sql("""
-            SELECT name
-            FROM `tabEmployee`
-            WHERE user_id = %s
-        """, (user,), as_dict=True)
+        user_list = []
 
-        if not employee_data:
-            return []
+        # Check if Employee table exists for hierarchy-based team members
+        if frappe.db.has_table("Employee"):
+            # Single query to get employee and manager info
+            employee_data = frappe.db.sql("""
+                SELECT e1.name, e1.reports_to, e2.user_id as manager_user_id
+                FROM `tabEmployee` e1
+                LEFT JOIN `tabEmployee` e2 ON e1.reports_to = e2.name
+                WHERE e1.user_id = %s
+            """, (user,), as_dict=True)
 
-        employee_name = employee_data[0]["name"]
+            if employee_data:
+                employee = employee_data[0]
 
-        # Get all direct reports - people who report to this user
-        direct_reports = frappe.db.sql("""
-            SELECT user_id
-            FROM `tabEmployee`
-            WHERE reports_to = %s AND user_id IS NOT NULL
-        """, (employee_name,), as_dict=True)
+                # Add manager if exists
+                if employee.get("manager_user_id"):
+                    user_list.append(employee["manager_user_id"])
 
-        result = [report["user_id"] for report in direct_reports]
+                # # Get peers - people who report to the same manager
+                # if employee.get("reports_to"):
+                #     peers = frappe.db.sql("""
+                #         SELECT user_id
+                #         FROM `tabEmployee`
+                #         WHERE reports_to = %s
+                #         AND user_id IS NOT NULL
+                #         AND user_id != %s
+                #     """, (employee["reports_to"], user), as_dict=True)
+
+                #     user_list.extend([peer["user_id"] for peer in peers])
+
+                # Get direct reports - people who report to current user
+                direct_reports = frappe.db.sql("""
+                    SELECT user_id
+                    FROM `tabEmployee`
+                    WHERE reports_to = %s
+                    AND user_id IS NOT NULL
+                """, (employee["name"],), as_dict=True)
+
+                user_list.extend([report["user_id"] for report in direct_reports])
+
+        result = list(set(user_list))  # Remove duplicates
 
         # Cache for 10 minutes
         frappe.cache().set_value(cache_key, result, expires_in_sec=600)
@@ -453,9 +477,20 @@ class OptimizedTodoQueryBuilder:
             self.filters.append(["ToDo", "allocated_to", "=", self.user])
         elif self.todo_type == "Team Todo":
             team_members = get_team_members(self.user) or []
-            filtered_team_members = [member for member in team_members if member != self.user]  # Remove None values from team_members
+            # For Team Todo, show:
+            # 1. Tasks allocated to team members (if any team members exist)
+            # 2. Tasks where current user is the owner (creator) but NOT allocated to them
+            # This ensures users can see tasks they created for others, but not their own assigned tasks
+
+            # Exclude tasks assigned to current user (these appear in My Todo)
+            self.filters.append(["ToDo", "allocated_to", "!=", self.user])
+
             if team_members:
-                self.filters.append(["ToDo", "allocated_to", "in", filtered_team_members])
+                # Show tasks allocated to team members
+                self.filters.append(["ToDo", "allocated_to", "in", team_members])
+            else:
+                # If no team members, only show tasks created by user (owner) but assigned to others
+                self.filters.append(["ToDo", "owner", "=", self.user])
 
     def apply_filters(self, **kwargs):
         """Apply various filters to the query."""
@@ -724,25 +759,26 @@ class OptimizedTodoQueryBuilder:
 
 @frappe.whitelist()
 def show_team_todos(user):
+    # Show Team Todo tab only if:
+    # 1. User has team members, OR
+    # 2. User has created tasks (is owner of any tasks)
+
+    # Check for team members
     team_members = get_team_members(user) or []
-    filtered_team_members = [member for member in team_members if member != user]  # Remove None values from team_members
-    return len(team_members) > 0
+    if len(team_members) > 0:
+        return True
 
-@frappe.whitelist()
-def test_categories():
-    """Simple test method to verify API is working"""
-    return {"message": "API is working"}
+    # Check if user has created any active tasks (is owner)
+    # Only count Open or In Progress tasks, not Closed/Completed ones
+    owner_task_count = frappe.db.count("ToDo", filters={
+        "owner": user,
+        "status": ["in", ["Open", "In Progress"]]
+    })
+    if owner_task_count > 0:
+        return True
 
-@frappe.whitelist()
-def debug_params(type=None, **kwargs):
-    """Debug method to see what parameters are received"""
-    return {
-        "type_param": type,
-        "kwargs": kwargs,
-        "form_dict": dict(frappe.form_dict),
-        "request_json": frappe.local.request.get_json() if frappe.local.request else {},
-        "message": "Debug info"
-    }
+    # No team members and no owned tasks - hide Team Todo
+    return False
 
 @frappe.whitelist()
 def get_todo_categories(type=None):
@@ -774,11 +810,12 @@ def get_todo_categories(type=None):
             params.append(user)
         elif type_param == "Team Todo":
             team_members = get_team_members(user) or []
-            filtered_team_members = [member for member in team_members if member != user]
-            if filtered_team_members:
-                placeholders = ", ".join(["%s"] * len(filtered_team_members))
+            if team_members:
+                # Match the same logic as in OptimizedTodoQueryBuilder
+                # Show tasks where allocated_to is in team members
+                placeholders = ", ".join(["%s"] * len(team_members))
                 conditions.append(f"allocated_to IN ({placeholders})")
-                params.extend(filtered_team_members)
+                params.extend(team_members)
             else:
                 # No team members, return empty result
                 return {"message": []}
