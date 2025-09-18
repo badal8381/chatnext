@@ -246,21 +246,76 @@ Before updating any documentation, review similar nodes to understand the docume
    - Keep similar depth of explanation
    - Use consistent formatting for field types and descriptions
 
-### 1.6. Review Python Implementation
-After understanding the documentation style, check the actual Python code:
-```python
-# Determine node type from funnel_node.json element_type field
-# Then locate the file relative to apps/nextai:
-# - Trigger: nextai/funnel/doctype/funnel_task/triggers/[node_name].py
-# - Action: nextai/funnel/doctype/funnel_task/actions/[node_name].py
-# - Awaiting Action: nextai/funnel/doctype/funnel_task/awaiting_actions/[node_name].py
+### 1.6. Deep Dive into All Related Files
+Before documenting, understand the complete implementation by checking ALL related files:
 
-# Review the implementation for:
-# - New parameters being used from node_data
-# - Variables being created or modified
-# - API calls or external services used
-# - Validation logic and error messages
-```
+1. **Primary Python Implementation**:
+   ```bash
+   # Based on element_type from funnel_node.json:
+   # - Trigger: nextai/funnel/doctype/funnel_task/triggers/[node_name].py
+   # - Action: nextai/funnel/doctype/funnel_task/actions/[node_name].py
+   # - Awaiting Action: nextai/funnel/doctype/funnel_task/awaiting_actions/[node_name].py
+   ```
+
+2. **Search for Related Files**:
+   ```bash
+   # Search for all files mentioning this node
+   grep -r "node_name" apps/nextai --include="*.py" --include="*.js" --include="*.json"
+
+   # Look for imported utilities
+   grep -r "from.*import" [node_implementation_file.py]
+
+   # Check for JavaScript implementations
+   find apps/nextai -name "*.js" | xargs grep -l "node_name"
+   ```
+
+3. **Check These Common Locations**:
+   - **Utility Functions**: `nextai/funnel/doctype/funnel_task/utils/`
+   - **API Endpoints**: `nextai/api/` (especially for WhatsApp, email nodes)
+   - **JavaScript Files**: `nextai/public/js/` or `nextai/funnel/doctype/funnel_task/`
+   - **Test Files**: Look for `test_[node_name].py` or nodes in test fixtures
+   - **Configuration**: Check if node uses any `.json` config files
+   - **Templates**: Some nodes might use `.html` or `.jinja` templates
+
+4. **Understand the Full Algorithm**:
+   - **Entry Point**: How is the node function called from funnel_task.py?
+   - **Data Flow**: What data comes in via `action_node` and `variables`?
+   - **External Calls**: What APIs, databases, or services does it interact with?
+   - **Error Handling**: What exceptions can be raised?
+   - **Side Effects**: Files created, emails sent, database updates?
+   - **Return Values**: What gets returned and stored in variables?
+
+5. **Check Dependencies**:
+   ```python
+   # In the implementation file, note all imports:
+   # - Frappe framework functions
+   # - Custom utility functions
+   # - Third-party libraries
+   # - Other node functions it might call
+   ```
+
+6. **Trace the Execution Path**:
+   - Start from `funnel_task.py` → `execute_node()`
+   - Follow to the specific node function
+   - Track all function calls within
+   - Note any async/queue operations
+   - Check if it triggers other nodes
+
+### 1.7. Review Implementation Details
+After finding all related files, analyze the code:
+
+⚠️ **CRITICAL**: Do NOT start documenting until you fully understand:
+- The complete algorithm and logic flow
+- All input/output transformations
+- Error conditions and edge cases
+- Integration points with other systems
+- Any hidden dependencies or side effects
+
+If unclear about any aspect, investigate further by:
+- Reading test files if available
+- Checking git history for context
+- Looking at similar node implementations
+- Tracing through the execution in funnel_task.py
 
 ### 2. Extract Node Information
 From `funnel_node.json`, extract:
