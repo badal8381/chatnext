@@ -463,6 +463,69 @@ After updating documentation:
 - **Example**: `file-id-123` or `/files/document.pdf`
 ```
 
+## Additional Important Considerations
+
+### Database and DocType References
+- If node creates/updates DocTypes, verify the DocType structure in Frappe
+- Check for custom fields that might be referenced
+- Note any permission requirements
+
+### Queue and Background Jobs
+- Check if node uses `frappe.enqueue()` or background jobs
+- Document any async behavior or delays
+- Note if results appear immediately or after processing
+
+### Error Messages and User Feedback
+- Document common error scenarios users might encounter
+- Include troubleshooting tips in documentation
+- Note any validation messages from the FormIO configuration
+
+### Integration with External Services
+- Document API keys or credentials needed (without exposing actual keys)
+- Note rate limits or quotas
+- Include setup prerequisites (e.g., WhatsApp Business API setup)
+
+### Performance Considerations
+- Note if node processes large datasets
+- Document any timeout limits
+- Mention if node is resource-intensive
+
+### Version Compatibility
+- Check if node depends on specific Frappe/ERPNext versions
+- Note any deprecated features being used
+- Document minimum requirements
+
+### Node Connections and Flow
+- Document which nodes commonly connect to this node
+- Note if this node is typically used in specific workflow patterns
+- Mention any nodes that this node might trigger or wait for
+
+### Special Variables and Context
+- Check for special variables like `{{contact_name}}`, `{{workflow_id}}`
+- Note if node requires specific variables to be set by previous nodes
+- Document any variables that persist through the workflow
+
+### Security Considerations
+- Note if node handles sensitive data (passwords, API keys, personal info)
+- Document any security validations performed
+- Mention if node requires specific user roles or permissions
+
+### Debugging Tips
+- Common issues users face with this node
+- How to check if the node executed successfully
+- Where to find logs or error details in Frappe
+
+### Edge Cases and Limitations
+- Maximum file sizes for file-handling nodes
+- Character limits for text fields
+- Number ranges for numeric inputs
+- Special characters that might cause issues
+
+### UI/UX Considerations
+- How the node appears in the visual workflow builder
+- Any special visual indicators or icons
+- Conditional UI elements based on configuration
+
 ## Error Prevention
 
 1. **Always read funnel_node.json first** to get the source data
@@ -470,6 +533,9 @@ After updating documentation:
 3. **Preserve existing examples and use cases** unless outdated
 4. **Format dates consistently** using the specified format
 5. **Test variable syntax** - ensure {{}} format is used
+6. **Verify field names match exactly** - FormIO keys are case-sensitive
+7. **Check for conditional fields** - Document when fields appear/disappear
+8. **Test with actual node** if possible before finalizing documentation
 
 ---
 
