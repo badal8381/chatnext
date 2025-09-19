@@ -10,6 +10,7 @@
   "to_date_time",
   "applicable_value",
   "reset_value",
+  "previous_value",
   "target_doctype",
   "target_docname",
   "target_field",
@@ -37,8 +38,7 @@
    "fieldtype": "Datetime",
    "in_list_view": 1,
    "label": "To Date time",
-   "read_only": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "applicable_value",
@@ -85,12 +85,19 @@
    "label": "Target Doc",
    "read_only": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "previous_value",
+   "fieldtype": "Code",
+   "label": "Previous value",
+   "length": 1000,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-16 22:11:05.772277",
+ "modified": "2025-09-19 21:39:36.099397",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "Field Value Update Applicablity",

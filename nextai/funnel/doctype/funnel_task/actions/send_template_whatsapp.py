@@ -116,13 +116,4 @@ def send_template_whatsapp(action_node, variables):
                 variables["contact_name"] = contact.name
     else:
         raise Exception("No whatsapp id found")
-    return {
-        'result': {
-            "a": attachment_file,
-            "b": [
-                media_file,
-                media_type,
-                file_name,
-            ]
-        }
-    }
+    return {}
