@@ -630,10 +630,10 @@ class OptimizedTodoQueryBuilder:
             # Handle single category filter
             if category_filter == "Uncategorized":
                 # Filter for tasks with no category or empty category
+                # Use proper SQL NULL handling
                 self.or_filters.extend([
-                    ["ToDo", "custom_todo_type", "is", "not set"],
-                    ["ToDo", "custom_todo_type", "=", ""],
-                    ["ToDo", "custom_todo_type", "is", "null"]
+                    ["ToDo", "custom_todo_type", "is", "null"],
+                    ["ToDo", "custom_todo_type", "=", ""]
                 ])
             else:
                 # Filter for specific category
@@ -823,25 +823,28 @@ def get_todo_categories(type=None):
                 # No team members, return empty result
                 return {"message": []}
         
+        # Add status filter to exclude completed/closed tasks
+        conditions.append("status NOT IN ('Closed', 'Completed', 'Cancelled')")
+
         # Build WHERE clause
         where_clause = ""
         if conditions:
             where_clause = "WHERE " + " AND ".join(conditions)
-        
-        # Execute query to get categories with counts
+
+        # Execute query to get categories with counts (only open tasks)
         sql_query = f"""
-            SELECT 
-                CASE 
+            SELECT
+                CASE
                     WHEN custom_todo_type IS NULL OR custom_todo_type = '' THEN 'Uncategorized'
-                    ELSE custom_todo_type 
+                    ELSE custom_todo_type
                 END as name,
                 COUNT(*) as count
             FROM `tabToDo`
             {where_clause}
-            GROUP BY 
-                CASE 
+            GROUP BY
+                CASE
                     WHEN custom_todo_type IS NULL OR custom_todo_type = '' THEN 'Uncategorized'
-                    ELSE custom_todo_type 
+                    ELSE custom_todo_type
                 END
             ORDER BY count DESC, name ASC
         """
