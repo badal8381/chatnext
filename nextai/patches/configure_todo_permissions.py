@@ -23,8 +23,7 @@ def execute():
             "export": 1,
             # Custom permission conditions
             "if_owner": 0,
-            "select": 0,
-            "set_user_permissions": 0
+            "select": 0
         },
         # System Manager - Full access
         {
@@ -41,8 +40,7 @@ def execute():
             "import": 1,
             "report": 1,
             "if_owner": 0,
-            "select": 1,
-            "set_user_permissions": 1
+            "select": 1
         },
         # All Role - Basic read for shared todos
         {
@@ -57,14 +55,22 @@ def execute():
             "share": 0,
             "export": 1,
             "if_owner": 1,  # Only if they own the todo
-            "select": 0,
-            "set_user_permissions": 0
+            "select": 0
         }
     ]
 
     # Add permissions
     for perm in permissions:
-        add_permission("ToDo", **perm)
+        role = perm.get("role")
+        permlevel = perm.get("permlevel", 0)
+
+        # Add the permission for the role
+        add_permission("ToDo", role, permlevel)
+
+        # Update each permission property
+        for key, value in perm.items():
+            if key not in ["role", "permlevel"]:
+                update_permission_property("ToDo", role, permlevel, key, value)
 
     # Add User Permission based conditions using Permission Manager hooks
     # These will be evaluated at runtime based on the query logic in todo.py
@@ -236,9 +242,10 @@ def has_permission(doc, ptype="read", user=None):
 '''
 
     # Write the permission hooks to a separate file
-    hook_file_path = "/Users/grawish/frappe-bench/apps/nextai/nextai/permissions/todo_permissions.py"
-
     import os
+    frappe_bench_path = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    hook_file_path = os.path.join(frappe_bench_path, "apps", "nextai", "nextai", "permissions", "todo_permissions.py")
+
     os.makedirs(os.path.dirname(hook_file_path), exist_ok=True)
 
     with open(hook_file_path, "w") as f:
