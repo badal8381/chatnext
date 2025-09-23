@@ -321,7 +321,6 @@ def apply():
         @cached_property
         def meta(self):
             meta = Meta(self.doctype)
-            print("meta_data0", meta)
             update_meta_field_perms_levels_to_meta(meta, self)
             return meta
 

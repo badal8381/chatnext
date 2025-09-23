@@ -93,7 +93,7 @@ permission_query_conditions = {
 
 has_permission = {
     "Funnel": "nextai.funnel.doctype.funnel.funnel_permission.check_funnel_read_permission",
-    "*": "nextai.doctype_permission.utils.has_permission",
+    # "*": "nextai.doctype_permission.utils.has_permission",
 }
 
 after_migrate = "nextai.migration.after_migrate"
