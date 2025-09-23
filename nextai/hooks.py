@@ -223,11 +223,6 @@ doc_events = {
     },
     "CN PW Whatsapp Message": {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.personal_whatsapp_trigger.on_new_whatsapp_message"
-    },
-    "ToDo": {
-        "before_save": "nextai.todo.set_task_list",
-        "after_insert": ["nextai.todo.calculate_unit"],
-        "on_update": "nextai.todo.create_repeat_event"
     }
 }
 
