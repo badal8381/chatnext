@@ -81,11 +81,13 @@ def has_permission(doc, ptype="read", user=None):
             doc.allocated_to in team_members
         )
 
-    # Write/Edit permission
+    # Write/Edit permission - same as read access
     elif ptype in ["write", "edit"]:
         return (
             doc.allocated_to == user or
-            doc.owner == user
+            doc.owner == user or
+            doc.assigned_by == user or
+            doc.allocated_to in team_members
         )
 
     # Create permission - everyone with Employee role can create
