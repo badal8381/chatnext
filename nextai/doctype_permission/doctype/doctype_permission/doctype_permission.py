@@ -50,8 +50,9 @@ class DocTypePermission(Document):
     def on_trash(self):
         self.clear_cache()
 
-    def get_doctype_permission_conditions(self, user: str, script: str) -> list[str]:
+    def get_doctype_permission_conditions(self, user: str, script: str) -> list[str] | str | None:
         locals = {"user": user, "conditions": ""}
         safe_exec(script, None, locals, script_filename=self.name)
         if locals["conditions"]:
             return locals["conditions"]
+        return None

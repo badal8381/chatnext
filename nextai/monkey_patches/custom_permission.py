@@ -1,0 +1,358 @@
+from typing import Tuple
+
+import frappe
+from frappe.model.base_document import BaseDocument
+from frappe.model.meta import Meta
+from frappe.model.meta import get_meta as original_get_meta
+from frappe.utils import cached_property
+from frappe.utils.safe_exec import safe_exec
+
+GUEST_ROLE = "Guest"
+ALL_USER_ROLE = "All"
+SYSTEM_USER_ROLE = "Desk User"
+ADMIN_ROLE = "Administrator"
+
+
+def evaluate_doctype_permission_conditions(user: str, script: str) -> list[str] | str | None:
+    _locals = {"user": user, "conditions": ""}
+    safe_exec(script, None, _locals)
+    if _locals["conditions"]:
+        return _locals["conditions"]
+    return None
+
+
+def get_roles_from_db(user=None):
+    if not user:
+        user = frappe.session.user
+
+    if user == "Guest" or not user:
+        return [GUEST_ROLE]
+
+    if user == "Administrator":
+        return ['Administrator']
+    else:
+        roles = frappe.db.sql_list(
+            """
+                select role from `tabHas Role`
+                where parenttype = 'User' and parent = %(user)s
+            """, {"user": user}
+        )
+        roles += [ALL_USER_ROLE, GUEST_ROLE]
+        if frappe.db.get_value("User", user or frappe.session.user, "user_type") == "System User":
+            roles.append(SYSTEM_USER_ROLE)
+        return roles
+
+
+def get_permissions_and_conditions_by_role(doctype) -> Tuple[dict, dict]:
+    permissions_applicable = frappe.db.sql(
+        """
+            select name from `tabDocType Permission`
+            where ref_doctype = %(ref_doctype)s and
+            (testing = 1 or docstatus = 1)
+        """, {"ref_doctype": doctype}, pluck=True
+    )
+    if not permissions_applicable:
+        return {}, {}
+
+    doctype_field_permissions = frappe.db.sql(
+        """
+            select * from `tabDoctype Field Permission`
+            where parent in %(doc_permissions)s and
+            parenttype = 'DocType Permission' and 
+            parentfield = 'field_permissions'
+        """, {"doc_permissions": permissions_applicable}, as_dict=1
+    )
+    if not doctype_field_permissions:
+        return {}, {}
+
+    doctype_permission_conditions = frappe.db.sql(
+        """
+            select * from `tabDocType Permission Condition`
+            where parent in %(parents)s and
+            parenttype = 'DocType Permission' and
+            parentfield = 'conditions'
+        """, {"parents": permissions_applicable}, as_dict=1
+    )
+    if not doctype_permission_conditions:
+        return {}, {}
+
+    doctype_field_permission_by_role = {}
+    for doctype_field_permission in doctype_field_permissions:
+        if doctype_field_permission.role not in doctype_field_permission_by_role:
+            doctype_field_permission_by_role[doctype_field_permission.role] = []
+        doctype_field_permission_by_role[doctype_field_permission.role].append(doctype_field_permission)
+
+    doctype_permission_conditions_by_role = {}
+    for doctype_permission_condition in doctype_permission_conditions:
+        if doctype_permission_condition.role not in doctype_permission_conditions_by_role:
+            doctype_permission_conditions_by_role[doctype_permission_condition.role] = []
+        doctype_permission_conditions_by_role[doctype_permission_condition.role].append(doctype_permission_condition)
+
+    return doctype_field_permission_by_role, doctype_permission_conditions_by_role
+
+
+# TODO: add settings/config to decide - if there is permission for a role, then it would restrict by default or not (both row level and field level)
+# {field: permission (0: none, 1: read, 2: write) }
+def calculate_field_permissions_for_doc(doctype: str, docname: str):
+    user = frappe.session.user
+    if not user:
+        user = "Guest"
+
+    doctype_field_permission_by_role, doctype_permission_conditions_by_role = get_permissions_and_conditions_by_role(doctype)
+    user_roles = get_roles_from_db()
+
+    field_permission_dict = {}
+    for target_role in doctype_field_permission_by_role:
+        if target_role not in user_roles: continue
+        applicable_permission_conditions_for_role = doctype_permission_conditions_by_role.get(target_role, [])
+
+        # resolve custom queries to match if parent doc is applicable or not
+        # TODO: pick script from `DocType Permission Condition`.script, to handle script update done after last permission update
+        sql_clause_list = []
+        for applicable_permission_condition in applicable_permission_conditions_for_role:
+            where_clause = evaluate_doctype_permission_conditions(user, applicable_permission_condition.script)
+            if where_clause:
+                sql_clause_list.append(where_clause)
+
+        applicable_to_all = len([1 for s in sql_clause_list if s == "true"])
+        if sql_clause_list and not applicable_to_all:
+            # skip permissions not applicable to current doc
+            full_where_clause = f"({') or ('.join(sql_clause_list)})" + (" and (name = %s)" % frappe.db.escape(docname))
+            applicable_docs = frappe.db.sql(
+                f"""
+                    select name from `tab{doctype}` where {full_where_clause}
+                """, as_dict=1
+            )
+            if not applicable_docs: continue
+
+        # find and add applicable field permissions for user's roles
+        applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+        for field_permission in applicable_field_permissions:
+            if field_permission.field not in field_permission_dict:
+                field_permission_dict[field_permission.field] = 0
+
+            permission_level = 0
+            if field_permission.write:
+                permission_level = 2
+            elif field_permission.read:
+                permission_level = 1
+            field_permission_dict[field_permission.field] = max(field_permission_dict[field_permission.field], permission_level)
+
+    return field_permission_dict
+
+
+# TODO: add settings/config to decide - if there is permission for a role, then it would restrict by default or not (both row level and field level)
+# {field: permission (0: none, 1: read, 2: write) }
+def calculate_field_permissions_for_list(doctype):
+    user = frappe.session.user
+    if not user:
+        user = "Guest"
+
+    doctype_field_permission_by_role, doctype_permission_conditions_by_role = get_permissions_and_conditions_by_role(doctype)
+    user_roles = get_roles_from_db()
+
+    field_restricted_dict = {}
+    field_permission_dict = {}
+    for target_role in doctype_field_permission_by_role:
+        applicable_permission_conditions_for_role = doctype_permission_conditions_by_role.get(target_role, [])
+
+        # resolve custom queries to match if parent doc is applicable or not
+        # TODO: pick script from `DocType Permission Condition`.script, to handle script update done after last permission update
+        sql_clause_list = []
+        for applicable_permission_condition in applicable_permission_conditions_for_role:
+            where_clause = evaluate_doctype_permission_conditions(user, applicable_permission_condition.script)
+            if where_clause:
+                sql_clause_list.append(where_clause)
+
+        applicable_to_all_or_none = (not sql_clause_list) or len([1 for s in sql_clause_list if s == "true"])
+        if applicable_to_all_or_none:
+            if target_role not in user_roles: continue
+            # add permissions to restricted dict
+            applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+            for field_permission in applicable_field_permissions:
+                if field_permission.field not in field_permission_dict:
+                    field_permission_dict[field_permission.field] = 0
+                permission_level = 0
+                if field_permission.write:
+                    permission_level = 2
+                elif field_permission.read:
+                    permission_level = 1
+                field_permission_dict[field_permission.field] = max(field_permission_dict[field_permission.field], permission_level)
+        else:
+            # find and add applicable field permissions for user's roles
+            applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+            for field_permission in applicable_field_permissions:
+                field_restricted_dict[field_permission.field] = 0
+
+    # if for opened doctype do not restrict, (data is restricted already, frontend field view restriction to be added in js)
+    form_dict = frappe.local.form_dict
+    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
+        return {
+            **field_permission_dict
+        }
+
+    # restrict first then allow for fields of all rows, remaining fields would have full access (or if restricted in any other places)
+    return {
+        **field_restricted_dict,
+        **field_permission_dict
+    }
+
+
+class EmptyDoc(BaseDocument):
+
+    def __init__(self, d):
+        super().__init__(d)
+
+
+def update_meta_field_perms_levels_to_meta(meta, doc=None):
+    field_permissions = calculate_field_permissions_for_doc(doc.doctype, doc.name) \
+        if doc else calculate_field_permissions_for_list(meta.name)
+
+    # set / reset default permlevel
+    for field_doc in meta.fields:
+        if not hasattr(field_doc, '__real_permlevel'):
+            field_doc.__real_permlevel = field_doc.permlevel
+        field_doc.permlevel = field_doc.__real_permlevel
+
+    if not field_permissions:
+        # remove if default field permissions is implemented
+        # keep the default field permissions is set by user
+        return
+
+    for field_doc in meta.fields:
+        if field_doc.fieldname in field_permissions:
+            field_doc.permlevel = field_permissions[field_doc.fieldname] + 1000
+        else:
+            # TODO: implement default field permissions if set
+            pass
+
+    # add permission level
+    has_custom_perm = False
+    for perm in meta.permissions:
+        if perm.doctype == 'Custom DocPerm':
+            has_custom_perm = True
+            break
+
+    perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
+    has_read_custom_perm = False
+    has_write_custom_perm = False
+
+    for perm in meta.permissions:
+        if perm.doctype == perm_doctype:
+            if perm.permlevel == 1001:
+                has_read_custom_perm = True
+            elif perm.permlevel == 1002:
+                has_write_custom_perm = True
+
+    if not has_read_custom_perm:
+        docperm = EmptyDoc(
+            {
+                'doctype': perm_doctype,
+                'read': 1,
+                'write': 0,
+                'permlevel': 1001,
+                'role': 'All'
+            }
+        )
+        meta.permissions.append(docperm)
+
+    if not has_write_custom_perm:
+        docperm = EmptyDoc(
+            {
+                'doctype': perm_doctype,
+                'read': 1,
+                'write': 1,
+                'permlevel': 1002,
+                'role': 'All'
+            }
+        )
+        meta.permissions.append(docperm)
+
+
+def add_select_perm_if_has_permission_to_select_field(self):
+    # find all write permitted fields to link fields with current doctype in options
+    has_custom_perm = False
+    for perm in self.permissions:
+        if perm.doctype == 'Custom DocPerm':
+            has_custom_perm = True
+            break
+
+    perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
+    applicable_select_permissions = frappe.db.sql(
+        """
+            select * from `tabSelect Field Doctype Permission`
+            where ref_doctype = %(ref_doctype)s and
+            parenttype = 'DocType Permission' and
+            parentfield = 'selectable_doctypes'
+        """, {"ref_doctype": self.name}, as_dict=1
+    )
+    for select_permission in applicable_select_permissions:
+        has_select_perm = False
+        for perm in self.permissions:
+            if perm.doctype == perm_doctype \
+                    and perm.role == select_permission.role \
+                    and perm.select and perm.permlevel == 0:
+                has_select_perm = True
+                break
+        if has_select_perm:
+            continue
+        docperm = EmptyDoc(
+            {
+                'doctype': perm_doctype,
+                'select': 1,
+                'permlevel': 0,
+                'role': select_permission.role
+            }
+        )
+        self.permissions.append(docperm)
+
+
+def apply():
+    from frappe.model.document import Document
+
+    if hasattr(Document, '_nextai_apply_fieldlevel_read_permissions'):
+        return
+
+    # ----------------------------
+    #    document meta override
+    # -----------------------------
+    class CustomDocument(Document):
+
+        @cached_property
+        def meta(self):
+            meta = Meta(self.doctype)
+            print("meta_data0", meta)
+            update_meta_field_perms_levels_to_meta(meta, self)
+            return meta
+
+    Document.meta = CustomDocument.meta
+
+    # ---------------------------
+    #    meta process override
+    # ---------------------------
+    Meta._nextai_process = Meta.process
+
+    def process(self):
+        self._nextai_process()
+        try:
+            update_meta_field_perms_levels_to_meta(self)
+            add_select_perm_if_has_permission_to_select_field(self)
+        except:
+            pass
+
+    Meta.process = process
+
+    # ----------------------
+    #    meta get override
+    # ----------------------
+    def modified_get_meta(*args, **kwargs):
+        meta_data = original_get_meta(*args, **kwargs)
+        try:
+            update_meta_field_perms_levels_to_meta(meta_data)
+            add_select_perm_if_has_permission_to_select_field(meta_data)
+        except:
+            pass
+        return meta_data
+
+    frappe.model.meta.get_meta = modified_get_meta
+    frappe.get_meta = modified_get_meta
