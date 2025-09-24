@@ -7,13 +7,17 @@ def get_doctype_permission(user, doctype):
     user_roles = frappe.get_roles(user)
     if doctype_permission_names := get_doctype_permission_map().get(doctype):
         doc_perm_conditions = ["false"]
+        condition_count = 0
         for name in doctype_permission_names:
             dt_perm = frappe.get_doc("DocType Permission", name)
+            condition_count += len(dt_perm.conditions)
             for c in dt_perm.conditions:
                 if c.role not in user_roles:  # Matched user role for this condition
                     continue
                 if condition := dt_perm.get_doctype_permission_conditions(user, c.script):
                     doc_perm_conditions.append(condition)
+        if condition_count == 0:
+            return None
         if len(doc_perm_conditions) == 1 and "System Manager" in user_roles:
             return None
         return f"({' or '.join(doc_perm_conditions)})"
@@ -47,6 +51,6 @@ def has_permission(doc):
     if get_doctype_permission_map().get(doc.doctype):
         if doc.is_new():
             return True
-        doc = frappe.get_list(doc.doctype, filters={"name": doc.name}, pluck="name")
-        if not doc:
-            return False
+        in_permitted_list = frappe.get_list(doc.doctype, filters={"name": doc.name}, pluck="name")
+        if in_permitted_list:
+            return True

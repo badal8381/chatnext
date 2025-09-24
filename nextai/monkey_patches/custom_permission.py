@@ -43,7 +43,7 @@ def get_roles_from_db(user=None):
         return roles
 
 
-def get_permissions_and_conditions_by_role(doctype) -> Tuple[dict, dict]:
+def get_permissions_and_conditions(doctype) -> Tuple[dict, dict]:
     permissions_applicable = frappe.db.sql(
         """
             select name from `tabDocType Permission`
@@ -65,6 +65,12 @@ def get_permissions_and_conditions_by_role(doctype) -> Tuple[dict, dict]:
     if not doctype_field_permissions:
         return {}, {}
 
+    doctype_field_permission_by_role = {}
+    for doctype_field_permission in doctype_field_permissions:
+        if doctype_field_permission.role not in doctype_field_permission_by_role:
+            doctype_field_permission_by_role[doctype_field_permission.role] = []
+        doctype_field_permission_by_role[doctype_field_permission.role].append(doctype_field_permission)
+
     doctype_permission_conditions = frappe.db.sql(
         """
             select * from `tabDocType Permission Condition`
@@ -73,14 +79,6 @@ def get_permissions_and_conditions_by_role(doctype) -> Tuple[dict, dict]:
             parentfield = 'conditions'
         """, {"parents": permissions_applicable}, as_dict=1
     )
-    if not doctype_permission_conditions:
-        return {}, {}
-
-    doctype_field_permission_by_role = {}
-    for doctype_field_permission in doctype_field_permissions:
-        if doctype_field_permission.role not in doctype_field_permission_by_role:
-            doctype_field_permission_by_role[doctype_field_permission.role] = []
-        doctype_field_permission_by_role[doctype_field_permission.role].append(doctype_field_permission)
 
     doctype_permission_conditions_by_role = {}
     for doctype_permission_condition in doctype_permission_conditions:
@@ -98,13 +96,13 @@ def calculate_field_permissions_for_doc(doctype: str, docname: str):
     if not user:
         user = "Guest"
 
-    doctype_field_permission_by_role, doctype_permission_conditions_by_role = get_permissions_and_conditions_by_role(doctype)
+    doctype_field_permission, doctype_permission_conditions = get_permissions_and_conditions(doctype)
     user_roles = get_roles_from_db()
 
     field_permission_dict = {}
-    for target_role in doctype_field_permission_by_role:
+    for target_role in doctype_field_permission:
         if target_role not in user_roles: continue
-        applicable_permission_conditions_for_role = doctype_permission_conditions_by_role.get(target_role, [])
+        applicable_permission_conditions_for_role = doctype_permission_conditions.get(target_role, [])
 
         # resolve custom queries to match if parent doc is applicable or not
         # TODO: pick script from `DocType Permission Condition`.script, to handle script update done after last permission update
@@ -126,7 +124,7 @@ def calculate_field_permissions_for_doc(doctype: str, docname: str):
             if not applicable_docs: continue
 
         # find and add applicable field permissions for user's roles
-        applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+        applicable_field_permissions = doctype_field_permission.get(target_role, [])
         for field_permission in applicable_field_permissions:
             if field_permission.field not in field_permission_dict:
                 field_permission_dict[field_permission.field] = 0
@@ -148,13 +146,13 @@ def calculate_field_permissions_for_list(doctype):
     if not user:
         user = "Guest"
 
-    doctype_field_permission_by_role, doctype_permission_conditions_by_role = get_permissions_and_conditions_by_role(doctype)
+    doctype_field_permission, doctype_permission_conditions = get_permissions_and_conditions(doctype)
     user_roles = get_roles_from_db()
 
     field_restricted_dict = {}
     field_permission_dict = {}
-    for target_role in doctype_field_permission_by_role:
-        applicable_permission_conditions_for_role = doctype_permission_conditions_by_role.get(target_role, [])
+    for target_role in doctype_field_permission:
+        applicable_permission_conditions_for_role = doctype_permission_conditions.get(target_role, [])
 
         # resolve custom queries to match if parent doc is applicable or not
         # TODO: pick script from `DocType Permission Condition`.script, to handle script update done after last permission update
@@ -168,7 +166,7 @@ def calculate_field_permissions_for_list(doctype):
         if applicable_to_all_or_none:
             if target_role not in user_roles: continue
             # add permissions to restricted dict
-            applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+            applicable_field_permissions = doctype_field_permission.get(target_role, [])
             for field_permission in applicable_field_permissions:
                 if field_permission.field not in field_permission_dict:
                     field_permission_dict[field_permission.field] = 0
@@ -180,7 +178,7 @@ def calculate_field_permissions_for_list(doctype):
                 field_permission_dict[field_permission.field] = max(field_permission_dict[field_permission.field], permission_level)
         else:
             # find and add applicable field permissions for user's roles
-            applicable_field_permissions = doctype_field_permission_by_role.get(target_role, [])
+            applicable_field_permissions = doctype_field_permission.get(target_role, [])
             for field_permission in applicable_field_permissions:
                 field_restricted_dict[field_permission.field] = 0
 
