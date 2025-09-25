@@ -1,10 +1,10 @@
+from functools import cached_property
 from typing import Tuple
 
 import frappe
 from frappe.model.base_document import BaseDocument
 from frappe.model.meta import Meta
 from frappe.model.meta import get_meta as original_get_meta
-from frappe.utils import cached_property
 from frappe.utils.safe_exec import safe_exec
 
 GUEST_ROLE = "Guest"
