@@ -16,7 +16,7 @@ app_include_js = [
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
-    "/assets/nextai/js/doc_form/all_docs.js",
+    "/assets/nextai/js/doc_form/all_docs_field_permission.js",
     # "/assets/nextai/js/audio_record.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js",
