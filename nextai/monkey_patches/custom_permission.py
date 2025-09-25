@@ -202,15 +202,24 @@ class EmptyDoc(BaseDocument):
         super().__init__(d)
 
 
+def set_reset_meta_field_perms(meta):
+    if hasattr(meta, '__original_field_perms'):
+        print("resetting meta field perms", meta.name)
+        for field_doc in meta.fields:
+            if field_doc.fieldname in meta.__original_field_perms:
+                field_doc.permlevel = meta.__original_field_perms[field_doc.fieldname]
+    else:
+        print("setting meta field perms", meta.name)
+        meta.__original_field_perms = {}
+        for field_doc in meta.fields:
+            meta.__original_field_perms[field_doc.fieldname] = field_doc.permlevel
+
+
 def update_meta_field_perms_levels_to_meta(meta, doc=None):
+    set_reset_meta_field_perms(meta)
+
     field_permissions = calculate_field_permissions_for_doc(doc.doctype, doc.name) \
         if doc else calculate_field_permissions_for_list(meta.name)
-
-    # set / reset default permlevel
-    for field_doc in meta.fields:
-        if not hasattr(field_doc, '__real_permlevel'):
-            field_doc.__real_permlevel = field_doc.permlevel
-        field_doc.permlevel = field_doc.__real_permlevel
 
     if not field_permissions:
         # remove if default field permissions is implemented
@@ -220,9 +229,6 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
     for field_doc in meta.fields:
         if field_doc.fieldname in field_permissions:
             field_doc.permlevel = field_permissions[field_doc.fieldname] + 1000
-        else:
-            # TODO: implement default field permissions if set
-            pass
 
     # add permission level
     has_custom_perm = False
@@ -236,7 +242,7 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
     has_write_custom_perm = False
 
     for perm in meta.permissions:
-        if perm.doctype == perm_doctype:
+        if perm.doctype == perm_doctype and perm.role == 'All':
             if perm.permlevel == 1001:
                 has_read_custom_perm = True
             elif perm.permlevel == 1002:
@@ -304,6 +310,7 @@ def add_select_perm_if_has_permission_to_select_field(self):
         )
         self.permissions.append(docperm)
 
+
 def cached_meta_data_for_docs(doctype, docname, user, doc):
     cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}"
     cached_value = frappe.cache().get_value(cache_key)
@@ -312,15 +319,11 @@ def cached_meta_data_for_docs(doctype, docname, user, doc):
         return cached_value
 
     meta = Meta(doctype)
-    if doc:
-        update_meta_field_perms_levels_to_meta(meta, doc)
-    else:
-        # listing call
-        update_meta_field_perms_levels_to_meta(meta)
-        add_select_perm_if_has_permission_to_select_field(meta)
+    update_meta_field_perms_levels_to_meta(meta, doc)
 
-    frappe.cache().set_value(cache_key, meta, expires_in_sec=60)
+    frappe.cache().set_value(cache_key, meta)
     return meta
+
 
 def apply():
     from frappe.model.document import Document
@@ -346,13 +349,6 @@ def apply():
 
     def process(self):
         self._nextai_process()
-        if hasattr(self, '__user') and self.__user == frappe.session.user\
-                and hasattr(self, '__docname') and self.__docname == self.name\
-                and hasattr(self, '__doctype') and self.__doctype == self.doctype:
-            return
-        self.__user = frappe.session.user
-        self.__docname = self.name
-        self.__doctype = self.doctype
         try:
             update_meta_field_perms_levels_to_meta(self)
             add_select_perm_if_has_permission_to_select_field(self)
@@ -366,13 +362,6 @@ def apply():
     # ----------------------
     def modified_get_meta(*args, **kwargs):
         meta_data = original_get_meta(*args, **kwargs)
-        if hasattr(meta_data, '__user') and meta_data.__user == frappe.session.user\
-                and hasattr(meta_data, '__docname') and meta_data.__docname == meta_data.name\
-                and hasattr(meta_data, '__doctype') and meta_data.__doctype == meta_data.doctype:
-            return meta_data
-        meta_data.__user = frappe.session.user
-        meta_data.__docname = meta_data.name
-        meta_data.__doctype = meta_data.doctype
         try:
             update_meta_field_perms_levels_to_meta(meta_data)
             add_select_perm_if_has_permission_to_select_field(meta_data)
