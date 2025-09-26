@@ -184,4 +184,4 @@ def save_all_permissions(permissions):
 
 @frappe.whitelist()
 def get_managed_doctype_list():
-    return set(frappe.get_all('Doctype Permission', pluck='ref_doctype'))
+    return set(frappe.get_all('DocType Permission', pluck='ref_doctype'))

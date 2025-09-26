@@ -12,6 +12,10 @@ ALL_USER_ROLE = "All"
 SYSTEM_USER_ROLE = "Desk User"
 ADMIN_ROLE = "Administrator"
 
+doctype_exceptions = [
+    ""
+]
+
 
 def evaluate_doctype_permission_conditions(user: str, script: str) -> list[str] | str | None:
     _locals = {"user": user, "conditions": ""}
@@ -204,12 +208,10 @@ class EmptyDoc(BaseDocument):
 
 def set_reset_meta_field_perms(meta):
     if hasattr(meta, '__original_field_perms'):
-        print("resetting meta field perms", meta.name)
         for field_doc in meta.fields:
             if field_doc.fieldname in meta.__original_field_perms:
                 field_doc.permlevel = meta.__original_field_perms[field_doc.fieldname]
     else:
-        print("setting meta field perms", meta.name)
         meta.__original_field_perms = {}
         for field_doc in meta.fields:
             meta.__original_field_perms[field_doc.fieldname] = field_doc.permlevel
@@ -284,7 +286,7 @@ def add_select_perm_if_has_permission_to_select_field(self):
     perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
     applicable_select_permissions = frappe.db.sql(
         """
-            select * from `tabSelect Field Doctype Permission`
+            select * from `tabSelect Field Docype Permission`
             where ref_doctype = %(ref_doctype)s and
             parenttype = 'DocType Permission' and
             parentfield = 'selectable_doctypes'
@@ -321,7 +323,7 @@ def cached_meta_data_for_docs(doctype, docname, user, doc):
     meta = Meta(doctype)
     update_meta_field_perms_levels_to_meta(meta, doc)
 
-    frappe.cache().set_value(cache_key, meta)
+    frappe.cache().set_value(cache_key, meta, expires_in_sec=60 * 60)
     return meta
 
 
