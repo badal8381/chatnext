@@ -14,6 +14,7 @@ ADMIN_ROLE = "Administrator"
 
 doctype_exceptions = [
     "DocPerm",
+    "DocType",
     "Custom DocPerm"
 ]
 
@@ -219,6 +220,9 @@ def set_reset_meta_field_perms(meta):
 
 
 def update_meta_field_perms_levels_to_meta(meta, doc=None):
+    if meta.name in doctype_exceptions:
+        return
+
     set_reset_meta_field_perms(meta)
 
     field_permissions = calculate_field_permissions_for_doc(doc.doctype, doc.name) \
@@ -314,7 +318,9 @@ def add_select_perm_if_has_permission_to_select_field(self):
         self.permissions.append(docperm)
 
 
-def cached_meta_data_for_docs(doctype, docname, user, doc):
+def cached_meta_data_for_docs(doc, user):
+    doctype = doc.doctype
+    docname = doc.name
     cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}"
     cached_value = frappe.cache().get_value(cache_key)
 
@@ -339,9 +345,15 @@ def apply():
     # -----------------------------
     class CustomDocument(Document):
 
+        # TODO: in frappe 16 use frappe.utils.cached_property
         @cached_property
         def meta(self):
-            return cached_meta_data_for_docs(self.doctype, self.name, frappe.session.user, self)
+            if self.doctype in doctype_exceptions:
+                return original_get_meta(self.doctype)
+            try:
+                return cached_meta_data_for_docs(self, frappe.session.user)
+            except:
+                return Meta(self.doctype)
 
     Document.meta = CustomDocument.meta
 
@@ -352,6 +364,8 @@ def apply():
 
     def process(self):
         self._nextai_process()
+        if self.name in doctype_exceptions:
+            return
         try:
             update_meta_field_perms_levels_to_meta(self)
             add_select_perm_if_has_permission_to_select_field(self)
@@ -365,6 +379,8 @@ def apply():
     # ----------------------
     def modified_get_meta(*args, **kwargs):
         meta_data = original_get_meta(*args, **kwargs)
+        if meta_data.name in doctype_exceptions:
+            return meta_data
         try:
             update_meta_field_perms_levels_to_meta(meta_data)
             add_select_perm_if_has_permission_to_select_field(meta_data)
