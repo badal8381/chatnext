@@ -148,6 +148,11 @@ def calculate_field_permissions_for_doc(doctype: str, docname: str):
 # TODO: add settings/config to decide - if there is permission for a role, then it would restrict by default or not (both row level and field level)
 # {field: permission (0: none, 1: read, 2: write) }
 def calculate_field_permissions_for_list(doctype):
+    # if for opened doctype o list do not restrict, (data is restricted already, frontend field view restriction to be added in js)
+    form_dict = frappe.local.form_dict
+    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
+        return {}
+
     user = frappe.session.user
     if not user:
         user = "Guest"
@@ -188,13 +193,6 @@ def calculate_field_permissions_for_list(doctype):
             for field_permission in applicable_field_permissions:
                 field_restricted_dict[field_permission.field] = 0
 
-    # if for opened doctype do not restrict, (data is restricted already, frontend field view restriction to be added in js)
-    form_dict = frappe.local.form_dict
-    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
-        return {
-            **field_permission_dict
-        }
-
     # restrict first then allow for fields of all rows, remaining fields would have full access (or if restricted in any other places)
     return {
         **field_restricted_dict,
@@ -217,6 +215,11 @@ def set_reset_meta_field_perms(meta):
         meta.__original_field_perms = {}
         for field_doc in meta.fields:
             meta.__original_field_perms[field_doc.fieldname] = field_doc.permlevel
+
+    # fall back
+    for field_doc in meta.fields:
+        if field_doc.permlevel > 999:
+            field_doc.permlevel = 0
 
 
 def update_meta_field_perms_levels_to_meta(meta, doc=None):

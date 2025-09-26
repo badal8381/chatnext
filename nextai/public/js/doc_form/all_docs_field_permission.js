@@ -29,6 +29,8 @@ const addCustomFieldPermission = (doctype) => {
                         }
                         if (fieldMap[fieldname].read_only) {
                             frm.set_df_property(fieldname, 'read_only', 1);
+                        } else {
+                            frm.set_df_property(fieldname, 'permlevel', 0);
                         }
                     });
 
