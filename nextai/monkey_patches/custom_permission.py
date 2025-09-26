@@ -13,7 +13,8 @@ SYSTEM_USER_ROLE = "Desk User"
 ADMIN_ROLE = "Administrator"
 
 doctype_exceptions = [
-    ""
+    "DocPerm",
+    "Custom DocPerm"
 ]
 
 
@@ -286,7 +287,7 @@ def add_select_perm_if_has_permission_to_select_field(self):
     perm_doctype = 'Custom DocPerm' if has_custom_perm else 'DocPerm'
     applicable_select_permissions = frappe.db.sql(
         """
-            select * from `tabSelect Field Docype Permission`
+            select * from `tabSelect Field Doctype Permission`
             where ref_doctype = %(ref_doctype)s and
             parenttype = 'DocType Permission' and
             parentfield = 'selectable_doctypes'
