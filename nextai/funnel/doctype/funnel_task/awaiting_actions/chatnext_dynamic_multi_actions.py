@@ -27,6 +27,9 @@ from nextai.funnel.doctype.funnel_task.actions.chatnext_dynamic_multi_actions im
     get_employee_or_user_field,
 )
 from frappe.core.doctype.communication.email import make as create_email
+from nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger import (
+    create_form_prefill_data
+)
 
 
 # This function handles the selection of an action from a ToDo item
@@ -65,10 +68,16 @@ def process_approval_action(todo, user_id, status, outcome=None):
     # Decide which form (if any) to show before committing the outcome
     form_link = None
     generate_form_data = None
+    update_data_on_form_submit=False
+    form_prefill_data=None
     if outcome == "Approved":
         form_link = getattr(approval_log, "form_for_approval", None)
+        if form_link and getattr(approval_log, "update_data_on_approval_form_submit", False):
+            update_data_on_form_submit=True
     elif outcome == "Rejected":
         form_link = getattr(approval_log, "form_for_rejection", None)
+        if form_link and getattr(approval_log, "update_data_on_reject_form_submit", False):
+            update_data_on_form_submit=True
     elif outcome == "Send Back":
         generate_form_data = {
             "components": [
@@ -101,16 +110,23 @@ def process_approval_action(todo, user_id, status, outcome=None):
         get_privous_approver=get_previous_approver(approval_log)
         generate_form_data["components"][0]["data"]["values"] = get_privous_approver
     if form_link or generate_form_data:
+        funnel_task = frappe.get_doc("Funnel Task", todo.custom_funnel_task)        
         if form_link:
             form_data = frappe.get_value(
                 "Microapp Form Widget", form_link, "custom_form_data"
             )
+            funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
+            workflow_variables = json.loads(funnel_workflow.variables)
+            form_prefill_data = create_form_prefill_data(json.loads(form_data), workflow_variables)
         else:
             form_data = json.dumps(generate_form_data)
 
         new_session_id = trigger_form_conversation(
             form_data,
             user_id,
+            form_prefill_data=form_prefill_data,
+            enable_data_update_on_submit=update_data_on_form_submit,
+            workflow_id=funnel_task.workflow,
             on_submit={
                 "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
                 "payload": {
@@ -119,6 +135,7 @@ def process_approval_action(todo, user_id, status, outcome=None):
                     "todo_status": status,  # keep ToDo status for later
                     "approval_log_name": approval_log.name,
                     "user_id": user_id,
+                    "workflow_id": funnel_task.workflow,
                 },
             },
         )
@@ -134,8 +151,6 @@ def process_approval_action(todo, user_id, status, outcome=None):
 
 
 # --- on_doc_action_form_submitted: selected_option now equals the outcome; use todo_status too
-
-
 def on_doc_action_form_submitted(
     submission,
     doc_action_name,
@@ -144,6 +159,7 @@ def on_doc_action_form_submitted(
     user_id,
     session_id=None,
     todo_status=None,  # new
+    workflow_id=None,
 ):
     approval_log = frappe.get_doc("Approval Log Entry", approval_log_name)
 
@@ -210,7 +226,7 @@ def on_doc_action_form_submitted(
         form_data=submission_data,
     )
 
-    close_assistant_action(doc_action_name, selected_option, user_id, session_id)
+    close_assistant_action(doc_action_name, selected_option, user_id, session_id,workflow_id=workflow_id)
 
     # selected_option is the outcome now
     process_after_form_submission(
@@ -226,7 +242,7 @@ def on_doc_action_form_submitted(
 
 
 # This function sends a UI action to close the modal after approval/rejection
-def close_assistant_action(doc_action_name, selected_option, user_id, session_id=None):
+def close_assistant_action(doc_action_name, selected_option, user_id, session_id=None,workflow_id=None):
     """Sends UI action to close the modal after approval/rejection."""
     conversation = frappe.get_doc(
         {
@@ -234,6 +250,7 @@ def close_assistant_action(doc_action_name, selected_option, user_id, session_id
             "status": "pending",
             "user": user_id,
             "session": session_id,
+            "workflow":workflow_id,
             "id": str(uuid.uuid4()),
             "author": "Bot",
             "message_type": "UI Action",
@@ -379,6 +396,8 @@ def process_next_approval_stage(tracker):
         before_approval_email_template = next_stage.get(
             "before_approval_email_template"
         )
+        update_data_on_approval_form_submit=next_stage.get("update_data_on_approval_form_submit")
+        update_data_on_reject_form_submit=next_stage.get("update_data_on_reject_form_submit")
         cc_applicable = next_stage.get("cc_applicable")
         cc_based_on = next_stage.get("cc_based_on")
         cc_role = next_stage.get("cc_role")
@@ -410,6 +429,8 @@ def process_next_approval_stage(tracker):
                     "rejection_email_template": rejection_email_template,
                     "rejection_email_recipient": rejection_email_recipient,
                     "form_for_approval": form_for_approval,
+                    "update_data_on_approval_form_submit":update_data_on_approval_form_submit,
+                    "update_data_on_reject_form_submit":update_data_on_reject_form_submit,
                     "form_for_rejection": form_for_rejection,
                     "cc_applicable": cc_applicable,
                     "sendback_email_template": sendback_email_template,
@@ -493,6 +514,8 @@ def process_next_approval_stage(tracker):
                     "allow_revoke": allow_revoke,
                     "allow_sendback": allow_sendback,
                     "form_for_approval": form_for_approval,
+                    "update_data_on_approval_form_submit":update_data_on_approval_form_submit,
+                    "update_data_on_reject_form_submit":update_data_on_reject_form_submit,
                     "form_for_rejection": form_for_rejection,
                     "todo_category": todo_category,
                 },
@@ -688,7 +711,7 @@ def send_custom_post_action_email(tracker, approval_log, recipients, action_stat
 
 
 # This function triggers a conversation for form submission
-def trigger_form_conversation(formio_data, user_id, on_submit):
+def trigger_form_conversation(formio_data, user_id, on_submit=None, form_prefill_data=None,enable_data_update_on_submit=None,workflow_id=None):
     session_id = str(uuid.uuid4())  # Always new session for each action
     conversation = frappe.get_doc(
         {
@@ -696,6 +719,7 @@ def trigger_form_conversation(formio_data, user_id, on_submit):
             "status": "pending",
             "user": user_id,
             "session": session_id,
+            "workflow":workflow_id,
             "id": str(uuid.uuid4()),
             "author": "Bot",
             "message_type": "Form",
@@ -703,6 +727,8 @@ def trigger_form_conversation(formio_data, user_id, on_submit):
                 {
                     "form": json.loads(formio_data) if formio_data else {},
                     "on_submit": on_submit,
+                    "prefill_data": form_prefill_data,
+                    "enable_data_update_on_submit":enable_data_update_on_submit
                 },
                 indent=2,
                 default=str,
