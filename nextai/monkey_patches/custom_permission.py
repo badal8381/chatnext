@@ -227,6 +227,9 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
         return
 
     set_reset_meta_field_perms(meta)
+    user = frappe.session.user
+    if user == "Administrator":
+        return
 
     field_permissions = calculate_field_permissions_for_doc(doc.doctype, doc.name) \
         if doc else calculate_field_permissions_for_list(meta.name)
