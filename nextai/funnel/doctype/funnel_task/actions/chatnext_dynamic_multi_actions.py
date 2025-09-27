@@ -139,6 +139,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
             rejection_email_template = stage.get("rejection_email_template")
             rejection_email_recipient = stage.get("rejection_email_recipient")
             form_for_approval = stage.get("form_for_approval")
+            update_data_on_approval_form_submit=stage.get("update_data_on_approval_form_submit")
+            update_data_on_reject_form_submit=stage.get("update_data_on_reject_form_submit")
             form_for_rejection = stage.get("form_for_rejection")
             approval_timeline_in_days = stage.get("approval_timeline_in_days")
             before_approval_email_template=stage.get("before_approval_email_template")
@@ -172,6 +174,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                         "rejection_email_template": rejection_email_template,
                         "rejection_email_recipient": rejection_email_recipient,
                         "form_for_approval": form_for_approval,
+                        "update_data_on_approval_form_submit":update_data_on_approval_form_submit,
+                        "update_data_on_reject_form_submit":update_data_on_reject_form_submit,
                         "form_for_rejection": form_for_rejection,
                         "todo_category":todo_category,
                         "cc_applicable":cc_applicable,
@@ -204,6 +208,8 @@ def chatnext_dynamic_multi_actions(action_node, variables):
                 "rejection_email_recipient": rejection_email_recipient,
                 "form_for_approval": form_for_approval,
                 "form_for_rejection": form_for_rejection,
+                "update_data_on_approval_form_submit":update_data_on_approval_form_submit,
+                "update_data_on_reject_form_submit":update_data_on_reject_form_submit,
                 "todo_category":todo_category,
                 "approval_timeline_in_days": approval_timeline_in_days,
                 "before_approval_email_template":before_approval_email_template,
