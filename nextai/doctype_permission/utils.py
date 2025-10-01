@@ -54,3 +54,4 @@ def has_permission(doc):
         in_permitted_list = frappe.get_list(doc.doctype, filters={"name": doc.name}, pluck="name")
         if in_permitted_list:
             return True
+    return False

@@ -204,13 +204,17 @@ doc_events = {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "on_update": [
             "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
-            "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.restrict_modification_on_approval_pending"
+            "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.restrict_modification_on_approval_pending",
+            "nextai.doctype_permission.role_assignment.on_doc_change"
         ],
         "after_delete": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "after_cancel": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "on_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "before_update_after_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
-        "on_update_after_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "on_update_after_submit": [
+            "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+            'nextai.doctype_permission.role_assignment.on_doc_change'
+        ]
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"

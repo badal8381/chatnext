@@ -22,27 +22,23 @@ Use this node when you need to:
 
 ## Configuration Fields
 
-### Target Date/Time
-- **Field Type**: DateTime field (required)
-- **Description**: Date and time to wait until
-- **Format**: YYYY-MM-DD HH:MM:SS
+### Target Date
+- **Field Type**: Text field (required)
+- **Key**: `target_date`
+- **Description**: Date string must match YYYY-MM-DD format otherwise it will fail
+- **Format**: YYYY-MM-DD
 - **Supports**: Variables like {{deadline_date}}
 
-### Dynamic Date
-- **Field Type**: Checkbox
-- **Default**: false
-- **Description**: Calculate date dynamically
+### Execute At
+- **Field Type**: Text field (required)
+- **Key**: `execute_at`
+- **Description**: Time to execute on the target date
+- **Format**: HH:MM format or variable
 
-### Date Calculation
-- **Field Type**: Text field
-- **Visible When**: Dynamic Date = true
-- **Description**: Expression to calculate date
-- **Example**: {{today}} + 7 days
-
-### Timezone
-- **Field Type**: Select dropdown
-- **Default**: System timezone
-- **Description**: Timezone for date/time
+### Days
+- **Field Type**: Number field (required)
+- **Key**: `days`
+- **Description**: Number of days to wait (alternative to specific date)
 
 ## Variables Usage
 
