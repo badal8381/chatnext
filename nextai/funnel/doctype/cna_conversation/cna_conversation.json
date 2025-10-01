@@ -7,6 +7,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "show_in_chat_history",
   "status",
   "id",
   "session",
@@ -84,10 +85,17 @@
    "in_standard_filter": 1,
    "label": "Workflow",
    "search_index": 1
+  },
+  {
+   "default": "0",
+   "description": "Controls if the message is visible in the same session\u2019s history for other users.",
+   "fieldname": "show_in_chat_history",
+   "fieldtype": "Check",
+   "label": "Show in Chat History"
   }
  ],
  "links": [],
- "modified": "2025-09-12 13:25:52.904445",
+ "modified": "2025-09-30 21:59:03.860181",
  "modified_by": "Administrator",
  "module": "Funnel",
  "name": "CNA Conversation",
