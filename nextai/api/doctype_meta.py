@@ -23,8 +23,6 @@ def get_fields(
 ):
     if field_keys is None:
         field_keys = minimal_fields_keys
-    if docname and not frappe.db.exists(doctype, docname):
-        return None
     meta = frappe.get_doc(doctype, docname).meta if docname else frappe.get_meta(doctype)
     fields = meta.fields
     if not all_fields:

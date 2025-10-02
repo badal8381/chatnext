@@ -10,7 +10,7 @@ not_allowed_fields = [
 
 # nextai.api.get_doc_fields_list.get_doc_fields_list
 @frappe.whitelist()
-def get_doc_fields_list(doctype, include_breaks=False):
+def get_doc_fields_list(doctype):
     meta_data = frappe.get_meta(doctype)
     fields = meta_data.get("fields")
 
@@ -22,7 +22,7 @@ def get_doc_fields_list(doctype, include_breaks=False):
             field_type = field.get("fieldtype")
             label = field.get("label")
 
-            if include_breaks or field_type not in not_allowed_fields:
+            if field_type not in not_allowed_fields:
                 all_fields.append(
                     {"label": label, "value": field_name, "type": field_type}
                 )

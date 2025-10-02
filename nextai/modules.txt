@@ -4,4 +4,3 @@ Funnel
 Password Manager
 Form Builder
 Personal Whatsapp Integration
-DocType Permission
