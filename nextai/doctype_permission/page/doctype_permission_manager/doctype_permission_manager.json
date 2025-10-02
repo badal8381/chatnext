@@ -1,0 +1,23 @@
+{
+ "content": null,
+ "creation": "2025-08-22 01:32:27.395712",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2025-08-26 17:26:30.640455",
+ "modified_by": "Administrator",
+ "module": "DocType Permission",
+ "name": "doctype-permission-manager",
+ "owner": "Administrator",
+ "page_name": "doctype-permission-manager",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 1,
+ "title": "Doctype Permission Manager"
+}

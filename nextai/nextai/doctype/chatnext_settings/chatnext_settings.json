@@ -31,7 +31,10 @@
   "column_break_uekr",
   "auto_clear_incomplete_funnel_task",
   "number_of_days_to_keep_pending__awaiting_task",
-  "keep_tasks_used_in_todo"
+  "keep_tasks_used_in_todo",
+  "others_tab",
+  "ignore_user_perm_for_employee_docs",
+  "ignore_user_perm_for_company_docs"
  ],
  "fields": [
   {
@@ -183,12 +186,29 @@
    "label": "Funnel User",
    "options": "User",
    "reqd": 1
+  },
+  {
+   "fieldname": "others_tab",
+   "fieldtype": "Tab Break",
+   "label": "Others"
+  },
+  {
+   "default": "0",
+   "fieldname": "ignore_user_perm_for_employee_docs",
+   "fieldtype": "Check",
+   "label": "Ignore User Perm for Employee Docs"
+  },
+  {
+   "default": "0",
+   "fieldname": "ignore_user_perm_for_company_docs",
+   "fieldtype": "Check",
+   "label": "Ignore User Perm for Company Docs"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-08-11 12:18:30.824392",
+ "modified": "2025-09-10 14:32:24.556743",
  "modified_by": "Administrator",
  "module": "Nextai",
  "name": "ChatNext Settings",

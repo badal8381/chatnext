@@ -1,4 +1,3 @@
-
 import frappe
 from frappe.core.page.permission_manager.permission_manager import get_permissions
 from frappe.permissions import setup_custom_perms
