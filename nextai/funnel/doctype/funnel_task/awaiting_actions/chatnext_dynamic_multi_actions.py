@@ -744,6 +744,7 @@ def revoke_event(doctype, docname, data):
         if not doctype or not docname:
             return {"ok": False, "error": "missing_doctype_or_docname"}
 
+        # Parse incoming data (string or dict)
         if isinstance(data, str):
             try:
                 data = frappe.parse_json(data)
@@ -752,6 +753,7 @@ def revoke_event(doctype, docname, data):
         if not isinstance(data, dict):
             return {"ok": False, "error": "invalid_data_payload"}
 
+        # Resolve ToDo reference
         todo_name = data.get("name") or data.get("todo") or data.get("todo_name")
         if not todo_name:
             return {"ok": False, "error": "missing_todo_reference"}
@@ -759,9 +761,11 @@ def revoke_event(doctype, docname, data):
         if not frappe.db.exists("ToDo", todo_name):
             return {"ok": False, "error": "todo_not_found", "todo": todo_name}
 
+        # Cancel the ToDo
         todo_doc = frappe.get_doc("ToDo", todo_name)
-        todo_doc.db_set("status", "Cancelled")
+        todo_doc.db_set("status", "Cancelled", update_modified=False)
 
+        # Update Approval Log Entry (Rejected)
         log_name = frappe.db.get_value(
             "Approval Log Entry",
             {"todo_reference": todo_doc.name},
@@ -774,14 +778,41 @@ def revoke_event(doctype, docname, data):
                 "todo": todo_doc.name,
             }
 
-        frappe.db.set_value("Approval Log Entry", log_name, "status", "Rejected")
+        frappe.db.set_value(
+            "Approval Log Entry", log_name, "status", "Rejected", update_modified=False
+        )
 
+        # Update Approval Tracker (Revoked)
         tracker_name = frappe.db.get_value("Approval Log Entry", log_name, "parent")
         if not tracker_name or not frappe.db.exists("Approval Tracker", tracker_name):
             return {"ok": False, "error": "tracker_not_found", "log": log_name}
 
-        frappe.db.set_value("Approval Tracker", tracker_name, "status", "Revoked")
+        frappe.db.set_value(
+            "Approval Tracker", tracker_name, "status", "Revoked", update_modified=False
+        )
 
+        # --- Helpers ---------------------------------------------------------
+        def _has_field(meta, fieldname: str) -> bool:
+            try:
+                if hasattr(meta, "has_field"):
+                    return bool(meta.has_field(fieldname))
+            except Exception:
+                pass
+            try:
+                return bool(meta.get_field(fieldname))
+            except Exception:
+                return False
+
+        def _set_cancel_fields(meta, dt: str, dn: str):
+            """Set status/custom_status to 'Cancelled' if fields exist (no modified bump)."""
+            updates = {}
+            for f in ("status", "custom_status"):
+                if _has_field(meta, f):
+                    updates[f] = "Cancelled"
+            if updates:
+                frappe.db.set_value(dt, dn, updates, update_modified=False)
+
+        # --- Target document action -----------------------------------------
         if not frappe.db.exists(doctype, docname):
             target_action = "not_found"
         else:
@@ -789,23 +820,34 @@ def revoke_event(doctype, docname, data):
             target_doc = frappe.get_doc(doctype, docname)
             target_action = "noop"
 
-            if getattr(target_meta, "is_submittable", 0) and target_doc.docstatus == 1:
+            is_submittable = int(getattr(target_meta, "is_submittable", 0)) == 1
+
+            # Case 1: Submitted docs -> cancel
+            if is_submittable and target_doc.docstatus == 1:
                 target_doc.flags.ignore_permissions = True
                 target_doc.cancel()
+                _set_cancel_fields(target_meta, doctype, docname)
                 target_action = "cancelled"
 
-            elif not getattr(target_meta, "is_submittable", 0):
+            # Case 2: Non-submittable -> set fields then delete
+            elif not is_submittable:
+                _set_cancel_fields(target_meta, doctype, docname)
                 frappe.delete_doc(doctype, docname, ignore_permissions=True, force=1)
                 target_action = "deleted"
 
             else:
+                # Submittable but already cancelled
                 if target_doc.docstatus == 2:
+                    _set_cancel_fields(target_meta, doctype, docname)
                     target_action = "already_cancelled"
+
+                # Submittable draft -> force cancel by setting docstatus=2
                 elif target_doc.docstatus == 0:
-                    frappe.db.set_value(doctype, docname, "docstatus", 2, update_modified=False)
-                    if "status" in target_doc.meta.get_valid_fields():
-                        frappe.db.set_value(doctype, docname, "status", "Cancelled", update_modified=False)
-                    frappe.db.commit()
+                    frappe.db.set_value(
+                        doctype, docname, "docstatus", 2, update_modified=False
+                    )
+                    _set_cancel_fields(target_meta, doctype, docname)
+                    frappe.db.commit()  # ensure consistency if called in a larger flow
                     target_doc.reload()
                     target_action = "force_cancelled_draft"
 
