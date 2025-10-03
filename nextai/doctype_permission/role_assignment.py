@@ -27,13 +27,20 @@ def on_doc_change(doc, event):
     expected_user_roles = {}
     for role_assignment_rule in applicable_assignment_rules:
         py_script = role_assignment_rule.script
-        _locals = {"doc": doc, "user_id": None}
+        _locals = {"doc": doc, "user_id": None, "user_ids": []}
         safe_exec(py_script, None, _locals)
         if _locals["user_id"]:
             user_id = _locals['user_id']
             if user_id not in expected_user_roles:
                 expected_user_roles[user_id] = []
             expected_user_roles[user_id].append(role_assignment_rule.role)
+        if _locals["user_ids"]:
+            user_ids = _locals['user_ids']
+            if isinstance(user_ids, list):
+                for user_id in user_ids:
+                    if user_id not in expected_user_roles:
+                        expected_user_roles[user_id] = []
+                    expected_user_roles[user_id].append(role_assignment_rule.role)
 
     for user_id in expected_user_roles:
         user_roles = set(frappe.get_roles(user_id))

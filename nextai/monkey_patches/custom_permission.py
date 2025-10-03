@@ -409,10 +409,10 @@ def apply():
         # not using `@cached_property` to handle meta creation before name is set, implemented custom cache in stead
         @property
         def meta(self):
-            if self.name and hasattr(self, "__cached_nextai_meta_data") and getattr(self, "__cached_nextai_meta_data"):
-                return getattr(self, "__cached_nextai_meta_data")
-            if self.name and hasattr(self, "__noname_cached_nextai_meta_data") and getattr(self, "__noname_cached_nextai_meta_data"):
-                return getattr(self, "__noname_cached_nextai_meta_data")
+            # if self.name and hasattr(self, "__cached_nextai_meta_data") and getattr(self, "__cached_nextai_meta_data"):
+            #     return getattr(self, "__cached_nextai_meta_data")
+            # if self.name and hasattr(self, "__noname_cached_nextai_meta_data") and getattr(self, "__noname_cached_nextai_meta_data"):
+            #     return getattr(self, "__noname_cached_nextai_meta_data")
             meta_data = None
             if can_apply():
                 try:
@@ -422,10 +422,10 @@ def apply():
             else:
                 meta_data = original_get_meta(self.doctype)
 
-            if self.name:
-                setattr(self, "__cached_nextai_meta_data", meta_data)
-            else:
-                setattr(self, "__noname_cached_nextai_meta_data", meta_data)
+            # if self.name:
+            #     setattr(self, "__cached_nextai_meta_data", meta_data)
+            # else:
+            #     setattr(self, "__noname_cached_nextai_meta_data", meta_data)
             return meta_data
 
     Document.meta = CustomDocument.meta
