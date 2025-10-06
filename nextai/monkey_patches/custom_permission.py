@@ -434,7 +434,7 @@ def apply():
                 except:
                     meta_data = Meta(self.doctype)
             else:
-                meta_data = original_get_meta(self.doctype)
+                meta_data = frappe.model.meta.get_meta(self.doctype)
 
             setattr(meta_data, meta_cache_key_attr_key, static_cache_key)
             setattr(self, static_cache_key, meta_data)

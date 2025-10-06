@@ -27,6 +27,11 @@ def get_fields(
         return None
     meta = frappe.get_doc(doctype, docname).meta if docname else frappe.get_meta(doctype)
     fields = meta.fields
+    table_fields = [f for f in fields if f.fieldtype.startswith("Table")]
+    table_fields = [f for f in table_fields if f.permlevel > 1000]
+    for f in table_fields:
+        if f.permlevel < 1002:
+            f.read_only = True
     if not all_fields:
         permitted_fields = meta.get_permitted_fieldnames()
         fields = [f for f in fields if f.fieldname in permitted_fields or f.fieldtype.endswith("Break")]
@@ -44,4 +49,4 @@ def get_fields(
                     f.read_only = True
         if not detailed:
             fields = [pick_fields(f.as_dict(), field_keys) for f in fields]
-    return fields
+    return fields + table_fields

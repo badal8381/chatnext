@@ -22,6 +22,7 @@ const addCustomFieldPermission = (doctype) => {
                     Object.keys(frm.fields_dict).forEach(fieldname => {
                         const df = frm.fields_dict[fieldname].df
                         if (df.fieldtype?.endsWith(" Break")) return;
+                        // if (df.fieldtype?.indexOf("Table") > -1) return;
                         if (!fieldMap[fieldname]) {
                             frm.set_df_property(fieldname, 'hidden', 1);
                             frm.set_df_property(fieldname, 'reqd', 0);
