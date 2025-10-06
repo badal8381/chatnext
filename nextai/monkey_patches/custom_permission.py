@@ -10,6 +10,7 @@ GUEST_ROLE = "Guest"
 ALL_USER_ROLE = "All"
 SYSTEM_USER_ROLE = "Desk User"
 ADMIN_ROLE = "Administrator"
+meta_cache_key_attr_key = "__last_nextai_cache_key"
 
 
 def can_apply():
@@ -378,6 +379,9 @@ def add_select_perm_if_has_permission_to_select_field(self):
 def cached_meta_data_for_docs(doc, user):
     doctype = doc.doctype
     docname = doc.name
+    if doctype not in get_permission_managed_doctypes():
+        return original_get_meta(doctype)
+
     cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}"
     cached_value = frappe.cache().get_value(cache_key, expires=True)
 
@@ -387,10 +391,18 @@ def cached_meta_data_for_docs(doc, user):
     meta = original_get_meta(doctype)
 
     update_meta_field_perms_levels_to_meta(meta, doc)
-    if doctype not in get_permission_managed_doctypes():
-        return meta
 
     frappe.cache().set_value(cache_key, meta, expires_in_sec=60 * 60)
+    return meta
+
+
+def modify_meta_for_list_for_user(meta, user):
+    static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__list__{meta.name}__{user}"
+    if hasattr(meta, meta_cache_key_attr_key) and getattr(meta, meta_cache_key_attr_key) == static_cache_key:
+        return meta
+    update_meta_field_perms_levels_to_meta(meta)
+    add_select_perm_if_has_permission_to_select_field(meta)
+    setattr(meta, meta_cache_key_attr_key, static_cache_key)
     return meta
 
 
@@ -409,12 +421,14 @@ def apply():
         # not using `@cached_property` to handle meta creation before name is set, implemented custom cache in stead
         @property
         def meta(self):
-            # if self.name and hasattr(self, "__cached_nextai_meta_data") and getattr(self, "__cached_nextai_meta_data"):
-            #     return getattr(self, "__cached_nextai_meta_data")
-            # if self.name and hasattr(self, "__noname_cached_nextai_meta_data") and getattr(self, "__noname_cached_nextai_meta_data"):
-            #     return getattr(self, "__noname_cached_nextai_meta_data")
+            static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__{self.doctype}__{self.name}__{frappe.session.user}"
+            if self.name and hasattr(self, static_cache_key) and getattr(self, static_cache_key):
+                meta_data = getattr(self, static_cache_key)
+                if hasattr(meta_data, meta_cache_key_attr_key) and getattr(meta_data, meta_cache_key_attr_key) == static_cache_key:
+                    return meta_data
+
             meta_data = None
-            if can_apply():
+            if can_apply() and self.doctype in get_permission_managed_doctypes():
                 try:
                     meta_data = cached_meta_data_for_docs(self, frappe.session.user)
                 except:
@@ -422,10 +436,8 @@ def apply():
             else:
                 meta_data = original_get_meta(self.doctype)
 
-            # if self.name:
-            #     setattr(self, "__cached_nextai_meta_data", meta_data)
-            # else:
-            #     setattr(self, "__noname_cached_nextai_meta_data", meta_data)
+            setattr(meta_data, meta_cache_key_attr_key, static_cache_key)
+            setattr(self, static_cache_key, meta_data)
             return meta_data
 
     Document.meta = CustomDocument.meta
@@ -439,8 +451,7 @@ def apply():
         self._nextai_process()
         if can_apply():
             try:
-                update_meta_field_perms_levels_to_meta(self)
-                add_select_perm_if_has_permission_to_select_field(self)
+                modify_meta_for_list_for_user(self, frappe.session.user)
             except:
                 pass
 
@@ -453,8 +464,7 @@ def apply():
         meta_data = original_get_meta(*args, **kwargs)
         if can_apply():
             try:
-                update_meta_field_perms_levels_to_meta(meta_data)
-                add_select_perm_if_has_permission_to_select_field(meta_data)
+                return modify_meta_for_list_for_user(meta_data, frappe.session.user)
             except:
                 pass
         return meta_data

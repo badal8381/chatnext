@@ -57,7 +57,7 @@ def restrict_modification_on_approval_pending(doc, event):
         if is_for_current_user(todo_action):
             return
 
-    frappe.throw("You cannot update this document")
+    frappe.throw("You cannot update this document at the moment, please wait for the approval to be completed")
 
 
 @frappe.whitelist()
