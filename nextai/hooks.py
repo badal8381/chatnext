@@ -16,7 +16,7 @@ app_include_js = [
     "/assets/nextai/js/scanner/index.js",
     "/assets/nextai/js/send_to_whatsapp.js",
     "/assets/nextai/js/record_screen.js",
-    "/assets/nextai/js/doc_form/all_docs.js",
+    "/assets/nextai/js/doc_form/all_docs_field_permission.js",
     # "/assets/nextai/js/audio_record.js",
     # "https://formio.github.io/formio.js/dist/formio.full.js",
     # "https://formio.github.io/formio.js/app/bootstrap/js/bootstrap.min.js",
@@ -204,13 +204,17 @@ doc_events = {
         "after_insert": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "on_update": [
             "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
-            "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.restrict_modification_on_approval_pending"
+            "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_assistant_multi_actions.restrict_modification_on_approval_pending",
+            "nextai.doctype_permission.role_assignment.on_doc_change"
         ],
         "after_delete": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "after_cancel": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "on_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
         "before_update_after_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
-        "on_update_after_submit": "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+        "on_update_after_submit": [
+            "nextai.funnel.doctype.funnel_task.triggers.on_doctype_events.on_trigger_doc_events",
+            'nextai.doctype_permission.role_assignment.on_doc_change'
+        ]
     },
     "Notification Log": {
         "after_insert": "nextai.nextai.doc_events.notification_log.after_insert"

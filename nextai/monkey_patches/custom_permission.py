@@ -4,13 +4,37 @@ import frappe
 from frappe.model.base_document import BaseDocument
 from frappe.model.meta import Meta
 from frappe.model.meta import get_meta as original_get_meta
-from frappe.utils import cached_property
 from frappe.utils.safe_exec import safe_exec
 
 GUEST_ROLE = "Guest"
 ALL_USER_ROLE = "All"
 SYSTEM_USER_ROLE = "Desk User"
 ADMIN_ROLE = "Administrator"
+
+
+def can_apply():
+    from nextai.util.runtime import get_frappe_runtime_context
+
+    running_context = get_frappe_runtime_context()
+    if running_context in ["api", "scheduler", "job"]:
+        return True
+    return False
+
+
+def get_permission_managed_doctypes():
+    cache = frappe.cache()
+    cache_key = f"nextai_custom_permission_managed_doctypes"
+    cached_value = cache.get_value(cache_key)
+    if cached_value is not None and isinstance(cached_value, list):
+        return cached_value
+    doctypes = frappe.db.sql_list(
+        """
+            select ref_doctype from `tabDocType Permission`
+            where testing = 1 or docstatus = 1
+        """
+    )
+    cache.set_value(cache_key, doctypes)
+    return doctypes
 
 
 def evaluate_doctype_permission_conditions(user: str, script: str) -> list[str] | str | None:
@@ -44,6 +68,12 @@ def get_roles_from_db(user=None):
 
 
 def get_permissions_and_conditions(doctype) -> Tuple[dict, dict]:
+    cache_key = f"custom_permission_and_conditions:{doctype}"
+    cache = frappe.cache()
+    cached_value = cache.get_value(cache_key)
+    if cached_value is not None and isinstance(cached_value, tuple()):
+        return cached_value
+
     permissions_applicable = frappe.db.sql(
         """
             select name from `tabDocType Permission`
@@ -52,7 +82,9 @@ def get_permissions_and_conditions(doctype) -> Tuple[dict, dict]:
         """, {"ref_doctype": doctype}, pluck=True
     )
     if not permissions_applicable:
-        return {}, {}
+        permissions_and_conditions = ({}, {})
+        cache.set_value(cache_key, permissions_and_conditions)
+        return permissions_and_conditions
 
     doctype_field_permissions = frappe.db.sql(
         """
@@ -63,7 +95,9 @@ def get_permissions_and_conditions(doctype) -> Tuple[dict, dict]:
         """, {"doc_permissions": permissions_applicable}, as_dict=1
     )
     if not doctype_field_permissions:
-        return {}, {}
+        permissions_and_conditions = ({}, {})
+        cache.set_value(cache_key, permissions_and_conditions)
+        return permissions_and_conditions
 
     doctype_field_permission_by_role = {}
     for doctype_field_permission in doctype_field_permissions:
@@ -86,12 +120,17 @@ def get_permissions_and_conditions(doctype) -> Tuple[dict, dict]:
             doctype_permission_conditions_by_role[doctype_permission_condition.role] = []
         doctype_permission_conditions_by_role[doctype_permission_condition.role].append(doctype_permission_condition)
 
-    return doctype_field_permission_by_role, doctype_permission_conditions_by_role
+    permissions_and_conditions = (doctype_field_permission_by_role, doctype_permission_conditions_by_role)
+    cache.set_value(cache_key, permissions_and_conditions)
+    return permissions_and_conditions
 
 
 # TODO: add settings/config to decide - if there is permission for a role, then it would restrict by default or not (both row level and field level)
 # {field: permission (0: none, 1: read, 2: write) }
-def calculate_field_permissions_for_doc(doctype: str, docname: str):
+def calculate_field_permissions_for_doc(doc):
+    doctype = doc.doctype
+    docname = doc.name
+
     user = frappe.session.user
     if not user:
         user = "Guest"
@@ -99,7 +138,9 @@ def calculate_field_permissions_for_doc(doctype: str, docname: str):
     doctype_field_permission, doctype_permission_conditions = get_permissions_and_conditions(doctype)
     user_roles = get_roles_from_db()
 
-    field_permission_dict = {}
+    field_permission_dict = {
+        "status": 1
+    }
     for target_role in doctype_field_permission:
         if target_role not in user_roles: continue
         applicable_permission_conditions_for_role = doctype_permission_conditions.get(target_role, [])
@@ -141,16 +182,19 @@ def calculate_field_permissions_for_doc(doctype: str, docname: str):
 
 # TODO: add settings/config to decide - if there is permission for a role, then it would restrict by default or not (both row level and field level)
 # {field: permission (0: none, 1: read, 2: write) }
-def calculate_field_permissions_for_list(doctype):
-    user = frappe.session.user
-    if not user:
-        user = "Guest"
+def calculate_field_permissions_for_list(doctype, user):
+    # if for opened doctype o list do not restrict, (data is restricted already, frontend field view restriction to be added in js)
+    form_dict = frappe.local.form_dict
+    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
+        return {}
 
     doctype_field_permission, doctype_permission_conditions = get_permissions_and_conditions(doctype)
     user_roles = get_roles_from_db()
 
     field_restricted_dict = {}
-    field_permission_dict = {}
+    field_permission_dict = {
+        "status": 1,
+    }
     for target_role in doctype_field_permission:
         applicable_permission_conditions_for_role = doctype_permission_conditions.get(target_role, [])
 
@@ -182,18 +226,27 @@ def calculate_field_permissions_for_list(doctype):
             for field_permission in applicable_field_permissions:
                 field_restricted_dict[field_permission.field] = 0
 
-    # if for opened doctype do not restrict, (data is restricted already, frontend field view restriction to be added in js)
-    form_dict = frappe.local.form_dict
-    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
-        return {
-            **field_permission_dict
-        }
-
     # restrict first then allow for fields of all rows, remaining fields would have full access (or if restricted in any other places)
     return {
         **field_restricted_dict,
         **field_permission_dict
     }
+
+
+def get_cached_calculated_field_permissions_for_list(doctype):
+    user = frappe.session.user
+    if not user:
+        user = "Guest"
+
+    cache_key = f"custom_field_permissions_for_list:{doctype}:{user}"
+    cached_value = frappe.cache().get_value(cache_key, expires=True)
+
+    if cached_value:
+        return cached_value
+
+    field_permissions = calculate_field_permissions_for_list(doctype, user)
+    frappe.cache().set_value(cache_key, field_permissions, expires_in_sec=60 * 60)
+    return field_permissions
 
 
 class EmptyDoc(BaseDocument):
@@ -202,15 +255,33 @@ class EmptyDoc(BaseDocument):
         super().__init__(d)
 
 
-def update_meta_field_perms_levels_to_meta(meta, doc=None):
-    field_permissions = calculate_field_permissions_for_doc(doc.doctype, doc.name) \
-        if doc else calculate_field_permissions_for_list(meta.name)
+def set_reset_meta_field_perms(meta):
+    if hasattr(meta, '__original_field_perms'):
+        for field_doc in meta.fields:
+            if field_doc.fieldname in meta.__original_field_perms:
+                field_doc.permlevel = meta.__original_field_perms[field_doc.fieldname]
+    else:
+        meta.__original_field_perms = {}
+        for field_doc in meta.fields:
+            meta.__original_field_perms[field_doc.fieldname] = field_doc.permlevel
 
-    # set / reset default permlevel
+    # fall back
     for field_doc in meta.fields:
-        if not hasattr(field_doc, '__real_permlevel'):
-            field_doc.__real_permlevel = field_doc.permlevel
-        field_doc.permlevel = field_doc.__real_permlevel
+        if field_doc.permlevel > 999:
+            field_doc.permlevel = 0
+
+
+def update_meta_field_perms_levels_to_meta(meta, doc=None):
+    set_reset_meta_field_perms(meta)
+    if meta.name not in get_permission_managed_doctypes():
+        return
+
+    user = frappe.session.user
+    if user == "Administrator":
+        return
+
+    field_permissions = calculate_field_permissions_for_doc(doc) \
+        if doc else get_cached_calculated_field_permissions_for_list(meta.name)
 
     if not field_permissions:
         # remove if default field permissions is implemented
@@ -220,9 +291,6 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
     for field_doc in meta.fields:
         if field_doc.fieldname in field_permissions:
             field_doc.permlevel = field_permissions[field_doc.fieldname] + 1000
-        else:
-            # TODO: implement default field permissions if set
-            pass
 
     # add permission level
     has_custom_perm = False
@@ -236,7 +304,7 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
     has_write_custom_perm = False
 
     for perm in meta.permissions:
-        if perm.doctype == perm_doctype:
+        if perm.doctype == perm_doctype and perm.role == 'All':
             if perm.permlevel == 1001:
                 has_read_custom_perm = True
             elif perm.permlevel == 1002:
@@ -268,6 +336,8 @@ def update_meta_field_perms_levels_to_meta(meta, doc=None):
 
 
 def add_select_perm_if_has_permission_to_select_field(self):
+    if self.name not in get_permission_managed_doctypes():
+        return
     # find all write permitted fields to link fields with current doctype in options
     has_custom_perm = False
     for perm in self.permissions:
@@ -305,6 +375,25 @@ def add_select_perm_if_has_permission_to_select_field(self):
         self.permissions.append(docperm)
 
 
+def cached_meta_data_for_docs(doc, user):
+    doctype = doc.doctype
+    docname = doc.name
+    cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}"
+    cached_value = frappe.cache().get_value(cache_key, expires=True)
+
+    if cached_value:
+        return cached_value
+
+    meta = original_get_meta(doctype)
+
+    update_meta_field_perms_levels_to_meta(meta, doc)
+    if doctype not in get_permission_managed_doctypes():
+        return meta
+
+    frappe.cache().set_value(cache_key, meta, expires_in_sec=60 * 60)
+    return meta
+
+
 def apply():
     from frappe.model.document import Document
 
@@ -315,12 +404,29 @@ def apply():
     #    document meta override
     # -----------------------------
     class CustomDocument(Document):
+        __cached_meta_data = None
 
-        @cached_property
+        # not using `@cached_property` to handle meta creation before name is set, implemented custom cache in stead
+        @property
         def meta(self):
-            meta = Meta(self.doctype)
-            update_meta_field_perms_levels_to_meta(meta, self)
-            return meta
+            if self.name and hasattr(self, "__cached_nextai_meta_data") and getattr(self, "__cached_nextai_meta_data"):
+                return getattr(self, "__cached_nextai_meta_data")
+            if self.name and hasattr(self, "__noname_cached_nextai_meta_data") and getattr(self, "__noname_cached_nextai_meta_data"):
+                return getattr(self, "__noname_cached_nextai_meta_data")
+            meta_data = None
+            if can_apply():
+                try:
+                    meta_data = cached_meta_data_for_docs(self, frappe.session.user)
+                except:
+                    meta_data = Meta(self.doctype)
+            else:
+                meta_data = original_get_meta(self.doctype)
+
+            if self.name:
+                setattr(self, "__cached_nextai_meta_data", meta_data)
+            else:
+                setattr(self, "__noname_cached_nextai_meta_data", meta_data)
+            return meta_data
 
     Document.meta = CustomDocument.meta
 
@@ -331,11 +437,12 @@ def apply():
 
     def process(self):
         self._nextai_process()
-        try:
-            update_meta_field_perms_levels_to_meta(self)
-            add_select_perm_if_has_permission_to_select_field(self)
-        except:
-            pass
+        if can_apply():
+            try:
+                update_meta_field_perms_levels_to_meta(self)
+                add_select_perm_if_has_permission_to_select_field(self)
+            except:
+                pass
 
     Meta.process = process
 
@@ -344,11 +451,12 @@ def apply():
     # ----------------------
     def modified_get_meta(*args, **kwargs):
         meta_data = original_get_meta(*args, **kwargs)
-        try:
-            update_meta_field_perms_levels_to_meta(meta_data)
-            add_select_perm_if_has_permission_to_select_field(meta_data)
-        except:
-            pass
+        if can_apply():
+            try:
+                update_meta_field_perms_levels_to_meta(meta_data)
+                add_select_perm_if_has_permission_to_select_field(meta_data)
+            except:
+                pass
         return meta_data
 
     frappe.model.meta.get_meta = modified_get_meta

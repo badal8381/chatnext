@@ -74,7 +74,8 @@ def save_doctype_permission(doctype, role, permissions):
     field_permissions = permissions.get('field_permissions', {})
     doctype_permission = permissions.get('doctype_permission')
     owner_permissions = permissions.get('owner_permissions')
-    row_level_permission = permissions.get('row_level_permission')
+    row_level_permissions = permissions.get('row_level_permissions')
+    auto_assignment_query = permissions.get('auto_assignment_query')
 
     doctype_permission = to_permission_dict(doctype_permission)
     owner_permissions = to_permission_dict(owner_permissions)
@@ -104,12 +105,22 @@ def save_doctype_permission(doctype, role, permissions):
         )
 
     permission_doc.conditions = [cond for cond in permission_doc.conditions if cond.role != role]
-    if row_level_permission:
+    if row_level_permissions:
+        for row_level_permission in row_level_permissions:
+            permission_doc.append(
+                'conditions', {
+                    'role': role,
+                    'perm_level': row_level_permission.get('permission_type', ''),
+                    'script': row_level_permission.get('permission_query', ''),
+                }
+            )
+
+    permission_doc.role_assignment_rules = [cond for cond in permission_doc.role_assignment_rules if cond.role != role]
+    if auto_assignment_query and isinstance(auto_assignment_query, str):
         permission_doc.append(
-            'conditions', {
+            'role_assignment_rules', {
                 'role': role,
-                'perm_level': row_level_permission.get('permission_type', ''),
-                'script': row_level_permission.get('permission_query', ''),
+                'script': auto_assignment_query,
             }
         )
 
@@ -143,6 +154,8 @@ def get_doctype_permission(doctype, role):
             "field_permissions": {},
             "doctype_permission": doctype_permission,
             "owner_permissions": owner_permissions,
+            "row_level_permissions": [],
+            "auto_assignment_query": None,
         }
 
     permission_doc = frappe.get_doc(permission_doc_type, permission_doc_name)
@@ -155,19 +168,25 @@ def get_doctype_permission(doctype, role):
                 'write': perm.write,
             }
 
-    row_level_permission = None
-    condition_for_this_role = [cond for cond in permission_doc.conditions if cond.role == role]
-    if condition_for_this_role:
-        row_level_permission = {
-            'permission_type': condition_for_this_role[0].perm_level,
-            'permission_query': condition_for_this_role[0].script,
-        }
+    conditions_for_this_role = [cond for cond in permission_doc.conditions if cond.role == role]
+    conditions_for_this_role = [
+        {
+            'permission_type': row_level_permission.get('perm_level', ''),
+            'permission_query': row_level_permission.get('script', ''),
+        } for row_level_permission in conditions_for_this_role
+    ]
+
+    auto_assignment_query = None
+    role_assignment_rules = [cond for cond in permission_doc.role_assignment_rules if cond.role == role]
+    if role_assignment_rules:
+        auto_assignment_query = role_assignment_rules[0].script
 
     return {
         "field_permissions": field_permissions,
         "doctype_permission": doctype_permission,
         "owner_permissions": owner_permissions,
-        "row_level_permission": row_level_permission,
+        "row_level_permissions": conditions_for_this_role,
+        'auto_assignment_query': auto_assignment_query
     }
 
 
@@ -180,3 +199,8 @@ def save_all_permissions(permissions):
             save_doctype_permission(doctype, role, permission_data)
 
     return True
+
+
+@frappe.whitelist()
+def get_managed_doctype_list():
+    return set(frappe.get_all('DocType Permission', pluck='ref_doctype'))
