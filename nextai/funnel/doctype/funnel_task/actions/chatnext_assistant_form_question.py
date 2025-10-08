@@ -35,6 +35,7 @@ def create_form_conversation(
     action_data, variables, user_id: str, session: str,
     on_submit=None, workflow_id: str = None, prefill_data=None,
     formio_data=None, enable_data_update_on_submit: bool = None,
+    show_in_chat_history: bool = False,
 ):
     formio_data = formio_data or get_form_json(action_data, variables)
     if isinstance(formio_data, str):
@@ -60,6 +61,7 @@ def create_form_conversation(
             "author": "Bot",
             "message_type": "Form",
             "workflow": workflow_id,
+            "show_in_chat_history": show_in_chat_history,
             "message": json.dumps(
                 {
                     "form": formio_data,
@@ -85,9 +87,11 @@ def chatnext_assistant_form_question(action_node, variables):
     formio_data = get_form_json(action_data, variables)
     prefill_data = create_form_prefill_data(formio_data, variables)
     enable_data_update_on_submit = action_data.get('enableDataUpdateOnSubmit')
+    show_in_chat_history = action_data.get("show_in_chat_history")
     create_form_conversation(
         action_data, variables, user_id, session, formio_data=formio_data, workflow_id=workflow_id,
-        enable_data_update_on_submit=enable_data_update_on_submit, prefill_data=prefill_data
+        enable_data_update_on_submit=enable_data_update_on_submit, prefill_data=prefill_data,
+        show_in_chat_history=show_in_chat_history
     )
 
     task_name = variables["task_name"]

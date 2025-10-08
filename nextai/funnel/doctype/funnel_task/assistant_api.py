@@ -9,9 +9,17 @@ from nextai.funnel.doctype.funnel_task.utils.executable_trigger_nodes import (
 @frappe.whitelist(allow_guest=True)
 def get_assistant_messages(session_id):
     user_id = frappe.session.user
+    filters = [
+        ["session", "=", session_id],
+    ]
+    or_filters = [
+        ["user", "=", user_id],
+        ["show_in_chat_history", "=", 1]
+    ]
     return frappe.get_all(
         "CNA Conversation",
-        filters={"session": session_id, "user": user_id},
+        filters=filters,
+        or_filters=or_filters,
         fields=[
             "name",
             "creation",
