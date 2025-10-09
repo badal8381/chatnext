@@ -110,13 +110,15 @@ def process_approval_action(todo, user_id, status, outcome=None):
         get_privous_approver=get_previous_approver(approval_log)
         generate_form_data["components"][0]["data"]["values"] = get_privous_approver
     if form_link or generate_form_data:
-        funnel_task = frappe.get_doc("Funnel Task", todo.custom_funnel_task)        
+        funnel_task = frappe.get_doc("Funnel Task", todo.custom_funnel_task)
+        privous_session_id = None        
         if form_link:
             form_data = frappe.get_value(
                 "Microapp Form Widget", form_link, "custom_form_data"
             )
             funnel_workflow = frappe.get_doc("Funnel Workflow", funnel_task.workflow)
             workflow_variables = json.loads(funnel_workflow.variables)
+            privous_session_id=workflow_variables.get("session_id")
             form_prefill_data = create_form_prefill_data(json.loads(form_data), workflow_variables)
         else:
             form_data = json.dumps(generate_form_data)
@@ -127,6 +129,7 @@ def process_approval_action(todo, user_id, status, outcome=None):
             form_prefill_data=form_prefill_data,
             enable_data_update_on_submit=update_data_on_form_submit,
             workflow_id=funnel_task.workflow,
+            session_id=privous_session_id,
             on_submit={
                 "method": "nextai.funnel.doctype.funnel_task.awaiting_actions.chatnext_dynamic_multi_actions.on_doc_action_form_submitted",
                 "payload": {
@@ -711,8 +714,11 @@ def send_custom_post_action_email(tracker, approval_log, recipients, action_stat
 
 
 # This function triggers a conversation for form submission
-def trigger_form_conversation(formio_data, user_id, on_submit=None, form_prefill_data=None,enable_data_update_on_submit=None,workflow_id=None):
-    session_id = str(uuid.uuid4())  # Always new session for each action
+def trigger_form_conversation(formio_data, user_id, on_submit=None, form_prefill_data=None,enable_data_update_on_submit=None,workflow_id=None, session_id=None):
+    session_id = session_id or str(uuid.uuid4())
+    exist=frappe.db.exists("CNA Conversation", {"session":session_id,"user":user_id,"message_type":"Form","status":"pending"})
+    if exist:
+        return session_id
     conversation = frappe.get_doc(
         {
             "doctype": "CNA Conversation",
