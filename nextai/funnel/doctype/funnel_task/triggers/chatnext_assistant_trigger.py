@@ -216,7 +216,7 @@ def update_with_data_from_form_submission(form_json, submission, workflow_id):
             target_doc.save(ignore_permissions=True)
 
 
-# on_form_submit
+# on_form_submit, on_submit
 # nextai.funnel.doctype.funnel_task.triggers.chatnext_assistant_trigger.submit_form
 @frappe.whitelist(allow_guest=True)
 def submit_form(message_id, data):
@@ -256,6 +256,13 @@ def submit_form(message_id, data):
 
     form_conversation.status = "submitted"
     prev_message = json.loads(form_conversation.message)
+
+    on_submit_data = prev_message.get('on_submit')
+    submission_payload = on_submit_data.get('payload', {}) if on_submit_data else {}
+
+    if submission_payload.get('show_in_chat_history'):
+        form_conversation.show_in_chat_history = True
+
     form_conversation.message = json.dumps(
         {
             **prev_message,
@@ -274,10 +281,8 @@ def submit_form(message_id, data):
     if prev_message.get("enable_data_update_on_submit"):
         update_with_data_from_form_submission(form_json, data, form_conversation.workflow)
 
-    on_submit_data = prev_message['on_submit']
     if on_submit_data:
         submission_method = on_submit_data['method']
-        submission_payload = on_submit_data.get('payload', {})
         frappe.call(
             submission_method, **{
                 **submission_payload,

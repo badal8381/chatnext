@@ -155,6 +155,11 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
     workflow_variables = json.loads(funnel_workflow.variables)
     session_id = workflow_variables.get("session_id")
 
+    if session_id:
+        exist = frappe.db.exists("CNA Conversation", {"session": session_id, "user": user_id, "message_type": "Form", "status": "pending"})
+        if exist:
+            return {"session": session_id}
+
     if todo_doc.custom_open_chatnext_assistant_on_action:
         session_id = session_id or str(uuid.uuid4())
         target_node_id = funnel_task.target_node_id
@@ -187,8 +192,10 @@ def select_event_from_options(selected_option, data, variables=None, doctype=Non
                         'doc_action_name': doc_action_name,
                         'selected_option': selected_option,
                         'submission_variable': submission_variable,
+                        "show_in_chat_history": True if container_data.get('show_in_chat_history') else False
                     }
                 },
+                # show_in_chat_history=True if container_data.get('show_in_chat_history') else False,
                 workflow_id=funnel_task.workflow, prefill_data=prefill_data,
                 formio_data=formio_data, enable_data_update_on_submit=enable_data_update_on_submit
             )
