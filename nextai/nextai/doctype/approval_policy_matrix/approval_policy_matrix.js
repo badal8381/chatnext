@@ -147,40 +147,53 @@ frappe.ui.form.on("Approval Stages", {
 
 
 function fetchEmployeeLinkFields(frm) {
-  if (frm.doc.target_doctype) {
-    frappe.model.with_doctype(frm.doc.target_doctype, () => {
-      const meta = frappe.get_meta(frm.doc.target_doctype)
-      var employee_link_fields = []
-      var promises = []
+  if (!frm.doc.target_doctype) return;
 
-      meta.fields.forEach((field) => {
-        if (field.fieldtype === "Link") {
-          var nested_promise = new Promise((resolve, reject) => {
-            frappe.model.with_doctype(field.options, () => {
-              const nested_meta = frappe.get_meta(field.options)
-              nested_meta.fields.forEach((nested_field) => {
-                if (nested_field.fieldtype === "Link" && nested_field.options === "Employee") {
-                  // Add conditional logic: if parent field is 'amended_from', show 'doc'
-                  const parent_field_label = field.fieldname === "amended_from" ? "doc" : field.fieldname
-                  employee_link_fields.push(`${nested_field.fieldname} (Parent field: ${parent_field_label})`)
-                  frm.doc.selected_source = nested_field.fieldname // Track the source
-                }
-              })
-              resolve()
-            })
-          })
-          promises.push(nested_promise)
-        }
-      })
+  frappe.model.with_doctype(frm.doc.target_doctype, () => {
+    const meta = frappe.get_meta(frm.doc.target_doctype);
+    const employee_link_fields = new Set();
+    const promises = [];
 
-      // Once all promises are resolved, set the options for the select field
-      Promise.all(promises).then(() => {
-        if (employee_link_fields.length > 0) {
-          frm.set_df_property("select_employee_field", "options", employee_link_fields.join("\n"))
+    meta.fields.forEach((field) => {
+      if (field.fieldtype === "Link" && field.options) {
+        const parent_field_label =
+          field.fieldname === "amended_from" ? "doc" : field.fieldname;
+
+        if (field.options === "Employee") {
+          employee_link_fields.add(`name (Parent field: doc)`);
         }
-      })
-    })
-  }
+
+        const nested_promise = new Promise((resolve) => {
+          frappe.model.with_doctype(field.options, () => {
+            const nested_meta = frappe.get_meta(field.options);
+            nested_meta.fields.forEach((nested_field) => {
+              if (
+                nested_field.fieldtype === "Link" &&
+                nested_field.options === "Employee"
+              ) {
+                employee_link_fields.add(
+                  `${nested_field.fieldname} (Parent field: ${parent_field_label})`
+                );
+              }
+            });
+            resolve();
+          });
+        });
+
+        promises.push(nested_promise);
+      }
+    });
+
+    Promise.all(promises).then(() => {
+      if (employee_link_fields.size > 0) {
+        frm.set_df_property(
+          "select_employee_field",
+          "options",
+          Array.from(employee_link_fields).join("\n")
+        );
+      }
+    });
+  });
 }
 
 var $ = jQuery
