@@ -13,6 +13,16 @@ ADMIN_ROLE = "Administrator"
 meta_cache_key_attr_key = "__last_nextai_cache_key"
 
 
+def from_getdoctype_api():
+    try:
+        form_dict = frappe.local.form_dict
+        if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
+            return True
+        return False
+    except:
+        return False
+
+
 def can_apply():
     from nextai.util.runtime import get_frappe_runtime_context
 
@@ -185,8 +195,7 @@ def calculate_field_permissions_for_doc(doc):
 # {field: permission (0: none, 1: read, 2: write) }
 def calculate_field_permissions_for_list(doctype, user):
     # if for opened doctype o list do not restrict, (data is restricted already, frontend field view restriction to be added in js)
-    form_dict = frappe.local.form_dict
-    if form_dict.get("cmd") == 'frappe.desk.form.load.getdoctype':
+    if from_getdoctype_api():
         return {}
 
     doctype_field_permission, doctype_permission_conditions = get_permissions_and_conditions(doctype)
@@ -239,7 +248,7 @@ def get_cached_calculated_field_permissions_for_list(doctype):
     if not user:
         user = "Guest"
 
-    cache_key = f"custom_field_permissions_for_list:{doctype}:{user}"
+    cache_key = f"custom_field_permissions_for_list:{doctype}:{user}:{from_getdoctype_api()}"
     cached_value = frappe.cache().get_value(cache_key, expires=True)
 
     if cached_value:
@@ -382,7 +391,7 @@ def cached_meta_data_for_docs(doc, user):
     if doctype not in get_permission_managed_doctypes():
         return original_get_meta(doctype)
 
-    cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}"
+    cache_key = f"custom_permission_meta:{doctype}:{docname}:{user}:{from_getdoctype_api()}"
     cached_value = frappe.cache().get_value(cache_key, expires=True)
 
     if cached_value:
@@ -397,7 +406,7 @@ def cached_meta_data_for_docs(doc, user):
 
 
 def modify_meta_for_list_for_user(meta, user):
-    static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__list__{meta.name}__{user}"
+    static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__list__{meta.name}__{user}__{from_getdoctype_api()}"
     if hasattr(meta, meta_cache_key_attr_key) and getattr(meta, meta_cache_key_attr_key) == static_cache_key:
         return meta
     update_meta_field_perms_levels_to_meta(meta)
@@ -421,7 +430,7 @@ def apply():
         # not using `@cached_property` to handle meta creation before name is set, implemented custom cache in stead
         @property
         def meta(self):
-            static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__{self.doctype}__{self.name}__{frappe.session.user}"
+            static_cache_key = f"__cached_nextai_meta_data_custom_permission_meta__{self.doctype}__{self.name}__{frappe.session.user}__{from_getdoctype_api()}"
             if self.name and hasattr(self, static_cache_key) and getattr(self, static_cache_key):
                 meta_data = getattr(self, static_cache_key)
                 if hasattr(meta_data, meta_cache_key_attr_key) and getattr(meta_data, meta_cache_key_attr_key) == static_cache_key:
